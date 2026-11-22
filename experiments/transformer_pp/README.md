@@ -3117,3 +3117,20 @@ sbatch --parsable --partition=standard --time=9:00:00 --nice=0 --gres=gpu:1 --cp
   scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.key_width_acceptance \
   experiments/transformer_pp/runs/r99b1eebb5254/config.yaml "$(git rev-parse HEAD)" 1 B200,H100
 ```
+
+## Static prefactor comparison at key width four
+
+Run `r6a0b400f4c68` follows the [static SoS comparison](results/pretraining/parametrizations/sos/static_sos/README.md#four-dimensional-keys)
+and uses the `rabfbab32a594` narrow query control. On Kennel, sync both locked environments
+as described in [CLUSTERS.md](../../CLUSTERS.md) and submit from the committed worktree.
+
+```bash
+run=r6a0b400f4c68
+sbatch --parsable --partition=standard,long --time=23:00:00 \
+  --exclude=akita,mastiff,collie,samoyed,doodle,terrier,dogo \
+  --gres=gpu:1 --cpus-per-task=16 --mem=128G --job-name="$run" \
+  --output="experiments/transformer_pp/runs/$run/training.log" \
+  --error="experiments/transformer_pp/runs/$run/training.log" \
+  scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.static_sos_acceptance \
+  "experiments/transformer_pp/runs/$run/config.yaml" "$(git rev-parse HEAD)" 1 B200
+```

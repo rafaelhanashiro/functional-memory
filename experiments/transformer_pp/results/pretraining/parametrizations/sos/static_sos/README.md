@@ -85,3 +85,15 @@ core degree four the static degree-eight run; exp `r6a76e7fbde45` reaches 14.257
 ## Open question
 
 Keep the topic, or delete it with its runs and their artifacts.
+
+## Four-dimensional keys
+
+Opened 2026-11-22. Does the softplus–SoS kernel with its input prefactor benefit
+from query-conditioned factors when the key width is four? Static run
+`r6a0b400f4c68` uses the narrow query control `rabfbab32a594` (best validation PPL
+19.463). Both use an eighth-degree SoS core, the same initial kernel and
+backbone, RoPE, the max-abs head RMSNorm implementation and the same 7,570
+updates. The static variant removes the query projection and amplitude and
+learns one set of factors per head and layer. Its parameter count is therefore
+smaller. The comparison is single-seed. Compare best and terminal validation
+perplexity once the run completes.

@@ -73,3 +73,13 @@ def test_degree_four_extension_changes_only_degree(power):
     assert smaller["model"]["attention_degree"] == 4 + power
     smaller["model"]["attention_degree"] = 8 + power
     assert smaller == source
+
+
+def test_narrow_prefactor_matches_width_four_query_control():
+    config = adapter.static_config(8, "softplus", 1, qk_head_dim=4)
+    adapter.check_recipe(config)
+    assert config.model.qk_head_dim == 4 and config.model.value_head_dim == 64
+    assert config.model.attention_head_rms_prescale == "max_abs"
+    assert config.train.gradient_event_capture
+    with pytest.raises(ValueError, match="key width"):
+        adapter.control_config(8, "identity", 0, qk_head_dim=4)
