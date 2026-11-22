@@ -1,6 +1,7 @@
 question: Do even-only degree-eight polynomials improve static and query-conditioned
   attention at the 1x budget, and does keeping the intercept with only the odd orders
-  through seven help query attention?
+  through seven help query attention? At key width four, how do sigmoid-gated powers
+  compare across scores, initializations, active orders and degrees?
 settings:
   metric: validation perplexity
   report:
@@ -54,6 +55,13 @@ settings:
     initialization_comparison:
     - qk_half_dk4
     - qk_taylor_dk4
+  cosine_sigmoid_all_powers_dk4:
+    parity_comparison_at_m8:
+    - cosine_half_dk4
+    - cosine_all_powers_m8_dk4
+    degree_comparison:
+    - cosine_all_powers_m8_dk4
+    - cosine_all_powers_m16_dk4
 runs:
 - study: transformer_pp
   run_id: r45831d718944
@@ -283,3 +291,17 @@ runs:
     best_validation.json:
       path: experiments/transformer_pp/runs/r2bb06d5ee682/best_validation.json
       sha256: a42d6c4f4d2d99a42edc40fba411420c078e3cdb1bd178c97aa0b6fe3628c136
+- study: transformer_pp
+  run_id: ra2bc8265713e
+  role: cosine_all_powers_m8_dk4
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/ra2bc8265713e/config.yaml
+      sha256: 0a47ce254a0087d59a1555099eb2d9a4657463658327d75c265957b9a6de3a74
+- study: transformer_pp
+  run_id: r1bf9c0ad2046
+  role: cosine_all_powers_m16_dk4
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r1bf9c0ad2046/config.yaml
+      sha256: d3605081e09d056f20aa4febe56560771dae79a53c589d44219b27f4553a69ae

@@ -175,3 +175,25 @@ The [selection](selection.yaml) fixes the comparisons and the summary reports va
 separately. The canonical QK score with half-initialized gates achieved 21.1780 best and 21.1842 terminal PPL.
 With the same initialization, cosine scored 23.9328 and 23.9356. With the same QK score, Taylor-initialized
 gates scored 24.7980 and 24.8165. All three reached their best validation PPL at update 7,500 of 7,570.
+
+### Restoring odd powers with cosine scores
+
+Opened 2026-11-22. At `d_K = 4`, does adding odd powers help the model use the sign of a cosine score?
+The two runs use the same query-dependent sigmoid coefficients as the even-power cosine control
+`rf1185ae8a89c`. For a query token `t` and key `i`, the attention weight is
+
+```math
+\omega_{ti}=\sum_{r=1}^{m}g_r(x_t)\,s_{ti}^r,\qquad
+ g_r(x_t)=\sigma\!\left(u_r^\top\operatorname{L2Norm}(x_t)+\beta_r\right).
+```
+
+Here `s` is the unscaled cosine of the RoPE query and key and `x` is the residual entering the attention
+block. Each gate starts near 0.5, with a zero logit bias and a small Gaussian projection. All runs give
+zero weight to an orthogonal key. Adding odd powers lets positive and negative scores of the same magnitude
+receive different weights. The sum can now be negative despite the positive coefficients.
+
+At `m = 8`, `ra2bc8265713e` restores orders 1, 3, 5 and 7 to the even-power control, which reached
+23.9328 validation-best and 23.9356 terminal PPL. Adding those orders also increases the number of
+learned gates from four to eight. Comparing `ra2bc8265713e` with `r1bf9c0ad2046` then tests extending
+the same family from degree eight to sixteen. Both comparisons use one seed. The [summary](summary.csv) reports status,
+validation-best PPL and terminal PPL for each selected run.
