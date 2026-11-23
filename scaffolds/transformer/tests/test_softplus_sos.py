@@ -60,7 +60,7 @@ def _expanded(generated, score, core_degree, power):
     return sum(c[..., r] * z ** r for r in range(core_degree + power + 1))
 
 
-@pytest.mark.parametrize("core_degree", (2, 6, 8, 12))
+@pytest.mark.parametrize("core_degree", (2, 4, 6, 8, 12))
 @pytest.mark.parametrize("power", (0, 1))
 def test_taylor_start_and_structural_zero(core_degree, power):
     generated = jnp.ones((2, 3, core_degree + 1), jnp.float32)
@@ -73,7 +73,7 @@ def test_taylor_start_and_structural_zero(core_degree, power):
         np.testing.assert_array_equal(zero_gradient(generated), 0.)
 
 
-@pytest.mark.parametrize("core_degree", (6, 8, 12))
+@pytest.mark.parametrize("core_degree", (4, 6, 8, 12))
 @pytest.mark.parametrize("power", (0, 1))
 def test_expansion_values_and_both_gradients_match_independent_squares(core_degree, power):
     rng = np.random.default_rng(53 + core_degree)
@@ -147,7 +147,7 @@ def test_training_and_diagnostics_use_actual_expanded_coefficients(core_degree, 
     assert is_signed_kernel(config.model)  # Expanded FP32 polynomial can round slightly negative near roots.
 
 
-@pytest.mark.parametrize("core_degree", (8, 12))
+@pytest.mark.parametrize("core_degree", (4, 8, 12))
 @pytest.mark.parametrize("power", (0, 1))
 def test_mosaic_recipe_support_uses_total_degree(core_degree, power):
     config = _config(power, core_degree=core_degree, hidden_size=128, qk_head_dim=64, value_head_dim=64, max_seq_len=2048,

@@ -11,6 +11,7 @@ settings:
     hidden_size: 896
     num_heads: 14
   primary_total_degrees:
+  - 5
   - 8
   - 9
   - 12
@@ -28,6 +29,7 @@ settings:
     control starts its constant coefficient at zero; hardware/backend differences
     follow execution records.
   sos_core_degrees:
+  - 4
   - 8
   - 12
   single_head_parameters:
@@ -50,6 +52,13 @@ settings:
     scaling: Raw generator parameters; no factorial or Taylor-factor rescaling
     initialization: Analytic a=0,b=1 markers; recorded curves begin at update 100
     coefficient_input_normalization: none
+  degree_four_query_prefactor:
+    primary: ra89458f69790
+    controls:
+      static_prefactor: r91e0c1bb8458
+      query_raw_sos: r016b914d927a
+      query_prefactor_core_eight: r841f35a24241
+      exp: r6a76e7fbde45
 runs:
 - study: transformer_pp
   run_id: r41a4c74c5f58
@@ -404,3 +413,51 @@ runs:
     best_validation.json:
       path: experiments/transformer_pp/runs/r50c893fe159c/best_validation.json
       sha256: 09e2a6264b39aa2b793c16e7376d2a769ca52f1a25090093bf696c2413c10236
+- study: transformer_pp
+  run_id: ra89458f69790
+  role: primary_softplus_times_sos_m4
+  label: query softplus times SoS, total degree 5, core degree 4
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/ra89458f69790/config.yaml
+      sha256: e64be178d2f2ee3e158c24b8ba14f222bd3ad10fed056af7078d15d1ae0f37fe
+- study: transformer_pp
+  run_id: r91e0c1bb8458
+  role: control_static_softplus_times_sos_m4
+  label: static softplus times SoS, total degree 5, core degree 4
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r91e0c1bb8458/config.yaml
+      sha256: f0546b480d708ba6037a89acfeb7b05a4c87d12dfc5633a88ff75cbdb2e09f52
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r91e0c1bb8458/metrics.jsonl
+      sha256: e2f20e67ce64315f6470c030a38d69a0a292fe4e2fbee047b9bebca6174ee993
+    completion.json:
+      path: experiments/transformer_pp/runs/r91e0c1bb8458/completion.json
+      sha256: e5a1f07f64218ad4bfc769a7ff4d4de3cfe80120ca147eaaffb3eaf6d1728a8d
+    metadata.json:
+      path: experiments/transformer_pp/runs/r91e0c1bb8458/metadata.json
+      sha256: 8f205ab5fe73f209e0b1ac7534cc087f133d11aefcc8eb64e96a12b195055a49
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r91e0c1bb8458/best_validation.json
+      sha256: dab7ae9c61774e0e128df871e6a4f263e0f15da3a0dd77b5ef819dd19907f732
+- study: transformer_pp
+  run_id: r016b914d927a
+  role: control_sos_m4
+  label: raw-score query SoS, degree 4
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r016b914d927a/config.yaml
+      sha256: 729fd30021c0d5e90455bf0bbe95634d377c7b5d391fef7486a64b5f8a2302a8
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r016b914d927a/metrics.jsonl
+      sha256: ef98fee721c2a149c0e5ed3e43a7174ecbe09ccd02895580ceeede49078940f3
+    completion.json:
+      path: experiments/transformer_pp/runs/r016b914d927a/completion.json
+      sha256: 555ca20375f4ccceff328390f910c8433ba4b54adca3cfd74f54b887372d125f
+    metadata.json:
+      path: experiments/transformer_pp/runs/r016b914d927a/metadata.json
+      sha256: b3b9ad6ad6b4394569ca8f432b4ceeb57205669e871d0d08cc9f84fc78d041ee
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r016b914d927a/best_validation.json
+      sha256: 6e3d95d1e17ced8e5369d4d9058cc6a15be2c5c552bb478a2012fdafee23e3a9

@@ -16,14 +16,17 @@ from scaffolds.transformer.acceptance import EVALUATION_SETTINGS
 from scaffolds.transformer.configs import config_to_dict, load_config
 
 KEYS = tuple(adapter.CONTROLS)
-REFERENCE_M8, REFERENCE_M12 = (8, 15, 896, 7570), (12, 15, 896, 7570)
+REFERENCE_M4, REFERENCE_M8, REFERENCE_M12 = (4, 15, 896, 7570), (8, 15, 896, 7570), (12, 15, 896, 7570)
+COMPOSITIONS = [(key, power) for key in KEYS for power in ((1,) if key == REFERENCE_M4 else (0, 1))]
 L12_D640_1X, L12_D640_2X, L12_D640_4X = (12, 12, 640, 7551), (12, 12, 640, 15103), (12, 12, 640, 30205)
 # Each control's heads, warmup, batch and validation cadence (eval_early_every, eval_early_until, eval_every).
-SCHEDULES = {REFERENCE_M8: (14, 455, 256, (100, 1500, 500)), REFERENCE_M12: (14, 455, 256, (100, 1500, 500)),
+SCHEDULES = {REFERENCE_M4: (14, 455, 256, (100, 1500, 500)),
+             REFERENCE_M8: (14, 455, 256, (100, 1500, 500)), REFERENCE_M12: (14, 455, 256, (100, 1500, 500)),
              L12_D640_1X: (10, 454, 128, (100, 1500, 500)), L12_D640_2X: (10, 908, 128, (200, 3000, 1000)),
              L12_D640_4X: (10, 1815, 128, (400, 6000, 2000))}
 # The allocated runs: label, input power and control.
 RUNS = {
+    "ra89458f69790": ("query-m4-sos-softplus-prefactor-w-decay", 1, REFERENCE_M4),
     "r41a4c74c5f58": ("query-sos-core-m8-softplus-rope-w-decay", 0, REFERENCE_M8),
     "r841f35a24241": ("query-sos-core-m8-softplus-times-input-total-m9-rope-w-decay", 1, REFERENCE_M8),
     "rc5aac8f37a2e": ("query-m12-sos-softplus-w-decay", 0, REFERENCE_M12),
@@ -119,9 +122,8 @@ def test_the_1x_schedule_is_derive_recipes_for_the_2x_control():
     assert adapter.CONTROLS[L12_D640_1X]["schedule"] is adapter.L12_D640_1X_SCHEDULE
 
 
-@pytest.mark.parametrize("power", (0, 1))
-@pytest.mark.parametrize("key", KEYS)
-def test_both_recipes_preserve_the_control(power, key):
+@pytest.mark.parametrize("key,power", COMPOSITIONS)
+def test_compositions_preserve_the_control(power, key):
     config = variant(power, key)
     adapter.check_recipe(config)
     assert adapter.control_key(config) == key
@@ -147,7 +149,8 @@ def test_allocated_runs_are_their_control_with_the_composition(run_id):
     assert scientific_differences(config, adapter.control_config(key)) - evaluation == {
         "model.attention_score_transform", "train.gradient_event_capture", *schedule,
         *(("model.attention_degree", "model.attention_coefficient_input_power") if power else ())}
-    assert model.attention_head_rms_prescale == ("max_abs" if label.endswith("-max-abs-head-rms") else "none")
+    expected_prescale = "max_abs" if run_id in {"ra89458f69790", "r3474c2559dd7"} else "none"
+    assert model.attention_head_rms_prescale == expected_prescale
     record = json.loads((adapter.RUNS / run_id / "record.json").read_text())
     assert record["run_id"] == run_id and record["label"] == label == config.train.wandb_run_name
     assert record["home_cluster"] == "kennel"  # status is the launcher's, so not checked
@@ -173,7 +176,7 @@ def test_the_control_comparison_covers_every_other_field(monkeypatch, run_id):
                 continue
             config = deepcopy(frozen)
             setattr(getattr(config, section), key, ("changed", value))
-            reason = ("degree-eight or degree-twelve SoS core" if key in (
+            reason = ("Unsupported SoS composition" if key in (
                           "attention_degree", "attention_coefficient_input_power") else
                       "No raw-score SoS control has this recipe's" if key in (
                           "num_layers", "hidden_size", "total_steps") else f"'{section}.{key}'")
@@ -199,7 +202,7 @@ def test_the_control_comparison_covers_every_other_field(monkeypatch, run_id):
 ))
 @pytest.mark.parametrize("key_", KEYS)
 def test_unrelated_recipe_changes_are_refused(section, key, value, key_):
-    config = variant(0, key_)
+    config = variant(1, key_)
     setattr(getattr(config, section), key, value)
     with pytest.raises(ValueError):
         adapter.check_recipe(config)
@@ -245,7 +248,7 @@ def test_the_core_degree_depth_width_and_updates_select_the_control():
 def test_prefactor_does_not_silently_reduce_core_degree(key):
     config = variant(1, key)
     config.model.attention_degree = key[0] - 1
-    with pytest.raises(ValueError, match="degree-eight or degree-twelve SoS core"):
+    with pytest.raises(ValueError, match="Unsupported SoS composition"):
         adapter.check_recipe(config)
 
 
@@ -262,8 +265,7 @@ def test_an_edited_control_recipe_is_refused(monkeypatch, tmp_path, key):
             check()
 
 
-@pytest.mark.parametrize("power", (0, 1))
-@pytest.mark.parametrize("key", KEYS)
+@pytest.mark.parametrize("key,power", COMPOSITIONS)
 def test_initialization_must_match_recorded_control(monkeypatch, power, key):
     config = variant(power, key)
     control = adapter.CONTROLS[key]

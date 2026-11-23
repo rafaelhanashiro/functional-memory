@@ -18,8 +18,8 @@ recipe and launch commands. Home cluster: Kennel.
 | `r28a991faed4f` | softplus(s) h(softplus(s)) | 12 | 13 | `rf637de9b65b1` |
 
 Two core-degree-four extensions use the same static recipe with only degree and
-run identity changed. No matched query-conditioned softplus SoS run exists at
-degree four.
+run identity changed. The [degree-four query prefactor run](../softplus_sos/README.md#degree-four-query-prefactor)
+is the matched query-conditioned comparison for the static prefactor.
 
 | Static run | Attention weight | Core degree | Total degree | Degree-eight counterpart |
 | --- | --- | ---: | ---: | --- |

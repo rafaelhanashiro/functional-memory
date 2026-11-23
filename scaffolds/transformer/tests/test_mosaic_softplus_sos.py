@@ -4,8 +4,8 @@ The independent FP64 reference evaluates the two square factors directly, withou
 expanding polynomial coefficients. Its analytic VJP covers Q/K/V and the entire
 query coefficient generator (input x, projection W, amplitude a and bias b).
 Production uses the expanded coefficients and Mosaic's transformed polynomial
-kernels. The variants have degree-eight or degree-twelve SoS cores; the prefactor makes total
-degree nine or thirteen and contributes its product-rule term to the score gradient. Both
+kernels. The prefactored variants have cores of degree four, eight or twelve, with total
+degree five, nine or thirteen. The prefactor contributes its product-rule term to the score gradient. Both
 degree-eight cores also run at Q/K widths 4, 8 and 16 (zero-padded to 16). The general score
 functions W = f(s) h_t(g(s)) (a prefactor f of the raw score: softplus, sigmoid, exp or swish;
 g the identity or softplus) are checked through the same direct-squares reference.
@@ -162,11 +162,10 @@ def test_composed_forward_and_generator_vjp_match_direct_squares(core_degree, in
     _assert_all(actual, _numpy_fp64(input_power, operands, cotangent), f"power={input_power}, {precision}")
 
 
-@pytest.mark.parametrize("core_degree", CORE_DEGREES)
-@pytest.mark.parametrize("input_power", (0, 1))
+@pytest.mark.parametrize("input_power,core_degree", ((0, 8), (0, 12), (1, 4), (1, 8), (1, 12)))
 @pytest.mark.parametrize("spread", (1.0, 3.0))
 def test_production_context_dispatch_and_vjp(core_degree, input_power, spread, monkeypatch):
-    """2,048 tokens and d_K=d_V=64, including total degrees nine/thirteen and all generator gradients."""
+    """2,048 tokens and d_K=d_V=64, including the degree-five prefactored kernel and all generator gradients."""
     calls = []
     original = api.transformed_query_polynomial_attention
 

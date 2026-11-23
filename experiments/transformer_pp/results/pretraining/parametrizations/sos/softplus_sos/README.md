@@ -5,7 +5,7 @@ Opened 2026-11-13. Does composing the softplus-input and query sum-of-squares
 a learned baseline help compared with forcing the negative-score tail to vanish?
 
 The [study methods and launch instructions](../../../../../README.md#softplus-and-sum-of-squares-composition)
-define the execution. All four primaries use the 15-layer width-896 shape, query
+define the execution. The query SoS runs use the 15-layer width-896 shape, query
 conditioning, RoPE, coefficient-projection W decay, and the reference token
 budget; the two degree-twelve compositions also ran at the 12-layer width-640 shape at
 1x, 2x and 4x its budget ([softplus_sos there](../../../scalings/l12_d640/softplus_sos/README.md)).
@@ -51,7 +51,7 @@ and terminal 14.3435; the prefactor variant reached 14.0953 and 14.0992. The lat
 is 1.14% below exp in validation-best PPL (14.2572). Best values are at update
 7,500 and terminal values at update 7,570. These are single-seed comparisons.
 
-All four runs completed 7,570 updates and selected update 7,500 by validation
+The four core-degree-eight and core-degree-twelve compositions completed 7,570 updates and selected update 7,500 by validation
 NLL. Their retained artifacts are on Kennel. The degree-twelve pair has
 200,905,126 parameters and starts with h = T_12, matching the raw-score
 degree-twelve SoS control's initial arrays.
@@ -69,6 +69,21 @@ a small difference in this single-seed comparison. It is below the raw-score
 SoS degree-twelve control (14.1649), direct softplus (14.2223), direct query
 (14.2256), and shared exp control (14.2572). These comparisons do not identify
 which mechanism caused the improvement.
+
+## Degree-four query prefactor
+
+Opened 2026-11-22. Run `ra89458f69790` tests whether query conditioning improves on the
+[static core-degree-four prefactor](../static_sos/README.md) at `d_K=64`. Both compute
+`z h(z)` with `z=softplus(s)` and a degree-four SoS core initialized to `T_4`. The new
+run generates the SoS factors per query and uses the max-abs prescale for head RMSNorm.
+The primary's best and terminal validation PPL are pending. The controls have completed training.
+
+| Control | Run | Best validation PPL | Terminal PPL |
+| --- | --- | ---: | ---: |
+| Static SoS, same input and prefactor | `r91e0c1bb8458` | 14.2971 | 14.3007 |
+| Query SoS, degree four on raw scores | `r016b914d927a` | 14.6424 | 14.6481 |
+| Query SoS, degree eight with the same input and prefactor | `r841f35a24241` | 14.0953 | 14.0992 |
+| Exp | `r6a76e7fbde45` | 14.2572 | 14.2617 |
 
 ## Prefactor factor-generator histories
 
@@ -135,8 +150,8 @@ and gradient-event capture, from its exact initial parameters, so `h_t` starts a
 
 ## Open question
 
-Every run is complete: the four compositions (core degrees eight and twelve), their controls and the seven
-prefactor runs. Whether to extend the comparison across seeds or recipes, or delete it with its runs and their
+The degree-four query prefactor comparison is open. The four compositions at core degrees eight and twelve,
+their controls and the seven alternative prefactor runs are complete. Whether to extend the comparison across seeds or recipes, or delete it with its runs and their
 artifacts, is the user's decision. On one seed each, the vanishing-tail prefactor improves on the learned-baseline composition by 1.70%
 at core degree eight and 1.63% at core degree twelve, where it leads exp by 1.15%; at the 12-layer width-640
 shape that lead narrows from 0.88% at 1x to 0.27% at 4x

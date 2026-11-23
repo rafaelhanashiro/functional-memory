@@ -2511,6 +2511,30 @@ sbatch --partition="$partition" --exclude=akita,mastiff,collie,samoyed,doodle,te
 The existing [softplus–SoS topic](results/pretraining/parametrizations/sos/softplus_sos/README.md)
 contains the explicit degree-matched controls and the open comparison.
 
+### Degree-four query SoS with a softplus prefactor
+
+Added 2026-11-22 on Kennel. Run `ra89458f69790` trains the 15-layer width-896 model with
+`d_K=d_V=64`, RoPE, seed 42 and 7,570 updates. With `z=softplus(s)`, its attention weight
+is `z [A_t(z)^2 + B_t(z)^2]`. The two query-conditioned factors have degrees two and one.
+Their core starts at `T_4`, giving the same initial kernel as the static degree-four prefactor.
+The recipe sets total degree five and input power one, with per-head RMSNorm output scaling
+and its max-abs prescale. The [comparison](results/pretraining/parametrizations/sos/softplus_sos/README.md#degree-four-query-prefactor)
+pins the static prefactor, raw-score query SoS, degree-eight query prefactor and exp controls.
+
+Submit from the committed experiment worktree on one B200. The acceptance adapter checks
+the transformed Mosaic kernel, full-shape pilot and fresh-process checkpoint resume.
+
+```bash
+run=ra89458f69790
+sbatch --parsable --partition=standard --nodelist=shiba --gres=gpu:1 \
+  --exclude=collie,samoyed,doodle,terrier,akita,mastiff,dogo \
+  --time=12:00:00 --cpus-per-task=16 --mem=128G --job-name="$run" \
+  --output="experiments/transformer_pp/runs/$run/training.log" \
+  --error="experiments/transformer_pp/runs/$run/training.log" \
+  scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.softplus_sos_acceptance \
+  "experiments/transformer_pp/runs/$run/config.yaml" "$(git rev-parse HEAD)" 1 B200
+```
+
 ### The 12-layer width-640 shape at 1x, 2x and 4x
 
 Added 2026-11-16 at the user's request. Six runs train the two degree-twelve compositions at the 12-layer
