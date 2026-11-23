@@ -85,6 +85,16 @@ The primary's best and terminal validation PPL are pending. The controls have co
 | Query SoS, degree eight with the same input and prefactor | `r841f35a24241` | 14.0953 | 14.0992 |
 | Exp | `r6a76e7fbde45` | 14.2572 | 14.2617 |
 
+## Degree-two query prefactor
+
+Opened 2026-11-22. How does the smallest even SoS core compare with higher degrees at
+`d_K=64`? Run `r255df3970f9e` uses the same input, prefactor, query conditioning, shape,
+budget and seed as the degree-four run `ra89458f69790`. Its two squared factors are affine
+and constant in `z=softplus(s)`, giving a quadratic core and cubic total degree in `z`.
+Best and terminal validation PPL for the degree-two and degree-four runs are pending.
+The completed degree-eight query prefactor (`r841f35a24241`) and exp (`r6a76e7fbde45`)
+provide the additional references in the control table above.
+
 ## Prefactor factor-generator histories
 
 The [combined parameter figure](head_parameters_combined.png)
@@ -150,7 +160,7 @@ and gradient-event capture, from its exact initial parameters, so `h_t` starts a
 
 ## Open question
 
-The degree-four query prefactor comparison is open. The four compositions at core degrees eight and twelve,
+The degree-two and degree-four query prefactor comparisons are open. The four compositions at core degrees eight and twelve,
 their controls and the seven alternative prefactor runs are complete. Whether to extend the comparison across seeds or recipes, or delete it with its runs and their
 artifacts, is the user's decision. On one seed each, the vanishing-tail prefactor improves on the learned-baseline composition by 1.70%
 at core degree eight and 1.63% at core degree twelve, where it leads exp by 1.15%; at the 12-layer width-640

@@ -2535,6 +2535,27 @@ sbatch --parsable --partition=standard --nodelist=shiba --gres=gpu:1 \
   "experiments/transformer_pp/runs/$run/config.yaml" "$(git rev-parse HEAD)" 1 B200
 ```
 
+### Degree-two query SoS with a softplus prefactor
+
+Added 2026-11-22 on Kennel. Run `r255df3970f9e` takes the [degree-four query prefactor](#degree-four-query-sos-with-a-softplus-prefactor)
+recipe at the 15-layer width-896 shape and reduces the SoS core to degree two. Its weight is
+`z [(a_t + b_t z)^2 + c_t^2]` with `z=softplus(s)`, three query-conditioned factor coefficients,
+and total degree three. At initialization the weight is `z T_2(z)`. It trains for 7,570 updates
+with seed 42, `d_K=d_V=64` and the transformed Mosaic kernel. The
+[comparison](results/pretraining/parametrizations/sos/softplus_sos/README.md#degree-two-query-prefactor)
+includes the degree-four and degree-eight query prefactors and exp.
+
+```bash
+run=r255df3970f9e
+sbatch --parsable --partition=long --nodelist=shiba --gres=gpu:1 \
+  --exclude=collie,samoyed,doodle,terrier,akita,mastiff,dogo \
+  --time=12:00:00 --cpus-per-task=16 --mem=128G --job-name="$run" \
+  --output="experiments/transformer_pp/runs/$run/training.log" \
+  --error="experiments/transformer_pp/runs/$run/training.log" \
+  scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.softplus_sos_acceptance \
+  "experiments/transformer_pp/runs/$run/config.yaml" "$(git rev-parse HEAD)" 1 B200
+```
+
 ### The 12-layer width-640 shape at 1x, 2x and 4x
 
 Added 2026-11-16 at the user's request. Six runs train the two degree-twelve compositions at the 12-layer

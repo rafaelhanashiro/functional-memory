@@ -1,8 +1,9 @@
 """Qualify softplus composed with query SoS, optionally multiplied by its input.
 
-The SoS core has degree four, eight or twelve. The degree-four run uses the prefactor. The actual polynomial has degree m
-for h(z), m+1 for z*h(z), z=softplus(s). Each run starts from a completed
-raw-score query-SoS control's exact parameters: h=T_m. The prefactor changes no learned parameter and is
+The SoS core has degree two, four, eight or twelve. The degree-two and degree-four runs use the prefactor.
+The actual polynomial has degree m for h(z), m+1 for z*h(z), z=softplus(s).
+Each run starts with the exact parameters of its degree-matched raw-score query-SoS initialization, h=T_m.
+At degree two this reference uses the completed degree-four raw-score recipe with only its degree changed. The prefactor changes no learned parameter and is
 represented by a structural zero prepended to the expanded coefficients. Mosaic
 evaluates the resulting polynomial and differentiates through the full composition.
 
@@ -12,7 +13,7 @@ Prefactor runs, W = f(s) h_t(g(s)) with input power zero, take a parameter-free 
 comparison is the input power's z h_t(z) (r841f35a24241), which is softplus(s) h_t(softplus(s)) itself, so that
 pair is refused here.
 
-The recipe's SoS core degree, depth, width and update count select its control: cores four, eight and twelve
+The recipe's SoS core degree, depth, width and update count select its control: cores two, four, eight and twelve
 at the 15-layer width-896 reference shape, and the degree-twelve controls at the 12-layer
 width-640 shape with twice and four times its 1x budget. No raw-score SoS run of core degree twelve exists at that
 shape's 1x budget, so a 1x recipe is the 2x control's with derive_recipe's 1x schedule
@@ -38,11 +39,17 @@ RUNS = Path(__file__).resolve().parent / "runs"
 # budget-derived fields: 7,551 updates, warmup 454, validation every 100 updates through 1,500 and every 500 after.
 L12_D640_1X_SCHEDULE = {"optim": {"total_steps": 7551, "warmup_steps": 454},
                         "train": {"eval_early_every": 100, "eval_early_until": 1500, "eval_every": 500}}
-# Each completed raw-score SoS control, selected by the recipe's (SoS core degree, depth, width, update count): its
-# recipe SHA256 and its initial parameters' SHA256 and count at seed 42, computed on CPU with
-# acceptance.initialization_facts on the control recipe (the count is also the one its completion holds). The
-# prefactor must not add any learned parameter. The 12-layer width-640 controls share one fingerprint and count.
+# Each entry pins the raw-score source recipe and the degree-matched initialization's SHA256 and count.
+# At degree two the reference recipe changes the source's degree before computing initialization_facts.
+# The prefactor adds no learned parameter. The 12-layer width-640 controls share one fingerprint and count.
 CONTROLS = {
+    (2, 15, 896, 7570): {
+        "run_id": "r016b914d927a",
+        "config_sha256": "729fd30021c0d5e90455bf0bbe95634d377c7b5d391fef7486a64b5f8a2302a8",
+        "derived_degree": 2,
+        "parameter_sha256": "6bbc99ed999978dfc2b5741e1a542dfbf51a9d5efc313fe7c3466b562d0780d0",
+        "parameter_count": 199_019_326,
+    },
     (4, 15, 896, 7570): {
         "run_id": "r016b914d927a",
         "config_sha256": "729fd30021c0d5e90455bf0bbe95634d377c7b5d391fef7486a64b5f8a2302a8",
@@ -122,7 +129,10 @@ def control_config(key):
     path = RUNS / control["run_id"] / "config.yaml"
     if hashlib.sha256(path.read_bytes()).hexdigest() != control["config_sha256"]:
         raise ValueError(f"Pinned SoS control recipe {control['run_id']} changed")
-    return load_config(path)
+    config = load_config(path)
+    if "derived_degree" in control:
+        config.model.attention_degree = control["derived_degree"]
+    return config
 
 
 def control_recipe(key):
@@ -154,9 +164,9 @@ def check_prefactor(config):
 def check_recipe(config):
     validate_config(config)
     power = config.model.attention_coefficient_input_power
-    if (config.model.attention_degree, power) not in ((5, 1), (8, 0), (9, 1), (12, 0), (13, 1)):
+    if (config.model.attention_degree, power) not in ((3, 1), (5, 1), (8, 0), (9, 1), (12, 0), (13, 1)):
         raise ValueError("Unsupported SoS composition: (total degree, input power) must be "
-                         "(5,1), (8,0), (9,1), (12,0) or (13,1)")
+                         "(3,1), (5,1), (8,0), (9,1), (12,0) or (13,1)")
     selected = control_key(config)
     check_prefactor(config)
     prefactor = config.model.attention_score_prefactor
@@ -186,10 +196,14 @@ def check_initialization(config):
     facts = initialization_facts(replace(config, model=replace(config.model, attention_backend="blocked")))
     expected = {key: control[key] for key in ("parameter_count", "parameter_sha256")}
     if facts != expected:
-        raise RuntimeError(f"Initial parameters differ from the degree-{core_degree} SoS control "
-                           f"{control['run_id']}: {facts}")
-    return {**matches_softmax_backbone_initialization(config),
-            "control_run_id": control["run_id"], "control_parameter_sha256": control["parameter_sha256"],
+        raise RuntimeError(f"Initial parameters differ from the degree-{core_degree} SoS reference "
+                           f"based on {control['run_id']}: {facts}")
+    source = {"control_run_id": control["run_id"]}
+    if "derived_degree" in control:
+        source = {"control_run_id": None, "control_recipe_source_run_id": control["run_id"],
+                  "control_derived_degree": control["derived_degree"]}
+    return {**matches_softmax_backbone_initialization(config), **source,
+            "control_parameter_sha256": control["parameter_sha256"],
             "control_parameter_count": control["parameter_count"],
             "control_selection": dict(zip(SELECTING_FIELDS, selected)),
             "derived_1x_schedule": "schedule" in control,

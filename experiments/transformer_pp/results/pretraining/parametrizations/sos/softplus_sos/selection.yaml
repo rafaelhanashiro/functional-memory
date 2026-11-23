@@ -11,6 +11,7 @@ settings:
     hidden_size: 896
     num_heads: 14
   primary_total_degrees:
+  - 3
   - 5
   - 8
   - 9
@@ -29,6 +30,7 @@ settings:
     control starts its constant coefficient at zero; hardware/backend differences
     follow execution records.
   sos_core_degrees:
+  - 2
   - 4
   - 8
   - 12
@@ -59,7 +61,21 @@ settings:
       query_raw_sos: r016b914d927a
       query_prefactor_core_eight: r841f35a24241
       exp: r6a76e7fbde45
+  degree_two_query_prefactor:
+    primary: r255df3970f9e
+    controls:
+      query_prefactor_core_four: ra89458f69790
+      query_prefactor_core_eight: r841f35a24241
+      exp: r6a76e7fbde45
 runs:
+- study: transformer_pp
+  run_id: r255df3970f9e
+  role: primary_softplus_times_sos_m2
+  label: query softplus times SoS, core degree 2, total degree 3
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r255df3970f9e/config.yaml
+      sha256: 04ef041aca9cc94e828563d2e06fb84e0d9ff05e017bc9fc1a4e0382cd8b7dd4
 - study: transformer_pp
   run_id: r41a4c74c5f58
   role: primary_softplus_sos

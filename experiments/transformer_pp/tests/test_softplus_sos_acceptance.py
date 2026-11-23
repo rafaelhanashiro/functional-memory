@@ -16,16 +16,18 @@ from scaffolds.transformer.acceptance import EVALUATION_SETTINGS
 from scaffolds.transformer.configs import config_to_dict, load_config
 
 KEYS = tuple(adapter.CONTROLS)
+REFERENCE_M2 = (2, 15, 896, 7570)
 REFERENCE_M4, REFERENCE_M8, REFERENCE_M12 = (4, 15, 896, 7570), (8, 15, 896, 7570), (12, 15, 896, 7570)
-COMPOSITIONS = [(key, power) for key in KEYS for power in ((1,) if key == REFERENCE_M4 else (0, 1))]
+COMPOSITIONS = [(key, power) for key in KEYS for power in ((1,) if key in (REFERENCE_M2, REFERENCE_M4) else (0, 1))]
 L12_D640_1X, L12_D640_2X, L12_D640_4X = (12, 12, 640, 7551), (12, 12, 640, 15103), (12, 12, 640, 30205)
 # Each control's heads, warmup, batch and validation cadence (eval_early_every, eval_early_until, eval_every).
-SCHEDULES = {REFERENCE_M4: (14, 455, 256, (100, 1500, 500)),
+SCHEDULES = {REFERENCE_M2: (14, 455, 256, (100, 1500, 500)), REFERENCE_M4: (14, 455, 256, (100, 1500, 500)),
              REFERENCE_M8: (14, 455, 256, (100, 1500, 500)), REFERENCE_M12: (14, 455, 256, (100, 1500, 500)),
              L12_D640_1X: (10, 454, 128, (100, 1500, 500)), L12_D640_2X: (10, 908, 128, (200, 3000, 1000)),
              L12_D640_4X: (10, 1815, 128, (400, 6000, 2000))}
 # The allocated runs: label, input power and control.
 RUNS = {
+    "r255df3970f9e": ("query-m2-sos-softplus-prefactor-w-decay", 1, REFERENCE_M2),
     "ra89458f69790": ("query-m4-sos-softplus-prefactor-w-decay", 1, REFERENCE_M4),
     "r41a4c74c5f58": ("query-sos-core-m8-softplus-rope-w-decay", 0, REFERENCE_M8),
     "r841f35a24241": ("query-sos-core-m8-softplus-times-input-total-m9-rope-w-decay", 1, REFERENCE_M8),
@@ -74,7 +76,7 @@ def scientific_differences(config, other):
 
 
 @pytest.mark.parametrize("key", KEYS)
-def test_pinned_controls_are_the_recorded_raw_score_sos_runs(key):
+def test_raw_score_references_match_the_pinned_source_recipes(key):
     from scaffolds.transformer.models import model_parameter_count
 
     control = adapter.CONTROLS[key]
@@ -82,9 +84,13 @@ def test_pinned_controls_are_the_recorded_raw_score_sos_runs(key):
     assert hashlib.sha256((adapter.RUNS / run / "config.yaml").read_bytes()).hexdigest() == control["config_sha256"]
     assert json.loads((adapter.RUNS / run / "record.json").read_text())["config"]["sha256"] == control["config_sha256"]
     completion = adapter.RUNS / run / "completion.json"
-    if completion.exists():
+    if completion.exists() and key != REFERENCE_M2:
         assert json.loads(completion.read_text())["parameter_count"] == control["parameter_count"]
     config = adapter.control_config(key)
+    if key == REFERENCE_M2:
+        source = run_config(run)
+        assert run == "r016b914d927a" and source.model.attention_degree == 4
+        assert scientific_differences(source, config) == {"model.attention_degree"}
     model = config.model
     assert model_parameter_count(model) == control["parameter_count"]
     assert model.attention_coefficient_parameterization == "sum_of_squares"
@@ -149,7 +155,7 @@ def test_allocated_runs_are_their_control_with_the_composition(run_id):
     assert scientific_differences(config, adapter.control_config(key)) - evaluation == {
         "model.attention_score_transform", "train.gradient_event_capture", *schedule,
         *(("model.attention_degree", "model.attention_coefficient_input_power") if power else ())}
-    expected_prescale = "max_abs" if run_id in {"ra89458f69790", "r3474c2559dd7"} else "none"
+    expected_prescale = "max_abs" if run_id in {"r255df3970f9e", "ra89458f69790", "r3474c2559dd7"} else "none"
     assert model.attention_head_rms_prescale == expected_prescale
     record = json.loads((adapter.RUNS / run_id / "record.json").read_text())
     assert record["run_id"] == run_id and record["label"] == label == config.train.wandb_run_name
@@ -247,8 +253,8 @@ def test_the_core_degree_depth_width_and_updates_select_the_control():
 @pytest.mark.parametrize("key", KEYS)
 def test_prefactor_does_not_silently_reduce_core_degree(key):
     config = variant(1, key)
-    config.model.attention_degree = key[0] - 1
-    with pytest.raises(ValueError, match="Unsupported SoS composition"):
+    config.model.attention_degree = key[0]  # Total degree m would leave an odd-degree SoS core.
+    with pytest.raises(ValueError, match="requires even core degree"):
         adapter.check_recipe(config)
 
 
@@ -274,7 +280,11 @@ def test_initialization_must_match_recorded_control(monkeypatch, power, key):
     monkeypatch.setattr(adapter, "matches_softmax_backbone_initialization", lambda _: {})
     facts = adapter.check_initialization(config)
     assert facts["all_initial_parameters_match_control"]
-    assert facts["control_run_id"] == control["run_id"]
+    if key == REFERENCE_M2:
+        assert facts["control_run_id"] is None
+        assert facts["control_recipe_source_run_id"] == "r016b914d927a" and facts["control_derived_degree"] == 2
+    else:
+        assert facts["control_run_id"] == control["run_id"]
     assert facts["sos_core_degree"] == key[0]
     assert list(facts["control_selection"].values()) == list(key)
     assert facts["derived_1x_schedule"] == (key == L12_D640_1X)
