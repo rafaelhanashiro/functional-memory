@@ -312,8 +312,8 @@ def mosaic_score_transform_problem(model) -> str | None:
     take (``mosaic_supported``'s query case: RoPE, Q/K widths 4-128, value width 64, the degrees
     ``query_degree_supported`` fits at the recipe's length; with a prefactor, the GPU-qualified degrees up to
     ``MAX_PREFACTOR_QUERY_DEGREE``) with diagonal tanh query coefficients, learned static direct coefficients
-    (every query's equal) or fixed degree-one (0, 1) coefficients and no forget gate, score biases or key
-    factors. Backend resolution checks the GPU and length."""
+    (every query's equal), fixed Taylor for exp(s) T_m(softplus(s)), or fixed degree-one (0, 1)
+    coefficients and no forget gate, score biases or key factors. Backend resolution checks the GPU and length."""
     from scaffolds.transformer.attention.backends.mosaic.api import (
         MAX_PREFACTOR_QUERY_DEGREE, VALUE_WIDTH, WIDTHS, query_degree_supported,
     )

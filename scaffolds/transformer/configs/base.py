@@ -227,7 +227,8 @@ class ModelConfig:
     # on the blocked backend; the unnormalized exponential without a forget gate also on the fused kernel
     # (softplus and sigmoid). A polynomial's weight is f(s) p(phi(s)): any unnormalized polynomial on the
     # blocked backend, and on the Mosaic transformed query-polynomial kernels the diagonal tanh query and
-    # learned static direct polynomials with identity or softplus scores (mosaic_score_transform_problem).
+    # learned static direct polynomials with identity or softplus scores, and exp(s) times fixed Taylor on
+    # softplus scores (mosaic_score_transform_problem).
     attention_score_prefactor: Literal["none", "softplus", "sigmoid", "exp", "swish"] = "none"
     # The start of the order-0 offset b_0 of diagonal tanh query coefficients, c_0(x_t) = b_0 + a_0
     # tanh(x_t w_0), in place of Taylor's 1 (null). With attention_coefficient_amplitude_initial 0, c_0
@@ -1221,14 +1222,15 @@ def _static_sos_problem(model) -> str | None:
 
 
 def _static_direct_problem(model) -> str | None:
-    """Why this is not a learned static direct polynomial that the transformed query-polynomial kernels run with
-    every query's coefficients equal (MultiHeadAttention._coefficients_per_query), or None: learned per-head
-    Taylor-initialized coefficients, the factorial coefficient scale and the structural zero constant optional,
-    on identity or softplus scores."""
+    """Static direct coefficients are broadcast across queries. Use the learned per-head coefficients or
+    evaluate exp(s) T_m(softplus(s)) with the global, parameter-free Taylor coefficients."""
+    learned = model.attention_coefficients == "learned" and model.attention_coefficient_sharing == "per_head"
+    fixed_taylor = (model.attention_coefficients == "fixed" and model.attention_coefficient_sharing == "global"
+                    and model.attention_coefficient_scale == "none" and (model.attention_degree or 0) >= 1
+                    and model.attention_score_transform == "softplus" and model.attention_score_prefactor == "exp")
     if (model.attention_mechanism != "dot_product" or model.attention_normalization
-            or model.quadratic_mode != "fixed" or model.attention_coefficients != "learned"
+            or model.quadratic_mode != "fixed" or not (learned or fixed_taylor)
             or model.attention_coefficient_parameterization != "direct"
-            or model.attention_coefficient_sharing != "per_head"
             or model.attention_coefficient_conditioning != "static"
             or model.attention_coefficient_activation != "identity"
             or model.attention_coefficient_initialization != "taylor"
@@ -1243,7 +1245,8 @@ def _static_direct_problem(model) -> str | None:
             or model.attention_score_transform not in ("identity", "softplus")
             or model.positional_encoding not in ("rope", "none")
             or getattr(model, "attention_kernel_basis", "polynomial") != "polynomial"):
-        return ("it requires learned per-head Taylor-initialized static direct coefficients of unnormalized "
+        return ("it requires learned per-head Taylor-initialized static direct coefficients or fixed global Taylor "
+                "coefficients with an exp prefactor on softplus scores, for unnormalized "
                 "dot-product attention, identity coefficient activation, identity or softplus scores, RoPE or no "
                 "positional encoding, without selected orders, gates, score biases, an input power or L2 inputs")
     if getattr(model, "attention_coefficient_zero_constant", False):
@@ -1303,8 +1306,8 @@ def _validate_zero_constant(model: ModelConfig) -> None:
 
 def _transformed_coefficient_problem(model) -> str | None:
     """Why a recipe with a score transform or a polynomial prefactor is none of the transformed coefficient
-    families, or None: fixed pointwise attention, static SoS (no prefactor), learned static direct coefficients
-    (with or without the structural zero constant; broadcast per query), or tanh query coefficients."""
+    families, or None: fixed pointwise attention, static SoS (no prefactor), static direct coefficients
+    (learned or fixed Taylor, broadcast per query), or tanh query coefficients."""
     transform = model.attention_score_transform
     if transform in ("sigmoid", "swish") and not _fixed_pointwise_attention(model):
         return f"the {transform} score transform is qualified only for fixed static degree-one (0, 1) coefficients"

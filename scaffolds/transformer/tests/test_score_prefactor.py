@@ -536,6 +536,11 @@ PLANNED = {
     "C1 static softplus": ("r9c69dd7cfc8d", dict(attention_score_transform="softplus")),
     "C2 static softplus prefactor": ("r9c69dd7cfc8d", dict(attention_score_transform="softplus",
                                                            attention_score_prefactor="softplus")),
+    "fixed Taylor softplus exp": ("r9c69dd7cfc8d", dict(attention_coefficients="fixed",
+                                                       attention_coefficient_sharing="global",
+                                                       attention_coefficient_scale="none",
+                                                       attention_score_transform="softplus",
+                                                       attention_score_prefactor="exp")),
     "C3 query softplus prefactor": ("ra3b54e2489f8", dict(attention_score_prefactor="softplus")),
     **{f"D {transform} {prefactor}": ("reeefbcc19abf", dict(attention_score_transform=transform,
                                                             attention_score_prefactor=prefactor))
@@ -653,6 +658,7 @@ DIAGNOSTIC_LABELS = {
     "C3 query softplus prefactor": "query_polynomial_of_softplus_scores_times_softplus_of_raw_scores",
     "D identity exp": "unshifted_query_polynomial_times_exp_of_raw_scores",
     "D softplus sigmoid": "query_polynomial_of_softplus_scores_times_sigmoid_of_raw_scores",
+    "fixed Taylor softplus exp": "taylor_of_softplus_scores_times_exp_of_raw_scores",
 }
 
 
@@ -688,6 +694,11 @@ def test_diagnostics_name_the_transform_and_the_prefactor(name, monkeypatch):
     report = attention_diagnostics(state, config, *fixed_diagnostic_sample(config))
     assert report["valid"], report["issues"]
     assert report["kernel_values"] == DIAGNOSTIC_LABELS[name]
+    if config.model.attention_coefficients == "fixed":
+        assert "x^n / n!" in report["attention_formula"]
+        assert report["attention_implementation"] == "pallas_mosaic_gpu_query_polynomial_softplus_scores_times_exp"
+        assert report["attention_kernel"] == "taylor_unnormalized"
+        return
     section = report["coefficients"].get("score_transform")
     if config.model.attention_coefficient_conditioning == "static":
         assert section is None  # static coefficients report their values, not the transformed inputs

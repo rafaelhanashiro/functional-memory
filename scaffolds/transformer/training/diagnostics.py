@@ -930,7 +930,7 @@ def _score_transform_identity(model, formula: str) -> dict:
                     "attention_formula": formula.replace(
                         prefix, f"sum_(i<=t) {transform}(s_ti) v_i, s_ti = Q_t K_i^T / sqrt(d_k)", 1)}
         if model.attention_coefficient_conditioning == "static" and model.attention_fixed_coefficients is None:
-            # Learned static direct coefficients (the zero constant optional) at z = softplus(s).
+            # A static polynomial, learned or fixed Taylor, evaluated at the transformed score.
             formula = formula.replace("QK^T / sqrt(d_k)", "softplus(QK^T / sqrt(d_k))")
             formula += "; " + FORMULAS[transform]
         else:
@@ -2195,6 +2195,8 @@ def attention_diagnostics(state, config, sample, provenance) -> dict:
     from scaffolds.transformer.configs.base import _exponential_kernel
 
     transform = getattr(config.model, "attention_score_transform", "identity")
+    if transform != "identity" and report["kernel_values"] == "unshifted_taylor":
+        report["kernel_values"] = f"taylor_of_{transform}_scores"
     if transform != "identity" and report["kernel_values"] == "unshifted_learned_polynomial":
         # A learned static polynomial of transformed scores, named as the query polynomial's.
         report["kernel_values"] = f"learned_polynomial_of_{transform}_scores"

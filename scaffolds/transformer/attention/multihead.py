@@ -556,8 +556,7 @@ class MultiHeadAttention(nnx.Module):
                            and attention_coefficient_scale == "none"
                            and attention_coefficient_amplitude_scale == "none"
                            and attention_coefficient_input_power == 0)
-        # Static direct coefficients (learned; the structural zero constant optional) run per query on the
-        # transformed kernels (_coefficients_per_query).
+        # Static direct coefficients, learned or fixed Taylor, run per query on the transformed kernels.
         static_transformed = (attention_coefficient_conditioning == "static"
                               and attention_coefficient_parameterization == "direct"
                               and attention_coefficient_activation == "identity"

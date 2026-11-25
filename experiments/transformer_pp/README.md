@@ -10,6 +10,31 @@ This self-contained study owns its [recipe](recipe.yaml), [run index](runs.csv),
 diagnostics. Reusable model, attention, data, optimizer, and runtime code live in
 the [Transformer scaffold](../../scaffolds/transformer/README.md).
 
+## Fixed Taylor on softplus with an exponential prefactor at key width 64
+
+Does learning the query-dependent polynomial account for the gain over the fixed
+baseline? At degree eight and twice the reference learning rate, the query SoS
+run `r39d0469cc122` starts with the kernel `exp(s) T_8(softplus(s))`, where
+`T_8(z) = sum(z^r / r!, r = 0,...,8)`. This run keeps those nine coefficients
+fixed for every head and query. The backbone, optimizer schedule, seed, and
+training budget match the SoS run. Compare validation-best and terminal PPL
+with that run and the fixed `softplus(s) exp(s)` baseline `r2118e3531d89`.
+
+Submit from the Kennel worktree on a B200 after committing the recipe and
+[acceptance checks](fixed_taylor_exp_softplus_acceptance.py).
+
+```bash
+run=rce7dc15d62e0
+d="experiments/transformer_pp/runs/$run"
+sbatch --partition=long --time=24:00:00 --gres=gpu:1 \
+  --exclude=akita,collie,dogo,doodle,mastiff,samoyed,terrier \
+  --cpus-per-task=16 --mem=128G --job-name="$run" \
+  --output="$d/training.log" --error="$d/training.log" \
+  scaffolds/transformer/launchers/kennel.sbatch \
+  experiments.transformer_pp.fixed_taylor_exp_softplus_acceptance \
+  "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200
+```
+
 ## Reference recipe
 
 ![Transformer++ reference recipe with learned per-head QK score scaling](recipe.png)
