@@ -3,7 +3,10 @@
     "path": "experiments/transformer_pp/runs/rce7dc15d62e0/config.yaml",
     "sha256": "4aa912f5595428a587d8d3a95f1114cf3b080166d68cfff74e0e79d3722f603a"
   },
+  "frozen_execution_sha256": "ecd7db2d442f3ec1163ebe8a2fe1da2eafdad0cb5b2ea19525fc3acc2bcd270d",
+  "home_cluster": "kennel",
   "label": "fixed-taylor-m8-exp-prefactor-softplus-input-dk64-2x-lr",
+  "log_path": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/dk64-fixed-taylor-exp-softplus-m8/experiments/transformer_pp/runs/rce7dc15d62e0/training.log",
   "name": "fixed-taylor-m8-exp-prefactor-softplus-input-dk64-2x-lr",
   "receipt": {
     "arrays_count": 50,
@@ -13,5 +16,31 @@
   },
   "record_schema_version": 1,
   "run_id": "rce7dc15d62e0",
-  "status": "planned"
+  "source_commit": "219218d972c32527c534b3e2ca84878ca92bc7ae",
+  "status": "submitted",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--hold",
+      "--partition=long",
+      "--time=24:00:00",
+      "--gres=gpu:1",
+      "--exclude=akita,collie,dogo,doodle,mastiff,samoyed,terrier",
+      "--cpus-per-task=16",
+      "--mem=128G",
+      "--job-name=rce7dc15d62e0",
+      "--output=experiments/transformer_pp/runs/rce7dc15d62e0/training.log",
+      "--error=experiments/transformer_pp/runs/rce7dc15d62e0/training.log",
+      "scaffolds/transformer/launchers/kennel.sbatch",
+      "experiments.transformer_pp.fixed_taylor_exp_softplus_acceptance",
+      "experiments/transformer_pp/runs/rce7dc15d62e0/config.yaml",
+      "219218d972c32527c534b3e2ca84878ca92bc7ae",
+      "1",
+      "B200"
+    ],
+    "partition": "long",
+    "slurm_job_id": "14010",
+    "submitted_utc": "2026-11-25T15:27:46.398778+00:00"
+  }
 }
