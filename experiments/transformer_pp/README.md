@@ -3806,3 +3806,40 @@ submit standard 15:00:00 softplus_sos_acceptance H100,B200 "$b200" r3474c2559dd7
 submit long 11:00:00 acceptance B300,H100 "$b300" rf1fad040d27d 0                    # fixed Taylor
 submit long 17:00:00 acceptance B300,H100 "$b300" rcb0ee48a6e75 1000                 # ALiBi exp
 ```
+
+## Gradient dynamics of the exp-prefactored query sum of squares
+
+The Kennel run `r11215998f5f6` repeats the ORCD training recipe `r39d0469cc122` from initialization to measure
+how the polynomial changes on ordinary optimizer steps. The weight is `exp(s) [U_t(z)^2 + V_t(z)^2]`,
+where `z = softplus(s)`. The core degree is eight, the key width is 64, and the peak learning rate is 0.002.
+The 15-layer width-896 Transformer++ model keeps the source seed, initial parameters, data order, global
+batch of 256, microbatch of 16, 455 warmup updates and 7,570 total updates. The local manifests match the
+source hashes. Each run's record identifies its home cluster and hardware.
+
+The optimizer acts on the nine generator coordinates U_0 through U_4 and V_0 through V_3. Each coordinate
+has an offset, a tanh amplitude and an input projection. The diagnostic saves the signed pre-clip gradients
+and applied AdamW changes for the offsets and amplitudes at every update, the corresponding projection-vector
+norms, and full generator parameter snapshots at step 1 and evaluations. The coordinate names accompany the
+arrays. Standard attention diagnostics also report the expanded polynomial coefficients on a fixed held-out sequence.
+
+Full-batch replays at steps 1, 100, 455, 1,500, 4,000, 6,376 and 7,500, and at retained gradient events, break
+the loss gradient down by query and key. With U_j = f_j (1 + b_j + a_j tanh(W_j x_t))/2, a key's weight changes
+with b_j at rate `exp(s) f_j U_t(z) z^j`, with the corresponding expression for V. The native backward pass and
+the independent reconstruction both include the trained attention-output RMSNorm. Replays record their differences
+from the applied training batch's pre-clip gradient. The full-batch probes and comparison at the following batch
+use the same schedule as the matched direct-query and static polynomial diagnostics.
+
+Acceptance compares the frozen recipe to the original ORCD recipe, checks the manifest hashes, and tests
+the decomposition on learned weights from the locally retained step-7,500 checkpoint of `raeaa47865867`,
+which has the same architecture and was trained at the base learning rate. Production starts from the
+original seed's fresh initialization. Submit from the run's worktree at the frozen launch commit.
+
+```bash
+run=experiments/transformer_pp/runs/r11215998f5f6
+sbatch --parsable --partition=standard --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+  --time=24:00:00 --exclude=mastiff,dogo,collie,samoyed,doodle,terrier \
+  --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06 \
+  --job-name=r11215998f5f6 --output="$run/training.log" --error="$run/training.log" \
+  scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.sos_dynamics_acceptance \
+  "$run/config.yaml" "$(git rev-parse HEAD)" 1 B300,B200
+```
