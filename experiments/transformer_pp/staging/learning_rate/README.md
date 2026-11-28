@@ -17,14 +17,14 @@ the query polynomial, exp, `softplus(s) exp(s)` and the SoS core on `z`. Home cl
 
 Validation perplexity, best with terminal in parentheses.
 
-| Kernel | Half rate | Recipe's rate | Double rate | Four times | Eight times |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| exp | 20.860 (20.860) `r03217591054b` | 19.190 (19.201) `r2739c80cc032` | 18.667 (18.679) `rcc51ed9dbca8` | 18.904 (18.925) `r1ff405fe0926` | |
-| `z h_t(z)`, core 16 | 20.633 (20.635) `r1934bca84bd4` | 19.192 (19.197) `r2e7f5617fdf2` | 18.637 (18.647) `rd5cc0aec9712` | **18.203** (18.210) `rdc43b5c9d2d0` | 18.417 (18.451) `rda43ee639e0a` |
-| `z h_t(z)`, core 8 | | 19.463 (19.471) `rabfbab32a594` | 19.075 (19.083) `rfc577a90377d` | 18.569 (18.579) `r9814496cc661` | 21.109 (21.109) `r7cbb2c7ca07d` |
-| Against the recipe's rate: exp | +8.70% | | −2.73% | −1.49% | |
-| Against the recipe's rate: core 16 | +7.51% | | −2.90% | −5.15% | −4.04% |
-| Against the recipe's rate: core 8 | | | −1.99% | −4.59% | +8.46% |
+| Kernel | Half rate | Recipe's rate | Double rate | Three times | Four times | Five times | Six times | Eight times |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| exp | 20.860 (20.860) `r03217591054b` | 19.190 (19.201) `r2739c80cc032` | 18.667 (18.679) `rcc51ed9dbca8` | **18.553** (18.565) `r57fa34df51d2` | 18.904 (18.925) `r1ff405fe0926` | 18.968 (19.338) `r73c86839450f` | 18.934 (18.958) `r9bb10a10547d` | |
+| `z h_t(z)`, core 16 | 20.633 (20.635) `r1934bca84bd4` | 19.192 (19.197) `r2e7f5617fdf2` | 18.637 (18.647) `rd5cc0aec9712` | 18.424 (18.434) `r533793a0833f` | **18.203** (18.210) `rdc43b5c9d2d0` | 18.435 (18.453) `r24629147e7fe` | 18.521 (18.543) `r60b2eb520c6b` | 18.417 (18.451) `rda43ee639e0a` |
+| `z h_t(z)`, core 8 | | 19.463 (19.471) `rabfbab32a594` | 19.075 (19.083) `rfc577a90377d` | | 18.569 (18.579) `r9814496cc661` | | | 21.109 (21.109) `r7cbb2c7ca07d` |
+| Against the recipe's rate: exp | +8.70% | | −2.73% | −3.32% | −1.49% | −1.16% | −1.33% | |
+| Against the recipe's rate: core 16 | +7.51% | | −2.90% | −4.00% | −5.15% | −3.94% | −3.50% | −4.04% |
+| Against the recipe's rate: core 8 | | | −1.99% | | −4.59% | | | +8.46% |
 
 ## Runs at `d_K` 64
 
@@ -47,8 +47,13 @@ Against the recipe's rate, at double and four times: the query polynomial +2.93%
 
 ## Findings
 
-- **At `d_K` 4 a larger rate helps, and the SoS cores most.** exp's best is double (−2.73%); both SoS cores are best
-  at four times (core 16 −5.15%, core 8 −4.59%), where they beat exp's best by 2.5% (18.203) and 0.5% (18.569).
+- **At `d_K` 4 a larger rate helps, and the SoS cores most.** exp's best is three times (−3.32%); both SoS cores are
+  best at four times (core 16 −5.15%, core 8 −4.59%). Against exp's best, core 16 is 1.9% ahead (18.203 against
+  18.553) and core 8 level (+0.09%, 18.569).
+- **Above its best rate exp trains unstably, `z h_t(z)` less so.** exp at five and six times records 249 and 168
+  gradient spikes (validation perplexity 659 at update 700 at five times) and ends 1.4–1.6% above three times; core 16
+  at five and six times records 72 and 91 and ends 1.3–1.8% above four times. Between four and eight times core 16
+  is not monotone (six times 18.521, eight times 18.417), within the spread its spikes make.
 - **The higher degree tolerates the larger rate.** At eight times core 16 has one gradient spike (update 900) and ends
   1.2% behind four times; core 8 trains unstably (267 gradient events, validation 182 at update 3,000 and 359 at
   7,000) and ends 8.5% above its recipe's rate.
@@ -83,12 +88,13 @@ Against the recipe's rate, at double and four times: the query polynomial +2.93%
   rate against the recipe's for exp, `softplus(s) exp(s)`, `z h_t(z)` and the exp and softplus prefactors (−0.47% to
   +0.52%); the query polynomial (+2.93%) and the sigmoid prefactor (+0.77% on `z`, +0.94% on the raw score) exceed
   it.
-- Rates a factor of two apart.
+- Rates one to two times the recipe's rate apart, so each kernel's best is bracketed to within one unit (exp between
+  double and four times, core 16 between three and five times).
 - The exp runs at half and double rate take head RMSNorm's max-abs prescale and the run at the recipe's rate its
   plain arithmetic, the same function; at `d_K` 64 every run off the recipe's rate takes the prescale, which its
   partner predates, and the exp runs also the row-maximum shift.
-- Hardware: the `d_K` 4 exp runs trained on a B300 (the recipe's rate also on an H100); the SoS runs on a B200, some
-  also on a B300 across preemptions; Kennel's `d_K` 64 runs on a B200, the exp run at half rate on a B300. ORCD's
+- Hardware: the `d_K` 4 exp runs trained on a B300 (the recipe's rate and three times, across five attempts, also on
+  an H100); the SoS runs on a B200, some also on a B300 across preemptions; Kennel's `d_K` 64 runs on a B200, the exp run at half rate on a B300. ORCD's
   `d_K` 64 runs trained on H100s, their partners on Kennel (the query polynomial and `softplus(s) exp(s)` on a B300,
   exp on a B300, `z h_t(z)` on a B200, `exp(s) h_t(z)` on an H100, `sigmoid(s) h_t(z)` on a B200 and an H100), so
   each of those comparisons but `exp(s) h_t(z)`'s (H100s on both clusters) also changes the GPU.
@@ -99,8 +105,8 @@ Against the recipe's rate, at double and four times: the query polynomial +2.93%
 
 ## Open question
 
-Whether a larger rate keeps the SoS's lead over exp at `d_K` 4 with more data: runs at twice the Chinchilla budget
-(training) take both at their best rates and half of them.
+Whether exp's best rate also moves above double at twice the Chinchilla budget, where `z h_t(z)` leads exp at double
+by 0.66% ([narrow_key_budget](../narrow_key_budget/README.md)); exp was not run at three times there.
 
 Refresh the selection after the runs' scientific files change:
 
