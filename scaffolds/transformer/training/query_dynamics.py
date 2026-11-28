@@ -8,6 +8,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
+from scaffolds.transformer.configs.base import packed_data_offset
 from scaffolds.transformer.data.packed import PackedBatchIterator
 from scaffolds.transformer.training.polynomial_gradient_probe import make_probe
 
@@ -80,6 +81,8 @@ class QueryDynamics:
     def __init__(self, config, graph, restored, manifest):
         self.workdir = Path(config.train.workdir)
         self.data = config.data
+        # A fork's update k reads its parent's stream from data_start_sequence + (k - 1) x batch_size.
+        self.first_sequence = packed_data_offset(config.continuation)
         self.manifest = manifest
         self.query = config.model.attention_coefficient_conditioning == "query"
         self.names = NAMES if self.query else ("polynomial_coefficients",)
@@ -111,10 +114,12 @@ class QueryDynamics:
                 direct = self.updates[-1][i]
                 fields[key + "_training_replay_relative_error"] = (
                     np.linalg.norm(direct - measured[key + "_signed"]) / max(1.e-15, np.linalg.norm(direct)))
-            if event or step == 6376:
+            # The historical batch is update 6376 of a stream read from its start, not of a fork's.
+            if event or (step == 6376 and not self.first_sequence):
                 source = PackedBatchIterator(self.data.train_manifest, batch_size=self.data.batch_size,
                                             sequence_length=self.data.sequence_length,
-                                            start_sequence=step*self.data.batch_size, validated_manifest=self.manifest)
+                                            start_sequence=self.first_sequence + step*self.data.batch_size,
+                                            validated_manifest=self.manifest)
                 for key, value in measure_batch(self.probe, before, next(source)).items():
                     fields["neighbor_" + key] = value
             save_archive(self.workdir / f"query_dynamics_queries_{step:06d}.npz", **fields)
