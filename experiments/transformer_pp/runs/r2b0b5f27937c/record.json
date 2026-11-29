@@ -1,14 +1,115 @@
 {
+  "artifacts": [
+    {
+      "path": "experiments/transformer_pp/runs/r2b0b5f27937c/completion.json",
+      "sha256": "d5b034abae37cacb960fdc3f44d4a81ad2b83292033664e6db7b9c814d821c67",
+      "size_bytes": 55716
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r2b0b5f27937c/metadata.json",
+      "sha256": "23345b9e4e427d4a75e0d2d351952f022c8c4641202dba8da23ef61e877d9aac",
+      "size_bytes": 2856
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r2b0b5f27937c/metrics.jsonl",
+      "sha256": "9193ba1e2a03ffa361122f3fed047780abd260dfd36db62504fd9e2f32427b8d",
+      "size_bytes": 5233408
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r2b0b5f27937c/training.log",
+      "sha256": "bcc2a57d1cbfc1a79cf25fcb302c11943ef4a83b2d2a38972ff9837c7d3c8274",
+      "size_bytes": 3234
+    }
+  ],
+  "attempts": [
+    {
+      "exit_code": 0,
+      "finished_utc": "2026-11-29T16:04:27.283339+00:00",
+      "frozen_execution_sha256": "7a60704463207645594d994ebc00f9ca595a7f255d6bf73922f2bff41bf7ca79",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "node": "dogo.csail.mit.edu",
+      "optimizer_updates": 0,
+      "parent_run_root": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-coefficient-fork/experiments/transformer_pp/runs",
+      "partition": "standard",
+      "slurm_job_id": "18978",
+      "source_commit": "45c8a86453f79f7608145ddaf94e1663f7765e3c",
+      "started_utc": "2026-11-29T15:58:21.386684+00:00"
+    }
+  ],
+  "completion": {
+    "path": "experiments/transformer_pp/runs/r2b0b5f27937c/completion.json",
+    "sha256": "d5b034abae37cacb960fdc3f44d4a81ad2b83292033664e6db7b9c814d821c67",
+    "size_bytes": 55716
+  },
   "condition": "learning_dynamics/signed_value_contributions",
   "config": {
     "path": "experiments/transformer_pp/runs/r2b0b5f27937c/config.yaml",
     "sha256": "97c3f382497cb7b722943713dfd558315baf3ba42b4196538f52d937fccf0ef1"
   },
+  "error": null,
   "experiment_kind": "signed_value_contributions",
+  "frozen_execution_sha256": "7a60704463207645594d994ebc00f9ca595a7f255d6bf73922f2bff41bf7ca79",
   "home_cluster": "kennel",
   "label": "static-fork-negative-value-contributions",
+  "log": {
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r2b0b5f27937c/training.log",
+    "sha256": "bcc2a57d1cbfc1a79cf25fcb302c11943ef4a83b2d2a38972ff9837c7d3c8274",
+    "size_bytes": 3234
+  },
+  "log_path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r2b0b5f27937c/training.log",
+  "metadata": {
+    "path": "experiments/transformer_pp/runs/r2b0b5f27937c/metadata.json",
+    "sha256": "23345b9e4e427d4a75e0d2d351952f022c8c4641202dba8da23ef61e877d9aac",
+    "size_bytes": 2856
+  },
+  "metrics": {
+    "path": "experiments/transformer_pp/runs/r2b0b5f27937c/metrics.jsonl",
+    "sha256": "9193ba1e2a03ffa361122f3fed047780abd260dfd36db62504fd9e2f32427b8d",
+    "size_bytes": 5233408
+  },
   "name": "static-fork-negative-value-contributions",
   "record_schema_version": 1,
   "run_id": "r2b0b5f27937c",
-  "status": "planned"
+  "runtime": {
+    "frozen_execution_sha256": "7a60704463207645594d994ebc00f9ca595a7f255d6bf73922f2bff41bf7ca79",
+    "gpu_count": 1,
+    "gpu_type": "NVIDIA H100 80GB HBM3",
+    "node": "dogo.csail.mit.edu",
+    "optimizer_updates": 0,
+    "parent_run_root": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-coefficient-fork/experiments/transformer_pp/runs",
+    "partition": "standard",
+    "slurm_job_id": "18978",
+    "source_commit": "45c8a86453f79f7608145ddaf94e1663f7765e3c",
+    "started_utc": "2026-11-29T15:58:21.386684+00:00"
+  },
+  "source_commit": "45c8a86453f79f7608145ddaf94e1663f7765e3c",
+  "status": "complete",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=standard",
+      "--nodelist=dogo",
+      "--gres=gpu:h100:1",
+      "--cpus-per-task=8",
+      "--mem=96G",
+      "--time=01:00:00",
+      "--export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06",
+      "--job-name=r2b0b5f27937c",
+      "--output=/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-negative-values/experiments/transformer_pp/runs/r2b0b5f27937c/training.log",
+      "--error=/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-negative-values/experiments/transformer_pp/runs/r2b0b5f27937c/training.log",
+      "experiments/transformer_pp/evaluate_signed_values.sbatch",
+      "/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-negative-values",
+      "45c8a86453f79f7608145ddaf94e1663f7765e3c",
+      "r2b0b5f27937c",
+      "/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-coefficient-fork/experiments/transformer_pp/runs"
+    ],
+    "gpu_count": 1,
+    "gpu_type": "h100",
+    "partition": "standard",
+    "slurm_job_id": "18978",
+    "source_commit": "45c8a86453f79f7608145ddaf94e1663f7765e3c",
+    "submitted_utc": "2026-11-29T15:57:06.080849+00:00"
+  }
 }

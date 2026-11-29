@@ -118,6 +118,44 @@ def dynamics_table(runs: dict, root: Path, steps: list[int], orders: list[int]) 
     return "\n".join(lines)
 
 
+def signed_value_table(rows: list[dict], evaluation: dict) -> str:
+    from experiments.transformer_pp.signed_value_measures import summarize_signed_values
+
+    models = evaluation["models"]
+    indices = evaluation["sequence_indices"]
+    labels = {"prefix": "Shared checkpoint", "trainable": "Trainable coefficients", "frozen": "Frozen coefficients"}
+    if set(models) != set(labels) or len(rows) != len(models) * len(indices):
+        raise ValueError("Expected all three checkpoints on the selected held-out sequences")
+    lines = [
+        "| Checkpoint | Negative entries | Pooled negative mass share | Mean row mass share | Negative/full vector RMS "
+        "| Mean post-RMSNorm change | Queries with change >10% |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    sequence_hashes = None
+    for role, label in labels.items():
+        measurements = sorted((r for r in rows if r["condition"] == role), key=lambda r: r["sequence_index"])
+        model = models[role]
+        step = model["checkpoint_step"]
+        if ([r["sequence_index"] for r in measurements] != sorted(indices)
+                or any(r["parent_run_id"] != model["parent_run_id"] or r["checkpoint_step"] != step
+                       for r in measurements)):
+            raise ValueError(f"Incorrect checkpoint or sequence selection for {role}")
+        hashes = [r["sequence_sha256"] for r in measurements]
+        if sequence_hashes is not None and hashes != sequence_hashes:
+            raise ValueError("Checkpoint measurements used different held-out sequences")
+        sequence_hashes = hashes
+        stats = {key: [r["sufficient_statistics"][key] for r in measurements]
+                 for key in measurements[0]["sufficient_statistics"]}
+        summary = summarize_signed_values(stats)
+        fields = ("negative_entry_fraction", "negative_mass_fraction", "mean_row_negative_mass_fraction",
+                  "negative_to_native_rms",
+                  "mean_post_rms_relative_change", "post_rms_change_over_10pct_fraction")
+        cells = [f"{label} (step {step:,})",
+                 *(f"{100 * summary[key]:.4g}%" if summary[key] is not None else "undefined" for key in fields)]
+        lines.append("| " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
 def generated_tables() -> str:
     selection = yaml.safe_load((HERE / "selection.yaml").read_text())
     verify_pinned_runs(ROOT, selection["runs"])
@@ -125,7 +163,7 @@ def generated_tables() -> str:
     runs = {entry["role"]: entry for entry in selection["runs"]}
     metrics = ROOT / runs["paired_evaluation"]["sources"]["metrics.jsonl"]["path"]
     rows = [json.loads(line) for line in metrics.read_text().splitlines()]
-    return "\n\n".join([
+    sections = [
         "### Training perplexity", training_table(runs, ROOT),
         "### How the coefficients moved",
         "For each static checkpoint, $u_r=r!c_r$ initially equals one. The table averages each selected "
@@ -135,7 +173,30 @@ def generated_tables() -> str:
         "from one and the median of those standard deviations.",
         dynamics_table(runs, ROOT, settings["training_steps"], settings["static_orders"]),
         "### Frozen Taylor reset", reset_tables(rows, settings["packed_sequences"]),
-    ])
+    ]
+    if "signed_value_evaluation" in runs:
+        sources = runs["signed_value_evaluation"]["sources"]
+        evaluation = yaml.safe_load((ROOT / sources["config.yaml"]["path"]).read_text())["evaluation"]
+        with (ROOT / sources["metrics.jsonl"]["path"]).open() as stream:
+            signed_rows = [json.loads(line) for line in stream]
+        n = len(evaluation["sequence_indices"])
+        sections.extend([
+            "### Contributions from negative attention weights",
+            f"Each checkpoint uses the same {n} packed validation sequences with "
+            f"{evaluation['context_length']:,} query positions each. Negative absolute mass share is the sum "
+            "of absolute negative weights divided by the sum of all absolute weights. Pooled mass share uses one "
+            "ratio across all entries. Mean row mass share gives equal weight to each head/query row with "
+            "positive absolute mass. For each head and "
+            "query, $z=z_++z_-$ is the ordinary attention output, split into contributions from positive "
+            "and negative weights. The vector RMS column pools squared norms before taking their ratio "
+            r"$\sqrt{\sum\|z_-\|^2/\sum\|z\|^2}$. "
+            "We remove negative weights locally while keeping the remaining weights, values and incoming "
+            "activations fixed. With the checkpoint’s head RMSNorm $R$, the final two columns give the mean "
+            r"relative displacement $\|R(z_+)-R(z)\|/\|R(z)\|$ and the fraction above 10%, each over "
+            "head/query outputs with nonzero denominator.",
+            signed_value_table(signed_rows, evaluation),
+        ])
+    return "\n\n".join(sections)
 
 
 def main() -> None:
