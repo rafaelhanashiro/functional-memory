@@ -2,6 +2,9 @@ question: How do polynomial coefficients and their gradients change during train
   and how does the learned backbone depend on them?
 study: transformer_pp
 settings:
+  negative_score_trajectories:
+    scores: [-1.0, -2.0, -4.0]
+    near_zero_fraction_of_intercept: 0.1
   checkpoint_step: 7500
   packed_sequences: 4864
   targets_per_sequence: 2048
