@@ -89,6 +89,12 @@ degree-sixteen tanh query test model differs by 4.2e-5 (each evaluation determin
 coefficient forms' Mosaic case (`test_coefficient_forms.py`), which qualifies kernels a shifted run never trains on
 and skips on a B200; on CPU the trainer resumes a pure tanh model with each prefactor to the uninterrupted state.
 
+**Exp prefactor on softplus at Q/K width 8 (2026-11-29).** With `exp(s)` times a polynomial of `z = softplus(s)`
+at Q/K width 8 and degree eight, the composition cases (against dense FP64, with and without stress rows whose `e^s`
+overflows FP32) and the fused model against the blocked one pass on an H100 (jobs 19127, 19128) and a B300 (job
+19129), each in its run's acceptance; width 4's inputs are unchanged. At the reference shape the kernel trains at
+6.0 s per update on the H100 and 4.1 s on the B300.
+
 **Pure tanh square factors (2026-11-23).** The query SoS generator also takes pure tanh fractions of the Taylor
 factors, `F_j = f_j tanh(x_hat W_j + beta_j)` (`query_square_coefficients(..., pure=True)`), with or without the
 inner bias, on the blocked backend and the shifted fused kernel; the Mosaic kernels refuse it. On CPU the expansion
