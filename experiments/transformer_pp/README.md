@@ -3617,6 +3617,37 @@ done
 for run in r1cd3b7e43ef2 r2b15a152d0d6 r5f604687cef1; do submit 12:00:00 B200,H100 "$b200" "$run"; done
 ```
 
+### `e^s h_t(z)` at key width eight on the shifted kernel
+
+Three runs, requested 2026-11-29 on Kennel, add `e^s h_t(z)` to the
+[width-8 learning-rate sweep](#learning-rate-at-key-width-eight): `r8d6683db38a8`'s recipe with exp of the raw score
+in place of the factor `z` (`attention_score_prefactor: exp`, input power 0, total degree eight), as `raeaa47865867`
+is `r841f35a24241`'s at `d_K` 64, at one, two and four times the rate. The Mosaic kernel evaluates `e^s` unshifted,
+and at width 8 its raw head outputs pass FP32's range within the first 6,000 updates at each of these rates, so the
+runs train on the row-power shifted fused kernel (`attention_backend: fused`, `attention_polynomial_shift:
+row_power`): the same function, in units of each row's largest key bound
+([validation](../../scaffolds/transformer/validation/README.md#row-power-shifted-query-polynomials-2026-11-21)).
+
+| Run | Label | Peak, floor rate |
+| --- | --- | --- |
+| `r388a5cd1744d` | `query-sos-m8-exp-prefactor-softplus-input-row-power-shift-w-decay-dk8` | 1e-3, 1e-4 |
+| `r2986a0d85ea5` | `query-sos-m8-exp-prefactor-softplus-input-row-power-shift-w-decay-dk8-lr-double` | 2e-3, 2e-4 |
+| `ra25371a46296` | `query-sos-m8-exp-prefactor-softplus-input-row-power-shift-w-decay-dk8-lr-quadruple` | 4e-3, 4e-4 |
+
+- **Acceptance.** The [adapter](narrow_key_learning_rate_acceptance.py) pins the partner, checks every initial array
+  against its own and takes shared acceptance's shifted-polynomial module, whose composition (against FP64) and model
+  (fused against blocked) cases include width 8 at degree eight.
+- **GPUs and time.** The kernel is qualified on a B200, and on a B300 or H100 by each run's own acceptance there. At
+  degree nine it takes about twice the Mosaic kernel's time per attention call, so 16 hours cover any of the three.
+
+Submit as the [sweep](#learning-rate-at-key-width-eight) does, with the shifted kernel's GPUs:
+
+```sh
+for run in r388a5cd1744d r2986a0d85ea5 ra25371a46296; do
+  submit 16:00:00 B200,B300,H100 dogo,mastiff,collie,samoyed,doodle,terrier "$run"
+done
+```
+
 ### Prefactors of the raw score on the query polynomial at key width 64
 
 Two runs at the reference shape and 1x budget (7,570 updates), requested 2026-11-24 on Kennel: the degree-eight tanh

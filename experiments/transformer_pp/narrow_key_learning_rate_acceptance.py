@@ -1,12 +1,16 @@
 """Qualify the learning-rate sweep at Q/K width 8: exp and z h_t(z), the degree-eight query SoS core on
-z = softplus(s) under the input prefactor z, at two, four and six times the schedule's learning rate, and the tanh
-query polynomial of degree eight at two and four times.
+z = softplus(s) under the input prefactor z, at two, four and six times the schedule's learning rate; the tanh query
+polynomial of degree eight at two and four times; and e^s h_t(z), the same core under exp of the raw score, at one,
+two and four times.
 
 Each run is its width-8 partner's recipe, from the key-width grid, with its peak and floor rates multiplied and head
 RMSNorm's max-abs prescale, as every new run takes it: exp r2a45c9e3d452 (best 16.397), the query polynomial
-r16b23893884d (16.854) and z h_t(z) r8d6683db38a8 (16.309). Nothing here adds a parameter, so every run starts from
-its partner's parameters, bit for bit. Each kernel trains on the GPUs it is qualified on at width 8 and takes its GPU
-cases (key_width_acceptance).
+r16b23893884d (16.854) and z h_t(z) r8d6683db38a8 (16.309). e^s h_t(z) has no width-8 run: it is z h_t(z)'s recipe
+with exp of the raw score in place of the factor z (``attention_score_prefactor: exp``, input power 0, total degree
+eight) on the row-power shifted fused kernel, since the Mosaic kernel's unshifted e^s overflows FP32 at this width.
+Nothing here adds a parameter, so every run starts from its partner's parameters, bit for bit. Each kernel trains on
+the GPUs it is qualified on at width 8 and takes its GPU cases (key_width_acceptance's, or shared acceptance's
+shifted-polynomial module).
 """
 from dataclasses import replace
 from functools import partial
@@ -25,22 +29,30 @@ from scaffolds.transformer.configs.base import validate_config
 
 RUNS = Path(__file__).resolve().parent / "runs"
 WIDTH = 8
-# Each kernel: its partner run, the partner's recipe SHA256, the key-width partner whose GPUs and GPU cases it takes,
-# and its changes from the partner beside the rate.
+# Each kernel: its partner run, the partner's recipe SHA256, the key-width partner whose GPU cases it takes (None for
+# the shifted kernel, whose module shared acceptance selects), and its changes from the partner beside the rate.
 KERNELS = {
     "exponential": ("r2a45c9e3d452", "5c38177c3ebeb16d2447e1515bd4794e894f83dcdc09eeed65e1c6d1a669c20b",
                     "exponential", {}),
     "query": ("r16b23893884d", "86c7df0a9f03354e46671838bb3f6432f49592ce1df1253c9ea1569caa0dfed7", "query", {}),
     "softplus_sos": ("r8d6683db38a8", "42b937f2b27924d094d838d93a6f9c41bcbc0bfb88c0f8b84783ecfcaaa71589",
                      "softplus_sos", {}),
+    "exp_prefactor_softplus_sos": ("r8d6683db38a8",
+                                   "42b937f2b27924d094d838d93a6f9c41bcbc0bfb88c0f8b84783ecfcaaa71589", None,
+                                   {"attention_score_prefactor": "exp", "attention_coefficient_input_power": 0,
+                                    "attention_degree": 8, "attention_backend": "fused",
+                                    "attention_polynomial_shift": "row_power"}),
 }
 # Exp and z h_t(z) still improved from two to four times; six times brackets each one's best.
-SCALES = {"exponential": (2.0, 4.0, 6.0), "query": (2.0, 4.0), "softplus_sos": (2.0, 4.0, 6.0)}
+SCALES = {"exponential": (2.0, 4.0, 6.0), "query": (2.0, 4.0), "softplus_sos": (2.0, 4.0, 6.0),
+          "exp_prefactor_softplus_sos": (1.0, 2.0, 4.0)}
 # The query polynomial's Mosaic kernel at width 8 (key_width_acceptance.MOSAIC_QUERY_GPUS); the other partners
-# qualify at every narrow width.
+# qualify at every narrow width. The shifted fused kernel is qualified on a B200, and on a B300 or H100 by the run's
+# own acceptance there (validation README, "Row-power shifted query polynomials").
 GPU_TYPES = {"exponential": key_width_acceptance.gpu_types("exponential", WIDTH),
              "query": key_width_acceptance.MOSAIC_QUERY_GPUS[WIDTH],
-             "softplus_sos": key_width_acceptance.gpu_types("softplus_sos", WIDTH)}
+             "softplus_sos": key_width_acceptance.gpu_types("softplus_sos", WIDTH),
+             "exp_prefactor_softplus_sos": ("B200", "B300", "H100")}
 RATES = ("learning_rate", "min_learning_rate")
 PRESCALE = "max_abs"
 EXECUTION_KEYS = ("workdir", "checkpoint_dir", "source_commit", "wandb_run_name",
@@ -55,9 +67,10 @@ def kernel_of(config) -> str:
         return "exponential"
     if model.attention_coefficient_parameterization != "sum_of_squares":
         return "query"
-    if model.attention_score_prefactor != "none":
+    kernel = {"none": "softplus_sos", "exp": "exp_prefactor_softplus_sos"}.get(model.attention_score_prefactor)
+    if kernel is None:
         raise ValueError(f"No width-{WIDTH} partner takes the {model.attention_score_prefactor} prefactor")
-    return "softplus_sos"
+    return kernel
 
 
 def partner_config(kernel):
@@ -119,9 +132,9 @@ def experiment_spec(config, *, entry_module):
     check_recipe(config)
     kernel = kernel_of(config)
     shared = attention_spec(config, entry_module=entry_module)
-    own = key_width_acceptance.GPU_TESTS[KERNELS[kernel][2]]
+    own = key_width_acceptance.GPU_TESTS[KERNELS[kernel][2]] if KERNELS[kernel][2] else ()
     return replace(shared, check_config=check_recipe, check_initialization=check_initialization,
-                   required_backend=partner_config(kernel).model.attention_backend,
+                   required_backend=config.model.attention_backend,
                    gpu_tests=(*shared.gpu_tests, *(test for test in own if test not in shared.gpu_tests)),
                    cpu_tests=(*shared.cpu_tests,
                               "experiments/transformer_pp/tests/test_narrow_key_learning_rate_acceptance.py"))

@@ -42,23 +42,26 @@ def _oracle(q, k, v, c, transform, prefactor="none"):
     return output / jnp.sqrt(jnp.mean(jnp.square(output), axis=-1, keepdims=True) + eps)
 
 
-def _inputs(time, stress, degree, prefactor="none"):
+def _inputs(time, stress, degree, prefactor="none", width=4):
     rng = np.random.default_rng(124 + degree)
-    q, k, v = (rng.normal(size=(1, time, 1, d)).astype(np.float32) / 2 for d in (4, 4, 8))
+    q, k, v = (rng.normal(size=(1, time, 1, d)).astype(np.float32) / 2 for d in (width, width, 8))
     if stress:
-        # 1000^17 and 1100^17 overflow FP32 (as does 300^17); the last key is inaccessible to earlier rows.
-        q[:, :, :, :] = np.array([2., 0., 0., 0.])
-        k[0, 0, 0] = [-1000., 0., 0., 0.]
-        k[0, time // 2, 0] = [1000., 0., 0., 0.]
-        k[0, -1, 0] = [1100., 0., 0., 0.]
+        # 1000^17 and 1100^17 overflow FP32 (as does 300^17); the last key is inaccessible to earlier rows. Each
+        # stress vector lies on the first axis, keys scaled by sqrt(width / 4), so every width takes width 4's scores.
+        def key(score):
+            return np.eye(width, dtype=np.float32)[0] * np.float32(score * math.sqrt(width / 4))
+        q[:, :, :, :] = 2 * np.eye(width, dtype=np.float32)[0]
+        k[0, 0, 0] = key(-1000.)
+        k[0, time // 2, 0] = key(1000.)
+        k[0, -1, 0] = key(1100.)
         if prefactor == "exp":
             # e^100 overflows FP32 too. Near s = 1000, FP32 holds the key bound s + M log s only to 6e-5, a relative
             # error in e^s beyond what the comparison resolves, and e^s leaves one key per row by e^100 and more
             # (whose coefficient gradients vanish in exact arithmetic): keep the positive keys near 100, each within
             # e^1 of another.
-            k[0, time // 2, 0] = [100., 0., 0., 0.]
-            k[0, time // 2 + 1, 0] = [99.5, 0., 0., 0.]
-            k[0, -1, 0] = [100.5, 0., 0., 0.]
+            k[0, time // 2, 0] = key(100.)
+            k[0, time // 2 + 1, 0] = key(99.5)
+            k[0, -1, 0] = key(100.5)
     # A sum of squares' coefficients need not all be positive; keep the polynomial positive with signed lower orders.
     c = (rng.uniform(0.1, 0.9, size=(*q.shape[:-1], degree + 1))
          / np.array([math.factorial(r) for r in range(degree + 1)])).astype(np.float32)
@@ -71,17 +74,19 @@ def _inputs(time, stress, degree, prefactor="none"):
 SCORE_FUNCTIONS = (*((transform, "none") for transform in TRANSFORMS), ("identity", "softplus"), ("identity", "exp"))
 
 
-@pytest.mark.parametrize("transform,prefactor,degree", [
-    *((transform, prefactor, degree) for transform, prefactor in SCORE_FUNCTIONS for degree in DEGREES),
-    ("softplus", "exp", 16),
+@pytest.mark.parametrize("transform,prefactor,degree,width", [
+    *((transform, prefactor, degree, 4) for transform, prefactor in SCORE_FUNCTIONS for degree in DEGREES),
+    ("softplus", "exp", 16, 4),
+    # e^s h_t(z) as the Q/K width 8 runs train it: degree eight in z = softplus(s).
+    ("softplus", "exp", 8, 8),
 ])
 @pytest.mark.parametrize("stress", [False, True])
 @pytest.mark.parametrize("backend", ["blocked", pytest.param("fused", marks=pytest.mark.gpu)])
-def test_shifted_composition_and_all_gradients(backend, stress, transform, prefactor, degree):
+def test_shifted_composition_and_all_gradients(backend, stress, transform, prefactor, degree, width):
     # 65 includes masked tail rows/columns and changes the running maximum on a later causal tile.
     if backend == "fused" and jax.default_backend() != "gpu":
         pytest.skip("The fused Triton program requires a GPU")
-    args, cot = _inputs(65, stress, degree, prefactor)
+    args, cot = _inputs(65, stress, degree, prefactor, width)
     with jax.enable_x64(True):
         oracle, pull = jax.vjp(lambda *a: _oracle(*a, transform, prefactor),
                                *(jnp.asarray(x, jnp.float64) for x in args))
@@ -216,10 +221,13 @@ def test_fused_model_matches_the_blocked_shifted_model(power):
     _assert_models_agree(fused, blocked, rtol=2e-4, grad_rtol=2e-3, grad_atol=1e-3, logit_atol=LOGIT_ATOL)
 
 
+@pytest.mark.parametrize("core_degree,qk_head_dim", [(16, 4), (8, 8)])
 @pytest.mark.parametrize("backend", ["blocked", pytest.param("fused", marks=pytest.mark.gpu)])
-def test_exp_prefactor_on_softplus_affine_query_sos_model(backend):
-    # Compare the actual width-four, degree-sixteen factor generator, logits and every parameter gradient.
-    options = dict(core_degree=16, qk_head_dim=4, attention_head_rms_prescale="max_abs", attention_score_prefactor="exp")
+def test_exp_prefactor_on_softplus_affine_query_sos_model(backend, core_degree, qk_head_dim):
+    # Compare the actual factor generator of the Q/K width 4 (core sixteen) and width 8 (core eight) runs, logits and
+    # every parameter gradient.
+    options = dict(core_degree=core_degree, qk_head_dim=qk_head_dim, attention_head_rms_prescale="max_abs",
+                   attention_score_prefactor="exp")
     plain = _config(0, **options)
     shifted = _config(0, **options, attention_polynomial_shift="row_power", attention_backend=backend)
     if backend == "fused":
