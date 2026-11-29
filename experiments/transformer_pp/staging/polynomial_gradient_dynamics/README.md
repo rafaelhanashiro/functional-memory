@@ -72,12 +72,26 @@ At step 2,000, removing negative weights changed the normalized output more in t
 
 The evaluation reproduced the original negative-entry fractions on the first validation sequence at all three checkpoints. Reconstructing the complete signed sum changed the normalized output by less than 0.0002% on average relative to the native Mosaic kernel for each checkpoint. The ablation measures a local change before the output projection. Its effect on prediction loss was not evaluated.
 
+### Weights at fixed negative scores over training
+
+We evaluated each of the 210 learned head polynomials at the same three scores at every recorded validation step. Holding the score fixed isolates how the coefficients changed its weight, even as the query and key projections changed during training. At a score of −1, the median weight stayed positive. At −4 it began at +0.530 under Taylor, reached −0.865 at step 500 in the original static run, and finished at −2.193. The instrumented repeat finished at −2.399.
+
+![Median weight at scores −1, −2 and −4 over training in the two learned-static runs](negative_score_trajectories.png)
+
+At the final update, only 4 of 210 heads in the original run assigned −4 a weight smaller in magnitude than one tenth of the head’s weight at score zero, $|P(-4)|<0.1|P(0)|$. For 177 heads the weight was below $-0.1|P(0)|$. The corresponding counts in the repeat were 2 and 176. Each head contributes equally here regardless of how often its queries produce that score.
+
+The repeat also saved individual training examples. In the probe immediately before update 7,500, all 425 observed query–key pairs with scores in $[-3.25,-2.75)$ had negative weights, with a median of −1.72. This count uses the peer rows of the static-coefficient gradient probe, deduplicated across polynomial orders by layer, head, sequence and query position, and includes only causal keys. The probe samples four layers and chooses peers at the same head and query position as high-gradient examples. This sample establishes that real tokens encountered these weights. A population frequency would require representative rows. [Probe archive in the run record](../../runs/r6f55fe172f41/record.json)
+
 ## Open question
 
 The arms agreed within 0.00001 nats per token after the first update. The arm with trainable coefficients had lower validation loss at each evaluation from step 1,200 through 2,000, finishing ahead by 0.01378 PPL (0.000694 nats per token). Would this small terminal advantage repeat from another seed or another fork point?
 
 The reset establishes how the fitted coefficients support a particular backbone. The training trajectories alone cannot establish which updates caused the final performance difference. Each recipe used one seed. The paired intervals quantify variation across packed validation rows at fixed checkpoints.
 
+Does subtraction at negative scores improve predictions for the trained static checkpoint? A paired validation evaluation can zero weights only where both the score and its learned weight are negative and propagate the change through subsequent layers.
+
 ## Regeneration
 
 From the repository root, run `python -m experiments.transformer_pp.staging.polynomial_gradient_dynamics.report`. The [selection](selection.yaml) pins completed measurements and their source runs. The tables use the compact metrics, best-validation and completion records. The detailed per-step arrays are retained with the corresponding runs on Kennel.
+
+Run `python -m experiments.transformer_pp.staging.polynomial_gradient_dynamics.plot_negative_score_trajectories` to regenerate the fixed-score figure and print the final head counts.
