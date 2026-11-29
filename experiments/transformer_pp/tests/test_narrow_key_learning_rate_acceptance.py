@@ -1,5 +1,5 @@
 """The learning-rate sweep at Q/K width 8: each kernel's width-8 partner with the rate scaled and the max-abs
-prescale, and e^s h_t(z) as z h_t(z) with exp of the raw score in place of the factor z."""
+prescale."""
 from dataclasses import replace
 import hashlib
 import json
@@ -11,16 +11,14 @@ from scaffolds.transformer.acceptance import test_paths as selected_tests
 from scaffolds.transformer.configs import config_to_dict, load_config
 
 SOS = "query-sos-core-m8-softplus-times-input-total-m9-rope-w-decay-dk8"
-EXP_SOS = "query-sos-m8-exp-prefactor-softplus-input-w-decay-dk8"
 # run: (kernel, scale, label)
 RUNS = {
     "r6cea37aad81e": ("exponential", 2.0, "exp-head-scale-row-max-dk8-lr-double"),
     "rfd92f4be46ec": ("exponential", 4.0, "exp-head-scale-row-max-dk8-lr-quadruple"),
     "r1cd3b7e43ef2": ("softplus_sos", 2.0, f"{SOS}-lr-double"),
     "r2b15a152d0d6": ("softplus_sos", 4.0, f"{SOS}-lr-quadruple"),
-    "rd46677efde49": ("exp_prefactor_softplus_sos", 1.0, EXP_SOS),
-    "r044de196208f": ("exp_prefactor_softplus_sos", 2.0, f"{EXP_SOS}-lr-double"),
-    "rd79b6cf7ad7d": ("exp_prefactor_softplus_sos", 4.0, f"{EXP_SOS}-lr-quadruple"),
+    "re276eca43961": ("exponential", 6.0, "exp-head-scale-row-max-dk8-lr-sextuple"),
+    "r5f604687cef1": ("softplus_sos", 6.0, f"{SOS}-lr-sextuple"),
     "r9d99690af357": ("query", 2.0, "query-m8-dk8-w-decay-lr-double"),
     "rbc9944155b5b": ("query", 4.0, "query-m8-dk8-w-decay-lr-quadruple"),
 }
@@ -52,13 +50,6 @@ def test_each_recipe_changes_the_rate_prescale_and_kernel_changes_alone(kernel, 
     adapter.check_recipe(config)
 
 
-def test_exp_prefactor_core_is_z_h_t_z_with_exp_of_the_raw_score():
-    model = adapter.recipe("exp_prefactor_softplus_sos", 1.0).model
-    assert (model.attention_score_transform, model.attention_score_prefactor) == ("softplus", "exp")
-    assert (model.attention_degree, model.attention_coefficient_input_power) == (8, 0)
-    assert model.attention_coefficient_parameterization == "sum_of_squares" and model.attention_backend == "mosaic"
-
-
 @pytest.mark.parametrize("run", RUNS)
 def test_the_allocated_runs_are_the_recipes(run):
     kernel, scale, label = RUNS[run]
@@ -81,11 +72,11 @@ def test_other_recipes_are_refused():
                   replace(config, optim=replace(config.optim, learning_rate=3e-3)),
                   replace(config, train=replace(config.train, seed=43)),
                   replace(config, model=replace(config.model, qk_norm_eps=2 * config.model.qk_norm_eps)),
-                  replace(config, model=replace(config.model, attention_score_prefactor="sigmoid",
+                  replace(config, model=replace(config.model, attention_score_prefactor="exp",
                                                 attention_coefficient_input_power=0, attention_degree=8))):
         with pytest.raises(ValueError):
             adapter.check_recipe(other)
-    for kernel, scale in (("exponential", 1.0), ("query", 8.0), ("exp_prefactor_softplus_sos", 3.0)):
+    for kernel, scale in (("exponential", 1.0), ("query", 6.0), ("softplus_sos", 8.0)):
         with pytest.raises(ValueError):
             adapter.recipe(kernel, scale)
 
@@ -98,15 +89,13 @@ def test_the_spec_takes_the_partners_backend_and_gpu_cases(kernel):
     gpu = selected_tests(spec, config_to_dict(config), resolved_backend=spec.required_backend, cpu=False)
     for test in adapter.key_width_acceptance.GPU_TESTS[adapter.KERNELS[kernel][2]]:
         assert test in gpu
-    if kernel == "exp_prefactor_softplus_sos":
-        assert "scaffolds/transformer/tests/test_mosaic_score_prefactor.py" in gpu
     assert "experiments/transformer_pp/tests/test_narrow_key_learning_rate_acceptance.py" in spec.cpu_tests
 
 
 def test_the_gpu_type_rule(tmp_path):
     from scaffolds.transformer.configs import save_config
     for kernel, allowed, refused in (("exponential", "B300", "B200"), ("softplus_sos", "B200", "B300"),
-                                     ("exp_prefactor_softplus_sos", "H100", "B300"), ("query", "B300", "B200")):
+                                     ("softplus_sos", "H100", "B300"), ("query", "B300", "B200")):
         path = tmp_path / f"{kernel}.yaml"
         save_config(adapter.recipe(kernel, 2.0), path)
         adapter.require_gpu_type([str(path), "--gpu-type", allowed])

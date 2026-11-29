@@ -1,14 +1,12 @@
-"""Qualify the learning-rate sweep at Q/K width 8: exp, the tanh query polynomial of degree eight, and the
-degree-eight query SoS core on z = softplus(s) under the softplus input prefactor (z h_t(z)) or exp of the raw score
-(e^s h_t(z)), at two and four times the schedule's learning rate.
+"""Qualify the learning-rate sweep at Q/K width 8: exp and z h_t(z), the degree-eight query SoS core on
+z = softplus(s) under the input prefactor z, at two, four and six times the schedule's learning rate, and the tanh
+query polynomial of degree eight at two and four times.
 
-Each run is its width-8 partner's recipe, from the key-width grid, with its peak and floor rates multiplied by 2 or 4
-and head RMSNorm's max-abs prescale, as every new run takes it: exp r2a45c9e3d452 (best 16.397), the query polynomial
-r16b23893884d (16.854) and z h_t(z) r8d6683db38a8 (16.309). e^s h_t(z) has no width-8 run: it is z h_t(z)'s recipe
-with exp of the raw score in place of the factor z (``attention_score_prefactor: exp``, input power 0, total degree
-eight), at one, two and four times the rate. Nothing here adds a parameter, so every run starts from its partner's
-parameters, bit for bit. Each kernel trains on the GPUs it is qualified on at width 8 and takes its GPU cases
-(key_width_acceptance).
+Each run is its width-8 partner's recipe, from the key-width grid, with its peak and floor rates multiplied and head
+RMSNorm's max-abs prescale, as every new run takes it: exp r2a45c9e3d452 (best 16.397), the query polynomial
+r16b23893884d (16.854) and z h_t(z) r8d6683db38a8 (16.309). Nothing here adds a parameter, so every run starts from
+its partner's parameters, bit for bit. Each kernel trains on the GPUs it is qualified on at width 8 and takes its GPU
+cases (key_width_acceptance).
 """
 from dataclasses import replace
 from functools import partial
@@ -35,19 +33,14 @@ KERNELS = {
     "query": ("r16b23893884d", "86c7df0a9f03354e46671838bb3f6432f49592ce1df1253c9ea1569caa0dfed7", "query", {}),
     "softplus_sos": ("r8d6683db38a8", "42b937f2b27924d094d838d93a6f9c41bcbc0bfb88c0f8b84783ecfcaaa71589",
                      "softplus_sos", {}),
-    "exp_prefactor_softplus_sos": ("r8d6683db38a8",
-                                   "42b937f2b27924d094d838d93a6f9c41bcbc0bfb88c0f8b84783ecfcaaa71589", "softplus_sos",
-                                   {"attention_score_prefactor": "exp", "attention_coefficient_input_power": 0,
-                                    "attention_degree": 8}),
 }
-SCALES = {"exponential": (2.0, 4.0), "query": (2.0, 4.0), "softplus_sos": (2.0, 4.0),
-          "exp_prefactor_softplus_sos": (1.0, 2.0, 4.0)}
+# Exp and z h_t(z) still improved from two to four times; six times brackets each one's best.
+SCALES = {"exponential": (2.0, 4.0, 6.0), "query": (2.0, 4.0), "softplus_sos": (2.0, 4.0, 6.0)}
 # The query polynomial's Mosaic kernel at width 8 (key_width_acceptance.MOSAIC_QUERY_GPUS); the other partners
 # qualify at every narrow width.
 GPU_TYPES = {"exponential": key_width_acceptance.gpu_types("exponential", WIDTH),
              "query": key_width_acceptance.MOSAIC_QUERY_GPUS[WIDTH],
-             "softplus_sos": key_width_acceptance.gpu_types("softplus_sos", WIDTH),
-             "exp_prefactor_softplus_sos": key_width_acceptance.gpu_types("softplus_sos", WIDTH)}
+             "softplus_sos": key_width_acceptance.gpu_types("softplus_sos", WIDTH)}
 RATES = ("learning_rate", "min_learning_rate")
 PRESCALE = "max_abs"
 EXECUTION_KEYS = ("workdir", "checkpoint_dir", "source_commit", "wandb_run_name",
@@ -62,10 +55,9 @@ def kernel_of(config) -> str:
         return "exponential"
     if model.attention_coefficient_parameterization != "sum_of_squares":
         return "query"
-    kernel = {"none": "softplus_sos", "exp": "exp_prefactor_softplus_sos"}.get(model.attention_score_prefactor)
-    if kernel is None:
+    if model.attention_score_prefactor != "none":
         raise ValueError(f"No width-{WIDTH} partner takes the {model.attention_score_prefactor} prefactor")
-    return kernel
+    return "softplus_sos"
 
 
 def partner_config(kernel):
