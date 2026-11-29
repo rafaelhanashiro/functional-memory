@@ -3545,7 +3545,7 @@ kernel's best rate is above the recipe's (exp three times, `z h_t(z)` four times
 [above](#learning-rate-at-key-width-four)), and at `d_K` 64 the recipe's rate is about right: where does `d_K` 8
 fall? Exp (`r2a45c9e3d452`, 16.397) and `z h_t(z)` with a degree-eight core (`r8d6683db38a8`, 16.309) train at
 double, four and six times their schedule's rate, and the tanh query polynomial of degree eight (`r16b23893884d`,
-16.854) at double and four times.
+16.854) at double and four times. [Results](staging/learning_rate/README.md#runs-at-d_k-8).
 
 | Run | Label | Kernel | Peak, floor rate | Partner |
 | --- | --- | --- | --- | --- |
