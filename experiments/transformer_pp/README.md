@@ -3985,3 +3985,18 @@ for id in r1422e8000207 r6f55fe172f41; do
     "$run/config.yaml" "$(git rev-parse HEAD)" 1 B300,H100,B200
 done
 ```
+
+## Negative attention weights in the static coefficient fork
+
+Evaluation `r2b0b5f27937c` measures how much negative polynomial weights contribute to each head's value sum on the shared step-500 checkpoint and both step-2,000 checkpoints. The [gradient-dynamics topic](staging/polynomial_gradient_dynamics/README.md) reports the result. The recipe pins the parent states, the original validation manifest, the first diagnostic row and 31 more rows spaced 152 sequences apart across the 4,864-row validation set. Each parent sees the same complete 2,048-token contexts. At each layer, the study compares the signed head output with the output after zeroing negative weights on that layer's native inputs, applying the same learned head RMSNorm to each. The network's own forward pass supplies the next layer's inputs. All checkpoints are read-only.
+
+From the evaluation worktree on Kennel, with `parent_runs` pointing to the directory containing the retained fork runs, launch with:
+
+```bash
+run=r2b0b5f27937c
+study=experiments/transformer_pp
+sbatch --parsable -p standard -w dogo --gres=gpu:h100:1 --cpus-per-task=8 --mem=96G --time=01:00:00 \
+  --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06 \
+  --job-name="$run" --output="$PWD/$study/runs/$run/training.log" --error="$PWD/$study/runs/$run/training.log" \
+  "$study/evaluate_signed_values.sbatch" "$PWD" "$(git rev-parse HEAD)" "$run" "$parent_runs"
+```
