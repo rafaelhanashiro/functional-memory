@@ -3538,6 +3538,59 @@ for run in r533793a0833f r24629147e7fe r60b2eb520c6b; do
 done
 ```
 
+### Learning rate at key width eight
+
+Nine runs at the reference shape and 1x budget (7,570 updates), requested 2026-11-29 on Kennel. At `d_K` 4 every
+kernel's best rate is above the recipe's (exp three times, `z h_t(z)` four times;
+[above](#learning-rate-at-key-width-four)), and at `d_K` 64 the recipe's rate is about right: where does `d_K` 8
+fall? Exp (`r2a45c9e3d452`, 16.397), the tanh query polynomial of degree eight (`r16b23893884d`, 16.854) and
+`z h_t(z)` with a degree-eight core (`r8d6683db38a8`, 16.309) train at double and four times their schedule's rate;
+`e^s h_t(z)`, which has no width-8 run, at one, two and four times.
+
+| Run | Label | Kernel | Peak, floor rate | Partner |
+| --- | --- | --- | --- | --- |
+| `r6cea37aad81e` | `exp-head-scale-row-max-dk8-lr-double` | `exp(s)` | 2e-3, 2e-4 | `r2a45c9e3d452` |
+| `rfd92f4be46ec` | `exp-head-scale-row-max-dk8-lr-quadruple` | `exp(s)` | 4e-3, 4e-4 | `r2a45c9e3d452` |
+| `r9d99690af357` | `query-m8-dk8-w-decay-lr-double` | `p_t(s)`, degree 8 | 2e-3, 2e-4 | `r16b23893884d` |
+| `rbc9944155b5b` | `query-m8-dk8-w-decay-lr-quadruple` | `p_t(s)`, degree 8 | 4e-3, 4e-4 | `r16b23893884d` |
+| `r1cd3b7e43ef2` | `query-sos-core-m8-softplus-times-input-total-m9-rope-w-decay-dk8-lr-double` | `z h_t(z)`, core 8 | 2e-3, 2e-4 | `r8d6683db38a8` |
+| `r2b15a152d0d6` | `query-sos-core-m8-softplus-times-input-total-m9-rope-w-decay-dk8-lr-quadruple` | `z h_t(z)`, core 8 | 4e-3, 4e-4 | `r8d6683db38a8` |
+| `rd46677efde49` | `query-sos-m8-exp-prefactor-softplus-input-w-decay-dk8` | `e^s h_t(z)`, core 8 | 1e-3, 1e-4 | `r8d6683db38a8` |
+| `r044de196208f` | `query-sos-m8-exp-prefactor-softplus-input-w-decay-dk8-lr-double` | `e^s h_t(z)`, core 8 | 2e-3, 2e-4 | `r8d6683db38a8` |
+| `rd79b6cf7ad7d` | `query-sos-m8-exp-prefactor-softplus-input-w-decay-dk8-lr-quadruple` | `e^s h_t(z)`, core 8 | 4e-3, 4e-4 | `r8d6683db38a8` |
+
+- **Recipe.** Each run is its partner's recipe with the peak and floor rates multiplied and head RMSNorm's max-abs
+  prescale, the same function as its partner's plain arithmetic. `e^s h_t(z)` is `r8d6683db38a8`'s recipe with exp
+  of the raw score in place of the factor `z` (`attention_score_prefactor: exp`, input power 0, total degree eight),
+  as `raeaa47865867` is `r841f35a24241`'s at `d_K` 64. Every run starts from its partner's parameters.
+- **Kernels.** Each its partner's: the fused exponential with the row-maximum shift and the Mosaic query kernel on an
+  H100 or B300; the Mosaic `query_softplus` and `query_softplus_times_exp` kernels on an H100 or B200.
+- **Acceptance.** The [adapter](narrow_key_learning_rate_acceptance.py) pins the three partners, admits each kernel's
+  scales alone, checks every initial array against the partner's and adds the key-width adapter's GPU cases.
+- **Time limits.** The partners trained in 3.1 h (exp), 3.2 h (the query polynomial, both on a B300) and 5.1 h
+  (`z h_t(z)`, on an H100): 8, 8 and 12 hours leave acceptance's two-hour reserve.
+
+Submit from the study's worktree after committing the frozen execution set and checking the live standard and long
+allowances, `squeue -u lucastor` and node `AllocTRES`; dogo stays excluded while no placeholder holds its faulty H100,
+and the jobs carry the [driver-library override](../../CLUSTERS.md) while shiba's kernel module and libraries differ:
+
+```sh
+override="--nice=10 --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06"
+submit() {  # time limit, GPU types, excluded nodes, run
+  d="experiments/transformer_pp/runs/$4"
+  sbatch --parsable --partition=standard,long --time="$1" --gres=gpu:1 --cpus-per-task=16 --mem=128G --exclude="$3" \
+    $override --job-name="$4" --output="$d/training.log" --error="$d/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.narrow_key_learning_rate_acceptance \
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 "$2"
+}
+b300=shiba,dogo,mastiff,collie,samoyed,doodle,terrier  # exp and the query polynomial: B300 (akita)
+b200=akita,dogo,mastiff,collie,samoyed,doodle,terrier  # the softplus SoS kernels: B200 (shiba)
+for run in r6cea37aad81e rfd92f4be46ec r9d99690af357 rbc9944155b5b; do submit 8:00:00 B300,H100 "$b300" "$run"; done
+for run in r1cd3b7e43ef2 r2b15a152d0d6 rd46677efde49 r044de196208f rd79b6cf7ad7d; do
+  submit 12:00:00 B200,H100 "$b200" "$run"
+done
+```
+
 ### Prefactors of the raw score on the query polynomial at key width 64
 
 Two runs at the reference shape and 1x budget (7,570 updates), requested 2026-11-24 on Kennel: the degree-eight tanh
