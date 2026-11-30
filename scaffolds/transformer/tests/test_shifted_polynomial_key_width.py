@@ -1,7 +1,8 @@
-"""The row-power shifted kernel at Q/K width 64, the reference shape's width. Its tiles were tuned and qualified at
-Q/K width 4 (test_shifted_polynomial_attention.py); these cases run the same programs at width 64 and value width 64:
-the kernel against FP64 at degrees 8 and 16 with signed tanh coefficients, and the fused pure tanh and tanh query
-models against the blocked reference's."""
+"""The row-power shifted kernel at Q/K widths 64, the reference shape's width, and 8. Its tiles were tuned and
+qualified at Q/K width 4 (test_shifted_polynomial_attention.py); these cases run the same programs at value width 64:
+the kernel against FP64 with signed tanh coefficients, at width 64 on the raw score at degrees 8 and 16 and at width 8
+on z = softplus(s) at degree seventeen (z h_t(z) with a degree-sixteen core); the fused pure tanh and tanh query models
+at width 64 and the fused sum-of-squares z h_t(z) model at width 8 against the blocked reference's."""
 import math
 
 import jax
@@ -14,17 +15,18 @@ from scaffolds.transformer.attention.shifted_polynomial import shifted_polynomia
 from scaffolds.transformer.tests.test_shifted_polynomial_attention import (
     LOGIT_ATOL, _assert_models_agree, _oracle, _pure_tanh_config, _source_config,
 )
+from scaffolds.transformer.tests.test_softplus_sos import _config
 
 WIDTH = 64
 DEGREES = (8, 16)
 
 
-def _inputs(time, degree):
+def _inputs(time, degree, width=WIDTH):
     """Scores with standard deviation 6 (up to about 20), as QK RMSNorm's learned scale reaches, and coefficients
     tanh(g + atanh(1/2))/r! of either sign, as pure tanh coefficients take."""
     rng = np.random.default_rng(640 + degree)
-    q = 6 * rng.normal(size=(1, time, 2, WIDTH)).astype(np.float32)
-    k = rng.normal(size=(1, time, 2, WIDTH)).astype(np.float32)
+    q = 6 * rng.normal(size=(1, time, 2, width)).astype(np.float32)
+    k = rng.normal(size=(1, time, 2, width)).astype(np.float32)
     v = rng.normal(size=(1, time, 2, 64)).astype(np.float32)
     g = rng.normal(size=(1, time, 2, degree + 1))
     c = (np.tanh(g + math.atanh(0.5)) / np.array([math.factorial(r) for r in range(degree + 1)])).astype(np.float32)
@@ -32,19 +34,23 @@ def _inputs(time, degree):
     return (q, k, v, c), cot
 
 
-@pytest.mark.parametrize("degree", DEGREES)
+@pytest.mark.parametrize("width,transform,degree", [
+    *((WIDTH, "identity", degree) for degree in DEGREES),
+    # z h_t(z) with a degree-sixteen core at Q/K width 8: a polynomial of degree seventeen in z = softplus(s).
+    (8, "softplus", 17),
+])
 @pytest.mark.parametrize("backend", ["blocked", pytest.param("fused", marks=pytest.mark.gpu)])
-def test_shifted_composition_and_all_gradients_at_width_64(backend, degree):
+def test_shifted_composition_and_all_gradients_across_widths(backend, width, transform, degree):
     # 257 tokens: five query tiles of 64 and nine key tiles of 32, the last masked.
     if backend == "fused" and jax.default_backend() != "gpu":
         pytest.skip("The fused Triton program requires a GPU")
-    args, cot = _inputs(257, degree)
+    args, cot = _inputs(257, degree, width)
     with jax.enable_x64(True):
-        oracle, pull = jax.vjp(lambda *a: _oracle(*a, "identity"), *(jnp.asarray(x, jnp.float64) for x in args))
+        oracle, pull = jax.vjp(lambda *a: _oracle(*a, transform), *(jnp.asarray(x, jnp.float64) for x in args))
         oracle_grads = pull(jnp.asarray(cot, jnp.float64))
 
     def normalized(*args):
-        result, shift = shifted_polynomial_attention(*args, transform="identity", backend=backend)
+        result, shift = shifted_polynomial_attention(*args, transform=transform, backend=backend)
         return max_abs_head_rms(result, 1e-6, shift[..., None])
 
     y, pull = jax.vjp(jax.jit(normalized), *map(jnp.asarray, args))
@@ -73,5 +79,15 @@ def test_fused_tanh_query_model_matches_the_blocked_shifted_model_at_width_64():
     assert jax.default_backend() == "gpu"
     blocked, fused = (_source_config("query", attention_backend=backend, attention_polynomial_shift="row_power",
                                      qk_head_dim=WIDTH, value_head_dim=WIDTH)
+                      for backend in ("blocked", "fused"))
+    _assert_models_agree(fused, blocked, rtol=2e-4, grad_rtol=2e-3, grad_atol=1e-3, logit_atol=LOGIT_ATOL)
+
+
+@pytest.mark.gpu
+def test_fused_sos_model_matches_the_blocked_shifted_model_at_width_8():
+    """z h_t(z) with a degree-sixteen sum-of-squares core at Q/K width 8 and value width 64, as its runs train it."""
+    assert jax.default_backend() == "gpu"
+    blocked, fused = (_config(1, core_degree=16, attention_head_rms_prescale="max_abs", attention_backend=backend,
+                              attention_polynomial_shift="row_power", value_head_dim=64)
                       for backend in ("blocked", "fused"))
     _assert_models_agree(fused, blocked, rtol=2e-4, grad_rtol=2e-3, grad_atol=1e-3, logit_atol=LOGIT_ATOL)

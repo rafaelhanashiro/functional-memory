@@ -3588,6 +3588,35 @@ done
 for run in r1cd3b7e43ef2 r2b15a152d0d6 r5f604687cef1; do submit 12:00:00 B200,H100 "$b200" "$run"; done
 ```
 
+### Degree-sixteen `z h_t(z)` at key width eight
+
+Two runs, requested 2026-11-30 on Kennel. At `d_K` 4 the degree-sixteen SoS core leads exp's best by 1.9% where the
+degree-eight core ties it, and at `d_K` 8 no degree-eight polynomial beats exp's best (15.949 at six times;
+[results](staging/learning_rate/README.md)): does the degree-sixteen core? It is `z h_t(z)`'s width-8 recipe
+(`r8d6683db38a8`) at total degree seventeen on the row-power shifted fused kernel, as `r2e7f5617fdf2`'s is at width 4,
+at four and six times the rate.
+
+| Run | Label | Peak, floor rate |
+| --- | --- | --- |
+| `rdffb062813dc` | `query-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk8-lr-quadruple` | 4e-3, 4e-4 |
+| `r4456122bbec0` | `query-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk8-lr-sextuple` | 6e-3, 6e-4 |
+
+- **Initialization.** Every array starts as the partner's, bit for bit, but the core's three generator arrays, which
+  take degree seventeen and start at the Taylor factorization (amplitude 0, bias 1).
+- **Acceptance.** The [adapter](narrow_key_learning_rate_acceptance.py) adds the shifted kernel's width-8 cases
+  (`test_shifted_polynomial_key_width.py`: the kernel against FP64 at degree seventeen on `z`, and the fused SoS model
+  against the blocked one) to shared acceptance's.
+- **GPUs and time.** The kernel trains on a B200 or B300; at width 4 degree seventeen took 4.0 s per update on a B200
+  and 5.5 s on a B300, so 20 hours leave acceptance's reserve.
+
+Submit as the [sweep](#learning-rate-at-key-width-eight) does:
+
+```sh
+for run in rdffb062813dc r4456122bbec0; do
+  submit 20:00:00 B200,B300 dogo,mastiff,collie,samoyed,doodle,terrier "$run"
+done
+```
+
 ### Prefactors of the raw score on the query polynomial at key width 64
 
 Two runs at the reference shape and 1x budget (7,570 updates), requested 2026-11-24 on Kennel: the degree-eight tanh

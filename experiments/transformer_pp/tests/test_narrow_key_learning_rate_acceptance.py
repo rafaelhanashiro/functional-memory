@@ -1,5 +1,5 @@
 """The learning-rate sweep at Q/K width 8: each kernel's width-8 partner with the rate scaled and the max-abs
-prescale."""
+prescale, and z h_t(z)'s degree-sixteen core as its degree-eight partner at degree seventeen on the shifted kernel."""
 from dataclasses import replace
 import hashlib
 import json
@@ -11,6 +11,7 @@ from scaffolds.transformer.acceptance import test_paths as selected_tests
 from scaffolds.transformer.configs import config_to_dict, load_config
 
 SOS = "query-sos-core-m8-softplus-times-input-total-m9-rope-w-decay-dk8"
+SOS16 = "query-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk8"
 # run: (kernel, scale, label)
 RUNS = {
     "r6cea37aad81e": ("exponential", 2.0, "exp-head-scale-row-max-dk8-lr-double"),
@@ -19,6 +20,8 @@ RUNS = {
     "r2b15a152d0d6": ("softplus_sos", 4.0, f"{SOS}-lr-quadruple"),
     "re276eca43961": ("exponential", 6.0, "exp-head-scale-row-max-dk8-lr-sextuple"),
     "r5f604687cef1": ("softplus_sos", 6.0, f"{SOS}-lr-sextuple"),
+    "rdffb062813dc": ("softplus_sos_core16", 4.0, f"{SOS16}-lr-quadruple"),
+    "r4456122bbec0": ("softplus_sos_core16", 6.0, f"{SOS16}-lr-sextuple"),
     "r9d99690af357": ("query", 2.0, "query-m8-dk8-w-decay-lr-double"),
     "rbc9944155b5b": ("query", 4.0, "query-m8-dk8-w-decay-lr-quadruple"),
 }
@@ -50,6 +53,14 @@ def test_each_recipe_changes_the_rate_prescale_and_kernel_changes_alone(kernel, 
     adapter.check_recipe(config)
 
 
+def test_degree_sixteen_core_is_z_h_t_z_at_degree_seventeen_on_the_shifted_kernel():
+    model = adapter.recipe("softplus_sos_core16", 4.0).model
+    assert (model.attention_score_transform, model.attention_score_prefactor) == ("softplus", "none")
+    assert (model.attention_degree, model.attention_coefficient_input_power) == (17, 1)
+    assert model.attention_coefficient_parameterization == "sum_of_squares"
+    assert (model.attention_backend, model.attention_polynomial_shift) == ("fused", "row_power")
+
+
 @pytest.mark.parametrize("run", RUNS)
 def test_the_allocated_runs_are_the_recipes(run):
     kernel, scale, label = RUNS[run]
@@ -76,28 +87,32 @@ def test_other_recipes_are_refused():
                                                 attention_coefficient_input_power=0, attention_degree=8))):
         with pytest.raises(ValueError):
             adapter.check_recipe(other)
-    for kernel, scale in (("exponential", 1.0), ("query", 6.0), ("softplus_sos", 8.0)):
+    for kernel, scale in (("exponential", 1.0), ("query", 6.0), ("softplus_sos", 8.0), ("softplus_sos_core16", 2.0)):
         with pytest.raises(ValueError):
             adapter.recipe(kernel, scale)
 
 
 @pytest.mark.parametrize("kernel", adapter.KERNELS)
 def test_the_spec_takes_the_partners_backend_and_gpu_cases(kernel):
-    config = adapter.recipe(kernel, 2.0)
+    config = adapter.recipe(kernel, adapter.SCALES[kernel][0])
     spec = adapter.experiment_spec(config, entry_module=adapter.__name__)
-    assert spec.required_backend == adapter.partner_config(kernel).model.attention_backend
+    assert spec.required_backend == config.model.attention_backend
     gpu = selected_tests(spec, config_to_dict(config), resolved_backend=spec.required_backend, cpu=False)
-    for test in adapter.key_width_acceptance.GPU_TESTS[adapter.KERNELS[kernel][2]]:
+    partner = adapter.KERNELS[kernel][2]
+    shifted = (*adapter.SHIFTED_WIDTH_TESTS, "scaffolds/transformer/tests/test_shifted_polynomial_attention.py")
+    for test in adapter.key_width_acceptance.GPU_TESTS[partner] if partner else shifted:
         assert test in gpu
+    assert all(test in spec.cpu_tests for test in (() if partner else adapter.SHIFTED_WIDTH_TESTS))
     assert "experiments/transformer_pp/tests/test_narrow_key_learning_rate_acceptance.py" in spec.cpu_tests
 
 
 def test_the_gpu_type_rule(tmp_path):
     from scaffolds.transformer.configs import save_config
     for kernel, allowed, refused in (("exponential", "B300", "B200"), ("softplus_sos", "B200", "B300"),
-                                     ("softplus_sos", "H100", "B300"), ("query", "B300", "B200")):
+                                     ("softplus_sos", "H100", "B300"), ("query", "B300", "B200"),
+                                     ("softplus_sos_core16", "B200", "H100")):
         path = tmp_path / f"{kernel}.yaml"
-        save_config(adapter.recipe(kernel, 2.0), path)
+        save_config(adapter.recipe(kernel, adapter.SCALES[kernel][0]), path)
         adapter.require_gpu_type([str(path), "--gpu-type", allowed])
         with pytest.raises(ValueError):
             adapter.require_gpu_type([str(path), "--gpu-type", refused])
