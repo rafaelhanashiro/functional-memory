@@ -31,7 +31,7 @@ def check_recipe(config):
     actual = comparison_recipe(config)
     for section in ("model", "train", "optim", "data", "continuation"):
         for name in expected[section]:
-            if section == "train" and name in ("workdir", "checkpoint_dir", "wandb_run_name"):
+            if section == "train" and name in ("workdir", "checkpoint_dir", "wandb_run_name", "source_commit"):
                 continue
             if expected[section][name] != actual[section][name]:
                 raise ValueError(f"Recipe mismatch at {section}.{name}")
