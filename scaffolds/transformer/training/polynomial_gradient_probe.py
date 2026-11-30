@@ -101,13 +101,17 @@ def selected_geometry(capture, h, g, contribution, criterion, monitored, gates, 
     return detail
 
 
-def make_probe(graph, model):
+def make_probe(graph, model, *, monitored_layers=None):
     from scaffolds.transformer.training.loop import cross_entropy_loss
 
     query_model = model.attention_coefficient_conditioning == "query"
     degree = model.attention_degree
     layers = model.num_layers
-    monitored = jnp.asarray(sorted({0, min(1, layers-1), layers//2, layers-1}))
+    if monitored_layers is None:
+        monitored_layers = sorted({0, min(1, layers-1), layers//2, layers-1})
+    if not monitored_layers or any(index < 0 or index >= layers for index in monitored_layers):
+        raise ValueError("Probe layer indices must lie within the model")
+    monitored = jnp.asarray(monitored_layers)
 
     def forward(params, tokens, perturbations, batch_fraction):
         trace = HeadTrace(perturbations)
