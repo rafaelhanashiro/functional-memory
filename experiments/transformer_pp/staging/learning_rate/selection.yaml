@@ -2,9 +2,10 @@ schema_version: 1
 opened: '2026-11-22'
 question: Is the recipe's learning rate, tuned at Q/K width 64, the best one at width
   4 for exp and z h_t(z) (SoS cores sixteen and eight) and at width 8 for exp, the
-  tanh query polynomial and z h_t(z) (core eight), and does it stay the best at width
-  64 for the tanh query polynomial, exp, softplus(s) exp(s), z h_t(z) and the degree-eight
-  SoS core under a prefactor of the raw score, on the raw score or on z?
+  tanh query polynomial, z h_t(z) and exp(s) h_t(z) (core eight), and does it stay
+  the best at width 64 for the tanh query polynomial, exp, softplus(s) exp(s), z h_t(z)
+  and the degree-eight SoS core under a prefactor of the raw score, on the raw score
+  or on z?
 study: transformer_pp
 settings:
   metric: validation perplexity
@@ -1178,3 +1179,60 @@ runs:
     best_validation.json:
       path: experiments/transformer_pp/runs/rbc9944155b5b/best_validation.json
       sha256: c5c622ba4c2d556ab107db539ea75bd7d4accfa6d6894edd2c14f38c6997d8d3
+- study: transformer_pp
+  run_id: r388a5cd1744d
+  role: dk8_exp_prefactor_softplus_input_full
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r388a5cd1744d/config.yaml
+      sha256: e09dbadd60247a3b45c6573547439dccfe346ed9923148bf69680161576b5476
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r388a5cd1744d/metrics.jsonl
+      sha256: 12347d094ff1b5cc37599351be15341b662af320f1a4c274c50ce96e3d848539
+    completion.json:
+      path: experiments/transformer_pp/runs/r388a5cd1744d/completion.json
+      sha256: fa44e897f63a8a4dab8c7144c9aefee2bedda924561698dd4d236486b2ca1c3d
+    metadata.json:
+      path: experiments/transformer_pp/runs/r388a5cd1744d/metadata.json
+      sha256: c6dc33e40a267699daf53238e750767e0115a0fd226b345c50d2154fcda63bde
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r388a5cd1744d/best_validation.json
+      sha256: 277072cc802ecc5df2f356d5d8e61bde67837a7cbed3c367c507c7ff33f7940a
+- study: transformer_pp
+  run_id: r2986a0d85ea5
+  role: dk8_exp_prefactor_softplus_input_double
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r2986a0d85ea5/config.yaml
+      sha256: aa598d984d6168e339d66166388e7d9bc1280e34f9ef3e60729f6b639a96211e
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r2986a0d85ea5/metrics.jsonl
+      sha256: 35d7f21543148b9da8657c9d5af0849d54db3a2bdfc0eb38533b70db0d2ed48a
+    completion.json:
+      path: experiments/transformer_pp/runs/r2986a0d85ea5/completion.json
+      sha256: f92e2eff41c39d9ebfaacac78bfbd9ef13e361e1b71fdb78b9fde541de59e035
+    metadata.json:
+      path: experiments/transformer_pp/runs/r2986a0d85ea5/metadata.json
+      sha256: 89d6b2505b4ec7fca40daac8f7121c0302cde5518cd58976122a95ee4cff6fdb
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r2986a0d85ea5/best_validation.json
+      sha256: 7f80abfb5699a7f14ad2fe76b244e785967db1debc364404d827e05f64aff196
+- study: transformer_pp
+  run_id: ra25371a46296
+  role: dk8_exp_prefactor_softplus_input_quadruple
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/ra25371a46296/config.yaml
+      sha256: d4d8b5b86386d0e14e552609c7a7571dd0bb4b024e65cc05088167b552bd28de
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/ra25371a46296/metrics.jsonl
+      sha256: 90470dcea1522aba39b644452ff99a9bb63446b5ca945bc4d37a1b8a1e5dd6f3
+    completion.json:
+      path: experiments/transformer_pp/runs/ra25371a46296/completion.json
+      sha256: 884e67f80e86425fe7af91e01865aabb4dbaed3151d38c92b40d8e4f4219c699
+    metadata.json:
+      path: experiments/transformer_pp/runs/ra25371a46296/metadata.json
+      sha256: 80522f76356b5b7639a7f180b14e4d0cc401099cd6c94e690fc3aafcee6c49e9
+    best_validation.json:
+      path: experiments/transformer_pp/runs/ra25371a46296/best_validation.json
+      sha256: d38df5e9c5efdb83e6331734c0912789fb9deef7ee5b73a5da94eac39b6a4943

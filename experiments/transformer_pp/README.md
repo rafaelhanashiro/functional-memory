@@ -3639,6 +3639,7 @@ row_power`): the same function, in units of each row's largest key bound
   (fused against blocked) cases include width 8 at degree eight.
 - **GPUs and time.** The kernel is qualified on a B200, and on a B300 or H100 by each run's own acceptance there. At
   degree nine it takes about twice the Mosaic kernel's time per attention call, so 16 hours cover any of the three.
+- [Results](staging/learning_rate/README.md#runs-at-d_k-8).
 
 Submit as the [sweep](#learning-rate-at-key-width-eight) does, with the shifted kernel's GPUs:
 
