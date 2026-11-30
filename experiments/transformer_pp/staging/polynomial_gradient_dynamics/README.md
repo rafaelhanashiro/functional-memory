@@ -11,6 +11,7 @@ Why do degree-eight attention polynomials move away from their initial coefficie
 - **Completed · exp-prefactored query sum of squares.** Diagnostic `r11215998f5f6` repeated the original recipe with a degree-eight sum of squares applied to the softplus score, an exponential prefactor and peak learning rate 0.002. It recorded training gradients and updates of the two square factors’ generator parameters. It finished all 7,570 updates, with best validation PPL 14.0456 at step 7,500 and terminal PPL 14.0469. [Diagnostic on W&B](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/b1ecbc8cc042446fbcb540a4357b38a1) · [Original training run](../../runs/r39d0469cc122/)
 - **Completed · freeze or continue learning the static coefficients.** The first full checkpoint retained from the instrumented static run was at update 1,675, when fixed Taylor already led on validation. A replay of the static recipe (`r14145c364f8c`) produced a checkpoint at update 500 with validation NLL 3.902374 and PPL 49.5198. From this shared checkpoint, Kennel job 16393 (`r3c1d740f28d1`) trained the entire model. Job 16397 (`r8111c7eda7d3`) held the 1,890 polynomial coefficients at their learned values and trained every other parameter. Both resumed from the same AdamW state and data position and followed the original 7,570-step learning-rate schedule through update 2,000. Both reached their best validation PPL on the final update, 19.83580 with continued coefficient learning and 19.84958 with the coefficients frozen. [Shared checkpoint on W&B](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/eb6e2da7cfb5469db8c7a5ebbcec548c) · [Train all parameters](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/a7ececb182634f5bb3bdbca73c8d50ad) · [Freeze coefficients](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/443da0437f424047aae769a5449ecae4)
 - **Negative weights and head outputs.** Evaluation `r2b0b5f27937c` uses the shared step-500 checkpoint and both step-2,000 branches. On each head’s original inputs it recomputes the value sum with the negative weights removed, keeps the positive weights at their original magnitudes and applies the learned head RMSNorm. The next layer still receives its ordinary signed-attention output. [Evaluation recipe and measurements](../../runs/r2b0b5f27937c/)
+- **Queries at the largest static spikes.** We replayed the batches at updates 1,676 and 4,279 from their original pre-update checkpoints. The replay follows the coefficient gradient into the affected layer and records the winning query’s position, visible keys, score and output before head RMSNorm. [Replay recipe and measurements](../../runs/r5598c4889939/)
 
 ## Measurements and results
 
@@ -60,7 +61,20 @@ Each checkpoint uses the same 32 packed validation sequences with 2,048 query po
 | Trainable coefficients (step 2,000) | 28.71% | 1.975% | 6.047% | 1.46% | 5.778% | 10.34% |
 | Frozen coefficients (step 2,000) | 22.95% | 0.02885% | 3.165% | 0.007547% | 3.113% | 5.688% |
 
+### Queries at the two largest static gradient spikes
+
+Each replay uses the frozen pre-update checkpoint and all 256 original packed sequences. For the selected coefficient, the table reports the query with the largest absolute gradient contribution. Sequence, layer, head and query indices start at zero. The final column divides that query’s absolute contribution by the sum of absolute contributions from all queries for the same coefficient.
+
+| Update | Layer / head / degree | Sequence in batch | Query position | Visible keys | Score at largest gradient contribution | Pre-RMSNorm output RMS | Query share of absolute coefficient gradient |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1,676 | 4 / 10 / 8 | 2 | 0 | 1 | -9.24447 | 3.45e-05 | 98.60% |
+| 4,279 | 2 / 12 / 1 | 186 | 0 | 1 | -1.62490 | 3.15e-05 | 99.99% |
+
 <!-- END GENERATED RESULTS -->
+
+At both static spikes, the query with the largest contribution for the selected coefficient was the first token in its sequence. It could attend only to itself, so the entire head output was one value vector multiplied by a polynomial weight near zero. The measured output RMS was about thirty times below the head RMSNorm stabilization scale of 0.001. In this range, changing the weight changes the normalized output’s magnitude even if its direction stays fixed.
+
+Both native output RMS values reproduce the minimum recorded for the corresponding layer during training. The full replays reproduce the archived probe losses, with peak coefficient-gradient magnitudes within 0.11% at update 1,676 and 2.81% at update 4,279. At 1,676 the absolute magnitudes of the polynomial terms sum to about 5,014, so rounding affects the tiny reconstructed weight. The table uses the output from the native attention kernel. The gradient shares refer to the selected coefficient in each head.
 
 The query and static repeats reversed their original PPL ordering at the same seed. Across both static runs, the fourth-order coefficient fell and the seventh-order coefficient rose as training progressed. In the query repeat, the typical mean coefficient had moved roughly four times as far from Taylor at update 400 as its standard deviation across queries. The across-query spread grew relative to this shift over the course of training.
 

@@ -196,6 +196,30 @@ def generated_tables() -> str:
             "head/query outputs with nonzero denominator.",
             signed_value_table(signed_rows, evaluation),
         ])
+    if "static_spike_rows" in runs:
+        sources = runs["static_spike_rows"]["sources"]
+        recipe = yaml.safe_load((ROOT / sources["config.yaml"]["path"]).read_text())["evaluation"]
+        measured = [json.loads(line) for line in (ROOT / sources["metrics.jsonl"]["path"]).read_text().splitlines()]
+        table = [
+            "| Update | Layer / head / degree | Sequence in batch | Query position | Visible keys | Score at largest gradient contribution | Pre-RMSNorm output RMS | Query share of absolute coefficient gradient |",
+            "| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ]
+        for spec, row in zip(recipe["events"], measured, strict=True):
+            if (any(row[k] != spec[k] for k in ("update", "layer", "head", "order", "batch_sha256"))
+                    or row["visible_keys"] != row["position"] + 1):
+                raise ValueError("Replayed query does not match its selected spike or causal context")
+            fraction = abs(row["bias_gradient"]) / row["full_coordinate_abs_sum"]
+            table.append(f"| {row['update']:,} | {row['layer']} / {row['head']} / {row['order']} "
+                         f"| {row['sequence']} | {row['position']} | {row['visible_keys']} | {row['score']:.5f} "
+                         f"| {row['raw_output_rms']:.3g} | {fraction:.2%} |")
+        sections.extend([
+            "### Queries at the two largest static gradient spikes",
+            "Each replay uses the frozen pre-update checkpoint and all 256 original packed sequences. "
+            "For the selected coefficient, the table reports the query with the largest absolute gradient contribution. "
+            "Sequence, layer, head and query indices start at zero. The final column divides that query’s "
+            "absolute contribution by the sum of absolute contributions from all queries for the same coefficient.",
+            "\n".join(table),
+        ])
     return "\n\n".join(sections)
 
 

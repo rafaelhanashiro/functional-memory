@@ -4050,3 +4050,19 @@ sbatch --parsable -p standard -w dogo --gres=gpu:h100:1 --cpus-per-task=8 --mem=
   --job-name="$run" --output="$PWD/$study/runs/$run/training.log" --error="$PWD/$study/runs/$run/training.log" \
   "$study/evaluate_signed_values.sbatch" "$PWD" "$(git rev-parse HEAD)" "$run" "$parent_runs"
 ```
+
+### Replay of the largest learned-static spikes
+
+On Kennel, replay the full 256-sequence training batches for updates 1,676 and 4,279 of `r6f55fe172f41` with the original H100 attention backend. Each evaluation starts at the checkpoint immediately before the update and records which query contributes the largest absolute gradient to the selected coefficient. The recipe selects the layer, head and degree identified by the original training probe. [Gradient dynamics results](staging/polynomial_gradient_dynamics/README.md)
+
+The replay module and its Slurm launcher are preserved with the exact probe used on the H100. To reproduce, first create a worktree with `git worktree add --detach worktrees/reproduce-static-spike-rows a538ed5547bb5db206a91c795b2335bdbdd7a15d`, enter it, and sync the locked CUDA environment as described in `CLUSTERS.md`. The original launch command from that worktree was
+
+```bash
+study=experiments/transformer_pp
+run="$study/runs/r5598c4889939"
+parent=/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r6f55fe172f41
+sbatch --parsable --partition=standard --nodelist=dogo --gres=gpu:h100:1 --cpus-per-task=8 --mem=72G \
+  --time=00:40:00 --job-name=r5598c4889939 --output="$run/training.log" --error="$run/training.log" \
+  --export=ALL,LD_LIBRARY_PATH= "$study/evaluate_static_spike_rows.sbatch" "$PWD" \
+  a538ed5547bb5db206a91c795b2335bdbdd7a15d "$run" "$parent"
+```
