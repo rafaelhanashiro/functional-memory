@@ -3,7 +3,10 @@
     "path": "experiments/transformer_pp/runs/r264b770b2b7f/config.yaml",
     "sha256": "10007d80f461c5ae4cd31d730dd831869723c5504339c64bb73e7387a1e1e7a3"
   },
+  "frozen_execution_sha256": "4fcbdb75cda5d4ac7b24e0577a55a7ebc2b115774add800743a6c6184dda9241",
+  "home_cluster": "kennel",
   "label": "query-m8-dk64-exp-plus-zero-residual",
+  "log_path": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-fixed-base-residual/experiments/transformer_pp/runs/r264b770b2b7f/training.log",
   "name": "query-m8-dk64-exp-plus-zero-residual",
   "receipt": {
     "arrays_count": 56,
@@ -13,5 +16,30 @@
   },
   "record_schema_version": 1,
   "run_id": "r264b770b2b7f",
-  "status": "planned"
+  "source_commit": "121c1980971cd57e3b6fb9604212217318a31ded",
+  "status": "submitted",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=long",
+      "--time=36:00:00",
+      "--gres=gpu:1",
+      "--cpus-per-task=16",
+      "--mem=128G",
+      "--exclude=dogo,mastiff,collie,samoyed,doodle,terrier",
+      "--export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06",
+      "--job-name=r264b770b2b7f",
+      "--output=experiments/transformer_pp/runs/r264b770b2b7f/training.log",
+      "scaffolds/transformer/launchers/kennel.sbatch",
+      "experiments.transformer_pp.query_fixed_base_acceptance",
+      "experiments/transformer_pp/runs/r264b770b2b7f/config.yaml",
+      "121c1980971cd57e3b6fb9604212217318a31ded",
+      "1",
+      "B300,B200"
+    ],
+    "partition": "long",
+    "slurm_job_id": "20500",
+    "submitted_utc": "2026-11-30T06:52:04.375620+00:00"
+  }
 }
