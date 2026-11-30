@@ -339,7 +339,7 @@ def _query_bwd(precision, residuals, do):
 _query.defvjp(_query_fwd, _query_bwd)
 
 
-def query_polynomial_attention(q, k, v, coefficients, *, precision: str | None = None):
+def query_polynomial_attention(q, k, v, coefficients, *, precision: str | None = None, query_add_exp=False):
     """Unnormalized causal p_(b,t,h)(QK^T / sqrt(d_K)) V with FP32 coefficients c[B, T, H, m+1]."""
     _check_operands(q, k, v, "Mosaic query-polynomial attention")
     precision = default_precision(QUERY, coefficients.shape[-1] - 1) if precision is None else precision
@@ -348,6 +348,8 @@ def query_polynomial_attention(q, k, v, coefficients, *, precision: str | None =
             or not 2 <= coefficients.shape[-1] <= MAX_QUERY_DEGREE + 1):
         raise ValueError("Mosaic query-polynomial attention requires FP32 coefficients [batch, time, heads, m+1] "
                          f"with 1 <= m <= {MAX_QUERY_DEGREE}, got {coefficients.dtype} {coefficients.shape}")
+    if query_add_exp:
+        return _transformed_query(q, k, v, coefficients, common.QUERY_PLUS_EXP, precision)
     return _query(q, k, v, coefficients, precision)
 
 

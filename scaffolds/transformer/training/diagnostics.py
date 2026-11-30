@@ -40,6 +40,8 @@ def _initialization_text(model) -> str:
     initialization = getattr(model, "attention_coefficient_initialization", "taylor")
     from scaffolds.transformer.attention.parameters import coefficient_coordinates
     orders = coefficient_coordinates(model)
+    if initialization == "zero":
+        return "zero residual at all orders"
     if initialization == "taylor" and orders is not None:
         return f"1/r! for r in {list(orders)}; omitted orders fixed at zero"
     return "1/r!" if initialization == "taylor" else "linear attention (a_1 = 1, every other coefficient 0)"
@@ -784,6 +786,12 @@ def attention_identity(config) -> dict:
                 if square else "; c_0 = 0 structurally; only orders 1..m have learned parameters"))
         if square:
             identity["attention_coefficient_factor_count"] = len(coordinates)
+        base = getattr(config.model, "attention_query_fixed_base", "none")
+        if base != "none":
+            fixed = "exp(s)" if base == "exp" else f"T_{degree}(s)"
+            identity.update(attention_query_fixed_base=base, attention_kernel=f"query_plus_{base}_unnormalized",
+                            attention_formula=f"{fixed} + sum_{{r=1..{degree}}} c_r(x_t) s^r",
+                            attention_coefficient_statistics_scope="learned residual")
     from scaffolds.transformer.configs.base import _exponential_kernel
 
     if getattr(config.model, "attention_score_prefactor", "none") != "none" and not _exponential_kernel(config.model):

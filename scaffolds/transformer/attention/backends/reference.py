@@ -72,6 +72,7 @@ class _Mechanism(NamedTuple):
     # Per-degree score biases of query coefficients: "row" (beta_r(t)), "pair" (b_r + a_r tanh(p_tr + q_ir)).
     score_bias: str | None = None
     # The kernel's input z = phi(s) (attention/score_transform.py); "identity" is s itself.
+    query_add_exp: bool = False
     score_transform: str = "identity"
     # The prefactor f(s) multiplying every kernel value (attention/pieces.py); "none" multiplies nothing.
     score_prefactor: str = "none"
@@ -90,7 +91,7 @@ def _mechanism(q, k, v, compute, block_size, block_name, *, attention_degree, at
                query_gate_input, key_gate_input, gate_log_rate, spline_knots=None, spline_coefficients=None,
                query_spline_coefficients=None, score_bias_row_shift=None, score_bias_query_input=None,
                score_bias_key_input=None, score_bias_offset=None, score_bias_amplitude=None,
-               score_transform="identity", score_prefactor="none", score_mlp_amplitude=None, score_mlp_offset=None,
+               query_add_exp=False, score_transform="identity", score_prefactor="none", score_mlp_amplitude=None, score_mlp_offset=None,
                score_mlp_slope=None, score_mlp_form="kernel", score_mlp_output_bias=None, exp_shift="none",
                **denominators) -> _Mechanism:
     """Validate one call's arguments (shared by the scan and the strips) and derive its settings."""
@@ -124,6 +125,8 @@ def _mechanism(q, k, v, compute, block_size, block_name, *, attention_degree, at
         if attention_degree is None or attention_degree < 1:
             raise ValueError("Learned polynomial coefficients require an integer attention_degree >= 1")
     query_conditioned = query_polynomial_coefficients is not None
+    if query_add_exp and (not query_conditioned or attention_normalization):
+        raise ValueError("The additive exponential requires unnormalized query polynomial coefficients")
     if query_conditioned and (attention_normalization or attention_degree is None or attention_degree < 1
                               or polynomial_coefficients is not None or coefficients is not None
                               or polynomial_square_factors is not None or denominators):
@@ -259,7 +262,7 @@ def _mechanism(q, k, v, compute, block_size, block_name, *, attention_degree, at
         query_conditioned=query_conditioned, key_conditioned=key_conditioned, nonnegative=nonnegative,
         rational=rational, signed=signed, extended_diagnostics=extended_diagnostics, endpoint=endpoint,
         decayed=decayed, per_order=per_order, query_decay_mode=query_decay_mode, spline=spline,
-        score_bias=score_bias, score_transform=score_transform, score_prefactor=score_prefactor, score_mlp=score_mlp,
+        score_bias=score_bias, query_add_exp=query_add_exp, score_transform=score_transform, score_prefactor=score_prefactor, score_mlp=score_mlp,
         score_mlp_form=score_mlp_form,
         score_mlp_slope=None if score_mlp_slope is None else score_mlp_slope.astype(compute),
         score_mlp_output_bias=None if score_mlp_output_bias is None else score_mlp_output_bias.astype(compute),
@@ -456,6 +459,8 @@ def _attend_block(mechanism, query, start, rows, *, block_size, time, key_positi
                 kernel = jnp.broadcast_to(pair_coefficient(m.attention_degree), safe_scores.shape)
                 for order in range(m.attention_degree - 1, -1, -1):
                     kernel = kernel * inputs + pair_coefficient(order)
+            if m.query_add_exp:
+                kernel = kernel + jnp.exp(safe_scores)
             if m.decayed and not m.per_order:
                 kernel = kernel * jnp.exp(gap)
                 if m.query_decay_mode == "query_distance":
@@ -730,6 +735,7 @@ def blocked_dot_product_attention(
     score_bias_key_input: jax.Array | None = None,
     score_bias_offset: jax.Array | None = None,
     score_bias_amplitude: jax.Array | None = None,
+    query_add_exp: bool = False,
     score_transform: str = "identity",
     score_prefactor: str = "none",
     score_mlp_amplitude: jax.Array | None = None,
@@ -836,7 +842,7 @@ def blocked_dot_product_attention(
         spline_coefficients=spline_coefficients, query_spline_coefficients=query_spline_coefficients,
         score_bias_row_shift=score_bias_row_shift, score_bias_query_input=score_bias_query_input,
         score_bias_key_input=score_bias_key_input, score_bias_offset=score_bias_offset,
-        score_bias_amplitude=score_bias_amplitude, score_transform=score_transform, score_prefactor=score_prefactor,
+        score_bias_amplitude=score_bias_amplitude, query_add_exp=query_add_exp, score_transform=score_transform, score_prefactor=score_prefactor,
         score_mlp_amplitude=score_mlp_amplitude, score_mlp_offset=score_mlp_offset,
         score_mlp_slope=score_mlp_slope, score_mlp_form=score_mlp_form,
         score_mlp_output_bias=score_mlp_output_bias,
@@ -851,7 +857,7 @@ def _blocked_scan(q, k, v, *, compute, attention_degree=None, attention_normaliz
                   query_decay_mode="cumulative", query_gate_input=None, key_gate_input=None, gate_log_rate=None,
                   spline_knots=None, spline_coefficients=None, query_spline_coefficients=None,
                   score_bias_row_shift=None, score_bias_query_input=None, score_bias_key_input=None,
-                  score_bias_offset=None, score_bias_amplitude=None, score_transform="identity", score_prefactor="none",
+                  score_bias_offset=None, score_bias_amplitude=None, query_add_exp=False, score_transform="identity", score_prefactor="none",
                   score_mlp_amplitude=None, score_mlp_offset=None, score_mlp_slope=None,
                   score_mlp_form="kernel", score_mlp_output_bias=None,
                   query_block_size=QUERY_BLOCK_SIZE, return_diagnostics=False, exp_shift="none", **denominators):
@@ -867,7 +873,7 @@ def _blocked_scan(q, k, v, *, compute, attention_degree=None, attention_normaliz
         spline_coefficients=spline_coefficients, query_spline_coefficients=query_spline_coefficients,
         score_bias_row_shift=score_bias_row_shift, score_bias_query_input=score_bias_query_input,
         score_bias_key_input=score_bias_key_input, score_bias_offset=score_bias_offset,
-        score_bias_amplitude=score_bias_amplitude, score_transform=score_transform, score_prefactor=score_prefactor,
+        score_bias_amplitude=score_bias_amplitude, query_add_exp=query_add_exp, score_transform=score_transform, score_prefactor=score_prefactor,
         score_mlp_amplitude=score_mlp_amplitude, score_mlp_offset=score_mlp_offset,
         score_mlp_slope=score_mlp_slope, score_mlp_form=score_mlp_form,
         score_mlp_output_bias=score_mlp_output_bias, exp_shift=exp_shift, **denominators,
@@ -1019,6 +1025,7 @@ def strip_dot_product_attention(
     score_bias_key_input: jax.Array | None = None,
     score_bias_offset: jax.Array | None = None,
     score_bias_amplitude: jax.Array | None = None,
+    query_add_exp: bool = False,
     score_transform: str = "identity",
     score_prefactor: str = "none",
     score_mlp_amplitude: jax.Array | None = None,
@@ -1065,7 +1072,7 @@ def strip_dot_product_attention(
         spline_coefficients=spline_coefficients, query_spline_coefficients=query_spline_coefficients,
         score_bias_row_shift=score_bias_row_shift, score_bias_query_input=score_bias_query_input,
         score_bias_key_input=score_bias_key_input, score_bias_offset=score_bias_offset,
-        score_bias_amplitude=score_bias_amplitude, score_transform=score_transform, score_prefactor=score_prefactor,
+        score_bias_amplitude=score_bias_amplitude, query_add_exp=query_add_exp, score_transform=score_transform, score_prefactor=score_prefactor,
         score_mlp_amplitude=score_mlp_amplitude, score_mlp_offset=score_mlp_offset,
         score_mlp_slope=score_mlp_slope, score_mlp_form=score_mlp_form,
         score_mlp_output_bias=score_mlp_output_bias, exp_shift=exp_shift, **denominators,

@@ -122,6 +122,8 @@ class ModelConfig:
     # Compact arrays store only the surviving coordinates. With SoS this fixes
     # expanded c_0 and c_1 at zero, without an input prefactor.
     attention_coefficient_zero_constant: bool = False
+    # Fixed kernel added to a zero-initialized query polynomial with orders 1..m.
+    attention_query_fixed_base: Literal["none", "taylor", "exp"] = "none"
     # Query coefficients use the incoming attention activation, per layer/head. "query_key" also
     # multiplies each key's degree-r term by f_r(x_i) = 1 + a_r tanh(w_r^T x_i) from the key token.
     attention_coefficient_conditioning: Literal["static", "query", "query_key"] = "static"
@@ -306,7 +308,7 @@ class ModelConfig:
     # "hermite" starts tanh query coefficients at exp(1/2) sum_{n<=m} He_n(s) / n!.
     # "affine" and "polynomial" are B-spline only, using the corresponding explicit
     # attention_spline_initial_* fields above.
-    attention_coefficient_initialization: Literal["taylor", "linear", "hermite", "affine", "polynomial"] = "taylor"
+    attention_coefficient_initialization: Literal["taylor", "linear", "hermite", "affine", "polynomial", "zero"] = "taylor"
     # Rational kernels only: the denominator's degree (null: attention_degree) and form.
     # "direct" learns b_1..b_d of 1 + sum_r b_r s^r; "sum_of_squares" (even d) learns
     # u_1..u_k, w_1..w_k of (1 + sum_r u_r s^r)^2 + (sum_r w_r s^r)^2, a nonnegative
@@ -659,7 +661,7 @@ class ModelConfig:
                     or self.attention_coefficient_parameterization not in ("direct", "sum_of_squares")
                     or self.attention_coefficient_sharing != "per_head"
                     or self.attention_degree is None or self.attention_degree < 1 or self.attention_normalization
-                    or (self.attention_coefficient_initialization not in ("taylor", "hermite")
+                    or (self.attention_coefficient_initialization not in ("taylor", "hermite", "zero")
                         and not (self.attention_kernel_basis == "bspline"
                                  and self.attention_coefficient_initialization in ("affine", "polynomial")))):
                 raise ValueError("Query-conditioned coefficients require unnormalized learned per_head polynomial "
@@ -907,7 +909,7 @@ class ModelConfig:
                 or self.attention_coefficient_parameterization != "sum_of_squares"
                 or self.attention_coefficient_conditioning != "static" or self.attention_normalization):
             raise ValueError("The relative Taylor factor map applies only to unnormalized learned static SoS coefficients")
-        if self.attention_coefficient_initialization not in ("taylor", "linear", "hermite", "affine", "polynomial"):
+        if self.attention_coefficient_initialization not in ("taylor", "linear", "hermite", "affine", "polynomial", "zero"):
             raise ValueError(f"Unknown coefficient initialization: {self.attention_coefficient_initialization}")
         if self.attention_coefficient_initialization != "taylor":
             if self.attention_coefficients != "learned":
@@ -1278,6 +1280,18 @@ def _fixed_pointwise_attention(model) -> bool:
 def _validate_zero_constant(model: ModelConfig) -> None:
     if type(model.attention_coefficient_zero_constant) is not bool:
         raise ValueError("model.attention_coefficient_zero_constant must be a boolean")
+    base = model.attention_query_fixed_base
+    if base not in ("none", "taylor", "exp"):
+        raise ValueError(f"Unknown fixed query-polynomial base: {base!r}")
+    if (base != "none") != (model.attention_coefficient_initialization == "zero"):
+        raise ValueError("A fixed base and zero-initialized polynomial residual must be selected together")
+    if base != "none" and (
+            not model.attention_coefficient_zero_constant or model.attention_coefficient_conditioning != "query"
+            or model.attention_coefficient_parameterization != "direct" or model.attention_score_transform != "identity"
+            or model.attention_score_prefactor != "none" or model.attention_polynomial_shift != "none"
+            or model.attention_coefficient_amplitude_initial != 0):
+        raise ValueError("A fixed base requires a zero-initialized direct query residual on raw scores, "
+                         "without a residual constant, shift or prefactor")
     if not model.attention_coefficient_zero_constant:
         return
     query = model.attention_coefficient_conditioning == "query" and model.attention_coefficient_activation == "tanh"
@@ -1289,7 +1303,7 @@ def _validate_zero_constant(model: ModelConfig) -> None:
             or model.attention_degree is None or model.attention_degree < 1
             or model.attention_coefficient_parameterization not in ("direct", "sum_of_squares")
             or model.attention_coefficient_sharing != "per_head" or not (query or static)
-            or model.attention_coefficient_initialization != "taylor"
+            or model.attention_coefficient_initialization not in ("taylor", "zero")
             or model.attention_coefficient_readout != "diagonal" or model.attention_coefficient_orders is not None
             or model.attention_coefficient_tanh_bias or model.attention_coefficient_gate != "none"
             or model.attention_coefficient_input_power != 0 or model.attention_coefficient_input_normalization != "none"
@@ -1675,6 +1689,7 @@ def validate_config(config: Config) -> None:
         if continuation.parent_checkpoint:
             raise ValueError("Checkpoint continuations are not qualified with per-degree score biases")
     if (config.model.attention_score_transform != "identity"
+            or config.model.attention_query_fixed_base != "none"
             or config.model.attention_coefficient_constant_initial is not None
             or config.model.attention_score_prefactor != "none" and config.model.attention_degree is not None):
         # Each changes the function or start of the coefficients that these schedules and continuations assume
@@ -1702,7 +1717,8 @@ def validate_config(config: Config) -> None:
         and model.attention_score_bias == "none" and not model.attention_forget_gate and not model.attention_normalization
         and model.attention_coefficient_parameterization == "direct" and model.attention_coefficient_scale == "factorial"
         and model.attention_coefficient_gate == "none"
-        and model.attention_coefficient_orders is None and optim.coefficient_penalty == 0
+        and model.attention_coefficient_orders is None and model.attention_query_fixed_base == "none"
+        and optim.coefficient_penalty == 0
         and not model.attention_coefficient_tanh_bias
     ):
         raise ValueError("Query gradient dynamics requires packed, dropout-free direct static or tanh factorial polynomial training with event capture")

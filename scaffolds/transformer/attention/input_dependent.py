@@ -513,7 +513,8 @@ def query_polynomial_attention(q, k, v, coefficients, *, backend="blocked", retu
                                query_gate_input=None, key_gate_input=None, gate_log_rate=None,
                                score_bias_row_shift=None, score_bias_query_input=None, score_bias_key_input=None,
                                score_bias_offset=None, score_bias_amplitude=None,
-                               blocked_implementation="scan", score_transform="identity", score_prefactor="none"):
+                               blocked_implementation="scan", score_transform="identity", score_prefactor="none",
+                               query_fixed_base="none"):
     """Apply a per-query polynomial directly in one fused attention operation.
 
     ``log_decay`` [batch,time,heads] is the cumulative FP32 sum L_t of log alpha in
@@ -588,13 +589,22 @@ def query_polynomial_attention(q, k, v, coefficients, *, backend="blocked", retu
             raise ValueError(f"A score transform or prefactor runs on the blocked backend or the Mosaic transformed "
                              f"query-polynomial kernels; {backend!r} has no kernel that evaluates it")
     degree = coefficients.shape[-1] - 1
+    residual = coefficients
+    if query_fixed_base != "none":
+        if (query_fixed_base not in ("taylor", "exp") or backend not in ("blocked", "mosaic")
+                or log_decay is not None or endpoint or bias_kind is not None or transform or prefactor):
+            raise ValueError("A fixed base requires a plain query polynomial on blocked or Mosaic")
+        if query_fixed_base == "taylor":
+            taylor = [1 / math.factorial(order) for order in range(degree + 1)]
+            coefficients = coefficients + jnp.asarray(taylor, dtype=coefficients.dtype)
+    base = {"query_add_exp": True} if query_fixed_base == "exp" else {}
     if backend == "blocked":
         result = blocked_backend_attention(
             q, k, v, implementation=blocked_implementation, attention_degree=degree,
             attention_normalization=False, query_polynomial_coefficients=coefficients,
             query_log_decay=log_decay, query_decay_mode=decay_mode, query_gate_input=query_gate_input,
             key_gate_input=key_gate_input, gate_log_rate=gate_log_rate,
-            return_diagnostics=return_diagnostics, **score_bias, **transform, **prefactor,
+            return_diagnostics=return_diagnostics, **score_bias, **transform, **prefactor, **base,
         )
         if not return_diagnostics:
             return result
@@ -607,7 +617,7 @@ def query_polynomial_attention(q, k, v, coefficients, *, backend="blocked", retu
         else:
             from scaffolds.transformer.attention.backends.mosaic import api as mosaic
 
-            attend = mosaic.query_polynomial_attention
+            attend = partial(mosaic.query_polynomial_attention, **base)
             if bias_kind is not None:
                 from scaffolds.transformer.attention.backends.mosaic.score_bias import (
                     score_bias_per_order_endpoint_attention, score_bias_query_polynomial_attention,
@@ -644,11 +654,11 @@ def query_polynomial_attention(q, k, v, coefficients, *, backend="blocked", retu
             query_polynomial_coefficients=coefficients, query_log_decay=log_decay,
             query_decay_mode=decay_mode, query_gate_input=query_gate_input,
             key_gate_input=key_gate_input, gate_log_rate=gate_log_rate, return_diagnostics=True, **score_bias,
-            **transform, **prefactor,
+            **transform, **prefactor, **base,
         )
     else:
         raise ValueError("Query-conditioned polynomial attention requires a blocked, fused or mosaic backend")
-    diagnostics.update(jax.lax.stop_gradient(coefficient_statistics(coefficients)))
+    diagnostics.update(jax.lax.stop_gradient(coefficient_statistics(residual)))
     return output, diagnostics
 
 

@@ -14,6 +14,8 @@ def initial_coefficients(degree: int, initialization: str = "taylor") -> tuple[f
         raise ValueError("Learned polynomial coefficients require an integer degree >= 1")
     if initialization == "taylor":
         return tuple(1.0 / math.factorial(order) for order in range(degree + 1))
+    if initialization == "zero":
+        return (0.0,) * (degree + 1)
     if initialization == "linear":
         return tuple(1.0 if order == 1 else 0.0 for order in range(degree + 1))
     if initialization == "hermite":

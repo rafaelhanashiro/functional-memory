@@ -4050,3 +4050,20 @@ sbatch --parsable -p standard -w dogo --gres=gpu:h100:1 --cpus-per-task=8 --mem=
   --job-name="$run" --output="$PWD/$study/runs/$run/training.log" --error="$PWD/$study/runs/$run/training.log" \
   "$study/evaluate_signed_values.sbatch" "$PWD" "$(git rev-parse HEAD)" "$run" "$parent_runs"
 ```
+
+## Query polynomial residuals on fixed Taylor and exponential bases
+
+At degree eight and key width 64, do the odd and even query coefficients move the same way when the initial attention weight already has an exponentially decaying negative tail? Run `rbda53543dfea` uses a fixed degree-eight Taylor base. Run `r264b770b2b7f` uses a fixed exponential base. Each adds the same query-conditioned polynomial over orders one through eight. The residual biases and amplitudes start at zero, with random projection vectors, so the first update can train the residual and the weight at score zero stays one. Both train the whole model from scratch on the parent query recipe (`r25fffc16c2f3`), use max-abs per-head RMSNorm, and capture gradient events. Per-head validation coefficient means and standard deviations describe the residual. Adding its mean at a fixed score to the base gives the mean weight on the fixed diagnostic sequence. Early validation runs every 100 updates through 1,500.
+
+From this worktree, submit each independent run on Kennel after syncing both locked GPU environments:
+
+```bash
+for run in rbda53543dfea r264b770b2b7f; do
+  sbatch --parsable --partition=long --time=36:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+    --exclude=dogo,mastiff,collie,samoyed,doodle,terrier \
+    --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06 \
+    --job-name="$run" --output="experiments/transformer_pp/runs/$run/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.query_fixed_base_acceptance \
+    "experiments/transformer_pp/runs/$run/config.yaml" "$(git rev-parse HEAD)" 1 B300,B200
+done
+```

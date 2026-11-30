@@ -200,6 +200,7 @@ def polynomial_and_derivative(s, coefficients):
 #                 and are zeroed; a nonfinite causal score makes its row NaN, since p(z) is nonfinite there
 #                 (and f too, but for exp at -inf, whose zero times the nonfinite p is NaN).
 TAYLOR, QUERY = "taylor", "query"
+QUERY_PLUS_EXP = "query_plus_exp"
 QUERY_SOFTPLUS, QUERY_ABS = "query_softplus", "query_abs"
 QUERY_SIGMOID, QUERY_SWISH = "query_sigmoid", "query_swish"
 # The kernel family of each parameter-free score transform (attention/score_transform.py); the identity is the
@@ -319,7 +320,7 @@ def vector_counts(family, degree):
         sums = {PER_ORDER_QUERY_DECAY: 2, PER_ORDER_ENDPOINT_DECAY: 3, PER_ORDER_CUMULATIVE_DECAY: 1}[family]
         return 2 * orders, 2 * orders, sums * orders
     # Transformed families hold the query family's vectors: phi(s) and f(s) are evaluated in their tiles.
-    extra = 0 if family == QUERY or family in TRANSFORMED_QUERY_FAMILIES else {QUERY_DECAY: 1, ENDPOINT_DECAY: 2}[family]
+    extra = 0 if family in (QUERY, QUERY_PLUS_EXP) or family in TRANSFORMED_QUERY_FAMILIES else {QUERY_DECAY: 1, ENDPOINT_DECAY: 2}[family]
     return degree + 1 + extra, degree + 1 + extra, degree + 1 + extra
 
 
@@ -332,7 +333,7 @@ def approx_math(family):
     if family in FAMILY_SCORE_FUNCTIONS:
         transform, prefactor = FAMILY_SCORE_FUNCTIONS[family]
         return transform in ("softplus", "sigmoid", "swish") or prefactor != "none"
-    return family in DECAY_FAMILIES or family in SCORE_BIAS_FAMILIES
+    return family == QUERY_PLUS_EXP or family in DECAY_FAMILIES or family in SCORE_BIAS_FAMILIES
 
 
 def key_counts(family, degree):
@@ -766,6 +767,8 @@ def forward_weights(family, degree, s, vectors, pair=None, terms=None):
         return polynomial(s, vectors[:degree + 1]) * terms.factor
     if family in TRANSFORMED_QUERY_FAMILIES:
         return _transformed_weights(family, s, vectors)
+    if family == QUERY_PLUS_EXP:
+        return jnp.exp2(s * LOG2E) + polynomial(s, vectors)
     return taylor(s, degree) if family == TAYLOR else polynomial(s, vectors)
 
 
@@ -788,7 +791,10 @@ def score_gradient(family, degree, s, dp, vectors):
     if family == TAYLOR:
         delta, inv_z = vectors
         return (dp - delta) * taylor(s, degree - 1) * inv_z
-    return dp * polynomial_and_derivative(s, vectors)[1]
+    derivative = polynomial_and_derivative(s, vectors)[1]
+    if family == QUERY_PLUS_EXP:
+        derivative = derivative + jnp.exp2(s * LOG2E)
+    return dp * derivative
 
 
 def value_weights(family, degree, s, vectors, pair=None, terms=None):
@@ -797,7 +803,7 @@ def value_weights(family, degree, s, vectors, pair=None, terms=None):
         return _score_bias_weights(family, degree, s, vectors, pair)
     if family in PER_ORDER_FAMILIES:
         return _per_order_weights(family, degree, s, vectors, pair)
-    if family in DECAY_FAMILIES:
+    if family == QUERY_PLUS_EXP or family in DECAY_FAMILIES:
         return forward_weights(family, degree, s, vectors, pair, terms)
     if family == TAYLOR:
         return taylor(s, degree) * vectors[1]
