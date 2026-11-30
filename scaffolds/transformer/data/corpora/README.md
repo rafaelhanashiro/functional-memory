@@ -15,9 +15,34 @@ byte for byte is the same corpus.
 | `fineweb_12b_long_documents_seq16385` | `fineweb_12b`, long documents | 27,962 × 16,385 | 18 × 16,385 | 28 / 1 | `db96b415` / `355b76e9` |
 | `pair_lookup_v1/ordered` | Token-pair lookup | 512,000 × 17 | 2,048 × 17 | 1 / 1 | `1e0473bb` / `d95bef69` |
 | `pair_lookup_v1/mixed` | Token-pair lookup | 512,000 × 17 | 2,048 × 17 | 1 / 1 | `e611d4ed` / `b8992ea1` |
+| `tag_evidence_v1/redundant` | Tag overlap, either match suffices | 1,024,000 × 10 | 4,096 × 10 | 1 / 1 | `f5f13229` / `bedd433c` |
+| `tag_evidence_v1/independent` | Tag overlap, each match triples weight | 1,024,000 × 10 | 4,096 × 10 | 1 / 1 | `045dd86c` / `18269447` |
 
 On Kennel each corpus is at `/data/cl/u/rafah/home/datasets/<corpus>/`; ORCD's `fineweb_12b`
 has the same manifests ([CLUSTERS.md](../../../../CLUSTERS.md)).
+
+## tag_evidence_v1
+
+Each sequence contains four tag/value pairs, a query and its sampled answer. Tag tokens
+0–3 encode neither tag, A, B and AB. Values are four distinct color tokens drawn from
+4–15 and assigned to the four tag sets. Records appear in random order. Query tokens
+16–18 request A, B or AB. A record with zero, one or two overlapping tags gets relative
+weight 1, 9 or 9 in `redundant` and 1, 3 or 9 in `independent`. The answer is the value
+of a record sampled according to those weights. All nine predictions enter the next-token loss.
+
+Training, checkpoint selection and held-out evaluation use disjoint tag-to-value bindings.
+The builder shuffles the 11,880 lexicographically enumerated bindings with NumPy seed 149
+and assigns 9,504 to training, 1,188 to checkpoint selection and 1,188 to the held-out
+probe. Record order and query vary independently of each binding. Training uses seed 410,
+checkpoint selection uses seed 411, and both rules use identical records, queries and
+uniform draws for sampling the answer. The held-out helper uses seed 641027 by default
+and presents each selected record order with all three queries.
+
+Rebuild or verify both packed corpora with the locked Transformer environment.
+
+```bash
+scaffolds/transformer/.venv/bin/python -m scaffolds.transformer.data.corpora.tag_evidence.build "$HOME/datasets/tag_evidence_v1"
+```
 
 ## pair_lookup_v1
 
