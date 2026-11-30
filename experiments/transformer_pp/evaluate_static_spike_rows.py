@@ -13,6 +13,7 @@ import yaml
 from scaffolds.records import _sha256, _tree_descriptor
 from scaffolds.transformer.configs.loader import load_config
 from scaffolds.transformer.data.packed import PackedBatchIterator
+from scaffolds.transformer.training.checkpointing import state_sha256
 from scaffolds.transformer.training.coefficient_fit import restore_parent
 from scaffolds.transformer.training.polynomial_gradient_probe import make_probe
 from scaffolds.transformer.training.query_dynamics import measure_batch
@@ -53,8 +54,10 @@ def evaluate(run, parent):
     if _sha256(parent / "config.yaml") != recipe["parent_config_sha256"]:
         raise ValueError("Parent recipe checksum differs")
     config = load_config(parent / "config.yaml")
-    if _sha256(Path(config.data.train_manifest)) != recipe["train_manifest_sha256"]:
+    manifest = Path(config.data.train_manifest).resolve()
+    if _sha256(manifest) != recipe["train_manifest_sha256"]:
         raise ValueError("Training manifest checksum differs")
+    validated_manifest = (manifest, json.loads(manifest.read_text()))
     event_rows = [json.loads(line) for line in (parent / "gradient_events.jsonl").read_text().splitlines()]
     monitored = sorted({event["layer"] for event in recipe["events"]})
     collected = []
@@ -74,9 +77,11 @@ def evaluate(run, parent):
         if probe is None:
             probe = make_probe(graph, config.model, monitored_layers=monitored)
         batch = next(PackedBatchIterator(config.data.train_manifest, batch_size=config.data.batch_size,
-                                         sequence_length=config.data.sequence_length, start_sequence=event["sequences"]["first"]))
+                                         sequence_length=config.data.sequence_length, start_sequence=event["sequences"]["first"],
+                                         validated_manifest=validated_manifest))
         batch_hash = hashlib.sha256(np.ascontiguousarray(batch).tobytes()).hexdigest()
-        if batch_hash != event["batch_sha256"] or batch_hash != spec["batch_sha256"]:
+        audit_hash = state_sha256(batch.reshape(-1, config.train.micro_batch_size, batch.shape[-1]))
+        if audit_hash != event["batch_sha256"] or audit_hash != spec["batch_sha256"]:
             raise ValueError(f"Different batch at event {update}")
         micro = recipe["microbatch"]
         start = spec["candidate_sequence"] // micro * micro
@@ -96,7 +101,8 @@ def evaluate(run, parent):
         best = float(full["bias_peak"][shape])
         if row["head"] != spec["head"] or not np.isclose(abs(row["bias_gradient"]), best, rtol=1e-5):
             raise ValueError(f"Selected layer/order winner differs from target head at {update}")
-        results = dict(update=update, pre_update_step=update-1, batch_sha256=batch_hash, **row,
+        results = dict(update=update, pre_update_step=update-1, batch_sha256=audit_hash,
+                       flat_token_sha256=batch_hash, **row,
                        full_coordinate_bias=float(full["direct_bias"][shape]), peak=best,
                        training_loss=event["loss"], replay_loss=float(full["nll"]),
                        full_coordinate_abs_sum=float(full["bias_abs"][shape]),
