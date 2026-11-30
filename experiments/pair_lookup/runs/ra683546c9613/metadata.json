@@ -1,0 +1,744 @@
+{
+  "attention_backend": "blocked",
+  "attention_backend_requested": "blocked",
+  "attention_blocked_implementation": "strips",
+  "attention_degree": null,
+  "attention_diagnostics": {
+    "attention_backend": "blocked",
+    "attention_backend_requested": "blocked",
+    "attention_blocked_implementation": "strips",
+    "attention_degree": null,
+    "attention_implementation": "blocked_causal_strips",
+    "attention_kernel": "softmax",
+    "attention_normalization": true,
+    "attention_score_formula": "exp(gamma_h) * <RoPE(g_Q * q / sqrt(mean(q^2) + eps)), RoPE(g_K * k / sqrt(mean(k^2) + eps))> / sqrt(d_K); independent Q/K channel gains per layer, shared across heads; gamma_h learned independently per layer/head, initially zero",
+    "attention_strip_size": 512,
+    "diagnostic_backend": "blocked",
+    "diagnostic_query_block_size": 128,
+    "format": "shared-transformer-attention-diagnostics",
+    "issues": [],
+    "kernel_values": "row_max_shifted_exp",
+    "layers": [
+      {
+        "invalid_kernel_count": 0,
+        "invalid_normalizer_count": 0,
+        "invalid_score_count": 0,
+        "kernel_max": 1.0,
+        "kernel_min": 0.0020068713929504156,
+        "layer": 0,
+        "normalizer_max": 7.288018226623535,
+        "normalizer_min": 1.0,
+        "score_max": 4.858902454376221,
+        "score_min": -3.217165946960449
+      },
+      {
+        "invalid_kernel_count": 0,
+        "invalid_normalizer_count": 0,
+        "invalid_score_count": 0,
+        "kernel_max": 1.0,
+        "kernel_min": 7.660921255592257e-05,
+        "layer": 1,
+        "normalizer_max": 5.3389573097229,
+        "normalizer_min": 1.0,
+        "score_max": 5.38759183883667,
+        "score_min": -5.035830497741699
+      },
+      {
+        "invalid_kernel_count": 0,
+        "invalid_normalizer_count": 0,
+        "invalid_score_count": 0,
+        "kernel_max": 1.0,
+        "kernel_min": 6.071819370845333e-06,
+        "layer": 2,
+        "normalizer_max": 3.5997979640960693,
+        "normalizer_min": 1.0,
+        "score_max": 7.397571563720703,
+        "score_min": -6.435804843902588
+      }
+    ],
+    "m0_qk_parameter_note": null,
+    "qk_norm": true,
+    "qk_norm_eps": 1e-06,
+    "qk_norm_gain_shape": [
+      3,
+      16
+    ],
+    "qk_norm_gain_shared_across_heads": true,
+    "qk_norm_gains": {
+      "axes": [
+        "layer",
+        "channel",
+        "query_or_key"
+      ],
+      "effective": [
+        [
+          [
+            1.0041409730911255,
+            1.0563558340072632
+          ],
+          [
+            1.012609839439392,
+            1.190467119216919
+          ],
+          [
+            1.001136064529419,
+            0.9463289380073547
+          ],
+          [
+            0.85787433385849,
+            0.8939473032951355
+          ],
+          [
+            0.9345560073852539,
+            0.9386745691299438
+          ],
+          [
+            0.8891791701316833,
+            0.8862337470054626
+          ],
+          [
+            0.9299797415733337,
+            0.9303750991821289
+          ],
+          [
+            0.7548823952674866,
+            0.7556878924369812
+          ],
+          [
+            1.0617531538009644,
+            0.9543766379356384
+          ],
+          [
+            1.2159476280212402,
+            0.9621577262878418
+          ],
+          [
+            0.9231487512588501,
+            0.9400674104690552
+          ],
+          [
+            1.0800126791000366,
+            1.0487579107284546
+          ],
+          [
+            0.9083353281021118,
+            0.9025694727897644
+          ],
+          [
+            0.8702079653739929,
+            0.8728852272033691
+          ],
+          [
+            0.9532362818717957,
+            0.9532055258750916
+          ],
+          [
+            1.0051612854003906,
+            1.004932165145874
+          ]
+        ],
+        [
+          [
+            1.2548513412475586,
+            1.324641466140747
+          ],
+          [
+            1.0818049907684326,
+            1.1605052947998047
+          ],
+          [
+            0.8667401075363159,
+            0.9252353310585022
+          ],
+          [
+            0.9661635160446167,
+            0.9795935153961182
+          ],
+          [
+            0.9244135618209839,
+            0.9267585277557373
+          ],
+          [
+            0.7903017997741699,
+            0.7887601852416992
+          ],
+          [
+            1.0363775491714478,
+            1.0365896224975586
+          ],
+          [
+            0.7939354181289673,
+            0.7937132120132446
+          ],
+          [
+            1.0680344104766846,
+            1.0823577642440796
+          ],
+          [
+            1.1845147609710693,
+            1.090126633644104
+          ],
+          [
+            0.9671183824539185,
+            0.9285691976547241
+          ],
+          [
+            0.9265294671058655,
+            0.9003071188926697
+          ],
+          [
+            0.9426315426826477,
+            0.9407555460929871
+          ],
+          [
+            0.9581378102302551,
+            0.9585511684417725
+          ],
+          [
+            0.9263362884521484,
+            0.9263762831687927
+          ],
+          [
+            0.9051691293716431,
+            0.905303955078125
+          ]
+        ],
+        [
+          [
+            1.0955593585968018,
+            1.2354745864868164
+          ],
+          [
+            1.1427675485610962,
+            1.2134130001068115
+          ],
+          [
+            1.0702670812606812,
+            1.0535835027694702
+          ],
+          [
+            0.9600922465324402,
+            0.8964918851852417
+          ],
+          [
+            0.9992251992225647,
+            0.9909321665763855
+          ],
+          [
+            1.0711758136749268,
+            1.0741705894470215
+          ],
+          [
+            1.0317918062210083,
+            1.0314968824386597
+          ],
+          [
+            0.8473681807518005,
+            0.8473160862922668
+          ],
+          [
+            1.3777364492416382,
+            1.2181622982025146
+          ],
+          [
+            1.3332781791687012,
+            1.273100733757019
+          ],
+          [
+            1.1279730796813965,
+            1.1266542673110962
+          ],
+          [
+            0.8862608075141907,
+            0.9547002911567688
+          ],
+          [
+            0.8676517605781555,
+            0.8716878294944763
+          ],
+          [
+            0.9102035760879517,
+            0.9030314683914185
+          ],
+          [
+            1.0470809936523438,
+            1.0472640991210938
+          ],
+          [
+            0.8742749691009521,
+            0.8742870688438416
+          ]
+        ]
+      ],
+      "effective_coefficient_names": [
+        "g_Q",
+        "g_K"
+      ],
+      "finite": true,
+      "raw": [
+        [
+          [
+            1.0041409730911255,
+            1.0563558340072632
+          ],
+          [
+            1.012609839439392,
+            1.190467119216919
+          ],
+          [
+            1.001136064529419,
+            0.9463289380073547
+          ],
+          [
+            0.85787433385849,
+            0.8939473032951355
+          ],
+          [
+            0.9345560073852539,
+            0.9386745691299438
+          ],
+          [
+            0.8891791701316833,
+            0.8862337470054626
+          ],
+          [
+            0.9299797415733337,
+            0.9303750991821289
+          ],
+          [
+            0.7548823952674866,
+            0.7556878924369812
+          ],
+          [
+            1.0617531538009644,
+            0.9543766379356384
+          ],
+          [
+            1.2159476280212402,
+            0.9621577262878418
+          ],
+          [
+            0.9231487512588501,
+            0.9400674104690552
+          ],
+          [
+            1.0800126791000366,
+            1.0487579107284546
+          ],
+          [
+            0.9083353281021118,
+            0.9025694727897644
+          ],
+          [
+            0.8702079653739929,
+            0.8728852272033691
+          ],
+          [
+            0.9532362818717957,
+            0.9532055258750916
+          ],
+          [
+            1.0051612854003906,
+            1.004932165145874
+          ]
+        ],
+        [
+          [
+            1.2548513412475586,
+            1.324641466140747
+          ],
+          [
+            1.0818049907684326,
+            1.1605052947998047
+          ],
+          [
+            0.8667401075363159,
+            0.9252353310585022
+          ],
+          [
+            0.9661635160446167,
+            0.9795935153961182
+          ],
+          [
+            0.9244135618209839,
+            0.9267585277557373
+          ],
+          [
+            0.7903017997741699,
+            0.7887601852416992
+          ],
+          [
+            1.0363775491714478,
+            1.0365896224975586
+          ],
+          [
+            0.7939354181289673,
+            0.7937132120132446
+          ],
+          [
+            1.0680344104766846,
+            1.0823577642440796
+          ],
+          [
+            1.1845147609710693,
+            1.090126633644104
+          ],
+          [
+            0.9671183824539185,
+            0.9285691976547241
+          ],
+          [
+            0.9265294671058655,
+            0.9003071188926697
+          ],
+          [
+            0.9426315426826477,
+            0.9407555460929871
+          ],
+          [
+            0.9581378102302551,
+            0.9585511684417725
+          ],
+          [
+            0.9263362884521484,
+            0.9263762831687927
+          ],
+          [
+            0.9051691293716431,
+            0.905303955078125
+          ]
+        ],
+        [
+          [
+            1.0955593585968018,
+            1.2354745864868164
+          ],
+          [
+            1.1427675485610962,
+            1.2134130001068115
+          ],
+          [
+            1.0702670812606812,
+            1.0535835027694702
+          ],
+          [
+            0.9600922465324402,
+            0.8964918851852417
+          ],
+          [
+            0.9992251992225647,
+            0.9909321665763855
+          ],
+          [
+            1.0711758136749268,
+            1.0741705894470215
+          ],
+          [
+            1.0317918062210083,
+            1.0314968824386597
+          ],
+          [
+            0.8473681807518005,
+            0.8473160862922668
+          ],
+          [
+            1.3777364492416382,
+            1.2181622982025146
+          ],
+          [
+            1.3332781791687012,
+            1.273100733757019
+          ],
+          [
+            1.1279730796813965,
+            1.1266542673110962
+          ],
+          [
+            0.8862608075141907,
+            0.9547002911567688
+          ],
+          [
+            0.8676517605781555,
+            0.8716878294944763
+          ],
+          [
+            0.9102035760879517,
+            0.9030314683914185
+          ],
+          [
+            1.0470809936523438,
+            1.0472640991210938
+          ],
+          [
+            0.8742749691009521,
+            0.8742870688438416
+          ]
+        ]
+      ],
+      "raw_parameter_names": [
+        "g_Q",
+        "g_K"
+      ]
+    },
+    "qk_norm_head_scale": true,
+    "qk_norm_head_scale_initial": 1.0,
+    "qk_norm_head_scale_shape": [
+      3,
+      4,
+      1
+    ],
+    "qk_norm_head_scale_sharing": "per_head",
+    "qk_norm_head_scales": {
+      "axes": [
+        "layer",
+        "head",
+        "scalar"
+      ],
+      "effective": [
+        [
+          [
+            1.0049487078530066
+          ],
+          [
+            1.2056287659620348
+          ],
+          [
+            0.9219690546060776
+          ],
+          [
+            0.9712761742094426
+          ]
+        ],
+        [
+          [
+            0.9832572148269589
+          ],
+          [
+            1.0725911613407457
+          ],
+          [
+            1.1638918809898997
+          ],
+          [
+            1.0344148829117248
+          ]
+        ],
+        [
+          [
+            1.4260836068017213
+          ],
+          [
+            1.2532147825005404
+          ],
+          [
+            1.2332660972066662
+          ],
+          [
+            1.3199931854399476
+          ]
+        ]
+      ],
+      "effective_coefficient_names": [
+        "alpha_h"
+      ],
+      "finite": true,
+      "raw": [
+        [
+          [
+            0.004936503246426582
+          ],
+          [
+            0.18700122833251953
+          ],
+          [
+            -0.0812436193227768
+          ],
+          [
+            -0.02914442867040634
+          ]
+        ],
+        [
+          [
+            -0.01688452996313572
+          ],
+          [
+            0.07007736712694168
+          ],
+          [
+            0.1517694592475891
+          ],
+          [
+            0.03383593633770943
+          ]
+        ],
+        [
+          [
+            0.35493195056915283
+          ],
+          [
+            0.22571207582950592
+          ],
+          [
+            0.20966601371765137
+          ],
+          [
+            0.27762657403945923
+          ]
+        ]
+      ],
+      "raw_parameter_names": [
+        "gamma_h"
+      ]
+    },
+    "qk_norm_initial_gain": 1.0,
+    "qk_norm_parameter_count": 108,
+    "qk_norm_sharing": "per_layer",
+    "qk_norm_stats_dtype": "float32",
+    "qk_norm_type": "rms_norm",
+    "query_block_size": null,
+    "sample": {
+      "diagnostic_pass_contributes_to_validation_loss": false,
+      "eval_manifest": "/data/cl/u/rafah/home/datasets/pair_lookup_v1/ordered/eval/manifest.json",
+      "eval_manifest_sha256": "d95bef69ba07fad8bbb39b807369dcb92ff49a3763712453e30028ffaa916444",
+      "num_sequences": 1,
+      "prediction_tokens": 16,
+      "record_sha256": "690ee92309572bacec70636b7b045949aa7aa7709ad026b65d917c66fa6a2f59",
+      "selection": "first_heldout_sequence",
+      "sequence_index": 0,
+      "source": "packed"
+    },
+    "step": 4000,
+    "valid": true,
+    "version": 1
+  },
+  "attention_implementation": "blocked_causal_strips",
+  "attention_kernel": "softmax",
+  "attention_normalization": true,
+  "attention_score_formula": "exp(gamma_h) * <RoPE(g_Q * q / sqrt(mean(q^2) + eps)), RoPE(g_K * k / sqrt(mean(k^2) + eps))> / sqrt(d_K); independent Q/K channel gains per layer, shared across heads; gamma_h learned independently per layer/head, initially zero",
+  "attention_strip_size": 512,
+  "checkpoint_retention": {
+    "best_checkpoint_step": 4000,
+    "completion_sha256": "2727c745e5dc42840170d3e4ffa1ecda2d9d9a515261f8edfcbac162e9d458dd",
+    "format": "shared-transformer-checkpoint-retention",
+    "seed": 0,
+    "selection_rule": "lowest_validation_nll_latest_on_tie",
+    "source_commit": "8968b3280c33bdb0960aee21f01b4ae03d91004c",
+    "terminal_metrics_preserved": true,
+    "terminal_step": 4000,
+    "validation_nll": 1.4810383394360542,
+    "version": 1
+  },
+  "data_identity": {
+    "batch_size": 128,
+    "eval_manifest_sha256": "d95bef69ba07fad8bbb39b807369dcb92ff49a3763712453e30028ffaa916444",
+    "format": "ofm-packed-run-data",
+    "sequence_length": 17,
+    "train_manifest_sha256": "1e0473bbef601a6e644c8727e37ea9223e4c961cba83b993343ba8eaaea78a26",
+    "version": 2
+  },
+  "devices": [
+    "cuda:0"
+  ],
+  "diagnostic_backend": "blocked",
+  "diagnostic_query_block_size": 128,
+  "diagnostic_sample": {
+    "diagnostic_pass_contributes_to_validation_loss": false,
+    "eval_manifest": "/data/cl/u/rafah/home/datasets/pair_lookup_v1/ordered/eval/manifest.json",
+    "eval_manifest_sha256": "d95bef69ba07fad8bbb39b807369dcb92ff49a3763712453e30028ffaa916444",
+    "num_sequences": 1,
+    "prediction_tokens": 16,
+    "record_sha256": "690ee92309572bacec70636b7b045949aa7aa7709ad026b65d917c66fa6a2f59",
+    "selection": "first_heldout_sequence",
+    "sequence_index": 0,
+    "source": "packed"
+  },
+  "error": null,
+  "execution_runtime": {
+    "batch_transfer": "host_to_shard",
+    "devices": [
+      {
+        "id": 0,
+        "kind": "NVIDIA RTX A6000",
+        "platform": "gpu"
+      }
+    ],
+    "environment": {
+      "NCCL_P2P_DISABLE": "1",
+      "TRANSFORMER_HOST_STAGING": "1",
+      "XLA_FLAGS": null,
+      "XLA_PYTHON_CLIENT_MEM_FRACTION": "0.90",
+      "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+    },
+    "state_transfer": "host_staged_verified"
+  },
+  "m0_qk_parameter_note": null,
+  "next_train_sequence": 512000,
+  "numerical_failure_path": null,
+  "parameter_count": 163628,
+  "qk_head_dim": 16,
+  "qk_norm": true,
+  "qk_norm_eps": 1e-06,
+  "qk_norm_gain_shape": [
+    3,
+    16
+  ],
+  "qk_norm_gain_shared_across_heads": true,
+  "qk_norm_head_scale": true,
+  "qk_norm_head_scale_initial": 1.0,
+  "qk_norm_head_scale_shape": [
+    3,
+    4,
+    1
+  ],
+  "qk_norm_head_scale_sharing": "per_head",
+  "qk_norm_initial_gain": 1.0,
+  "qk_norm_parameter_count": 108,
+  "qk_norm_sharing": "per_layer",
+  "qk_norm_stats_dtype": "float32",
+  "qk_norm_type": "rms_norm",
+  "query_block_size": null,
+  "retained_best_checkpoint_step": 4000,
+  "retained_terminal_checkpoint_step": 4000,
+  "rng_state": {
+    "completed_updates": 4000,
+    "seed": 0
+  },
+  "runtime_history": [
+    {
+      "runtime": {
+        "batch_transfer": "host_to_shard",
+        "devices": [
+          {
+            "id": 0,
+            "kind": "NVIDIA RTX A6000",
+            "platform": "gpu"
+          }
+        ],
+        "environment": {
+          "NCCL_P2P_DISABLE": "1",
+          "TRANSFORMER_HOST_STAGING": "1",
+          "XLA_FLAGS": null,
+          "XLA_PYTHON_CLIENT_MEM_FRACTION": "0.90",
+          "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+        },
+        "state_transfer": "host_staged_verified"
+      },
+      "slurm_job_id": "20491",
+      "timestamp_utc": "2026-11-30T07:06:22.869064+00:00"
+    }
+  ],
+  "scaffold_ofm_source_commit": "8977f529e83efc688daf96cdcfd365ebbce2afa8",
+  "seed": 0,
+  "slurm_job_id": "20491",
+  "slurm_restart_count": 0,
+  "source_commit": "8968b3280c33bdb0960aee21f01b4ae03d91004c",
+  "status": "complete",
+  "step": 4000,
+  "target_steps": 4000,
+  "target_tokens": 8192000,
+  "training_tokens": 8192000,
+  "updated_utc": "2026-11-30T07:07:32.120393+00:00",
+  "validation_nll": 1.4810383394360542,
+  "validation_perplexity": 4.3975094186040735,
+  "value_head_dim": 16
+}
