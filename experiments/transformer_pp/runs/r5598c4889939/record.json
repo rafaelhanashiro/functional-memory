@@ -1,14 +1,147 @@
 {
+  "artifacts": [
+    {
+      "path": "experiments/transformer_pp/runs/r5598c4889939/completion.json",
+      "sha256": "45b99b422a05201d54403b0e8d8ceed584082f06e773ee471d883d2140cf3da7",
+      "size_bytes": 77
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r5598c4889939/metrics.jsonl",
+      "sha256": "97e116157d0f6d8d2ce20c2aa18007fad937068957ebe80b8e98c12487040249",
+      "size_bytes": 2680
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r5598c4889939/training.log",
+      "sha256": "749e726ff914da4cf72c27814ce2e2aef56b70f5fb100e03cd9ebfb39de3c088",
+      "size_bytes": 4312
+    }
+  ],
+  "attempts": [
+    {
+      "driver_library_override": "/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06",
+      "exit_code": 18,
+      "finished_utc": "2026-11-30T22:51:18+00:00",
+      "frozen_execution_sha256": "a16c46d9a6d2b8e9de00e1ff747016de8d9bb1cc76944b4a43f566abc79f61e4",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "node": "dogo",
+      "optimizer_updates": 0,
+      "partition": "standard",
+      "slurm_job_id": "21676",
+      "slurm_state": "FAILED",
+      "source_commit": "bdac39843a346c367ef457d36c4e8a709b5f5c93",
+      "started_utc": "2026-11-30T22:51:15+00:00"
+    },
+    {
+      "driver_library_override": "",
+      "exit_code": 0,
+      "finished_utc": "2026-11-30T22:54:18+00:00",
+      "frozen_execution_sha256": "a16c46d9a6d2b8e9de00e1ff747016de8d9bb1cc76944b4a43f566abc79f61e4",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "node": "dogo",
+      "optimizer_updates": 0,
+      "partition": "standard",
+      "slurm_job_id": "21680",
+      "slurm_state": "CANCELLED by 29176",
+      "source_commit": "bdac39843a346c367ef457d36c4e8a709b5f5c93",
+      "started_utc": "2026-11-30T22:52:15+00:00"
+    },
+    {
+      "driver_library_override": "",
+      "exit_code": 0,
+      "finished_utc": "2026-11-30T22:56:17+00:00",
+      "frozen_execution_sha256": "ad347e634989ebb4ab4b1ff9ea30b387e04331e1031b2d4bd3110f160f0d10db",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "node": "dogo",
+      "optimizer_updates": 0,
+      "partition": "standard",
+      "resolved_backend": "mosaic",
+      "slurm_job_id": "21708",
+      "slurm_state": "COMPLETED",
+      "source_commit": "a538ed5547bb5db206a91c795b2335bdbdd7a15d",
+      "started_utc": "2026-11-30T22:54:50+00:00"
+    }
+  ],
+  "completion": {
+    "path": "experiments/transformer_pp/runs/r5598c4889939/completion.json",
+    "sha256": "45b99b422a05201d54403b0e8d8ceed584082f06e773ee471d883d2140cf3da7",
+    "size_bytes": 77
+  },
   "condition": "learning_dynamics/static_spike_rows",
   "config": {
     "path": "experiments/transformer_pp/runs/r5598c4889939/config.yaml",
     "sha256": "9a2d445f184977194611216e000de2cc7ae2c7da447aca052086bf052d058b16"
   },
+  "diagnostic_checkpoints": [],
   "experiment_kind": "static_spike_rows",
+  "frozen_execution_sha256": "ad347e634989ebb4ab4b1ff9ea30b387e04331e1031b2d4bd3110f160f0d10db",
   "home_cluster": "kennel",
   "label": "static-spike-query-position",
+  "log": {
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r5598c4889939/training.log",
+    "sha256": "749e726ff914da4cf72c27814ce2e2aef56b70f5fb100e03cd9ebfb39de3c088",
+    "size_bytes": 4312
+  },
+  "log_path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r5598c4889939/training.log",
+  "metrics": {
+    "path": "experiments/transformer_pp/runs/r5598c4889939/metrics.jsonl",
+    "sha256": "97e116157d0f6d8d2ce20c2aa18007fad937068957ebe80b8e98c12487040249",
+    "size_bytes": 2680
+  },
   "name": "static-spike-query-position",
   "record_schema_version": 1,
   "run_id": "r5598c4889939",
-  "status": "planned"
+  "runtime": {
+    "compute_environment": "cuda12",
+    "dataset_manifest_sha256": "9de775ed836ab7c61857207335a981c09630caa3226d2dc0ee0b799cdcb2f4f4",
+    "device_uuid": "GPU-e0678418-885b-a0f9-3ccf-966e69b8e7af",
+    "driver_library_override": "",
+    "driver_version": "620.70.10",
+    "dtype": "bfloat16",
+    "exit_code": 0,
+    "finished_utc": "2026-11-30T22:56:17+00:00",
+    "frozen_execution_sha256": "ad347e634989ebb4ab4b1ff9ea30b387e04331e1031b2d4bd3110f160f0d10db",
+    "gpu_count": 1,
+    "gpu_type": "NVIDIA H100 80GB HBM3",
+    "node": "dogo",
+    "optimizer_updates": 0,
+    "parent_run_id": "r6f55fe172f41",
+    "partition": "standard",
+    "resolved_backend": "mosaic",
+    "slurm_job_id": "21708",
+    "slurm_state": "COMPLETED",
+    "source_commit": "a538ed5547bb5db206a91c795b2335bdbdd7a15d",
+    "started_utc": "2026-11-30T22:54:50+00:00"
+  },
+  "source_commit": "a538ed5547bb5db206a91c795b2335bdbdd7a15d",
+  "status": "complete",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=standard",
+      "--nodelist=dogo",
+      "--gres=gpu:h100:1",
+      "--cpus-per-task=8",
+      "--mem=72G",
+      "--time=00:40:00",
+      "--job-name=r5598c4889939",
+      "--output=experiments/transformer_pp/runs/r5598c4889939/training.log",
+      "--error=experiments/transformer_pp/runs/r5598c4889939/training.log",
+      "--export=ALL,LD_LIBRARY_PATH=",
+      "experiments/transformer_pp/evaluate_static_spike_rows.sbatch",
+      "/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-spike-row-replay",
+      "a538ed5547bb5db206a91c795b2335bdbdd7a15d",
+      "experiments/transformer_pp/runs/r5598c4889939",
+      "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r6f55fe172f41"
+    ],
+    "gpu_count": 1,
+    "gpu_type": "h100",
+    "partition": "standard",
+    "slurm_job_id": "21708",
+    "source_commit": "a538ed5547bb5db206a91c795b2335bdbdd7a15d",
+    "submitted_utc": "2026-11-30T22:54:50+00:00"
+  }
 }
