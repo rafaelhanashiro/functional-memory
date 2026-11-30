@@ -10,6 +10,7 @@ Why do degree-eight attention polynomials move away from their initial coefficie
 - **Completed · Taylor reset.** We evaluated the original learned-static checkpoint with its own coefficients and again with every coefficient restored to Taylor. A separately trained fixed-Taylor checkpoint provided the common-kernel comparison. [Evaluation](../../runs/ra4d05272d53c/) · [Original static checkpoint](../../runs/r9c69dd7cfc8d/) · [Fixed-Taylor checkpoint](../../runs/ra7ee8a4b2544/)
 - **Completed · exp-prefactored query sum of squares.** Diagnostic `r11215998f5f6` repeated the original recipe with a degree-eight sum of squares applied to the softplus score, an exponential prefactor and peak learning rate 0.002. It recorded training gradients and updates of the two square factors’ generator parameters. It finished all 7,570 updates, with best validation PPL 14.0456 at step 7,500 and terminal PPL 14.0469. [Diagnostic on W&B](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/b1ecbc8cc042446fbcb540a4357b38a1) · [Original training run](../../runs/r39d0469cc122/)
 - **Completed · freeze or continue learning the static coefficients.** The first full checkpoint retained from the instrumented static run was at update 1,675, when fixed Taylor already led on validation. A replay of the static recipe (`r14145c364f8c`) produced a checkpoint at update 500 with validation NLL 3.902374 and PPL 49.5198. From this shared checkpoint, Kennel job 16393 (`r3c1d740f28d1`) trained the entire model. Job 16397 (`r8111c7eda7d3`) held the 1,890 polynomial coefficients at their learned values and trained every other parameter. Both resumed from the same AdamW state and data position and followed the original 7,570-step learning-rate schedule through update 2,000. Both reached their best validation PPL on the final update, 19.83580 with continued coefficient learning and 19.84958 with the coefficients frozen. [Shared checkpoint on W&B](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/eb6e2da7cfb5469db8c7a5ebbcec548c) · [Train all parameters](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/a7ececb182634f5bb3bdbca73c8d50ad) · [Freeze coefficients](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/443da0437f424047aae769a5449ecae4)
+- **Negative weights and head outputs.** Evaluation `r2b0b5f27937c` uses the shared step-500 checkpoint and both step-2,000 branches. On each head’s original inputs it recomputes the value sum with the negative weights removed, keeps the positive weights at their original magnitudes and applies the learned head RMSNorm. The next layer still receives its ordinary signed-attention output. [Evaluation recipe and measurements](../../runs/r2b0b5f27937c/)
 
 ## Measurements and results
 
@@ -49,6 +50,16 @@ For each static checkpoint, $u_r=r!c_r$ initially equals one. The table averages
 | Reset minus trained coefficients on the static backbone | +0.083027 | [+0.082411, +0.083643] | +1.2375 | 4,864/4,864 |
 | Static-trained minus Taylor-trained backbone, both using Taylor | +0.088342 | [+0.087613, +0.089072] | +1.3132 | 4,863/4,864 |
 
+### Contributions from negative attention weights
+
+Each checkpoint uses the same 32 packed validation sequences with 2,048 query positions each. Negative absolute mass share is the sum of absolute negative weights divided by the sum of all absolute weights. Pooled mass share uses one ratio across all entries. Mean row mass share gives equal weight to each head/query row with positive absolute mass. For each head and query, $z=z_++z_-$ is the ordinary attention output, split into contributions from positive and negative weights. The vector RMS column pools squared norms before taking their ratio $\sqrt{\sum\|z_-\|^2/\sum\|z\|^2}$. We remove negative weights locally while keeping the remaining weights, values and incoming activations fixed. With the checkpoint’s head RMSNorm $R$, the final two columns give the mean relative displacement $\|R(z_+)-R(z)\|/\|R(z)\|$ and the fraction above 10%, each over head/query outputs with nonzero denominator.
+
+| Checkpoint | Negative entries | Pooled negative mass share | Mean row mass share | Negative/full vector RMS | Mean post-RMSNorm change | Queries with change >10% |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Shared checkpoint (step 500) | 24.13% | 3.042% | 4.951% | 2.152% | 4.658% | 9.149% |
+| Trainable coefficients (step 2,000) | 28.71% | 1.975% | 6.047% | 1.46% | 5.778% | 10.34% |
+| Frozen coefficients (step 2,000) | 22.95% | 0.02885% | 3.165% | 0.007547% | 3.113% | 5.688% |
+
 <!-- END GENERATED RESULTS -->
 
 The query and static repeats reversed their original PPL ordering at the same seed. Across both static runs, the fourth-order coefficient fell and the seventh-order coefficient rose as training progressed. In the query repeat, the typical mean coefficient had moved roughly four times as far from Taylor at update 400 as its standard deviation across queries. The across-query spread grew relative to this shift over the course of training.
@@ -57,12 +68,30 @@ Both frozen checkpoints came from update 7,500, their validation best. All three
 
 The native losses in this replay differed from the original measurements by 0.00000952 nats/token for static and 0.00000055 for Taylor, within the prespecified tolerance of 0.002. Restoring Taylor worsened loss on every packed sequence and cost the static backbone 1.24 PPL. With both backbones using Taylor, the Taylor-trained backbone led by 1.31 PPL. With each checkpoint’s native coefficients, its lead was 0.08 PPL. [Paired evaluation](../../runs/ra4d05272d53c/)
 
+At step 2,000, removing negative weights changed the normalized output more in the trainable arm on all 32 matched sequences. Averaged within a sequence, the relative output change ranged from 5.02% to 6.47% with trainable coefficients and from 2.63% to 3.90% with frozen coefficients. Pooling raw weight magnitudes gives especially large heads more influence. In the frozen arm, one layer/head pair supplied 75.0% of all absolute weight mass. Giving each query/head equal weight is informative here because the model applies RMSNorm separately to each head output.
+
+The evaluation reproduced the original negative-entry fractions on the first validation sequence at all three checkpoints. Reconstructing the complete signed sum changed the normalized output by less than 0.0002% on average relative to the native Mosaic kernel for each checkpoint. The ablation measures a local change before the output projection. Its effect on prediction loss was not evaluated.
+
+### Weights at fixed negative scores over training
+
+We evaluated each of the 210 learned head polynomials at the same three scores at every recorded validation step. Holding the score fixed isolates how the coefficients changed its weight, even as the query and key projections changed during training. At a score of −1, the median weight stayed positive. At −4 it began at +0.530 under Taylor, reached −0.865 at step 500 in the original static run, and finished at −2.193. The instrumented repeat finished at −2.399.
+
+![Median weight at scores −1, −2 and −4 over training in the two learned-static runs](negative_score_trajectories.png)
+
+At the final update, only 4 of 210 heads in the original run assigned −4 a weight smaller in magnitude than one tenth of the head’s weight at score zero, $|P(-4)|<0.1|P(0)|$. For 177 heads the weight was below $-0.1|P(0)|$. The corresponding counts in the repeat were 2 and 176. Each head contributes equally here regardless of how often its queries produce that score.
+
+The repeat also saved individual training examples. In the probe immediately before update 7,500, all 425 observed query–key pairs with scores in $[-3.25,-2.75)$ had negative weights, with a median of −1.72. This count uses the peer rows of the static-coefficient gradient probe, deduplicated across polynomial orders by layer, head, sequence and query position, and includes only causal keys. The probe samples four layers and chooses peers at the same head and query position as high-gradient examples. This sample establishes that real tokens encountered these weights. A population frequency would require representative rows. [Probe archive in the run record](../../runs/r6f55fe172f41/record.json)
+
 ## Open question
 
 The arms agreed within 0.00001 nats per token after the first update. The arm with trainable coefficients had lower validation loss at each evaluation from step 1,200 through 2,000, finishing ahead by 0.01378 PPL (0.000694 nats per token). Would this small terminal advantage repeat from another seed or another fork point?
 
 The reset establishes how the fitted coefficients support a particular backbone. The training trajectories alone cannot establish which updates caused the final performance difference. Each recipe used one seed. The paired intervals quantify variation across packed validation rows at fixed checkpoints.
 
+Does subtraction at negative scores improve predictions for the trained static checkpoint? A paired validation evaluation can zero weights only where both the score and its learned weight are negative and propagate the change through subsequent layers.
+
 ## Regeneration
 
 From the repository root, run `python -m experiments.transformer_pp.staging.polynomial_gradient_dynamics.report`. The [selection](selection.yaml) pins completed measurements and their source runs. The tables use the compact metrics, best-validation and completion records. The detailed per-step arrays are retained with the corresponding runs on Kennel.
+
+Run `python -m experiments.transformer_pp.staging.polynomial_gradient_dynamics.plot_negative_score_trajectories` to regenerate the fixed-score figure and print the final head counts.

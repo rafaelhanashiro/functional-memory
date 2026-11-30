@@ -1,8 +1,8 @@
 # Corpora
 
-Every packed-data run in this repository (the `attention_scaling` and `transformer_pp`
-studies) trains and validates on `fineweb_12b`, a packed FineWeb-Edu corpus, or on a corpus
-derived from it for longer contexts and long-document evaluation. The corpora stay outside Git. This
+The `attention_scaling` and `transformer_pp` studies use `fineweb_12b`, a packed FineWeb-Edu corpus,
+or its derivatives for longer contexts and long-document evaluation. The `pair_lookup` study
+uses synthetic sequences with a fixed token vocabulary. The corpora stay outside Git. This
 directory holds each corpus's manifests, byte copies of those on disk, and its construction
 record. A manifest lists every shard with its SHA256, so a corpus whose manifests equal these
 byte for byte is the same corpus.
@@ -13,9 +13,24 @@ byte for byte is the same corpus.
 | `fineweb_12b_seq4097` | `fineweb_12b`, repacked | 2,930,402 × 4,097 | 2,444 × 4,097 | 90 / 1 | `ed22293a` / `fed8b3f8` |
 | `fineweb_12b_seq16385` | `fineweb_12b` eval, repacked | – | 611 × 16,385 | – / 1 | – / `ec83c04e` |
 | `fineweb_12b_long_documents_seq16385` | `fineweb_12b`, long documents | 27,962 × 16,385 | 18 × 16,385 | 28 / 1 | `db96b415` / `355b76e9` |
+| `pair_lookup_v1/ordered` | Token-pair lookup | 512,000 × 17 | 2,048 × 17 | 1 / 1 | `1e0473bb` / `d95bef69` |
+| `pair_lookup_v1/mixed` | Token-pair lookup | 512,000 × 17 | 2,048 × 17 | 1 / 1 | `e611d4ed` / `b8992ea1` |
 
 On Kennel each corpus is at `/data/cl/u/rafah/home/datasets/<corpus>/`; ORCD's `fineweb_12b`
 has the same manifests ([CLUSTERS.md](../../../../CLUSTERS.md)).
+
+## pair_lookup_v1
+
+Each row contains four two-token keys with four distinct random values, a lookup query and its answer.
+Each symbol in a key occurs in two records. The `ordered` and `mixed` conditions use the same records,
+target slots and answers, with a query-reversal probability of 0 and 0.5 respectively. Both training and
+validation use fixed independent seeds. Each row supplies 16 next-token targets, including its final answer.
+Rebuild the four shards and manifests with the locked Transformer environment. An existing destination
+is checked against regenerated data.
+
+```bash
+scaffolds/transformer/.venv/bin/python -m scaffolds.transformer.data.corpora.pair_lookup.build /path/to/datasets/pair_lookup_v1
+```
 
 ## fineweb_12b
 

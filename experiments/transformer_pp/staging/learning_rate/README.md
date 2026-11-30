@@ -1,15 +1,17 @@
-# Learning rate at Q/K widths 4 and 64 (Transformer++)
+# Learning rate at Q/K widths 4, 8 and 64 (Transformer++)
 
 Opened 2026-11-22.
 
 **Question.** The recipe's learning rate was tuned at `d_K` 64. At `d_K` 4, is it the best one for exp and for
 `z h_t(z)`, `z = softplus(s)`, with a degree-sixteen or degree-eight SoS core, and does their tie at the recipe's rate
-hold at each kernel's best rate? At `d_K` 64, does it stay the best one for the tanh query polynomial, exp,
-`softplus(s) exp(s)`, `z h_t(z)` and the degree-eight SoS core under a prefactor of the raw score, on the raw score or
-on `z`? Each run is its partner's recipe with the whole schedule's peak and floor
-scaled together (1e-3 and 1e-4 at the recipe's rate); the 455-update warmup, horizon, clipping at 1.0, weight decay,
-seed 42 and every model setting stay. The study methods define the recipes and launch commands: Kennel's
-[runs](../../README.md#learning-rate-at-key-width-four), and ORCD's
+hold at each kernel's best rate? At `d_K` 8, where do exp, the tanh query polynomial and `z h_t(z)` with a
+degree-eight core train best, and does `z h_t(z)`'s lead at the recipe's rate hold there? At `d_K` 64, does it stay
+the best one for the tanh query polynomial, exp, `softplus(s) exp(s)`, `z h_t(z)` and the degree-eight SoS core under
+a prefactor of the raw score, on the raw score or on `z`? Each run is its partner's recipe with the whole schedule's
+peak and floor scaled together (1e-3 and 1e-4 at the recipe's rate); the 455-update warmup, horizon, clipping at 1.0,
+weight decay, seed 42 and every model setting stay. The study methods define the recipes and launch commands: Kennel's
+[runs](../../README.md#learning-rate-at-key-width-four) and
+[runs at `d_K` 8](../../README.md#learning-rate-at-key-width-eight), and ORCD's
 [runs at `d_K` 64](../../README.md#two-and-four-times-the-learning-rate-at-key-width-64) at double and four times for
 the query polynomial, exp, `softplus(s) exp(s)` and the SoS core on `z`. Home clusters: Kennel and ORCD.
 
@@ -25,6 +27,20 @@ Validation perplexity, best with terminal in parentheses.
 | Against the recipe's rate: exp | +8.70% | | −2.73% | −3.32% | −1.49% | −1.16% | −1.33% | |
 | Against the recipe's rate: core 16 | +7.51% | | −2.90% | −4.00% | −5.15% | −3.94% | −3.50% | −4.04% |
 | Against the recipe's rate: core 8 | | | −1.99% | | −4.59% | | | +8.46% |
+
+## Runs at `d_K` 8
+
+Validation perplexity, best with terminal in parentheses.
+
+| Kernel | Recipe's rate | Double rate | Four times | Six times |
+| --- | ---: | ---: | ---: | ---: |
+| exp | 16.397 (16.407) `r2a45c9e3d452` | 16.146 (16.156) `r6cea37aad81e` | 16.005 (16.021) `rfd92f4be46ec` | **15.949** (15.964) `re276eca43961` |
+| `z h_t(z)`, core 8 | 16.309 (16.319) `r8d6683db38a8` | 16.203 (16.214) `r1cd3b7e43ef2` | 16.082 (16.098) `r2b15a152d0d6` | 16.004 (16.023) `r5f604687cef1` |
+| tanh query polynomial, m = 8 | 16.854 (16.863) `r16b23893884d` | 16.737 (16.746) `r9d99690af357` | 16.681 (16.691) `rbc9944155b5b` | |
+| Against the recipe's rate: exp | | −1.53% | −2.39% | −2.73% |
+| Against the recipe's rate: core 8 | | −0.65% | −1.39% | −1.87% |
+| Against the recipe's rate: query | | −0.70% | −1.02% | |
+| `z h_t(z)` against exp at the same rate | −0.54% | +0.36% | +0.48% | +0.34% |
 
 ## Runs at `d_K` 64
 
@@ -57,6 +73,14 @@ Against the recipe's rate, at double and four times: the query polynomial +2.93%
 - **The higher degree tolerates the larger rate.** At eight times core 16 has one gradient spike (update 900) and ends
   1.2% behind four times; core 8 trains unstably (267 gradient events, validation 182 at update 3,000 and 359 at
   7,000) and ends 8.5% above its recipe's rate.
+- **At `d_K` 8 a larger rate helps exp most, and neither exp nor `z h_t(z)` has peaked at six times.** exp gains
+  1.53%, 2.39% and 2.73% at double, four and six times (0.35% from four to six), `z h_t(z)` 0.65%, 1.39% and 1.87%,
+  and the query polynomial 0.70% and 1.02% at double and four times.
+- **`z h_t(z)` leads exp at the recipe's rate alone.** It is 0.54% ahead there and 0.36%, 0.48% and 0.34% behind at
+  double, four and six times; at each one's best tested rate (six times) it is 0.34% behind exp's 15.949. The query
+  polynomial trails exp by 2.8–4.2% at every rate.
+- **exp's gradient spikes grow with its rate**: 1, 39 and 89 at double, four and six times, against 2, 32 and 27 for
+  `z h_t(z)`; every `d_K` 8 run ends best at update 7,500.
 - **At `d_K` 64 the recipe's rate is about right.** No kernel gains more than 0.5% from double, within seed noise
   (exp −0.32%, `exp(s) h_t(z)` −0.47%); four times costs 0.6–1.6% (3.2% for the query polynomial), and half costs
   2.2% (exp) and 3.1% (`z h_t(z)`): no other rate is resolvably better than the recipe's at `d_K` 64. The best
@@ -103,7 +127,16 @@ Against the recipe's rate, at double and four times: the query polynomial +2.93%
   polynomial at double after one; `exp(s) h_t(z)` at four times restarted from the beginning after a preemption
   during acceptance.
 
+- At `d_K` 8 the gaps between `z h_t(z)` and exp above the recipe's rate (+0.34% to +0.48%) are within one seed's
+  noise, though of one sign at every rate, and neither kernel's best rate is bracketed. Every run off the recipe's rate
+  takes head RMSNorm's max-abs prescale, which its partner predates (the same function). exp at double and four times
+  and the query polynomial trained on a B300, `z h_t(z)` at double and four times on a B200 and both six-times runs on
+  an H100; their partners on a B300 (exp, the query polynomial) and an H100 (`z h_t(z)`).
+
 ## Open question
+
+Whether `exp(s) h_t(z)` beats exp at `d_K` 8: its runs at one, two and four times train on the row-power shifted
+fused kernel, since the Mosaic kernel's unshifted `e^s` overflows FP32 at this width.
 
 Whether exp's best rate also moves above double at twice the Chinchilla budget, where `z h_t(z)` leads exp at double
 by 0.66% ([narrow_key_budget](../narrow_key_budget/README.md)); exp was not run at three times there.

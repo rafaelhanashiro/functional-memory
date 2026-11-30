@@ -2,6 +2,9 @@ question: How do polynomial coefficients and their gradients change during train
   and how does the learned backbone depend on them?
 study: transformer_pp
 settings:
+  negative_score_trajectories:
+    scores: [-1.0, -2.0, -4.0]
+    near_zero_fraction_of_intercept: 0.1
   checkpoint_step: 7500
   packed_sequences: 4864
   targets_per_sequence: 2048
@@ -151,6 +154,24 @@ runs:
     best_validation.json:
       path: experiments/transformer_pp/runs/r39d0469cc122/best_validation.json
       sha256: 02ca7fde6eb575be1ada9ad24640a369728c5f3f57cd0ee3890eee4d6d02db84
+- study: transformer_pp
+  run_id: r2b0b5f27937c
+  role: signed_value_evaluation
+  label: Negative attention weights and their value contributions at the three checkpoint
+    states
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r2b0b5f27937c/config.yaml
+      sha256: 97c3f382497cb7b722943713dfd558315baf3ba42b4196538f52d937fccf0ef1
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r2b0b5f27937c/metrics.jsonl
+      sha256: 9193ba1e2a03ffa361122f3fed047780abd260dfd36db62504fd9e2f32427b8d
+    completion.json:
+      path: experiments/transformer_pp/runs/r2b0b5f27937c/completion.json
+      sha256: d5b034abae37cacb960fdc3f44d4a81ad2b83292033664e6db7b9c814d821c67
+    metadata.json:
+      path: experiments/transformer_pp/runs/r2b0b5f27937c/metadata.json
+      sha256: 23345b9e4e427d4a75e0d2d351952f022c8c4641202dba8da23ef61e877d9aac
 in_progress:
 - study: transformer_pp
   run_id: r11215998f5f6
