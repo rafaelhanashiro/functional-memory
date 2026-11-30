@@ -41,7 +41,7 @@ def _inputs(degree, width, *, time=512, heads=2, seed=97):
     return (q, k, v, coefficients), cotangent
 
 
-def _numpy_fp64(operands, cotangent):
+def _numpy_fp64(operands, cotangent, *, fixed_base=None):
     q, k, v = (np.asarray(x.astype(jnp.float32), np.float64) for x in operands[:3])
     c = np.asarray(operands[3], np.float64)
     do = np.asarray(cotangent.astype(jnp.float32), np.float64).transpose(0, 2, 1, 3)  # b h t d
@@ -49,9 +49,15 @@ def _numpy_fp64(operands, cotangent):
     s = np.einsum("bthd,bshd->bhts", q, k) / math.sqrt(width)
     causal = np.tril(np.ones((time, time), bool))
     ch = c.transpose(0, 2, 1, 3)[:, :, :, None, :]  # b h t 1 r
+    if fixed_base == "taylor":
+        ch = ch + np.array([1 / math.factorial(r) for r in range(degree + 1)])
     powers = np.stack([s ** r for r in range(degree + 1)], -1)
     weights = np.where(causal, (ch * powers).sum(-1), 0.0)
     slope = np.where(causal, sum(r * ch[..., r] * s ** (r - 1) for r in range(1, degree + 1)), 0.0)
+    if fixed_base == "exp":
+        base = np.where(causal, np.exp(s), 0.0)
+        weights += base
+        slope += base
     out = np.einsum("bhts,bshd->bthd", weights, v)
     dp = np.where(causal, np.einsum("bhtd,bshd->bhts", do, v), 0.0)
     ds = dp * slope

@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from scaffolds.transformer.attention.input_dependent import query_polynomial_attention
-from scaffolds.transformer.tests.test_mosaic_query import _assert_all, _inputs, _vjp
+from scaffolds.transformer.tests.test_mosaic_query import _assert_all, _inputs, _numpy_fp64, _vjp
 
 
 def dense(q, k, v, c, base):
@@ -45,9 +45,6 @@ def test_mosaic_residual_forward_and_vjp(base):
     signed = -0.35 * c.at[..., 0].set(0)
     operands = (q, k, v, signed)
     actual = partial(query_polynomial_attention, query_fixed_base=base, backend="mosaic")
-    expected = partial(dense, base=base)
     got = jax.jit(partial(_vjp, actual))(operands, cotangent)
-    reference_operands = tuple(x.astype(jnp.float32) for x in operands)
-    with jax.default_matmul_precision("highest"):
-        want = jax.jit(partial(_vjp, expected))(reference_operands, cotangent.astype(jnp.float32))
+    want = _numpy_fp64(operands, cotangent, fixed_base=base)
     _assert_all(got, want, base)
