@@ -1,4 +1,8 @@
-# Token-pair lookup
+# Bottom-up attention experiments
+
+This study uses synthetic next-token tasks to test which properties of the data make an attention weighting function useful. The [results collection](../../results/bottom_up/README.md) indexes the questions and their measurements. Every execution has an ID in the [run index](runs.csv).
+
+## Token-pair lookup
 
 Does reversing a query pair cause a trained causal Transformer to reverse the sign of its attention score, either within the pair or when retrieving its stored value?
 
@@ -14,19 +18,19 @@ Use an experiment worktree. Rebuild the two corpora at the path in the recipes, 
 uv sync --project scaffolds/transformer --locked --extra cuda --link-mode hardlink
 python_cmd=scaffolds/transformer/.venv/bin/python
 "$python_cmd" -m scaffolds.transformer.data.corpora.pair_lookup.build "$HOME/datasets/pair_lookup_v1"
-"$python_cmd" -m pytest -q experiments/pair_lookup/tests
+"$python_cmd" -m pytest -q experiments/bottom_up/tests
 ```
 
-Allocate a new run ID per fresh execution with `python -m scaffolds.records create --study experiments/pair_lookup --config <existing-config.yaml> --label <label>`, then commit the new recipes and membership. Submit each run separately from that worktree, with the partition selected under the live Kennel allowances. The following command uses the A6000 allocation and driver library path used for this pilot.
+Allocate a new run ID per fresh execution with `python -m scaffolds.records create --study experiments/bottom_up --config <existing-config.yaml> --label <label>`, then commit the new recipes and membership. Submit each run separately from that worktree, with the partition selected under the live Kennel allowances. The following command uses the A6000 allocation and driver library path used for this pilot.
 
 ```bash
-run="experiments/pair_lookup/runs/${run_id:?Set run_id to the newly allocated ID}"
+run="experiments/bottom_up/runs/${run_id:?Set run_id to the newly allocated ID}"
 sbatch --partition="$partition" --nodelist=doodle --gres=gpu:1 \
   --cpus-per-task=8 --mem=48G --time=08:00:00 --job-name="lookup-${run##*/}" \
   --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06 \
   --exclude=collie,mastiff --output="$run/training.log" \
-  scaffolds/transformer/launchers/kennel.sbatch experiments.pair_lookup.acceptance \
+  scaffolds/transformer/launchers/kennel.sbatch experiments.bottom_up.acceptance \
   "$run/config.yaml" "$(git rev-parse HEAD)" 1 A6000
 ```
 
-The launcher qualifies the model and hardware, runs the shared next-token trainer, and retains the checkpoint with the lowest full-sequence validation loss. Paired held-out answer accuracy and head measurements are in the [exploratory comparison](../../results/exploratory/pair_lookup/README.md). The [corpus builder](../../scaffolds/transformer/data/corpora/pair_lookup/build.py) and the split manifests define the data.
+The launcher qualifies the model and hardware, runs the shared next-token trainer, and retains the checkpoint with the lowest full-sequence validation loss. Paired held-out answer accuracy and head measurements are in the [token-pair comparison](../../results/bottom_up/pair_lookup/README.md). The [corpus builder](../../scaffolds/transformer/data/corpora/pair_lookup/build.py) and the split manifests define the data.

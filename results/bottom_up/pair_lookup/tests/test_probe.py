@@ -1,6 +1,6 @@
 import numpy as np
 
-from results.exploratory.pair_lookup.probe import score_statistics, summarize
+from results.bottom_up.pair_lookup.probe import score_statistics, summarize
 
 
 def test_score_alignment():

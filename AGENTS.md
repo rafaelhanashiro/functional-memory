@@ -113,6 +113,9 @@ scaffolds/<capability>/      shared implementation, tests, and environment
   coefficient diagnostics remain available in run measurements; add a maintained
   diagnostic figure only when it serves a requested comparison. State-rank results
   belong to `results/state_rank/`.
+- Bottom-up experiments on synthetic next-token tasks have their own study at
+  `experiments/bottom_up/`. Keep their comparisons together in
+  `results/bottom_up/<question>/` and list them in `results/bottom_up/README.md`.
 - Results and reports compare runs on their mechanism's reference initialization only.
   Flax-default runs stay in their study as legacy records but enter no selection,
   figure, table, finding, or status report; `results/attention_scaling/collect.py`

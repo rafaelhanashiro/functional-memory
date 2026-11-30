@@ -1,7 +1,7 @@
 # Corpora
 
 The `attention_scaling` and `transformer_pp` studies use `fineweb_12b`, a packed FineWeb-Edu corpus,
-or its derivatives for longer contexts and long-document evaluation. The `pair_lookup` study
+or its derivatives for longer contexts and long-document evaluation. The [bottom-up study](../../../../experiments/bottom_up/README.md)
 uses synthetic sequences with a fixed token vocabulary. The corpora stay outside Git. This
 directory holds each corpus's manifests, byte copies of those on disk, and its construction
 record. A manifest lists every shard with its SHA256, so a corpus whose manifests equal these

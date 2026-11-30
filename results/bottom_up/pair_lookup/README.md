@@ -1,6 +1,6 @@
 # Does reversing a token pair flip attention scores?
 
-Opened 2026-11-30. Each held-out example supplies four records and one lookup. The two views of an example share all records, their values, the answer cue, and the correct answer. Only the two lookup symbols exchange positions. The 4,096 held-out record prefixes are distinct and none occurs in either the training or the checkpoint-selection corpus. See the [study](../../../experiments/pair_lookup/README.md) for the task and training protocol.
+Opened 2026-11-30. Each held-out example supplies four records and one lookup. The two views of an example share all records, their values, the answer cue, and the correct answer. Only the two lookup symbols exchange positions. The 4,096 held-out record prefixes are distinct and none occurs in either the training or the checkpoint-selection corpus. See the [study](../../../experiments/bottom_up/README.md) for the task and training protocol.
 
 ## Findings
 
@@ -26,12 +26,12 @@ The measurements use post-RoPE scaled dot products and effective attention weigh
 From the repository root, run the following in the locked Transformer environment. The tables read committed per-run probe measurements and require no checkpoint.
 
 ```bash
-python -m results.exploratory.pair_lookup.summarize
-python -m results.exploratory.pair_lookup.plot
+python -m results.bottom_up.pair_lookup.summarize
+python -m results.bottom_up.pair_lookup.plot
 ```
 
 To remeasure a retained checkpoint on Kennel, run the following in a Slurm allocation for each explicitly selected run.
 
 ```bash
-JAX_PLATFORMS=cpu python -m results.exploratory.pair_lookup.probe "experiments/pair_lookup/runs/$run_id"
+JAX_PLATFORMS=cpu python -m results.bottom_up.pair_lookup.probe "experiments/bottom_up/runs/$run_id"
 ```
