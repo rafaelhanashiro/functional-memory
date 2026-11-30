@@ -1,0 +1,32 @@
+# Token-pair lookup
+
+Does reversing a query pair cause a trained causal Transformer to reverse the sign of its attention score, either within the pair or when retrieving its stored value?
+
+Each sequence contains four three-token records, followed by a lookup marker, the two query symbols, an answer cue, and the answer value. Four randomly sampled symbols form a rectangle of four distinct unordered pairs. Every symbol occurs in two records. Each record gets a distinct random value, and records are independently oriented and shuffled. Guessing a uniformly selected stored value succeeds 25% of the time. In the mixed-order condition, knowing just one queried symbol narrows the answer to two records.
+
+The ordered corpus always queries a pair in its stored order. The mixed corpus uses the same records, labels, and target indices and reverses half the queries in expectation. The loss covers all 16 next-token predictions in each sequence. The models learn their token embeddings, Q, K, V, and all other trainable parameters end to end. Each condition trains both ordinary softmax and normalized learned degree-four polynomial attention with a per-head sum-of-squares parameterization. All four runs use seed 0, three layers of width 64, four heads, RoPE, and 4,000 updates of 128 examples each. The study's source of exact settings is each run's config.
+
+## Reproduction on Kennel
+
+Use an experiment worktree. Rebuild the two corpora at the path in the recipes, in the worktree's locked environment.
+
+```bash
+uv sync --project scaffolds/transformer --locked --extra cuda --link-mode hardlink
+python_cmd=scaffolds/transformer/.venv/bin/python
+"$python_cmd" -m scaffolds.transformer.data.corpora.pair_lookup.build "$HOME/datasets/pair_lookup_v1"
+"$python_cmd" -m pytest -q experiments/pair_lookup/tests
+```
+
+Allocate a new run ID per fresh execution with `python -m scaffolds.records create --study experiments/pair_lookup --config <existing-config.yaml> --label <label>`, then commit the new recipes and membership. Submit each run separately from that worktree, with the partition selected under the live Kennel allowances. The following command uses the A6000 allocation and driver library path used for this pilot.
+
+```bash
+run="experiments/pair_lookup/runs/${run_id:?Set run_id to the newly allocated ID}"
+sbatch --partition="$partition" --nodelist=doodle --gres=gpu:1 \
+  --cpus-per-task=8 --mem=48G --time=08:00:00 --job-name="lookup-${run##*/}" \
+  --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06 \
+  --exclude=collie,mastiff --output="$run/training.log" \
+  scaffolds/transformer/launchers/kennel.sbatch experiments.pair_lookup.acceptance \
+  "$run/config.yaml" "$(git rev-parse HEAD)" 1 A6000
+```
+
+The launcher qualifies the model and hardware, runs the shared next-token trainer, and retains the checkpoint with the lowest full-sequence validation loss. Paired held-out answer accuracy and head measurements are in the [exploratory comparison](../../results/exploratory/pair_lookup/README.md). The [corpus builder](../../scaffolds/transformer/data/corpora/pair_lookup/build.py) and the split manifests define the data.

@@ -1,0 +1,32 @@
+schema_version: 1
+experiment: pair_lookup
+question: Does reversing a lookup pair induce opposite attention scores within the
+  pair or against the same stored value?
+home_cluster: kennel
+artifact_root: /data/cl/u/rafah/home/projects/functional-memory
+scaffold: scaffolds/transformer
+dependency_lock_sha256: de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0
+data_identity:
+  ordered:
+    train_manifest_sha256: 1e0473bbef601a6e644c8727e37ea9223e4c961cba83b993343ba8eaaea78a26
+    eval_manifest_sha256: d95bef69ba07fad8bbb39b807369dcb92ff49a3763712453e30028ffaa916444
+  mixed:
+    train_manifest_sha256: e611d4ede20a27e26291cb7d1398fb4829f637d4d201a6f4dac3b32dbab10be5
+    eval_manifest_sha256: b8992ea18e010b0d3acb10c0fe8595b2ab6507e14afe3595be6c1a92cea66e02
+training:
+  next_token_targets_per_sequence: 16
+  batch_size: 128
+  steps: 4000
+  seed: 0
+conditions:
+  query_reversal_probability:
+    ordered: 0.0
+    mixed: 0.5
+  attention:
+  - softmax
+  - learned_normalized_degree_4_sos
+run_ids:
+- ra683546c9613
+- re4380ce5fbcd
+- r753325a5f3fa
+- r88d47a274f76
