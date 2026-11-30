@@ -107,6 +107,11 @@ with the module's width-4 GPU cases. The largest errors against FP64, relative t
 terms cancel resolves its smaller outputs to 2.9e-5 (job 30214311), so the output check bounds the error by 1e-4 of the
 largest entry. One layer's forward and backward at 16 x 2,048 tokens, 14 heads and BF16 Q/K/V
 (`benchmarks/benchmark_shifted_polynomial_width.py`) took 3.1 / 10.9 ms at degree 8 and 4.2 / 14.7 ms at degree 16.
+
+**Q/K width 8 at degree seventeen (2026-11-30).** The same module runs the kernel at Q/K width 8 and value width 64 on
+`z = softplus(s)` at degree seventeen against FP64, and the fused `z h_t(z)` model with a degree-sixteen SoS core
+against the blocked one; on a B200 both pass in two runs' acceptance (jobs 21163, 21164), where the kernel trains the
+reference shape at 3.8 s per update.
 H100 is qualified only by a run's own acceptance, whose GPU stage takes these cases for a width-64 shifted run
 (`experiments/transformer_pp/pure_tanh_dk64_acceptance.py`).
 
