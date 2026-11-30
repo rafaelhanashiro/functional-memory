@@ -1,10 +1,402 @@
 {
+  "acceptance": {
+    "sha256": "6f551b16fb52fefb355b787a42f800962a86f0d657b765ab78a6f5f91fb24231",
+    "summary": {
+      "allocation_seconds": 28800,
+      "checks": [
+        "cpu-tests",
+        "cpu-distributed-tests",
+        "gpu-tests",
+        "initialization",
+        "pilot",
+        "resume"
+      ],
+      "completed_utc": "2026-11-30T20:34:10.181522+00:00",
+      "hardware": {
+        "attention_backend": "blocked",
+        "device_kinds": [
+          "NVIDIA RTX A6000"
+        ],
+        "devices": [
+          "cuda:0"
+        ],
+        "runtime_test_paths": [],
+        "versions": {
+          "flax": "0.12.7",
+          "jax": "0.10.0",
+          "optax": "0.2.8",
+          "orbax-checkpoint": "0.11.40"
+        }
+      },
+      "identity": "788d45888c3da3a6806afd3b9311dd4a7387e741d470166e0c39beb153528ad3",
+      "slurm_job_id": "21473",
+      "slurm_restart_count": "0",
+      "source_commit": "af76f8f16a1b8df655ccc74c53f5d2aedabb7abc",
+      "status": "passed"
+    }
+  },
+  "artifact_directory": "/data/cl/u/rafah/home/projects/functional-memory/experiments/bottom_up/runs/rc4020a5b63c6",
+  "artifact_root": "/data/cl/u/rafah/home/projects/functional-memory",
+  "artifacts": [
+    {
+      "path": "experiments/bottom_up/runs/rc4020a5b63c6/best_validation.json",
+      "sha256": "20937e12f4dcf2ce2bed9f6195f959d58e68d29306ebfa79fe498cd0ecea98fc",
+      "size_bytes": 180
+    },
+    {
+      "path": "experiments/bottom_up/runs/rc4020a5b63c6/completion.json",
+      "sha256": "15abf03263b5d2aee55838d4df9c8f86e2988ac64b2d37e72372d440c2d52c85",
+      "size_bytes": 19241
+    },
+    {
+      "path": "experiments/bottom_up/runs/rc4020a5b63c6/config.json",
+      "sha256": "400874245547904dd39da5893d219946c3395c4ba4c48779b2e2e6ecef54b3c2",
+      "size_bytes": 6522
+    },
+    {
+      "path": "experiments/bottom_up/runs/rc4020a5b63c6/data_identity.json",
+      "sha256": "923feee73047b2c9084ffacd4e7ab90c097011fa95402cb0c2f07e8301faea5b",
+      "size_bytes": 288
+    },
+    {
+      "path": "experiments/bottom_up/runs/rc4020a5b63c6/metadata.json",
+      "sha256": "3375edd29e6dd00a549e9c4b5db21cd17bfe9df8baea5fa563dc55a822dcb22b",
+      "size_bytes": 20506
+    },
+    {
+      "path": "experiments/bottom_up/runs/rc4020a5b63c6/metrics.jsonl",
+      "sha256": "140a4f31c2f4c996e6209450c6b5e28ac724ec3a41895be92f087d053615b7f5",
+      "size_bytes": 386427
+    },
+    {
+      "path": "experiments/bottom_up/runs/rc4020a5b63c6/retention.json",
+      "sha256": "6fc7f1f543955dff4c6bf1a13cdfb50fbd00f2c93906355c0f8ec112ec03c7a4",
+      "size_bytes": 437
+    },
+    {
+      "path": "experiments/bottom_up/runs/rc4020a5b63c6/tag_probe.json",
+      "sha256": "546530a5509fba3ee8808f89a560a5ed90621cfa6f35030e26b58508f11f9040",
+      "size_bytes": 21826
+    },
+    {
+      "path": "experiments/bottom_up/runs/rc4020a5b63c6/wandb_run.json",
+      "sha256": "3708600f81fe7388af3b06d99bffc8e7c6a199e2e2eb11c2d9a49640816a39ab",
+      "size_bytes": 181
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/bottom_up/runs/rc4020a5b63c6/training.log",
+      "sha256": "306ce3bcee82f9dc7125f99ea5e18801b02ec1808ad29456b3c36f1747f22bea",
+      "size_bytes": 186459
+    }
+  ],
+  "attempts": [
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/tag-evidence/experiments/bottom_up/runs/rc4020a5b63c6/.runtime/acceptance/A6000-1",
+      "allocation": "JobId=21473 JobName=tags-rc4020a5b63c6 UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=20081 Nice=0 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:05 TimeLimit=08:00:00 TimeMin=N/A SubmitTime=2026-11-30T15:08:44 EligibleTime=2026-11-30T15:08:44 AccrueTime=2026-11-30T15:08:44 StartTime=2026-11-30T15:08:44 EndTime=2026-11-30T23:08:44 Deadline=N/A PreemptEligibleTime=2026-11-30T15:08:44 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-11-30T15:08:44 Scheduler=Main Partition=long AllocNode:Sid=kennel:1070264 ReqNodeList=doodle ExcNodeList=collie,mastiff NodeList=doodle BatchHost=doodle NumNodes=1 NumCPUs=8 NumTasks=1 CPUs/Task=8 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=8,mem=48G,node=1,billing=8,gres/gpu=1 AllocTRES=cpu=8,mem=48G,node=1,billing=8,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=8 MinMemoryNode=48G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=/data/cl/u/rafah/home/projects/functional-memory/worktrees/tag-evidence/scaffolds/transformer/launchers/kennel.sbatch WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/tag-evidence StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/tag-evidence/experiments/bottom_up/runs/rc4020a5b63c6/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/tag-evidence/experiments/bottom_up/runs/rc4020a5b63c6/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:8",
+      "allocation_seconds": 28800,
+      "config_path": "experiments/bottom_up/runs/rc4020a5b63c6/config.yaml",
+      "config_sha256": "e6b44f4d17ff7898e72ee2ea07acdd97b7aeef5715b6d5ae72a5da4018310bca",
+      "exit_code": 0,
+      "finished_utc": "2026-11-30T20:37:44.119369+00:00",
+      "gpu_count": 1,
+      "gpu_type": "A6000",
+      "home_cluster": "kennel",
+      "launch_commit": "af76f8f16a1b8df655ccc74c53f5d2aedabb7abc",
+      "slurm_job_id": "21473",
+      "slurm_partition": "long",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-11-30T20:08:49.422704+00:00",
+      "stop_after_step": null
+    }
+  ],
+  "best_validation": {
+    "path": "experiments/bottom_up/runs/rc4020a5b63c6/best_validation.json",
+    "sha256": "20937e12f4dcf2ce2bed9f6195f959d58e68d29306ebfa79fe498cd0ecea98fc",
+    "size_bytes": 180
+  },
+  "checkpoint_retention": {
+    "best_checkpoint_step": 16000,
+    "completion_sha256": "15abf03263b5d2aee55838d4df9c8f86e2988ac64b2d37e72372d440c2d52c85",
+    "format": "shared-transformer-checkpoint-retention",
+    "seed": 0,
+    "selection_rule": "lowest_validation_nll_latest_on_tie",
+    "source_commit": "af76f8f16a1b8df655ccc74c53f5d2aedabb7abc",
+    "terminal_metrics_preserved": true,
+    "terminal_step": 16000,
+    "validation_nll": 1.4982802290469408,
+    "version": 1
+  },
+  "completion": {
+    "path": "experiments/bottom_up/runs/rc4020a5b63c6/completion.json",
+    "sha256": "15abf03263b5d2aee55838d4df9c8f86e2988ac64b2d37e72372d440c2d52c85",
+    "size_bytes": 19241
+  },
   "config": {
     "path": "experiments/bottom_up/runs/rc4020a5b63c6/config.yaml",
     "sha256": "e6b44f4d17ff7898e72ee2ea07acdd97b7aeef5715b6d5ae72a5da4018310bca"
   },
+  "data_identity": {
+    "batch_size": 64,
+    "eval_manifest_sha256": "bedd433ca0021d4155c64b9fe2ce782191f6f738788caec0f32371c168c0fc24",
+    "format": "ofm-packed-run-data",
+    "path": "experiments/bottom_up/runs/rc4020a5b63c6/data_identity.json",
+    "sequence_length": 10,
+    "sha256": "923feee73047b2c9084ffacd4e7ab90c097011fa95402cb0c2f07e8301faea5b",
+    "size_bytes": 288,
+    "train_manifest_sha256": "f5f1322913e85335abe04e6bcd47539610f13e0da9a2285db2ddb0300e9543b0",
+    "version": 2
+  },
+  "error": null,
+  "execution": {
+    "attention_backend": "blocked",
+    "raw_config": {
+      "path": "config.json",
+      "sha256": "400874245547904dd39da5893d219946c3395c4ba4c48779b2e2e6ecef54b3c2"
+    },
+    "raw_metadata": {
+      "path": "metadata.json",
+      "sha256": "3375edd29e6dd00a549e9c4b5db21cd17bfe9df8baea5fa563dc55a822dcb22b"
+    },
+    "resolved_config": {
+      "continuation": {
+        "data_start_sequence": null,
+        "new_parameter_learning_rate": null,
+        "optimizer": "parent",
+        "parent_checkpoint": "",
+        "parent_checkpoint_sha256": "",
+        "parent_config": "",
+        "parent_config_sha256": "",
+        "parent_data_identity_sha256": "",
+        "parent_step": 0,
+        "preserve_all_parameters": false
+      },
+      "data": {
+        "batch_size": 64,
+        "dataset_config": "redundant",
+        "dataset_name": "tag_evidence_v1",
+        "eval_manifest": "/data/cl/u/rafah/home/datasets/tag_evidence_v1/redundant/eval/manifest.json",
+        "sequence_length": 10,
+        "shuffle_seed": 0,
+        "source": "packed",
+        "split": "train",
+        "synthetic_vocab_size": 19,
+        "text_field": "tokens",
+        "tokenizer_name": "tag_evidence_v1",
+        "train_manifest": "/data/cl/u/rafah/home/datasets/tag_evidence_v1/redundant/train/manifest.json"
+      },
+      "model": {
+        "attention_backend": "blocked",
+        "attention_blocked_implementation": "strips",
+        "attention_coefficient_activation": "identity",
+        "attention_coefficient_amplitude_initial": 1.0,
+        "attention_coefficient_amplitude_scale": "none",
+        "attention_coefficient_conditioning": "static",
+        "attention_coefficient_constant_initial": null,
+        "attention_coefficient_feature_count": null,
+        "attention_coefficient_gate": "none",
+        "attention_coefficient_initialization": "taylor",
+        "attention_coefficient_input_normalization": "none",
+        "attention_coefficient_input_power": 0,
+        "attention_coefficient_input_source": "post_rmsnorm",
+        "attention_coefficient_kernel_weight_decay": false,
+        "attention_coefficient_orders": null,
+        "attention_coefficient_parameterization": "sum_of_squares",
+        "attention_coefficient_projection_initial_std": 0.0,
+        "attention_coefficient_readout": "diagonal",
+        "attention_coefficient_readout_scale": 1.0,
+        "attention_coefficient_scale": "none",
+        "attention_coefficient_sharing": "per_head",
+        "attention_coefficient_tanh_bias": false,
+        "attention_coefficient_tanh_bias_initial": 0.0,
+        "attention_coefficient_zero_constant": false,
+        "attention_coefficients": "learned",
+        "attention_degree": 4,
+        "attention_denominator_constant": "fixed",
+        "attention_denominator_degree": null,
+        "attention_denominator_parameterization": "direct",
+        "attention_exp_shift": "none",
+        "attention_fixed_coefficients": null,
+        "attention_fixed_square_factors": null,
+        "attention_forget_gate": false,
+        "attention_forget_gate_conditioning": "query",
+        "attention_forget_gate_constant_rate": "learned",
+        "attention_forget_gate_form": "input",
+        "attention_forget_gate_mode": "cumulative",
+        "attention_forget_gate_per_order": false,
+        "attention_forget_gate_rate_activation": "softplus",
+        "attention_head_rms_prescale": "max_abs",
+        "attention_kernel_basis": "polynomial",
+        "attention_mechanism": "dot_product",
+        "attention_normalization": false,
+        "attention_output_scaling": "head_rms_norm",
+        "attention_polynomial_shift": "none",
+        "attention_score_bias": "none",
+        "attention_score_mlp_activation": "silu",
+        "attention_score_mlp_amplitude_initial": null,
+        "attention_score_mlp_architecture": "dynamic_readout",
+        "attention_score_mlp_form": "kernel",
+        "attention_score_mlp_kernel_weight_decay": false,
+        "attention_score_mlp_offset_initial": null,
+        "attention_score_mlp_slope_initial": null,
+        "attention_score_mlp_width": null,
+        "attention_score_prefactor": "none",
+        "attention_score_transform": "identity",
+        "attention_spline_initial_intercept": null,
+        "attention_spline_initial_power_coefficients": null,
+        "attention_spline_initial_slope": null,
+        "attention_spline_knots": null,
+        "attention_static_sos_parameterization": "direct",
+        "dropout": 0.0,
+        "gdn_conv_size": 4,
+        "gdn_erase_mode": "tied",
+        "gdn_polynomial_degree": 1,
+        "gdn_write_activation": "sigmoid",
+        "gla_chunk_size": 64,
+        "gla_gate_rank": 16,
+        "gla_gate_tau": 16.0,
+        "gla_inner_chunk_size": 16,
+        "gla_use_rope": true,
+        "hidden_size": 64,
+        "initialization": "transformer_reference",
+        "intermediate_size": 192,
+        "kind": "transformer",
+        "max_seq_len": 9,
+        "num_heads": 4,
+        "num_kv_heads": 4,
+        "num_layers": 3,
+        "path_conv_size": 3,
+        "path_w_rank": 32,
+        "positional_encoding": "rope",
+        "qk_head_dim": 2,
+        "qk_norm": true,
+        "qk_norm_eps": 1e-06,
+        "qk_norm_head_scale": true,
+        "qk_norm_initial_scale": null,
+        "qk_norm_sharing": "per_layer",
+        "qk_norm_token_scale": "none",
+        "qk_norm_token_scale_kernel_weight_decay": false,
+        "qk_norm_type": "rms_norm",
+        "quadratic_mode": "fixed",
+        "quadratic_sharing": "global",
+        "remat": false,
+        "rms_norm_eps": 1e-06,
+        "rms_norm_fp32": false,
+        "rope_theta": 10000.0,
+        "tie_embeddings": false,
+        "value_head_dim": 16,
+        "vocab_size": 19
+      },
+      "optim": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "coefficient_penalty": 0.0,
+        "coefficient_penalty_denominator": true,
+        "coefficient_release_end_step": null,
+        "coefficient_release_schedule": null,
+        "coefficient_release_step": null,
+        "grad_clip_norm": 1.0,
+        "learning_rate": 0.0015,
+        "min_learning_rate": 0.00015,
+        "query_coefficient_learning_rate_scale": 1.0,
+        "total_steps": 16000,
+        "warmup_steps": 400,
+        "weight_decay": 0.1,
+        "weight_decay_policy": "exclude_embeddings_norms_biases_v1"
+      },
+      "train": {
+        "checkpoint_dir": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/tag-evidence/experiments/bottom_up/runs/rc4020a5b63c6/checkpoints",
+        "ckpt_every": 1000,
+        "dtype": "float32",
+        "eval_batches": 64,
+        "eval_early_every": null,
+        "eval_early_until": 0,
+        "eval_every": 1000,
+        "gradient_event_capture": false,
+        "gradient_event_factor": 5.0,
+        "gradient_event_history": 100,
+        "gradient_event_max_states": 3,
+        "gradient_event_min_history": 20,
+        "gradient_event_min_norm": 1.0,
+        "log_every": 50,
+        "micro_batch_size": 64,
+        "query_gradient_dynamics": false,
+        "retain_terminal_checkpoint": false,
+        "seed": 0,
+        "source_commit": "af76f8f16a1b8df655ccc74c53f5d2aedabb7abc",
+        "wandb_dir": null,
+        "wandb_entity": "rafah-massachusetts-institute-of-technology",
+        "wandb_group": "bottom_up",
+        "wandb_mode": "online",
+        "wandb_project": "functional-memory",
+        "wandb_run_name": "tag-redundant-poly4",
+        "workdir": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/tag-evidence/experiments/bottom_up/runs/rc4020a5b63c6"
+      }
+    },
+    "resolved_config_sha256": "9e8ced0b6ddb14d6baf7d7f17caf66a7bd3e7921cf311afb21076dce072f4147",
+    "runtime": {
+      "batch_transfer": "host_to_shard",
+      "devices": [
+        {
+          "id": 0,
+          "kind": "NVIDIA RTX A6000",
+          "platform": "gpu"
+        }
+      ],
+      "environment": {
+        "NCCL_P2P_DISABLE": "1",
+        "TRANSFORMER_HOST_STAGING": "1",
+        "XLA_FLAGS": null,
+        "XLA_PYTHON_CLIENT_MEM_FRACTION": "0.90",
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "state_transfer": "host_staged_verified"
+    },
+    "runtime_history": [
+      {
+        "runtime": {
+          "batch_transfer": "host_to_shard",
+          "devices": [
+            {
+              "id": 0,
+              "kind": "NVIDIA RTX A6000",
+              "platform": "gpu"
+            }
+          ],
+          "environment": {
+            "NCCL_P2P_DISABLE": "1",
+            "TRANSFORMER_HOST_STAGING": "1",
+            "XLA_FLAGS": null,
+            "XLA_PYTHON_CLIENT_MEM_FRACTION": "0.90",
+            "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+          },
+          "state_transfer": "host_staged_verified"
+        },
+        "slurm_job_id": "21473",
+        "timestamp_utc": "2026-11-30T20:34:19.022442+00:00"
+      }
+    ]
+  },
+  "frozen_execution_sha256": "9fa2f5936e9cf159b17ec94d00280a85749079e621ebf4c3f92045e27621db30",
+  "home_cluster": "kennel",
   "label": "tag-redundant-poly4",
+  "log": {
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/bottom_up/runs/rc4020a5b63c6/training.log",
+    "sha256": "306ce3bcee82f9dc7125f99ea5e18801b02ec1808ad29456b3c36f1747f22bea",
+    "size_bytes": 186459
+  },
+  "log_path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/bottom_up/runs/rc4020a5b63c6/training.log",
+  "metadata": {
+    "path": "experiments/bottom_up/runs/rc4020a5b63c6/metadata.json",
+    "sha256": "3375edd29e6dd00a549e9c4b5db21cd17bfe9df8baea5fa563dc55a822dcb22b",
+    "size_bytes": 20506
+  },
+  "metrics": {
+    "path": "experiments/bottom_up/runs/rc4020a5b63c6/metrics.jsonl",
+    "sha256": "140a4f31c2f4c996e6209450c6b5e28ac724ec3a41895be92f087d053615b7f5",
+    "size_bytes": 386427
+  },
   "name": "tag-redundant-poly4",
+  "numerical_failure_path": null,
   "receipt": {
     "arrays_count": 52,
     "digest": "3ffdb776153746948a9f4ca98368beafecc5fc4ad270412426ee470f2215cac3",
@@ -12,6 +404,115 @@
     "version": 1
   },
   "record_schema_version": 1,
+  "retained_best_checkpoint_step": 16000,
+  "retained_terminal_checkpoint_step": 16000,
+  "retention": {
+    "path": "experiments/bottom_up/runs/rc4020a5b63c6/retention.json",
+    "sha256": "6fc7f1f543955dff4c6bf1a13cdfb50fbd00f2c93906355c0f8ec112ec03c7a4",
+    "size_bytes": 437
+  },
   "run_id": "rc4020a5b63c6",
-  "status": "planned"
+  "seed": 0,
+  "selected_checkpoint": {
+    "file_count": 16,
+    "files": [
+      {
+        "path": "_CHECKPOINT_METADATA",
+        "sha256": "55fee24f6f3af405c69921ea6c6d8bf69275cd39c4161fe537cfec67e59fd29e",
+        "size_bytes": 366
+      },
+      {
+        "path": "default/_METADATA",
+        "sha256": "ffe5e77c372da23599ca34111996fa2d9f924efb105d99413465050c29c7a29a",
+        "size_bytes": 52170
+      },
+      {
+        "path": "default/_sharding",
+        "sha256": "1be1d3b6f6c148d107bbac861a8ec9150a2879c7db3000c3eaa8885296570198",
+        "size_bytes": 16477
+      },
+      {
+        "path": "default/array_metadatas/process_0",
+        "sha256": "2a1b150725af459e49762edd8af37da6da57074eea1d7c942cd93584e42999c8",
+        "size_bytes": 17755
+      },
+      {
+        "path": "default/d/b74597d69bb75a865ea2c6ffe7b01430",
+        "sha256": "ad4a955fdbee7d9739a0b0f051c9038fdfef0225f1b225cb4f19d590861a6064",
+        "size_bytes": 10012
+      },
+      {
+        "path": "default/manifest.ocdbt",
+        "sha256": "e21e21e5dd856dd74658b5d5934fadae2a9f375f06a8cc196120dc61d9090ce0",
+        "size_bytes": 116
+      },
+      {
+        "path": "default/ocdbt.process_0/d/22f8b8bd6710d463b2f3b4ed38a7ec55",
+        "sha256": "04c456567b0e6299f89e1411497e256ae90434bf7cbe3b1d4f9627ea55ff5131",
+        "size_bytes": 110569
+      },
+      {
+        "path": "default/ocdbt.process_0/d/2fd498d0166fb123ee1ba4c14f0c0dfa",
+        "sha256": "d8f967b6397f5ff7aa924ba8b9705c9eaea94f89c6e9b1dc16411cdd925a45e4",
+        "size_bytes": 240
+      },
+      {
+        "path": "default/ocdbt.process_0/d/32cfce03b42adedb9b18500814ea3b99",
+        "sha256": "56312eb1688ea1b916c1857a9c5d8273b08346c6a0fb698f0f138dc9a00650f2",
+        "size_bytes": 697
+      },
+      {
+        "path": "default/ocdbt.process_0/d/81bdd90fe61e834e47f8b84463981d34",
+        "sha256": "dc532e43eca894ba792cfe94885db3946d02b7fd537620e3bd0c3366c2b677a6",
+        "size_bytes": 877413
+      },
+      {
+        "path": "default/ocdbt.process_0/d/84e6bbf70ad7ba43927f4301f006ac2f",
+        "sha256": "9305669a058b32b2c327dc625f3b2b3ad2da038cd8e5051af98cc219053621ad",
+        "size_bytes": 615807
+      },
+      {
+        "path": "default/ocdbt.process_0/d/b39571fdedff7e3f11340e3afe531a60",
+        "sha256": "7821527dfefbefcc01e27ad9449bbfe90360afccc0ceb830fe0e924154edf55b",
+        "size_bytes": 436
+      },
+      {
+        "path": "default/ocdbt.process_0/d/de45ae996ebb479fc4625b899de734df",
+        "sha256": "b8c8d0898c7aa57a35c592d21ea05bece4078b17a452c70dfb97641e056bb498",
+        "size_bytes": 622
+      },
+      {
+        "path": "default/ocdbt.process_0/d/e55e9506723ed3f2439646f06c8a8e29",
+        "sha256": "d9ee49a08b3206c363897cc2421c32fcd0ef6f0ba0edaa82d7b5a6b1e72e13eb",
+        "size_bytes": 701
+      },
+      {
+        "path": "default/ocdbt.process_0/manifest.ocdbt",
+        "sha256": "6fc32d5c8118694412639febadb9f039e3044ed15e9fb90e7d879d0163b20b47",
+        "size_bytes": 408
+      },
+      {
+        "path": "metrics/metrics",
+        "sha256": "fb9b308dd27c800c942619fb999da3588559b11ed137c07b732aba8a8847b44e",
+        "size_bytes": 133
+      }
+    ],
+    "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+    "kind": "directory",
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/bottom_up/runs/rc4020a5b63c6/checkpoints/16000",
+    "sha256": "a4a07b84168450b6708752249a7393dc0388315171e1468cf0e8ca56b53b90cd",
+    "size_bytes": 1703922,
+    "step": 16000,
+    "validation_nll": 1.4982802290469408
+  },
+  "source_commit": "af76f8f16a1b8df655ccc74c53f5d2aedabb7abc",
+  "status": "complete",
+  "step": 16000,
+  "training_tokens": 9216000,
+  "updated_utc": "2026-11-30T20:37:40.863506+00:00",
+  "wandb_run": {
+    "path": "experiments/bottom_up/runs/rc4020a5b63c6/wandb_run.json",
+    "sha256": "3708600f81fe7388af3b06d99bffc8e7c6a199e2e2eb11c2d9a49640816a39ab",
+    "size_bytes": 181
+  }
 }
