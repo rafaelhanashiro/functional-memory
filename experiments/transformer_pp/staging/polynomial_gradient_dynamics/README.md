@@ -21,9 +21,9 @@ All five runs use seed 42, degree eight, key width 64 and the same 7,570-update 
 
 | Attention weight | Fixed constant | Learned constant |
 | --- | --- | --- |
-| Taylor plus residual | `rbda53543dfea` (completed control) | `r093a573c3273` |
-| Exp plus residual | `r22d96f7bc1f9` | `r88183b116ac0` |
-| Exp times (1 + residual) | `r8c7a76814dc0` | `rfa8c7e41d477` |
+| Taylor plus residual | `rbda53543dfea` (completed control) | [r093a573c3273](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/848c76f9b2b947c1816d1fc14c8027f2) |
+| Exp plus residual | [r22d96f7bc1f9](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/faa1b2d0d8ed4ca09dd4231aa7109a02) | [r88183b116ac0](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/281cb080e4c04ca683b3865cab7b22b3) |
+| Exp times (1 + residual) | [r8c7a76814dc0](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/f7e097276c7a498f95cec1d29d042d47) | [rfa8c7e41d477](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/674bbf44b1d74d95b45b231a8cb8031d) |
 
 The original additive exp run is `r264b770b2b7f`. The five instrumented runs record the pre-clip coefficient gradients and AdamW displacements at every update. At updates 1, 2, 10, 25, 50, 100, 200, 455, 1,000, 1,500, 2,000, 4,000, 6,376 and 7,500, and at retained gradient events, a probe uses the first two sequences of the training batch, 16 evenly spaced query positions, all heads in layers 0, 1, 7 and 14, and every causal key in each sampled row. Signed and absolute contributions to each bias and amplitude gradient are grouped by raw score, with edges at −4, −2, −1, 0, 1, 2 and 4. The sampled loss averages over these two full sequences. Native readout gradients check the keywise reconstruction. Each probe also measures the weight change from the actual coefficient update with the pre-update input activations and scores held fixed.
 
