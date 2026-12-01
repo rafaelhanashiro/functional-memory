@@ -13,6 +13,24 @@ Why do degree-eight attention polynomials move away from their initial coefficie
 - **Negative weights and head outputs.** Evaluation `r2b0b5f27937c` uses the shared step-500 checkpoint and both step-2,000 branches. On each head’s original inputs it recomputes the value sum with the negative weights removed, keeps the positive weights at their original magnitudes and applies the learned head RMSNorm. The next layer still receives its ordinary signed-attention output. [Evaluation recipe and measurements](../../runs/r2b0b5f27937c/)
 - **Queries at the largest static spikes.** We replayed the batches at updates 1,676 and 4,279 from their original pre-update checkpoints. The replay follows the coefficient gradient into the affected layer and records the winning query’s position, visible keys, score and output before head RMSNorm. [Replay recipe and measurements](../../runs/r5598c4889939/)
 
+### First-token gradients with squared and additive query polynomials
+
+How often does the output at the first token fall below the head RMSNorm floor, and how strongly does the loss respond to the learned coefficients on those tokens? Each run trains the full Transformer++ model from the same seed and packed data stream. The degree is eight, the score input is raw, and there is no prefactor. All five use the max-abs evaluation of per-head RMSNorm, including the repeat of the historical raw SoS model.
+
+The four matched runs begin with the same attention weight $H_0(s)=T_4(s/2)^2$, where $T_4$ is the degree-four Taylor polynomial for the exponential. The direct model learns all nine octic coefficients. The additive model has two independent query-conditioned octics, each initially contributing half of $H_0$. The single square starts with the quartic $T_4(s/2)$. The matched sum of squares starts with a quartic and a cubic whose squares sum to $H_0$, with both branches active. The separate raw SoS reference uses its original degree-eight Taylor initialization. Each run uses one seed, and the parametrizations have different numbers of trainable coefficient generators.
+
+| Run | Experiment ID | Kennel job |
+| --- | --- | ---: |
+| Raw SoS, original Taylor initialization | [r5ce4f8cdef39](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/r5ce4f8cdef39) | 22090 |
+| Single squared quartic | [rce5856ce950a](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/rce5856ce950a) | 22091 |
+| Sum of two query polynomials | [r1890858c00ff](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/r1890858c00ff) | 22092 |
+| Direct query polynomial | [r119a33436bf9](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/r119a33436bf9) | 22093 |
+| Raw sum of two squares | [rfa23b02c0d63](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/rfa23b02c0d63) | 22094 |
+
+Every training update records the number of first-token outputs below the floor, the number observed, and the minimum pre-RMSNorm RMS for each layer and head. The threshold is $\mathrm{RMS}(z)<\sqrt{\epsilon}=0.001$. The same update records the global gradient norm before clipping, the clip multiplier, the signed bias and amplitude gradients and their AdamW displacements, and input-projection gradient and displacement norms.
+
+Full-batch probes at fixed updates, including 5,117, three seeded ordinary updates, and retained gradient events record the score, branch values, weight, native output RMS, and coefficient sensitivities for every first-token head. Each retained event also has a neighboring batch evaluated at the same pre-update parameters. The probes record the weight recovered from the native first-token output alongside the weight reconstructed from coefficients. This allows comparison near roots where FP32 polynomial expansion can change the sign of a tiny weight. Validation perplexity and coefficient snapshots track how these local effects relate to training.
+
 ## Measurements and results
 
 <!-- BEGIN GENERATED RESULTS -->

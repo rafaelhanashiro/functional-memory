@@ -1,10 +1,39 @@
 {
+  "attempts": [
+    {
+      "exit_code": 1,
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "launch_commit": "bc92fb93e5b0426cec13f45866ea5ebc08f69d04",
+      "node": "dogo",
+      "slurm_job_id": "22084",
+      "slurm_partition": "standard"
+    },
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/poly-floor-dynamics/experiments/transformer_pp/runs/r1890858c00ff/.runtime/acceptance/H100-1",
+      "allocation": "JobId=22092 JobName=r1890858c00ff UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=20082 Nice=0 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:03 TimeLimit=1-00:00:00 TimeMin=N/A SubmitTime=2026-11-30T20:12:28 EligibleTime=2026-11-30T20:12:28 AccrueTime=2026-11-30T20:12:28 StartTime=2026-11-30T20:12:34 EndTime=2026-12-01T20:12:34 Deadline=N/A PreemptEligibleTime=2026-11-30T20:12:34 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-11-30T20:12:34 Scheduler=Main Partition=standard AllocNode:Sid=kennel:1685443 ReqNodeList=(null) ExcNodeList=collie,doodle,samoyed,terrier NodeList=dogo BatchHost=dogo NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=(null) WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/poly-floor-dynamics StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/poly-floor-dynamics/experiments/transformer_pp/runs/r1890858c00ff/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/poly-floor-dynamics/experiments/transformer_pp/runs/r1890858c00ff/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 86400,
+      "config_path": "experiments/transformer_pp/runs/r1890858c00ff/config.yaml",
+      "config_sha256": "554f3d9e1ba5457830f2432f6a4bf55567300acbfa9e6b0af4fd52d9ae1802eb",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "kennel",
+      "launch_commit": "bc92fb93e5b0426cec13f45866ea5ebc08f69d04",
+      "slurm_job_id": "22092",
+      "slurm_partition": "standard",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-12-01T01:12:37.577290+00:00",
+      "stop_after_step": null
+    }
+  ],
   "config": {
     "path": "experiments/transformer_pp/runs/r1890858c00ff/config.yaml",
     "sha256": "554f3d9e1ba5457830f2432f6a4bf55567300acbfa9e6b0af4fd52d9ae1802eb"
   },
+  "frozen_execution_sha256": "351cfdda0cba2dba5bff8078814e6f4b284be3fb1acaf2cfa07eb2dd1219da84",
   "home_cluster": "kennel",
   "label": "dynamics-raw-query-additive-pair-m8",
+  "log_path": "experiments/transformer_pp/runs/r1890858c00ff/training.log",
   "name": "dynamics-raw-query-additive-pair-m8",
   "receipt": {
     "arrays_count": 56,
@@ -15,5 +44,31 @@
   "record_schema_version": 1,
   "run_id": "r1890858c00ff",
   "seed": 42,
-  "status": "planned"
+  "source_commit": "bc92fb93e5b0426cec13f45866ea5ebc08f69d04",
+  "status": "acceptance",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=standard",
+      "--gres=gpu:1",
+      "--cpus-per-task=16",
+      "--mem=128G",
+      "--time=24:00:00",
+      "--exclude=collie,samoyed,doodle,terrier",
+      "--job-name=r1890858c00ff",
+      "--output=experiments/transformer_pp/runs/r1890858c00ff/training.log",
+      "--error=experiments/transformer_pp/runs/r1890858c00ff/training.log",
+      "--nodes=1",
+      "--ntasks=1",
+      "--requeue",
+      "--open-mode=append",
+      "--wrap",
+      "exec env SLURM_CONF=/data/cl/u/rafah/home/.cache/slurm-client/kennel/093e26f891c87a235e2348a4dac3e32849087a14953c9ba41ef083fb3feba679/slurm.conf bash scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.polynomial_floor_dynamics_acceptance experiments/transformer_pp/runs/r1890858c00ff/config.yaml bc92fb93e5b0426cec13f45866ea5ebc08f69d04 1 H100,B200,B300"
+    ],
+    "nice": 0,
+    "partition": "standard",
+    "slurm_job_id": "22092",
+    "submitted_utc": "2026-12-01T01:12:28.108837+00:00"
+  }
 }

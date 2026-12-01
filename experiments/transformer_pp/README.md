@@ -4104,10 +4104,13 @@ retained events. The [learning-dynamics topic](staging/polynomial_gradient_dynam
 collects these measurements. A shared initial function controls the forward weights. Coordinate
 counts, branch derivatives and AdamW update geometry can differ across the four arms.
 
-Submit from the isolated worktree at its frozen launch commit. Each job requests one GPU and runs its
-own hardware tests, full-recipe pilot and checkpoint resume before training.
+On Kennel, the batch launcher needs a readable Slurm client configuration inside each compute job.
+The cached copy below has the same SHA256 as the launching login node's configuration. Each job runs
+its GPU tests, full-recipe pilot and checkpoint resume before training.
 
 ```bash
+launch=bc92fb93e5b0426cec13f45866ea5ebc08f69d04
+conf=/data/cl/u/rafah/home/.cache/slurm-client/kennel/093e26f891c87a235e2348a4dac3e32849087a14953c9ba41ef083fb3feba679/slurm.conf
 for id in r5ce4f8cdef39 rce5856ce950a r1890858c00ff r119a33436bf9 rfa23b02c0d63; do
   partition=standard
   if [[ "$id" == rfa23b02c0d63 ]]; then partition=long; fi
@@ -4115,7 +4118,7 @@ for id in r5ce4f8cdef39 rce5856ce950a r1890858c00ff r119a33436bf9 rfa23b02c0d63;
   sbatch --parsable --partition="$partition" --gres=gpu:1 --cpus-per-task=16 --mem=128G \
     --time=24:00:00 --exclude=collie,samoyed,doodle,terrier \
     --job-name="$id" --output="$run/training.log" --error="$run/training.log" \
-    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.polynomial_floor_dynamics_acceptance \
-    "$run/config.yaml" "$(git rev-parse HEAD)" 1 H100,B200,B300
+    --nodes=1 --ntasks=1 --requeue --open-mode=append \
+    --wrap="exec env SLURM_CONF=$conf bash scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.polynomial_floor_dynamics_acceptance $run/config.yaml $launch 1 H100,B200,B300"
 done
 ```
