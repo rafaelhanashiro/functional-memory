@@ -4096,3 +4096,18 @@ sbatch --parsable --partition=standard --nodelist=dogo --gres=gpu:h100:1 --cpus-
   --export=ALL,LD_LIBRARY_PATH= "$study/evaluate_static_spike_rows.sbatch" "$PWD" \
   a538ed5547bb5db206a91c795b2335bdbdd7a15d "$run" "$parent"
 ```
+
+## First-token sign changes across an ordinary optimizer update
+
+Evaluation [r19b266ac9624](runs/r19b266ac9624/) pairs the archived first-token head outputs immediately before update 7,500 of direct-query run `r119a33436bf9` with a forward pass on the same 256 packed sequences at checkpoint 7,500. A second pass holds the model fixed at checkpoint 6,375 and checks agreement with the archived pre-update 6,376 probe. Both passes used Kennel job 22513 on one NVIDIA B200, the native Mosaic implementation, and four sequences per microbatch. The projected weight is the first-token head output dotted with its value vector, divided by that value's squared norm. The [gradient-dynamics topic](staging/polynomial_gradient_dynamics/README.md) contains the results.
+
+Recompute the compact metrics from the retained arrays on Kennel. Set `parent` to the training run's home-cluster directory. Its active worktree is `worktrees/poly-floor-dynamics` until close-out.
+
+```bash
+run=experiments/transformer_pp/runs/r19b266ac9624
+parent=worktrees/poly-floor-dynamics/experiments/transformer_pp/runs/r119a33436bf9
+scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.summarize_checkpoint_sign_crossings \
+  "$run" --parent "$parent" | cmp - "$run/metrics.jsonl"
+```
+
+For a fresh native capture, use a one-B200 allocation, the recorded framework commit and locked CUDA 13 environment, and both retained parent checkpoints and probe archives. [Execution source](runs/r19b266ac9624/execution_source.json) preserves the exact measurement and launcher scripts, including their SHA256 digests. Extract `scripts.measure.py.contents` into an empty output directory as `measure.py`, use the launcher's CUDA and Python environment, and run that file with the framework checkout as the working directory and `PYTHONPATH`. It verifies the packed-batch hashes and writes both native NPZ archives beside the script. The command above accepts `--artifacts` to read these files from another directory.
