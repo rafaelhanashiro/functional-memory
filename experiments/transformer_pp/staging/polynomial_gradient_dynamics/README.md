@@ -88,6 +88,17 @@ Each replay uses the frozen pre-update checkpoint and all 256 original packed se
 | 1,676 | 4 / 10 / 8 | 2 | 0 | 1 | -9.24447 | 3.45e-05 | 98.60% |
 | 4,279 | 2 / 12 / 1 | 186 | 0 | 1 | -1.62490 | 3.15e-05 | 99.99% |
 
+### Historical output minima and gradient clipping
+
+A window counts once if any native head output had RMS below $\sqrt{\epsilon}=0.001$ before head RMSNorm. The minimum spans all training windows. Clipping refers to the full-model gradient on individual optimizer updates.
+
+| Historical model | Windows below the RMS floor | Minimum pre-RMSNorm head output RMS | Clipped updates after step 1,500 |
+| --- | ---: | ---: | ---: |
+| Raw query SoS ([reeefbcc19abf](../../runs/reeefbcc19abf/)) | 24/28 | 4.11188e-07 | 1/6,070 |
+| Direct query polynomial ([r1422e8000207](../../runs/r1422e8000207/)) | 28/28 | 3.19453e-07 | 6/6,070 |
+
+Both models reached the RMSNorm floor. Historical training telemetry pools positions, heads and updates. First-token incidence and gradient sensitivity conditional on entering the floor require measurements on individual head outputs.
+
 <!-- END GENERATED RESULTS -->
 
 At both static spikes, the query with the largest contribution for the selected coefficient was the first token in its sequence. It could attend only to itself, so the entire head output was one value vector multiplied by a polynomial weight near zero. The measured output RMS was about thirty times below the head RMSNorm stabilization scale of 0.001. In this range, changing the weight changes the normalized output’s magnitude even if its direction stays fixed.

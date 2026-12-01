@@ -80,6 +80,48 @@ def training_table(runs: dict, root: Path) -> str:
     return "\n".join(lines)
 
 
+def historical_floor_table(runs: dict, root: Path, settings: dict) -> str:
+    threshold, cutoff = settings["rms_threshold"], settings["clip_after_update"]
+    table = ["| Historical model | Windows below the RMS floor | Minimum pre-RMSNorm head output RMS "
+             f"| Clipped updates after step {cutoff:,} |", "| --- | ---: | ---: | ---: |"]
+    for role, name in (("raw_sos_parent", "Raw query SoS"), ("query_dynamics", "Direct query polynomial")):
+        run = runs[role]
+        sources = run["sources"]
+        model = yaml.safe_load((root / sources["config.yaml"]["path"]).read_text())["model"]
+        if not math.isclose(math.sqrt(model["rms_norm_eps"]), threshold):
+            raise ValueError(f"RMS threshold differs from the head RMSNorm floor for {role}")
+        previous, clipped, updates = 0, 0, 0
+        minima = []
+        with (root / sources["metrics.jsonl"]["path"]).open() as stream:
+            for line in stream:
+                row = json.loads(line)
+                step, start = row["step"], row["training_window_start_step"]
+                count = step - start
+                if (start != previous or count <= 0 or start < cutoff < step
+                        or row["train_telemetry_update_count"] != count or row["train_gradient_norm_count"] != count):
+                    raise ValueError(f"Incomplete reporting window or clip cutoff inside a window for {role} at {step}")
+                previous = step
+                head_minima = [row["train_telemetry"][f"layer_{layer:02d}/attention_output_head_rms_min"]["min"]
+                               for layer in range(model["num_layers"])]
+                if not all(math.isfinite(v) and v >= 0 for v in head_minima):
+                    raise ValueError(f"Invalid head-output minimum for {role} at {step}")
+                minima.append(min(head_minima))
+                if start >= cutoff:
+                    n_clipped = row["train_gradient_clipped_fraction"] * count
+                    if not 0 <= n_clipped <= count or not math.isclose(n_clipped, round(n_clipped), abs_tol=1e-7):
+                        raise ValueError(f"Invalid clipped update count for {role} at {step}")
+                    clipped += round(n_clipped)
+                    updates += count
+        completion = json.loads((root / sources["completion.json"]["path"]).read_text())
+        if previous != completion["final_step"] or not updates:
+            raise ValueError(f"Missing final reporting window or late updates for {role}")
+        run_id = run["run_id"]
+        table.append(f"| {name} ([{run_id}](../../runs/{run_id}/)) "
+                     f"| {sum(value < threshold for value in minima)}/{len(minima)} | {min(minima):.6g} "
+                     f"| {clipped}/{updates:,} |")
+    return "\n".join(table)
+
+
 def coefficient_snapshots(run: dict, root: Path, steps: list[int]) -> dict[int, dict]:
     snapshots = {}
     with (root / run["sources"]["metrics.jsonl"]["path"]).open() as stream:
@@ -220,6 +262,17 @@ def generated_tables() -> str:
             "absolute contribution by the sum of absolute contributions from all queries for the same coefficient.",
             "\n".join(table),
         ])
+    floor = settings["historical_output_floor"]
+    sections.extend([
+        "### Historical output minima and gradient clipping",
+        f"A window counts once if any native head output had RMS below "
+        f"$\\sqrt{{\\epsilon}}={floor['rms_threshold']:g}$ before head RMSNorm. The minimum spans "
+        "all training windows. Clipping refers to the full-model gradient on individual optimizer updates.",
+        historical_floor_table(runs, ROOT, floor),
+        "Both models reached the RMSNorm floor. Historical training telemetry pools positions, heads and updates. "
+        "First-token incidence and gradient sensitivity conditional on entering the floor require measurements "
+        "on individual head outputs.",
+    ])
     return "\n\n".join(sections)
 
 
