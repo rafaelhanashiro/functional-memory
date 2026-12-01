@@ -22,7 +22,7 @@ runs:
 - study: transformer_pp
   run_id: r5598c4889939
   role: static_spike_rows
-  label: Query-level attribution at the two largest static spikes
+  label: Query-level attribution at the two largest static spikes after warmup
   sources:
     config.yaml:
       path: experiments/transformer_pp/runs/r5598c4889939/config.yaml
@@ -249,6 +249,20 @@ runs:
     completion.json:
       path: experiments/transformer_pp/runs/r64700e9b9c8e/completion.json
       sha256: 71e5f9e5473d017722d266ad31c1d76db1fe528a50965662fa6163d3a1bd065d
+- study: transformer_pp
+  run_id: r78d3f78617e0
+  role: static_quiet_predictions
+  label: Head rotations and first-token predictions at ordinary static update 7501
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r78d3f78617e0/config.yaml
+      sha256: 08b7ea63e592eb65a4561b29bef7cdda14aa3b7ccde91aa3bb608d490f671754
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r78d3f78617e0/metrics.jsonl
+      sha256: d0f24f990c096507bb16e082352c83f5848ffa4ba1ca3e8c1cd9bba896d25085
+    completion.json:
+      path: experiments/transformer_pp/runs/r78d3f78617e0/completion.json
+      sha256: 357646660710191f633b419395ff570a2680e4edc72ade011e98ea55565c3d13
 in_progress:
 - study: transformer_pp
   run_id: r11215998f5f6

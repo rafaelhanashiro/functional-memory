@@ -333,8 +333,8 @@ def generated_tables() -> str:
                          f"| {row['sequence']} | {row['position']} | {row['visible_keys']} | {row['score']:.5f} "
                          f"| {row['raw_output_rms']:.3g} | {fraction:.2%} |")
         sections.extend([
-            "### Queries at the two largest static gradient spikes",
-            "Each replay uses the frozen pre-update checkpoint and all 256 original packed sequences. "
+            "### Queries at the two largest static gradient spikes after warmup",
+            "The 455-update warmup is excluded when ranking these spikes. Each replay uses the frozen pre-update checkpoint and all 256 original packed sequences. "
             "For the selected coefficient, the table reports the query with the largest absolute gradient contribution. "
             "Sequence, layer, head and query indices start at zero. The final column divides that query’s "
             "absolute contribution by the sum of absolute contributions from all queries for the same coefficient.",

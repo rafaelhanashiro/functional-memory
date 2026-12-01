@@ -10,7 +10,7 @@ Why do degree-eight attention polynomials move away from their initial coefficie
 - **Completed · exp-prefactored query sum of squares.** Diagnostic `r11215998f5f6` repeated the original recipe with a degree-eight sum of squares applied to the softplus score, an exponential prefactor and peak learning rate 0.002. It recorded training gradients and updates of the two square factors’ generator parameters. It finished all 7,570 updates, with best validation PPL 14.0456 at step 7,500 and terminal PPL 14.0469. [Diagnostic on W&B](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/b1ecbc8cc042446fbcb540a4357b38a1) · [Original training run](../../runs/r39d0469cc122/)
 - **Completed · freeze or continue learning the static coefficients.** The first full checkpoint retained from the instrumented static run was at update 1,675, when fixed Taylor already led on validation. A replay of the static recipe (`r14145c364f8c`) produced a checkpoint at update 500 with validation NLL 3.902374 and PPL 49.5198. From this shared checkpoint, Kennel job 16393 (`r3c1d740f28d1`) trained the entire model. Job 16397 (`r8111c7eda7d3`) held the 1,890 polynomial coefficients at their learned values and trained every other parameter. Both resumed from the same AdamW state and data position and followed the original 7,570-step learning-rate schedule through update 2,000. Both reached their best validation PPL on the final update, 19.83580 with continued coefficient learning and 19.84958 with the coefficients frozen. [Shared checkpoint on W&B](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/eb6e2da7cfb5469db8c7a5ebbcec548c) · [Train all parameters](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/a7ececb182634f5bb3bdbca73c8d50ad) · [Freeze coefficients](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/443da0437f424047aae769a5449ecae4)
 - **Negative weights and head outputs.** Evaluation `r2b0b5f27937c` uses the shared step-500 checkpoint and both step-2,000 branches. On each head’s original inputs it recomputes the value sum with the negative weights removed, keeps the positive weights at their original magnitudes and applies the learned head RMSNorm. The next layer still receives its ordinary signed-attention output. [Evaluation recipe and measurements](../../runs/r2b0b5f27937c/)
-- **Queries at the largest static spikes.** We replayed the batches at updates 1,676 and 4,279 from their original pre-update checkpoints. The replay follows the coefficient gradient into the affected layer and records the winning query’s position, visible keys, score and output before head RMSNorm. [Replay recipe and measurements](../../runs/r5598c4889939/)
+- **Queries at the largest static spikes after warmup.** We replayed the batches at updates 1,676 and 4,279 from their original pre-update checkpoints. The replay follows the coefficient gradient into the affected layer and records the winning query’s position, visible keys, score and output before head RMSNorm. [Replay recipe and measurements](../../runs/r5598c4889939/)
 - **First-token weight signs in the learned-static model.** We replayed three clipped optimizer updates and one ordinary update on their original training batches. We also repeated the two previously attributed spike-driving rows with the gradient probe that measured them. [Batch-wide replay](../../runs/r88635b8e2ddb/) · [Attribution replay](../../runs/r64700e9b9c8e/)
 
 ### Additive and multiplicative query residuals
@@ -84,9 +84,9 @@ Each checkpoint uses the same 32 packed validation sequences with 2,048 query po
 | Trainable coefficients (step 2,000) | 28.71% | 1.975% | 6.047% | 1.46% | 5.778% | 10.34% |
 | Frozen coefficients (step 2,000) | 22.95% | 0.02885% | 3.165% | 0.007547% | 3.113% | 5.688% |
 
-### Queries at the two largest static gradient spikes
+### Queries at the two largest static gradient spikes after warmup
 
-Each replay uses the frozen pre-update checkpoint and all 256 original packed sequences. For the selected coefficient, the table reports the query with the largest absolute gradient contribution. Sequence, layer, head and query indices start at zero. The final column divides that query’s absolute contribution by the sum of absolute contributions from all queries for the same coefficient.
+The 455-update warmup is excluded when ranking these spikes. Each replay uses the frozen pre-update checkpoint and all 256 original packed sequences. For the selected coefficient, the table reports the query with the largest absolute gradient contribution. Sequence, layer, head and query indices start at zero. The final column divides that query’s absolute contribution by the sum of absolute contributions from all queries for the same coefficient.
 
 | Update | Layer / head / degree | Sequence in batch | Query position | Visible keys | Score at largest gradient contribution | Pre-RMSNorm output RMS | Query share of absolute coefficient gradient |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -161,6 +161,16 @@ At step 2,000, removing negative weights changed the normalized output more in t
 
 The evaluation reproduced the original negative-entry fractions on the first validation sequence at all three checkpoints. Reconstructing the complete signed sum changed the normalized output by less than 0.0002% on average relative to the native Mosaic kernel for each checkpoint. The ablation measures a local change before the output projection. Its effect on prediction loss was not evaluated.
 
+### Head rotations and predictions on ordinary static update 7,501
+
+![Head-output rotations and next-token distribution changes at update 7,501](static_quiet_update.png)
+
+The full-model gradient norm was 0.137 on this unclipped update. Four of 53,760 first-token head outputs reversed direction on three of the 256 sequences. Three reversals had output RMS at least ten times the floor at both endpoints. The fourth ended at four times the floor. The four reversals accounted for 86.5% of the summed squared change in head outputs after RMSNorm across all first tokens, layers and heads.
+
+The left panel follows each affected sequence across layers. Each angle compares the concatenated normalized head outputs before and after the update, just before the output projection. Dots locate individual head weight sign changes. The right panel compares next-token predictions on those same three inputs with the other 253. The horizontal axis is the KL divergence from the pre-update distribution to the post-update distribution, in nats. The three sequences with an archived flip ranked first, third and sixth among all 256 by KL divergence. Sequence 6 had the largest shift (0.0440 nats, compared with the batch median of 0.000463), and its most likely next token changed. Its observed next token became less likely (NLL rose by 0.198 nats). The observed tokens in sequences 143 and 103 became more likely (NLL fell by 0.177 and 0.093 nats). Mean first-token NLL fell by 0.0117 nats across the batch.
+
+The prediction replay reproduced the four archived sign changes and recorded three more, on three other sequences. In that replay all seven crossings exceeded ten times the floor at both endpoints. The figure keeps the three sequences selected by the earlier head measurement fixed. These results show a local change in predictions on one ordinary training update. The full optimizer step changed all parameters, and each distribution uses only the first token as context. This comparison cannot isolate the effect of changing any single head or establish how frequently such changes occur. [Prediction replay and per-sequence measurements](../../runs/r78d3f78617e0/)
+
 ### Weights at fixed negative scores over training
 
 We evaluated each of the 210 learned head polynomials at the same three scores at every recorded validation step. Holding the score fixed isolates how the coefficients changed its weight, even as the query and key projections changed during training. At a score of −1, the median weight stayed positive. At −4 it began at +0.530 under Taylor, reached −0.865 at step 500 in the original static run, and finished at −2.193. The instrumented repeat finished at −2.399.
@@ -184,3 +194,12 @@ Does subtraction at negative scores improve predictions for the trained static c
 From the repository root, run `python -m experiments.transformer_pp.staging.polynomial_gradient_dynamics.report`. The [selection](selection.yaml) pins completed measurements and their source runs. The tables use the compact metrics, best-validation and completion records. The detailed per-step arrays are retained with the corresponding runs on Kennel.
 
 Run `python -m experiments.transformer_pp.staging.polynomial_gradient_dynamics.plot_negative_score_trajectories` to regenerate the fixed-score figure and print the final head counts.
+
+Run `python -m experiments.transformer_pp.staging.polynomial_gradient_dynamics.plot_static_quiet_update` to regenerate the head-rotation and prediction figure from the selected run.
+
+On Kennel, the intermediate head-angle summary can also be regenerated from the retained native vectors. Run the following in the primary checkout.
+
+```bash
+python -m experiments.transformer_pp.staging.polynomial_gradient_dynamics.plot_static_quiet_update --summarize \
+  experiments/transformer_pp/runs/r78d3f78617e0 experiments/transformer_pp/runs/r88635b8e2ddb
+```
