@@ -3608,6 +3608,7 @@ at four and six times the rate.
   against the blocked one) to shared acceptance's.
 - **GPUs and time.** The kernel trains on a B200 or B300; at width 4 degree seventeen took 4.0 s per update on a B200
   and 5.5 s on a B300, so 20 hours leave acceptance's reserve.
+- [Results](staging/learning_rate/README.md#runs-at-d_k-8).
 
 Submit as the [sweep](#learning-rate-at-key-width-eight) does:
 

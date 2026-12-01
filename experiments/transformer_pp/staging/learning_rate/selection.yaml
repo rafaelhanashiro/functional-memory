@@ -2,9 +2,10 @@ schema_version: 1
 opened: '2026-11-22'
 question: Is the recipe's learning rate, tuned at Q/K width 64, the best one at width
   4 for exp and z h_t(z) (SoS cores sixteen and eight) and at width 8 for exp, the
-  tanh query polynomial and z h_t(z) (core eight), and does it stay the best at width
-  64 for the tanh query polynomial, exp, softplus(s) exp(s), z h_t(z) and the degree-eight
-  SoS core under a prefactor of the raw score, on the raw score or on z?
+  tanh query polynomial and z h_t(z) (cores eight and sixteen), and does it stay the
+  best at width 64 for the tanh query polynomial, exp, softplus(s) exp(s), z h_t(z)
+  and the degree-eight SoS core under a prefactor of the raw score, on the raw score
+  or on z?
 study: transformer_pp
 settings:
   metric: validation perplexity
@@ -1178,3 +1179,41 @@ runs:
     best_validation.json:
       path: experiments/transformer_pp/runs/rbc9944155b5b/best_validation.json
       sha256: c5c622ba4c2d556ab107db539ea75bd7d4accfa6d6894edd2c14f38c6997d8d3
+- study: transformer_pp
+  run_id: rdffb062813dc
+  role: dk8_sos16_quadruple
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/rdffb062813dc/config.yaml
+      sha256: 7f9448d1dcb5750dd950b0a9f8e819500234e7809e7211447b4fb7b609093759
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/rdffb062813dc/metrics.jsonl
+      sha256: aaa0bcadad6ab15656005a2e92f94b10fc8252eb746f8416ae70d2256d712229
+    completion.json:
+      path: experiments/transformer_pp/runs/rdffb062813dc/completion.json
+      sha256: ab6229b0f33507b536aeced09bef3708c337316af5de48342c0b8bf0032ec38e
+    metadata.json:
+      path: experiments/transformer_pp/runs/rdffb062813dc/metadata.json
+      sha256: edf31b67cdd445f6f4419e83972a8cf39ab559065261dc6a2822e2b0300486dc
+    best_validation.json:
+      path: experiments/transformer_pp/runs/rdffb062813dc/best_validation.json
+      sha256: 6b4bae373f106f3410d7c11779cf5285e49a52952bd7a00fbd4a7c543d68bf5c
+- study: transformer_pp
+  run_id: r4456122bbec0
+  role: dk8_sos16_sextuple
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r4456122bbec0/config.yaml
+      sha256: d41d5222ce411f19054721212ed76c21b43683db9595d04a11640cff86e34ab0
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r4456122bbec0/metrics.jsonl
+      sha256: b9533b03b6d89c93f6371cce0a7c6ecfaa66b1f159aba5a2793f8e18dfdc93be
+    completion.json:
+      path: experiments/transformer_pp/runs/r4456122bbec0/completion.json
+      sha256: 2c3448c9d06b438497c7c75e45de152c9d55db8e6b271664608aecc221efabe9
+    metadata.json:
+      path: experiments/transformer_pp/runs/r4456122bbec0/metadata.json
+      sha256: 6df1f9483170d4b172681114e0543529e8dd8c7661db73f173adb4968b402dc4
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r4456122bbec0/best_validation.json
+      sha256: 45980d5735f6a787d62bdf3ac951f332f8be77fcf227bfe1d7f40505162e36f0
