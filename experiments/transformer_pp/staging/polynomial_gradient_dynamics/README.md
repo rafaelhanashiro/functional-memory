@@ -31,6 +31,8 @@ Every training update records the number of first-token outputs below the floor,
 
 Full-batch probes at fixed updates, including 5,117, three seeded ordinary updates, and retained gradient events record the score, branch values, weight, native output RMS, and coefficient sensitivities for every first-token head. Each retained event also has a neighboring batch evaluated at the same pre-update parameters. The probes record the weight recovered from the native first-token output alongside the weight reconstructed from coefficients. This allows comparison near roots where FP32 polynomial expansion can change the sign of a tiny weight. Validation perplexity and coefficient snapshots track how these local effects relate to training.
 
+The [step-5,117 replay](../../runs/r7223ac463a5d/) restores the recorded optimizer and pre-update model, verifies the packed batch and RNG, and measures the signed first-token weight from each native head output and its own value vector. It also measures the cosine between the two outputs after head RMSNorm. The saved pre-update output for the spike-driving token matches exactly. On an H100 PCIe the replayed pre-clip gradient norm was 5.670, compared with 5.533 in training on an H100 SXM. The post-update counts and angles describe the replay. An update's gradient is computed before its endpoint sign changes can be observed.
+
 ## Measurements and results
 
 <!-- BEGIN GENERATED RESULTS -->
@@ -98,6 +100,17 @@ A window counts once if any native head output had RMS below $\sqrt{\epsilon}=0.
 | Direct query polynomial ([r1422e8000207](../../runs/r1422e8000207/)) | 28/28 | 3.19453e-07 | 6/6,070 |
 
 Both models reached the RMSNorm floor. Historical training telemetry pools positions, heads and updates. First-token incidence and gradient sensitivity conditional on entering the floor require measurements on individual head outputs.
+
+### First-token weight signs across the query spike update
+
+The replay evaluates the same 256 packed sequences immediately before and after optimizer update 5,117. Counts include each sequence, layer and head at the first token. Repeated first-token IDs contribute once per occurrence.
+
+Across the batch, **15 of 53,760** first-token observations changed weight sign. At both endpoints, **53,753** observations had pre-RMSNorm head output RMS $\ge 10\sqrt{\epsilon}$. Among those saturated observations, **12** changed weight sign.
+
+| First-token observation | Weight before | Weight after | Pre-RMSNorm RMS before | Pre-RMSNorm RMS after | Output cosine, before vs. after |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Spike row | +2.34739e-05 | -5.90637 | 0.000157998 | 40.5711 | -0.998970 |
+| Saturated crossing (sequence 73, layer 9, head 11) | -0.180229 | +0.836851 | 1.37732 | 7.50076 | -0.997564 |
 
 <!-- END GENERATED RESULTS -->
 

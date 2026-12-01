@@ -4096,3 +4096,15 @@ sbatch --parsable --partition=standard --nodelist=dogo --gres=gpu:h100:1 --cpus-
   --export=ALL,LD_LIBRARY_PATH= "$study/evaluate_static_spike_rows.sbatch" "$PWD" \
   a538ed5547bb5db206a91c795b2335bdbdd7a15d "$run" "$parent"
 ```
+
+### Same-input weight signs across query update 5,117
+
+[Evaluation r7223ac463a5d](runs/r7223ac463a5d/) replays one AdamW update in memory from the gradient-event checkpoint of [r1422e8000207](runs/r1422e8000207/). The first-position weight comes from the native head output projected onto its value vector. The two endpoint forward passes use the same 256 training sequences. The run retains the unscaled head and value vectors, normalized outputs, weight signs, pre-normalization RMS and normalized output cosines. Its compact metrics and [gradient-dynamics report](staging/polynomial_gradient_dynamics/README.md) identify the spike-driving row and count crossings with saturated endpoints.
+
+To reproduce on Kennel, run the following in the locked CUDA environment on one H100 from the diagnostic's execution commit `b19fb178`, with the historical checkpoint and packed data available. The two arguments identify the archived parent and an existing directory for the replay's summary and row arrays.
+
+```bash
+JAX_PLATFORMS=cuda python -m experiments.transformer_pp.evaluate_query_sign_crossing \
+  /data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r1422e8000207 \
+  "$replay_output_directory"
+```
