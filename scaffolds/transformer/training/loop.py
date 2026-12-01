@@ -97,7 +97,8 @@ def _penalty_arguments(coefficient_penalty: float, coefficient_penalty_denominat
 
 
 def loss_and_grads(state: TrainState, batch: jax.Array, rng: jax.Array, *, coefficient_penalty: float = 0.0,
-                   coefficient_penalty_denominator: bool = True, telemetry_reductions: dict[str, str] | None = None):
+                   coefficient_penalty_denominator: bool = True, telemetry_reductions: dict[str, str] | None = None,
+                   first_token_floor_diagnostics: bool = False):
     """The batch's NLL and the gradient of NLL + coefficient_penalty * coefficient penalty sum.
 
     The returned loss is the task NLL alone; the penalty enters only the gradient. With
@@ -117,7 +118,7 @@ def loss_and_grads(state: TrainState, batch: jax.Array, rng: jax.Array, *, coeff
                 rngs=model_forward_rngs(rng),
             )
         else:
-            with telemetry.collect() as collector:
+            with telemetry.collect(first_token_floor=first_token_floor_diagnostics) as collector:
                 logits = model(
                     inputs,
                     deterministic=False,
@@ -125,6 +126,8 @@ def loss_and_grads(state: TrainState, batch: jax.Array, rng: jax.Array, *, coeff
                 )
             telemetry_reductions.update(collector.reductions)
             statistics = collector.values
+            if first_token_floor_diagnostics:
+                statistics["first_token_floor"] = jnp.stack(collector.first_token_floor)
         nll = cross_entropy_loss(logits, targets)
         if coefficient_penalty:
             penalty = coefficient_penalty_sum(params, model.config, include_denominator=coefficient_penalty_denominator)
@@ -139,19 +142,25 @@ def loss_and_grads(state: TrainState, batch: jax.Array, rng: jax.Array, *, coeff
     return nll, grads, statistics
 
 
-def _telemetry_options(collect_telemetry: bool) -> tuple[dict[str, str] | None, dict]:
+def _telemetry_options(collect_telemetry: bool, first_token_floor_diagnostics: bool) -> tuple[dict[str, str] | None, dict]:
     """A step's trace-time reduction record and the keyword that enables recording."""
     reductions = {} if collect_telemetry else None
-    return reductions, ({"telemetry_reductions": reductions} if collect_telemetry else {})
+    recording = {"telemetry_reductions": reductions} if collect_telemetry else {}
+    if first_token_floor_diagnostics:
+        if not collect_telemetry:
+            raise ValueError("First-token floor measurements require activation telemetry")
+        recording["first_token_floor_diagnostics"] = True
+    return reductions, recording
 
 
 @partial(nnx.jit, static_argnames=("check_all_gradients", "coefficient_penalty", "coefficient_penalty_denominator",
-                                   "collect_telemetry", "query_gradient_dynamics"))
+                                   "collect_telemetry", "query_gradient_dynamics", "first_token_floor_diagnostics"))
 def train_step(state: TrainState, batch: jax.Array, rng: jax.Array, *, check_all_gradients=False,
                coefficient_penalty: float = 0.0, coefficient_penalty_denominator: bool = True,
-               collect_telemetry: bool = False, query_gradient_dynamics: bool = False):
+               collect_telemetry: bool = False, query_gradient_dynamics: bool = False,
+               first_token_floor_diagnostics: bool = False):
     """One update. With ``collect_telemetry``, also return, last, the update's named statistics."""
-    reductions, recording = _telemetry_options(collect_telemetry)
+    reductions, recording = _telemetry_options(collect_telemetry, first_token_floor_diagnostics)
     loss, grads, *statistics = loss_and_grads(state, batch, rng, **recording,
                                               **_penalty_arguments(coefficient_penalty, coefficient_penalty_denominator))
     grads = mask_frozen_gradients(state, grads)
@@ -161,27 +170,35 @@ def train_step(state: TrainState, batch: jax.Array, rng: jax.Array, *, check_all
     outputs = (updated, checked_loss)
     if check_all_gradients:
         outputs += (update_numerics(grads, updated.params, loss),)
+    if first_token_floor_diagnostics:
+        floor = statistics[0].pop("first_token_floor")
     if collect_telemetry:
         outputs += (telemetry.single_device_statistics(statistics[0], reductions, state.params, grads, updated.params),)
     if query_gradient_dynamics:
         outputs += (coordinate_update(state.params, grads, updated.params),)
+    if first_token_floor_diagnostics:
+        outputs += (floor,)
     return outputs
 
 
 def microbatch_loss_and_grads(state: TrainState, batch: jax.Array, rng: jax.Array, *, coefficient_penalty: float = 0.0,
                               coefficient_penalty_denominator: bool = True,
-                              telemetry_reductions: dict[str, str] | None = None):
+                              telemetry_reductions: dict[str, str] | None = None,
+                              first_token_floor_diagnostics: bool = False):
     """One microbatch of ``accumulated_train_step``; traced inside its scan, so not jitted itself."""
     recording = {"telemetry_reductions": telemetry_reductions} if telemetry_reductions is not None else {}
+    if first_token_floor_diagnostics:
+        recording["first_token_floor_diagnostics"] = True
     return loss_and_grads(state, batch, rng, **recording,
                           **_penalty_arguments(coefficient_penalty, coefficient_penalty_denominator))
 
 
 @partial(nnx.jit, static_argnames=("check_all_gradients", "coefficient_penalty", "coefficient_penalty_denominator",
-                                   "collect_telemetry", "query_gradient_dynamics"))
+                                   "collect_telemetry", "query_gradient_dynamics", "first_token_floor_diagnostics"))
 def accumulated_train_step(state: TrainState, batches: jax.Array, rngs: jax.Array, *, check_all_gradients=False,
                            coefficient_penalty: float = 0.0, coefficient_penalty_denominator: bool = True,
-                           collect_telemetry: bool = False, query_gradient_dynamics: bool = False):
+                           collect_telemetry: bool = False, query_gradient_dynamics: bool = False,
+                           first_token_floor_diagnostics: bool = False):
     """One compiled update over ``batches`` (``[microbatches, sequences, tokens]``) and their ``rngs``.
 
     A scan accumulates the microbatch gradients on the device, so the host dispatches one
@@ -190,7 +207,7 @@ def accumulated_train_step(state: TrainState, batches: jax.Array, rngs: jax.Arra
     With ``collect_telemetry``, also return, last, the update's named statistics.
     """
     penalty = _penalty_arguments(coefficient_penalty, coefficient_penalty_denominator)
-    reductions, recording = _telemetry_options(collect_telemetry)
+    reductions, recording = _telemetry_options(collect_telemetry, first_token_floor_diagnostics)
 
     def accumulate(carry, values):
         loss_sum, grad_sum = carry
@@ -211,11 +228,15 @@ def accumulated_train_step(state: TrainState, batches: jax.Array, rngs: jax.Arra
     outputs = (updated, checked_loss)
     if check_all_gradients:
         outputs += (update_numerics(grads, updated.params, loss),)
+    if first_token_floor_diagnostics:
+        floor = telemetry.reduce_first_token_floor(stacked_statistics.pop("first_token_floor"))
     if collect_telemetry:
         outputs += (telemetry.single_device_statistics(stacked_statistics, reductions, state.params, grads,
                                                        updated.params),)
     if query_gradient_dynamics:
         outputs += (coordinate_update(state.params, grads, updated.params),)
+    if first_token_floor_diagnostics:
+        outputs += (floor,)
     return outputs
 
 
@@ -773,6 +794,8 @@ def _run_training(config, manager, layout, devices, *, resume, end_step, audit_c
             raise ValueError("Query gradient dynamics is qualified for single-device training")
         dynamics = QueryDynamics(config, state.graphdef, start_step, validated_train_manifest)
         telemetry_options["query_gradient_dynamics"] = True
+        if config.train.first_token_floor_diagnostics:
+            telemetry_options["first_token_floor_diagnostics"] = True
     telemetry_keys: list[str] = []
     if layout.device_count > 1:
         data_parallel = make_data_parallel_functions(state, devices, check_all_gradients=check_all_gradients,
@@ -968,6 +991,7 @@ def _run_training(config, manager, layout, devices, *, resume, end_step, audit_c
                                        f"batch {expected_first_batch}")
                 print(f"fork_first_batch_verified sequences={expected_first_batch['sequence_start']}-"
                       f"{expected_first_batch['sequence_stop'] - 1} sha256={consumed}", flush=True)
+            floor = numerical_metrics.pop() if config.train.first_token_floor_diagnostics else None
             query_update = numerical_metrics.pop() if dynamics is not None else None
             telemetry_vector = numerical_metrics.pop() if collect_telemetry else None
             if telemetry_vector is not None and data_parallel is None:
@@ -1032,7 +1056,8 @@ def _run_training(config, manager, layout, devices, *, resume, end_step, audit_c
                 if dynamics is not None:
                     dynamics.observe(step, query_update, pre_update.params, state.params, consumed_batches(),
                                      gradient_norm=gradient_norm, clip_scale=clip_scale,
-                                     checkpoint=is_checkpoint, evaluation=is_eval, event=retained_event)
+                                     checkpoint=is_checkpoint, evaluation=is_eval, event=retained_event,
+                                     first_token_floor=floor)
                 # Release the pre-update state before validation or the next update allocates.
                 pre_update = None
             if (is_log or is_eval) and penalty_sum is not None:

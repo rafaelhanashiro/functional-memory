@@ -290,7 +290,7 @@ class ModelConfig:
     # algebraic nonnegativity does not exclude small negative values from cancellation near roots.
     # "rational" (row-normalized only) learns a numerator a_0..a_m and a denominator
     # 1 + b_1 s + ... + b_m s^m, so the weights are p_a(s) / sum_j p_b(s_j).
-    attention_coefficient_parameterization: Literal["direct", "sum_of_squares", "rational"] = "direct"
+    attention_coefficient_parameterization: Literal["direct", "single_square", "sum_of_two", "sum_of_squares", "rational"] = "direct"
     # Static SoS can store actual factors (historical default) or b with F=f*(1+b)/2,
     # matching the query factor generator after removing its input-dependent branch.
     attention_static_sos_parameterization: Literal["direct", "relative_taylor"] = "direct"
@@ -306,7 +306,7 @@ class ModelConfig:
     # "hermite" starts tanh query coefficients at exp(1/2) sum_{n<=m} He_n(s) / n!.
     # "affine" and "polynomial" are B-spline only, using the corresponding explicit
     # attention_spline_initial_* fields above.
-    attention_coefficient_initialization: Literal["taylor", "linear", "hermite", "affine", "polynomial"] = "taylor"
+    attention_coefficient_initialization: Literal["taylor", "linear", "hermite", "affine", "polynomial", "squared_half_taylor"] = "taylor"
     # Rational kernels only: the denominator's degree (null: attention_degree) and form.
     # "direct" learns b_1..b_d of 1 + sum_r b_r s^r; "sum_of_squares" (even d) learns
     # u_1..u_k, w_1..w_k of (1 + sum_r u_r s^r)^2 + (sum_r w_r s^r)^2, a nonnegative
@@ -652,14 +652,31 @@ class ModelConfig:
             raise ValueError("Nonlinear coefficient activation requires query-conditioned coefficients")
         if self.attention_coefficient_conditioning == "query_key" and self.attention_coefficient_activation != "tanh":
             raise ValueError("Query-key coefficients require the tanh activation")
+        matched_start = self.attention_coefficient_initialization == "squared_half_taylor"
+        if self.attention_coefficient_parameterization in ("single_square", "sum_of_two") and not matched_start:
+            raise ValueError("Single-square and additive query polynomials require the squared_half_taylor start")
+        if matched_start:
+            if (self.attention_coefficient_conditioning != "query" or self.attention_kernel_basis != "polynomial"
+                    or self.attention_degree is None or self.attention_degree < 2 or self.attention_degree % 2
+                    or self.attention_coefficient_activation != "tanh" or self.attention_coefficient_readout != "diagonal"
+                    or self.attention_coefficient_input_power or self.attention_coefficient_zero_constant
+                    or self.attention_coefficient_orders is not None or self.attention_coefficient_tanh_bias
+                    or self.attention_coefficient_gate != "none" or self.attention_coefficient_constant_initial is not None
+                    or self.attention_score_transform != "identity" or self.attention_score_prefactor != "none"):
+                raise ValueError("squared_half_taylor requires a complete even-degree raw polynomial with diagonal tanh query coefficients")
+            if self.attention_coefficient_parameterization == "sum_of_squares" and self.attention_degree % 4:
+                raise ValueError("Matched two-square factors require a degree divisible by four")
+            if self.attention_coefficient_parameterization != "direct" and (
+                    self.attention_coefficient_scale != "none" or self.attention_coefficient_amplitude_scale != "none"):
+                raise ValueError("A matched branch readout already includes its polynomial order scaling")
         if self.attention_coefficient_conditioning in ("query", "query_key"):
             square_factors = self.attention_coefficient_parameterization == "sum_of_squares"
             hermite_start = self.attention_coefficient_initialization == "hermite"
             if (self.attention_mechanism != "dot_product" or self.attention_coefficients != "learned"
-                    or self.attention_coefficient_parameterization not in ("direct", "sum_of_squares")
+                    or self.attention_coefficient_parameterization not in ("direct", "single_square", "sum_of_two", "sum_of_squares")
                     or self.attention_coefficient_sharing != "per_head"
                     or self.attention_degree is None or self.attention_degree < 1 or self.attention_normalization
-                    or (self.attention_coefficient_initialization not in ("taylor", "hermite")
+                    or (self.attention_coefficient_initialization not in ("taylor", "hermite", "squared_half_taylor")
                         and not (self.attention_kernel_basis == "bspline"
                                  and self.attention_coefficient_initialization in ("affine", "polynomial")))):
                 raise ValueError("Query-conditioned coefficients require unnormalized learned per_head polynomial "
@@ -889,7 +906,7 @@ class ModelConfig:
                 raise ValueError("attention_coefficient_orders must be strictly increasing integers from 0 to "
                                  "attention_degree, including attention_degree")
             self.attention_coefficient_orders = tuple(orders)
-        if self.attention_coefficient_parameterization not in ("direct", "sum_of_squares", "rational"):
+        if self.attention_coefficient_parameterization not in ("direct", "single_square", "sum_of_two", "sum_of_squares", "rational"):
             raise ValueError(f"Unknown coefficient parameterization: {self.attention_coefficient_parameterization}")
         power = self.attention_coefficient_input_power
         if type(power) is not int or power not in (0, 1):
@@ -907,12 +924,12 @@ class ModelConfig:
                 or self.attention_coefficient_parameterization != "sum_of_squares"
                 or self.attention_coefficient_conditioning != "static" or self.attention_normalization):
             raise ValueError("The relative Taylor factor map applies only to unnormalized learned static SoS coefficients")
-        if self.attention_coefficient_initialization not in ("taylor", "linear", "hermite", "affine", "polynomial"):
+        if self.attention_coefficient_initialization not in ("taylor", "linear", "hermite", "affine", "polynomial", "squared_half_taylor"):
             raise ValueError(f"Unknown coefficient initialization: {self.attention_coefficient_initialization}")
         if self.attention_coefficient_initialization != "taylor":
             if self.attention_coefficients != "learned":
                 raise ValueError("model.attention_coefficient_initialization applies to learned polynomial coefficients only")
-            if self.attention_coefficient_parameterization == "sum_of_squares":
+            if self.attention_coefficient_parameterization == "sum_of_squares" and self.attention_coefficient_initialization != "squared_half_taylor":
                 raise ValueError("A sum-of-squares kernel cannot start at linear attention; use the taylor initialization")
             if self.attention_coefficient_initialization == "hermite" and self.attention_coefficient_conditioning != "query":
                 raise ValueError("The Hermite start applies to tanh query-conditioned coefficients")
@@ -1527,6 +1544,7 @@ class TrainConfig:
     # least `min_history` exist). At most `max_states` states are retained: the first event and the
     # largest later ones. Every trigger is logged (training/gradient_events.py).
     query_gradient_dynamics: bool = False
+    first_token_floor_diagnostics: bool = False
     gradient_event_capture: bool = False
     gradient_event_factor: float = 5.0
     gradient_event_min_norm: float = 1.0
@@ -1689,23 +1707,44 @@ def validate_config(config: Config) -> None:
             raise ValueError("Checkpoint continuations are not qualified with a score transform, a polynomial "
                              "prefactor or a constant-coefficient start")
     model = config.model
+    if not isinstance(train.first_token_floor_diagnostics, bool):
+        raise ValueError("train.first_token_floor_diagnostics must be a boolean")
+    if train.first_token_floor_diagnostics and not train.query_gradient_dynamics:
+        raise ValueError("First-token floor measurements require query gradient dynamics")
     if not isinstance(train.query_gradient_dynamics, bool):
         raise ValueError("train.query_gradient_dynamics must be a boolean")
-    if train.query_gradient_dynamics and not (
-        train.gradient_event_capture and data.source == "packed" and model.dropout == 0 and not model.remat
-        and model.attention_coefficient_readout == "diagonal" and model.attention_coefficient_sharing == "per_head"
-        and (model.attention_coefficient_conditioning == "static" or
-             (model.attention_coefficient_conditioning == "query" and model.attention_coefficient_activation == "tanh"
-              and model.attention_coefficient_amplitude_scale == "factorial"))
-        and model.attention_coefficients == "learned" and model.attention_output_scaling == "head_rms_norm"
-        and model.attention_score_transform == "identity" and model.attention_score_prefactor == "none"
-        and model.attention_score_bias == "none" and not model.attention_forget_gate and not model.attention_normalization
-        and model.attention_coefficient_parameterization == "direct" and model.attention_coefficient_scale == "factorial"
-        and model.attention_coefficient_gate == "none"
-        and model.attention_coefficient_orders is None and optim.coefficient_penalty == 0
-        and not model.attention_coefficient_tanh_bias
-    ):
-        raise ValueError("Query gradient dynamics requires packed, dropout-free direct static or tanh factorial polynomial training with event capture")
+    if train.query_gradient_dynamics:
+        query_tanh = model.attention_coefficient_conditioning == "query" and model.attention_coefficient_activation == "tanh"
+        direct = (
+            model.attention_coefficient_parameterization == "direct" and model.attention_coefficient_scale == "factorial"
+            and model.attention_score_transform == "identity" and model.attention_score_prefactor == "none"
+            and (model.attention_coefficient_conditioning == "static"
+                 or (query_tanh and model.attention_coefficient_amplitude_scale == "factorial"))
+        )
+        raw_factored = (
+            query_tanh and model.attention_coefficient_parameterization in ("single_square", "sum_of_two", "sum_of_squares")
+            and model.attention_score_transform == "identity" and model.attention_score_prefactor == "none"
+            and model.attention_coefficient_scale == model.attention_coefficient_amplitude_scale == "none"
+        )
+        prefactored_sos = (
+            query_tanh and model.attention_coefficient_parameterization == "sum_of_squares"
+            and model.attention_score_transform == "softplus" and model.attention_score_prefactor == "exp"
+            and model.attention_coefficient_scale == model.attention_coefficient_amplitude_scale == "none"
+        )
+        if not (
+            (direct or raw_factored or prefactored_sos) and train.gradient_event_capture and data.source == "packed"
+            and model.dropout == 0 and not model.remat and model.attention_kernel_basis == "polynomial"
+            and model.attention_coefficient_readout == "diagonal" and model.attention_coefficient_sharing == "per_head"
+            and model.attention_coefficients == "learned" and model.attention_output_scaling == "head_rms_norm"
+            and model.attention_score_bias == "none" and not model.attention_forget_gate and not model.attention_normalization
+            and model.attention_coefficient_gate == "none" and not model.attention_coefficient_tanh_bias
+            and model.attention_coefficient_orders is None and optim.coefficient_penalty == 0
+            and model.attention_coefficient_input_normalization == "none" and model.attention_coefficient_input_source == "post_rmsnorm"
+            and not model.attention_coefficient_zero_constant and model.attention_coefficient_input_power == 0
+            and model.attention_exp_shift == model.attention_polynomial_shift == "none"
+        ):
+            raise ValueError("Query gradient dynamics requires a supported raw polynomial or exp-prefactored "
+                             "softplus-input query sum of squares, with packed data and gradient-event capture")
     if not isinstance(train.gradient_event_capture, bool):
         raise ValueError("train.gradient_event_capture must be a boolean")
     if train.gradient_event_capture:

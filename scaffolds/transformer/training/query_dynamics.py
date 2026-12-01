@@ -1,4 +1,4 @@
-"""Per-coordinate optimizer measurements and gradient decompositions for static and direct query polynomials."""
+"""Per-coordinate optimizer measurements and gradient decompositions for static and query-dependent polynomials."""
 from __future__ import annotations
 
 import hashlib
@@ -34,11 +34,13 @@ def measure_batch(probe, params, batches):
     micro = min(4, len(tokens))
     if len(tokens) % micro:
         raise ValueError("Probe microbatch must divide the batch")
-    out, top, winners = {}, {}, {}
+    out, top, winners, first_tokens = {}, {}, {}, {}
     for start in range(0, len(tokens), micro):
         sums, maxima, rows = jax.device_get(probe(params, jnp.asarray(tokens[start:start+micro]), micro/len(tokens)))
         for name, value in sums.items():
-            if name not in out:
+            if name.startswith("first_token_"):
+                first_tokens.setdefault(name, []).append(value)
+            elif name not in out:
                 out[name] = np.asarray(value, dtype=np.float64).copy()
             else:
                 out[name] += value
@@ -54,6 +56,8 @@ def measure_batch(probe, params, batches):
                 replace = np.abs(row["criterion"][..., 0]) > np.abs(old["criterion"][..., 0])
                 for field, value in row.items():
                     old[field] = np.where(replace.reshape(replace.shape + (1,)*(value.ndim-2)), value, old[field])
+    # Preserve every sequence across microbatches in its original order [layer, sequence, head, ...].
+    out.update({name: np.concatenate(pieces, axis=1) for name, pieces in first_tokens.items()})
     for name in top:
         ref = out["direct_" + name]
         signed = out[name + "_signed"]
@@ -86,27 +90,52 @@ class QueryDynamics:
         self.manifest = manifest
         self.query = config.model.attention_coefficient_conditioning == "query"
         self.names = NAMES if self.query else ("polynomial_coefficients",)
-        self.probe = make_probe(graph, config.model)
+        degree = config.model.attention_degree
+        kind = config.model.attention_coefficient_parameterization
+        half = degree // 2
+        if kind in ("sum_of_squares", "single_square"):
+            labels = [f"U_{r}" for r in range(half+1)]
+            if kind == "sum_of_squares":
+                labels.extend(f"V_{r}" for r in range(half))
+        elif kind == "sum_of_two":
+            labels = [f"{branch}_{r}" for branch in ("A", "B") for r in range(degree+1)]
+        else:
+            labels = [f"c_{r}" for r in range(degree+1)]
+        self.metadata = dict(coordinate_names=np.asarray(labels), rms_norm_eps=config.model.rms_norm_eps,
+                             parameterization=kind)
+        self.first_token = getattr(config.train, "first_token_floor_diagnostics", False)
+        self.probe = make_probe(graph, config.model, first_token=self.first_token)
+        # Sample one ordinary update uniformly in each third of the run, chosen before training
+        # with the same seed for every arm. Keep historical controls separately identifiable.
+        strata = np.array_split(np.arange(1, config.optim.total_steps + 1), 3)
+        rng = np.random.default_rng(51172026)
+        self.ordinary_steps = {int(rng.choice(group)) for group in strata if group.size} if self.first_token else set()
         self.steps = []
         self.updates = []
+        self.floor_history = []
         self.gradient_norms = []
         self.clip_scales = []
         for path in self.workdir.glob("query_dynamics_*.npz"):
             if path.name.endswith(".partial.npz") or int(path.stem.rsplit("_", 1)[1]) > restored:
                 path.unlink()
 
-    def observe(self, step, update, before, after, batches, *, gradient_norm, clip_scale, checkpoint, evaluation, event):
+    def observe(self, step, update, before, after, batches, *, gradient_norm, clip_scale, checkpoint, evaluation, event,
+                first_token_floor=None):
         self.steps.append(step)
         self.updates.append(np.asarray(update))
+        if first_token_floor is not None:
+            self.floor_history.append(np.asarray(first_token_floor))
         self.gradient_norms.append(gradient_norm)
         self.clip_scales.append(clip_scale)
         if evaluation or step == 1:
             save_archive(self.workdir / f"query_dynamics_parameters_{step:06d}.npz",
-                         **{name: np.asarray(after[name][...]) for name in self.names})
+                         **self.metadata, **{name: np.asarray(after[name][...]) for name in self.names})
         # Prespecified ordinary batches span initialization, warmup, middle and late training.
         # 6376 is the same batch as the historical replay, even if this rerun doesn't spike on it.
-        if event or step in (1, 100, 455, 1500, 4000, 6376, 7500):
-            fields = dict(update=step, pre_update_step=step-1, retained_event=event)
+        prespecified = step in (1, 100, 455, 1500, 4000, 6376, 7500) or (self.first_token and step == 5117)
+        if event or prespecified or step in self.ordinary_steps:
+            fields = dict(self.metadata, update=step, pre_update_step=step-1, retained_event=event,
+                          stratified_ordinary=step in self.ordinary_steps, prespecified=prespecified)
             measured = measure_batch(self.probe, before, batches)
             for key in measured:
                 fields["train_" + key] = measured[key]
@@ -129,9 +158,15 @@ class QueryDynamics:
             keys = ("bias_grad", "bias_delta", "amplitude_grad", "amplitude_delta", "kernel_grad_l2", "kernel_delta_l2")
             if not self.query:
                 keys = keys[:2]
+            floor_fields = {}
+            if self.floor_history:
+                below, total, minimum = np.moveaxis(np.stack(self.floor_history), 2, 0)
+                floor_fields = dict(first_token_below_floor_count=below.astype(np.int32),
+                                    first_token_count=total.astype(np.int32), first_token_rms_min=minimum)
+                self.floor_history.clear()
             save_archive(self.workdir / f"query_dynamics_updates_{step:06d}.npz",
-                         steps=np.asarray(self.steps), global_gradient_norm=np.asarray(self.gradient_norms),
-                         clip_scale=np.asarray(self.clip_scales), **dict(zip(keys, data, strict=True)))
+                         **self.metadata, steps=np.asarray(self.steps), global_gradient_norm=np.asarray(self.gradient_norms),
+                         clip_scale=np.asarray(self.clip_scales), **floor_fields, **dict(zip(keys, data, strict=True)))
             self.steps.clear()
             self.updates.clear()
             self.gradient_norms.clear()

@@ -2180,3 +2180,34 @@ per-head/generator-coordinate projection moments, the fraction
 coefficients, not expanded polynomial orders. The report distinguishes core
 degree, total degree, and the input prefactor power. These stopped summaries do not
 participate in the training forward or gradients.
+
+### Polynomial gradient and first-position measurements
+
+With `train.query_gradient_dynamics`, the trainer saves pre-clip coefficient gradients and actual
+AdamW displacements in `query_dynamics_updates_<step>.npz`, and full generator parameter snapshots
+in `query_dynamics_parameters_<step>.npz`. Each archive names the trained generator coordinates.
+Sampled backward passes write `query_dynamics_queries_<step>.npz`. They decompose the complete
+batch-mean loss gradient into contributions from individual queries in stored parameter units.
+For a factor or additive branch, the decomposition differentiates the same expansion into score
+powers that the training forward uses. Selected rows retain their per-key contributions, the native
+gradient, and independent reconstruction errors.
+
+Enabling `train.first_token_floor_diagnostics` additionally records the native RMSNorm input at the
+first position, where only one key contributes. Every optimizer update stores the count of first-position
+queries, the count with mean squared head output below epsilon, and the minimum head RMS by layer
+and head. At sampled updates the `train_first_token_*` arrays retain all sequences with axes
+`[layer, sequence, head]`. `neighbor_first_token_*` uses the next packed batch on the same parameters
+at retained gradient events and the historical control. Epsilon, sample-selection flags and packed
+batch hashes are stored alongside the measurements.
+
+| Sample field | Interpretation |
+| --- | --- |
+| `score`, `component_values`, `weight` | Raw QK score, each signed component on the polynomial input, and the expanded FP32 weight. Components have a final branch axis. Additive branch values include the factor of one half and sum to the weight. Square factors are squared and summed. |
+| `pre_output_rms`, `value_rms`, `native_weight_projection`, `reconstructed_z_error_rms` | RMS of native head output and value, the projection $z^Tv/(v^Tv)$ for nonzero values, and RMS of $z-wv$ using the expanded weight. Mask `value_rms == 0` for weight projections. |
+| `weight_gradient`, `bias_gradient_l2`, `amplitude_gradient_l2`, `kernel_gradient_l2` | Signed $dL/dw=h^Tv$ and this query's gradient norms for the stored bias, amplitude and projection. Gradients include the full batch and sequence loss averaging. The projection uses the Frobenius norm. |
+| `pre_rms_cotangent_rms`, `post_rms_cotangent_rms` | RMS of the incoming loss gradient at each side of head RMSNorm. |
+| `weight_bias_jacobian_l2`, `output_weight_jacobian_rms`, `bias_jacobian_rms` | Norm of the weight derivative with respect to all stored bias coordinates, channel RMS of the normalized output derivative with respect to weight, and their product. The product is the output Jacobian's Frobenius norm divided by the square root of the head width. These sensitivities are independent of loss scaling. |
+
+The sampled series includes one uniformly sampled update per third of training, fixed in advance
+with a shared seed. Use the `stratified_ordinary` flag to select these batches. Historical control
+steps and retained gradient events have separate flags.

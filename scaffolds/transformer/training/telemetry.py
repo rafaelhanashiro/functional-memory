@@ -38,16 +38,17 @@ _COLLECTOR: contextvars.ContextVar = contextvars.ContextVar("transformer_telemet
 
 
 class _Collector:
-    def __init__(self):
+    def __init__(self, first_token_floor=False):
         self.values: dict[str, jax.Array] = {}
         self.reductions: dict[str, str] = {}
         self.prefix = ""
+        self.first_token_floor = [] if first_token_floor else None
 
 
 @contextlib.contextmanager
-def collect():
+def collect(*, first_token_floor=False):
     """Collect recorded activation statistics; yields the collector."""
-    collector = _Collector()
+    collector = _Collector(first_token_floor)
     token = _COLLECTOR.set(collector)
     try:
         yield collector
@@ -116,6 +117,16 @@ def record_attention_output(y: jax.Array, *, head_rms_norm_eps: float | None = N
     if not active():
         return
     head_mean_square = jnp.mean(jnp.square(y.astype(jnp.float32)), axis=-1)
+    floor = _COLLECTOR.get().first_token_floor
+    if floor is not None:
+        if head_rms_norm_eps is None:
+            raise ValueError("First-token floor requires head RMSNorm")
+        first_ms = head_mean_square[:, 0, :]
+        if output_shift is not None:
+            first_ms = jnp.exp(jnp.log(first_ms) + 2 * output_shift[:, 0, :].astype(jnp.float32))
+        below = jnp.sum(first_ms < head_rms_norm_eps, axis=0)
+        total = jnp.full_like(below, first_ms.shape[0])
+        floor.append(jnp.stack([below, total, jnp.sqrt(jnp.min(first_ms, axis=0))]))
     smallest = jnp.min(head_mean_square)
     record("attention_output_rms", jnp.mean(head_mean_square), "rms")
     record("attention_output_head_rms_min", jnp.sqrt(smallest), "min")
@@ -128,6 +139,14 @@ def record_attention_output(y: jax.Array, *, head_rms_norm_eps: float | None = N
             record("head_rms_norm_gain_max", jax.lax.rsqrt(jnp.min(unshifted) + head_rms_norm_eps), "max")
     elif head_rms_norm_eps is not None:
         record("head_rms_norm_gain_max", jax.lax.rsqrt(smallest + head_rms_norm_eps), "max")
+
+
+def reduce_first_token_floor(microbatches: jax.Array) -> jax.Array:
+    """Pool [microbatch, layer, (below, total, minimum RMS), head] for the full update."""
+    below = jnp.sum(microbatches[:, :, 0, :], axis=0)
+    total = jnp.sum(microbatches[:, :, 1, :], axis=0)
+    minimum = jnp.min(microbatches[:, :, 2, :], axis=0)
+    return jnp.stack([below, total, minimum], axis=1)
 
 
 def reduce_microbatches(stacked: dict[str, jax.Array], reductions: dict[str, str]) -> dict[str, jax.Array]:

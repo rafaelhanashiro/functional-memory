@@ -42,6 +42,8 @@ def _initialization_text(model) -> str:
     orders = coefficient_coordinates(model)
     if initialization == "taylor" and orders is not None:
         return f"1/r! for r in {list(orders)}; omitted orders fixed at zero"
+    if initialization == "squared_half_taylor":
+        return f"T_{model.attention_degree // 2}(s/2)^2"
     return "1/r!" if initialization == "taylor" else "linear attention (a_1 = 1, every other coefficient 0)"
 
 
@@ -713,6 +715,31 @@ def attention_identity(config) -> dict:
             attention_coefficient_numerical_note=("The expanded polynomial is algebraically nonnegative on its "
                                                 "input domain but can round negative near roots."),
         )
+    if query_conditioned and config.model.attention_coefficient_initialization == "squared_half_taylor":
+        form = config.model.attention_coefficient_parameterization
+        half = degree // 2
+        target = f"H0(s) = T_{half}(s/2)^2"
+        readouts = {"direct": degree + 1, "sum_of_two": 2 * (degree + 1),
+                    "single_square": half + 1, "sum_of_squares": degree + 1}[form]
+        formulas = {
+            "direct": "p_t(s) = sum_r c_r(x_t) s^r, with c_r initially the coefficient of s^r in H0",
+            "sum_of_two": "p_t(s) = sum_r (g_{1,r}+g_{2,r}) s^r/(2 r!), each branch initially H0/2",
+            "single_square": f"p_t(s) = U_t(s)^2, with U initially T_{half}(s/2)",
+            "sum_of_squares": (f"p_t(s) = U_t(s)^2+V_t(s)^2; U initially A^2-B^2, V initially 2AB, "
+                               f"where A^2+B^2=T_{half}(s/2)") }
+        mapping = (", with relative factor coordinates f_j(1+g_j)/2" if form in ("single_square", "sum_of_squares")
+                   else "")
+        formula = (f"sum_(i<=t) p_t(s_ti) v_i, s_ti=Q_t K_i^T/sqrt(d_k); {formulas[form]}{mapping}; "
+                   f"diagonal tanh readout, {target}")
+        if scaling != "none":
+            formula += ("; then per-head RMSNorm over value channels with a learned gain" if scaling == "head_rms_norm"
+                        else "; divided by the number of visible keys")
+        identity.update(attention_formula=formula, attention_coefficient_effective_count=degree + 1,
+                        attention_coefficient_generator_count=readouts, attention_coefficient_count=readouts
+                        * (config.model.hidden_size + 2) * config.model.num_heads * config.model.num_layers)
+        if form == "single_square":
+            identity["attention_coefficient_numerical_note"] = (
+                "The expanded polynomial is algebraically nonnegative but can round negative near roots.")
     if static_sos:
         power = getattr(config.model, "attention_coefficient_input_power", 0)
         core_degree = degree - power
@@ -1311,6 +1338,12 @@ def query_coefficient_report(params, raw_layers, *, amplitude_scale="none", coef
                       core_degree=core_degree,
                       generator_axis="square factor index, not expanded polynomial order",
                       effective_coefficient_formula="p_t(z) = sum_r c_r(x_t) z^r; c_r already include factorial scaling")
+    if parameterization in ("single_square", "sum_of_two"):
+        degree = summaries["mean"].shape[-1] - 1
+        labels = ([f"U{r}" for r in range(degree // 2 + 1)] if parameterization == "single_square" else
+                  [f"{branch}{r}" for branch in ("A", "B") for r in range(degree + 1)])
+        report.update(parameterization=parameterization, generator_coordinate_labels=labels,
+                      generator_axis="branch polynomial coefficient", input_power=input_power)
     if zero_constant:
         if parameterization == "sum_of_squares":
             labels = ([f"U{r}" for r in range(1, core_degree // 2 + 1)]

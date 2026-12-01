@@ -70,6 +70,33 @@ def taylor_square_factors(degree: int) -> tuple[float, ...]:
     return tuple(float(value) for value in factors)
 
 
+def half_taylor_factor(degree: int) -> tuple[float, ...]:
+    """The unsquared factor T_{m/2}(s/2), in ascending powers."""
+    half = _validate_degree(degree)
+    return tuple(1 / (2**r * math.factorial(r)) for r in range(half + 1))
+
+
+def squared_half_taylor_coefficients(degree: int) -> tuple[float, ...]:
+    factor = half_taylor_factor(degree)
+    return tuple(np.convolve(factor, factor).tolist())
+
+
+def query_square_reference(degree: int, initialization: str) -> tuple[float, ...]:
+    """Return the reference factors for either query SoS initialization."""
+    if initialization == "taylor":
+        return taylor_square_factors(degree)
+    if initialization != "squared_half_taylor" or degree < 4 or degree % 4:
+        raise ValueError("Matched two-square factors require a degree divisible by four")
+    # If T_{m/2}(s/2) = A^2+B^2, its square is (A^2-B^2)^2+(2AB)^2.
+    half = degree // 2
+    a, b = split_factors(np.asarray(taylor_square_factors(half)), half)
+    a = a * 0.5 ** np.arange(len(a))
+    b = b * 0.5 ** np.arange(len(b))
+    u = np.polynomial.polynomial.polysub(np.convolve(a, a), np.convolve(b, b))
+    v = 2 * np.convolve(a, b)
+    return tuple(np.concatenate([u, v]).tolist())
+
+
 def split_factors(factors, degree: int):
     """(q1, q2) along the last axis: q1 has k + 1 ascending coefficients, q2 has k."""
     half = _validate_degree(degree)
@@ -108,6 +135,18 @@ def static_square_factors(stored: jax.Array, degree: int, *, parameterization: s
     return jnp.asarray(taylor_square_factors(degree), jnp.float32) * (1 + stored.astype(jnp.float32)) / 2
 
 
+def _expand_squares(parts, core_degree, input_power=0):
+    """FP32 coefficient convolution of one or more squares in ascending powers."""
+    terms = [jnp.zeros(parts[0].shape[:-1], jnp.float32) for _ in range(core_degree + 1)]
+    for part in parts:
+        for i in range(part.shape[-1]):
+            for j in range(part.shape[-1]):
+                terms[i + j] = terms[i + j] + part[..., i] * part[..., j]
+    if input_power:
+        terms.insert(0, jnp.zeros_like(terms[0]))
+    return jnp.stack(terms, axis=-1)
+
+
 def static_square_coefficients(factors: jax.Array, degree: int, *, input_power: int = 0) -> jax.Array:
     """Expand actual static factors of z^input_power (q1(z)^2+q2(z)^2) in FP32.
 
@@ -122,14 +161,7 @@ def static_square_coefficients(factors: jax.Array, degree: int, *, input_power: 
     if factors.shape[-1] != core_degree + 1:
         raise ValueError("Static square factors must have core_degree + 1 entries")
     factors = factors.astype(jnp.float32)
-    terms = [jnp.zeros(factors.shape[:-1], jnp.float32) for _ in range(core_degree + 1)]
-    for part in split_factors(factors, core_degree):
-        for i in range(part.shape[-1]):
-            for j in range(part.shape[-1]):
-                terms[i + j] = terms[i + j] + part[..., i] * part[..., j]
-    if input_power:
-        terms.insert(0, jnp.zeros_like(terms[0]))
-    return jnp.stack(terms, axis=-1)
+    return _expand_squares(split_factors(factors, core_degree), core_degree, input_power)
 
 
 def unnormalized_square_attention(q, k, v, factors, *, attention_degree: int, input_power: int = 0,
@@ -152,7 +184,7 @@ def unnormalized_square_attention(q, k, v, factors, *, attention_degree: int, in
 
 
 def query_square_coefficients(generated: jax.Array, degree: int, *, input_power: int = 0,
-                              zero_constant: bool = False, pure: bool = False) -> jax.Array:
+                              zero_constant: bool = False, pure: bool = False, initialization: str = "taylor") -> jax.Array:
     """Actual coefficients of z^input_power (q1(z)^2 + q2(z)^2), of TOTAL degree ``degree``.
 
     ``generated`` contains g_j=b_j+a_j tanh(W_j^T x), with core_degree+1 factors,
@@ -185,7 +217,7 @@ def query_square_coefficients(generated: jax.Array, degree: int, *, input_power:
     if generated.shape[-1] != core_degree + 1 - 2 * int(zero_constant):
         raise ValueError("Generated square factors must match the active factor coordinates" if zero_constant else
                          "Generated square factors must have core_degree + 1 entries")
-    fixed = jnp.asarray(taylor_square_factors(core_degree), jnp.float32)
+    fixed = jnp.asarray(query_square_reference(core_degree, initialization), jnp.float32)
     if zero_constant:
         indices = jnp.asarray([j for j in range(core_degree + 1) if j not in (0, core_degree // 2 + 1)])
         active = fixed[indices] * (1 + generated.astype(jnp.float32)) / 2
@@ -194,14 +226,33 @@ def query_square_coefficients(generated: jax.Array, degree: int, *, input_power:
         factors = fixed * generated.astype(jnp.float32)
     else:
         factors = fixed * (1 + generated.astype(jnp.float32)) / 2
-    terms = [jnp.zeros(factors.shape[:-1], jnp.float32) for _ in range(core_degree + 1)]
-    for part in split_factors(factors, core_degree):
-        for i in range(part.shape[-1]):
-            for j in range(part.shape[-1]):
-                terms[i + j] = terms[i + j] + part[..., i] * part[..., j]
-    if input_power:
-        terms.insert(0, jnp.zeros_like(terms[0]))
-    return jnp.stack(terms, axis=-1)
+    return _expand_squares(split_factors(factors, core_degree), core_degree, input_power)
+
+
+def query_polynomial_from_readout(generated: jax.Array, degree: int, parameterization: str,
+                                  initialization: str, *, input_power: int = 0,
+                                  zero_constant: bool = False, pure: bool = False) -> jax.Array:
+    """Expand the per-query generator coordinates into ascending monomial coefficients."""
+    if parameterization == "direct":
+        return generated
+    if parameterization == "sum_of_squares":
+        return query_square_coefficients(generated, degree, initialization=initialization,
+                                         input_power=input_power, zero_constant=zero_constant, pure=pure)
+    if initialization != "squared_half_taylor" or input_power or zero_constant or pure:
+        raise ValueError("Single-square and additive query readouts use the raw matched polynomial start")
+    if parameterization == "sum_of_two":
+        if generated.shape[-1] != 2 * (degree + 1):
+            raise ValueError("Two additive query branches each require degree+1 coordinates")
+        left, right = jnp.split(generated.astype(jnp.float32), 2, axis=-1)
+        divisors = jnp.asarray([2 * math.factorial(r) for r in range(degree + 1)], jnp.float32)
+        return (left + right) / divisors
+    if parameterization == "single_square":
+        reference = jnp.asarray(half_taylor_factor(degree), jnp.float32)
+        if generated.shape[-1] != reference.shape[0]:
+            raise ValueError("A single square requires degree/2+1 coordinates")
+        factor = reference * (1 + generated.astype(jnp.float32)) / 2
+        return _expand_squares((factor,), degree)
+    raise ValueError(f"Unknown query coefficient parameterization: {parameterization}")
 
 
 def _horner(scores: jax.Array, coefficients: jax.Array) -> jax.Array:

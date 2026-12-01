@@ -268,3 +268,35 @@ def test_distributed_numerical_failure_keeps_telemetry(tmp_path, monkeypatch):
     recorded = failure["training_telemetry"]
     assert recorded["failed_update"]["layer_00/attention_output_head_rms_min"] > 0
     assert recorded["preceding_update"]["update/mlp/gradient_norm"] > 0
+
+
+def test_first_token_floor_excludes_other_positions_and_respects_strict_threshold():
+    # Two microbatches, two sequences, two heads. All later positions are zero.
+    first_tokens = jnp.array([[[0.0, 1.0], [2.0, 1.5]], [[0.5, 2.0], [1.0, 0.25]]])
+    chunks = []
+    for values in first_tokens:
+        y = jnp.zeros((2, 3, 2, 2)).at[:, 0].set(values[:, :, None])
+        with telemetry.collect(first_token_floor=True) as collector:
+            telemetry.record_attention_output(y, head_rms_norm_eps=1.0)
+        chunks.append(jnp.stack(collector.first_token_floor))
+    below, total, minimum = telemetry.reduce_first_token_floor(jnp.stack(chunks))[0]
+    np.testing.assert_array_equal(below, [2, 1])
+    np.testing.assert_array_equal(total, [4, 4])
+    np.testing.assert_array_equal(minimum, [0, .25])
+
+
+def test_first_token_floor_single_and_accumulated_updates(tmp_path):
+    cfg = tiny_config(tmp_path)
+    cfg.model = replace(cfg.model, attention_output_scaling="head_rms_norm", attention_normalization=False)
+    state = create_state(cfg, jax.random.key(1))
+    rngs = jax.random.split(jax.random.key(2), len(TOKENS))
+    flags = dict(collect_telemetry=True, first_token_floor_diagnostics=True)
+    micro_results = [loop.train_step(state, jnp.asarray(batch), rng, **flags)[-1]
+                     for batch, rng in zip(TOKENS, rngs, strict=True)]
+    _, loss, observed_stats, floor = loop.accumulated_train_step(state, jnp.asarray(TOKENS), rngs, **flags)
+    _, plain_loss, plain_stats = loop.accumulated_train_step(state, jnp.asarray(TOKENS), rngs, collect_telemetry=True)
+    np.testing.assert_allclose(loss, plain_loss)
+    assert observed_stats.keys() == plain_stats.keys()
+    np.testing.assert_allclose(floor, telemetry.reduce_first_token_floor(jnp.stack(micro_results)), rtol=1e-6)
+    assert floor.shape == (cfg.model.num_layers, 3, cfg.model.num_heads)
+    np.testing.assert_array_equal(floor[:, 1], np.full((cfg.model.num_layers, cfg.model.num_heads), 8))

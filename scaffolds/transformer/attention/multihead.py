@@ -60,6 +60,7 @@ def attention_from_config(config, *, rngs: nnx.Rngs):
         attention_fixed_coefficients=config.attention_fixed_coefficients,
         attention_coefficient_conditioning=config.attention_coefficient_conditioning,
         attention_coefficient_parameterization=config.attention_coefficient_parameterization,
+        attention_coefficient_initialization=config.attention_coefficient_initialization,
         attention_coefficient_input_power=getattr(config, "attention_coefficient_input_power", 0),
         attention_static_sos_parameterization=getattr(config, "attention_static_sos_parameterization", "direct"),
         attention_coefficient_activation=config.attention_coefficient_activation,
@@ -126,6 +127,7 @@ class MultiHeadAttention(nnx.Module):
         attention_output_scaling: str = "none", rms_norm_eps: float = 1e-6,
         attention_coefficient_conditioning: str = "static",
         attention_coefficient_parameterization: str = "direct",
+        attention_coefficient_initialization: str = "taylor",
         attention_coefficient_input_power: int = 0,
         attention_static_sos_parameterization: str = "direct",
         attention_coefficient_activation: str = "identity",
@@ -473,6 +475,7 @@ class MultiHeadAttention(nnx.Module):
         self.attention_coefficient_zero_constant = attention_coefficient_zero_constant
         self.attention_coefficient_conditioning = attention_coefficient_conditioning
         self.attention_coefficient_parameterization = attention_coefficient_parameterization
+        self.attention_coefficient_initialization = attention_coefficient_initialization
         self.attention_coefficient_input_power = attention_coefficient_input_power
         if attention_coefficient_amplitude_scale not in ("none", "factorial"):
             raise ValueError(f"Unknown attention coefficient amplitude scale: {attention_coefficient_amplitude_scale}")
@@ -867,12 +870,13 @@ class MultiHeadAttention(nnx.Module):
                     readout_scale=self.attention_coefficient_readout_scale,
                     orders=self.attention_coefficient_orders, gate_kernel=gate_kernel, gate_bias=gate_bias,
                     gate_log_rate=gate_log_rate)
-                if self.attention_coefficient_parameterization == "sum_of_squares":
-                    from scaffolds.transformer.attention.nonnegative_polynomial import query_square_coefficients
+                if self.attention_coefficient_parameterization != "direct":
+                    from scaffolds.transformer.attention.nonnegative_polynomial import query_polynomial_from_readout
 
                     # Pure tanh generates each factor's fraction of its Taylor factor, not the affine g.
-                    effective_coefficients = query_square_coefficients(
-                        effective_coefficients, self.attention_degree,
+                    effective_coefficients = query_polynomial_from_readout(
+                        effective_coefficients, self.attention_degree, self.attention_coefficient_parameterization,
+                        self.attention_coefficient_initialization,
                         input_power=self.attention_coefficient_input_power,
                         zero_constant=self.attention_coefficient_zero_constant,
                         pure=self.attention_coefficient_activation == "pure_tanh")

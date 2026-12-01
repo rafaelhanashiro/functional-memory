@@ -105,7 +105,7 @@ def parameter_specs(*, hidden_size: int, degree: int = 1, activation: str = "ide
         raise ValueError("Dense coefficient readout requires nonlinear query-only coefficients")
     if constant_initial is not None and (activation != "tanh" or readout != "diagonal" or conditioning != "query"):
         raise ValueError("A constant-coefficient start applies to diagonal tanh query coefficients")
-    if parameterization not in ("direct", "sum_of_squares"):
+    if parameterization not in ("direct", "single_square", "sum_of_two", "sum_of_squares"):
         raise ValueError(f"Unknown query coefficient parameterization: {parameterization}")
     if parameterization == "sum_of_squares" and (constant_initial is not None or degree < 2 or degree % 2
                                                 or activation not in ("tanh", "pure_tanh") or readout != "diagonal"
@@ -113,7 +113,14 @@ def parameter_specs(*, hidden_size: int, degree: int = 1, activation: str = "ide
                                                 or (tanh_bias and activation != "pure_tanh")):
         raise ValueError("Query square factors require an even core degree, diagonal tanh or pure tanh query "
                          "conditioning, and no constant override, affine inner bias, or coefficient gate")
-    count = degree + 1
+    if parameterization in ("single_square", "sum_of_two") and initialization != "squared_half_taylor":
+        raise ValueError("Single-square and additive query branches require squared_half_taylor initialization")
+    if parameterization == "single_square":
+        count = degree // 2 + 1
+    elif parameterization == "sum_of_two":
+        count = 2 * (degree + 1)
+    else:
+        count = degree + 1
     features = count if feature_count is None else feature_count
     if features != count and (readout != "dense" or amplitude_initial != 0):
         raise ValueError("A feature count other than degree+1 requires dense readout with V starting at zero")
@@ -141,7 +148,16 @@ def parameter_specs(*, hidden_size: int, degree: int = 1, activation: str = "ide
             initial=tuple(1.0 if output == feature else 0.0 for output in range(count) for feature in range(features)),
             initial_shape=(count, features), sharing="per_head", weight_decay=False,
         ))
-    bias = (1.0,) * count if parameterization == "sum_of_squares" else initial_coefficients(degree, initialization)
+    if parameterization in ("single_square", "sum_of_squares"):
+        bias = (1.0,) * count
+    elif initialization == "squared_half_taylor":
+        from scaffolds.transformer.attention.nonnegative_polynomial import squared_half_taylor_coefficients
+
+        bias = squared_half_taylor_coefficients(degree)
+        if parameterization == "sum_of_two":
+            bias = tuple(c * math.factorial(r) for r, c in enumerate(bias)) * 2
+    else:
+        bias = initial_coefficients(degree, initialization)
     if constant_initial is not None:
         bias = (float(constant_initial), *bias[1:])
     specs = (

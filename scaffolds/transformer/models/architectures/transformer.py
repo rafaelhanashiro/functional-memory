@@ -166,15 +166,15 @@ class TransformerLM(nnx.Module):
             fixed_direct = (cfg.attention_coefficients == "fixed"
                             and cfg.attention_coefficient_conditioning == "static"
                             and cfg.attention_fixed_square_factors is None)
-            query_sos = (cfg.attention_coefficient_conditioning == "query"
-                         and cfg.attention_coefficient_parameterization == "sum_of_squares")
+            query_polynomial = (cfg.attention_coefficient_conditioning == "query" and
+                                cfg.attention_coefficient_parameterization in ("single_square", "sum_of_two", "sum_of_squares"))
             if (cfg.attention_coefficient_conditioning not in ("static", "query")
                     or (cfg.attention_coefficients != "learned" and not fixed_direct)
                     or cfg.attention_normalization
-                    or (cfg.attention_coefficient_parameterization != "direct" and not query_sos)
+                    or (cfg.attention_coefficient_parameterization != "direct" and not query_polynomial)
                     or cfg.attention_degree is None or cfg.attention_degree < 1):
                 raise ValueError("Coefficient override and capture require unnormalized direct static or query "
-                                 "coefficients, or query SoS")
+                                 "coefficients, or expanded query polynomials")
             if cfg.remat:
                 raise ValueError("Coefficient override and capture require model.remat == False")
             if query_coefficients is not None:
