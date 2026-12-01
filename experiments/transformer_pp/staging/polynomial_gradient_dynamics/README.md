@@ -13,6 +13,20 @@ Why do degree-eight attention polynomials move away from their initial coefficie
 - **Negative weights and head outputs.** Evaluation `r2b0b5f27937c` uses the shared step-500 checkpoint and both step-2,000 branches. On each head’s original inputs it recomputes the value sum with the negative weights removed, keeps the positive weights at their original magnitudes and applies the learned head RMSNorm. The next layer still receives its ordinary signed-attention output. [Evaluation recipe and measurements](../../runs/r2b0b5f27937c/)
 - **Queries at the largest static spikes.** We replayed the batches at updates 1,676 and 4,279 from their original pre-update checkpoints. The replay follows the coefficient gradient into the affected layer and records the winning query’s position, visible keys, score and output before head RMSNorm. [Replay recipe and measurements](../../runs/r5598c4889939/)
 
+### Additive and multiplicative query residuals
+
+Opened 2026-12-01. At the same initial attention weights, does multiplying a query polynomial by the exponential change which scores drive the coefficient updates? What does a learned query-dependent constant contribute to each form?
+
+All five runs use seed 42, degree eight, key width 64 and the same 7,570-update Transformer++ recipe. The residual is initialized to zero and the projections for orders 1 through 8 match across all five runs. For a fixed constant the residual has no degree-zero parameter. A learned constant adds a zero-initialized query-dependent degree-zero coefficient inside the residual.
+
+| Attention weight | Fixed constant | Learned constant |
+| --- | --- | --- |
+| Taylor plus residual | `rbda53543dfea` (completed control) | `r093a573c3273` |
+| Exp plus residual | `r22d96f7bc1f9` | `r88183b116ac0` |
+| Exp times (1 + residual) | `r8c7a76814dc0` | `rfa8c7e41d477` |
+
+The original additive exp run is `r264b770b2b7f`. The five instrumented runs record the pre-clip coefficient gradients and AdamW displacements at every update. At updates 1, 2, 10, 25, 50, 100, 200, 455, 1,000, 1,500, 2,000, 4,000, 6,376 and 7,500, and at retained gradient events, a probe uses the first two sequences of the training batch, 16 evenly spaced query positions, all heads in layers 0, 1, 7 and 14, and every causal key in each sampled row. Signed and absolute contributions to each bias and amplitude gradient are grouped by raw score, with edges at −4, −2, −1, 0, 1, 2 and 4. The sampled loss averages over these two full sequences. Native readout gradients check the keywise reconstruction. Each probe also measures the weight change from the actual coefficient update with the pre-update input activations and scores held fixed.
+
 ### First-token gradients with squared and additive query polynomials
 
 How often does the output at the first token fall below the head RMSNorm floor, and how strongly does the loss respond to the learned coefficients on those tokens? Each run trains the full Transformer++ model from the same seed and packed data stream. The degree is eight, the score input is raw, and there is no prefactor. All five use the max-abs evaluation of per-head RMSNorm, including the repeat of the historical raw SoS model.
