@@ -4,7 +4,7 @@ import pytest
 
 from experiments.transformer_pp.staging.polynomial_gradient_dynamics.report import (
     BEGIN, END, HERE, dynamics_table, generated_tables, historical_floor_table, paired_loss,
-    query_spike_sign_crossings, signed_value_table,
+    ordinary_query_sign_crossings, query_spike_sign_crossings, signed_value_table,
 )
 
 
@@ -97,3 +97,16 @@ def test_sign_crossings_distinguish_saturated_batch_rows_from_the_spike_row():
     assert "**0** changed" in no_saturated_flips and "| Saturated crossing" not in no_saturated_flips
     with pytest.raises(ValueError, match="counts or example"):
         query_spike_sign_crossings(dict(row, flips=1))
+
+def test_ordinary_update_shows_the_batch_and_requires_an_unchanged_state_sign_control():
+    example = dict(sequence=3, token_id=93, layer=2, head=6, weight_before=-.5, weight_after=1.25,
+                   rms_before=1., rms_after=2.)
+    ordinary = dict(same_state=False, update=7500, gradient_norm_pre_clip=.1271, gradient_clip_scale=1.,
+                    sequences=256, distinct_first_tokens=194, total=53760, flips=4, saturated_both=53000,
+                    saturation_floor_multiple=10, saturated_flips=2, strongest_flip=example)
+    control = dict(same_state=True, update=6376, sign_disagreements=0, total=53760, sequences=256, equal_weights=51555)
+    text = ordinary_query_sign_crossings([ordinary, control])
+    assert "pre-clip gradient norm was 0.1271" in text and "Of 53,000 outputs" in text
+    assert "from -0.5 to +1.25" in text and "51,555 weights were bit-identical" in text
+    with pytest.raises(ValueError, match="unchanged-state control"):
+        ordinary_query_sign_crossings([ordinary, dict(control, sign_disagreements=1)])

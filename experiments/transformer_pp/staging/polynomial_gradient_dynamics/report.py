@@ -227,6 +227,34 @@ def query_spike_sign_crossings(row: dict) -> str:
     ])
 
 
+def ordinary_query_sign_crossings(rows: list[dict]) -> str:
+    ordinary, control = rows
+    if (ordinary["same_state"] or not control["same_state"] or ordinary["update"] != 7500
+            or control["update"] != 6376 or ordinary["sequences"] != control["sequences"]
+            or ordinary["total"] != control["total"] or control["sign_disagreements"]):
+        raise ValueError("Ordinary sign result requires sign agreement in the matched unchanged-state control")
+    threshold = ordinary["saturation_floor_multiple"]
+    summary = (
+        f"On ordinary optimizer update {ordinary['update']:,}, the pre-clip gradient norm was "
+        f"{ordinary['gradient_norm_pre_clip']:.4f} and the clipping multiplier was {ordinary['gradient_clip_scale']:g}. "
+        f"Among {ordinary['total']:,} first-token outputs across {ordinary['sequences']} sequences "
+        f"({ordinary['distinct_first_tokens']} distinct first-token IDs), {ordinary['flips']:,} changed weight sign. "
+        f"Of {ordinary['saturated_both']:,} outputs with pre-RMSNorm RMS at least "
+        f"${threshold:g}\\sqrt{{\\epsilon}}$ at both endpoints, {ordinary['saturated_flips']:,} changed sign."
+    )
+    sections = [summary]
+    example = ordinary["strongest_flip"]
+    if example is not None:
+        sections.append(f"For sequence {example['sequence']} (token ID {example['token_id']}), layer "
+                        f"{example['layer']}, head {example['head']}, the projected weight changed from "
+                        f"{example['weight_before']:+.6g} to {example['weight_after']:+.6g}. "
+                        f"The native output RMS changed from {example['rms_before']:.6g} to {example['rms_after']:.6g}.")
+    sections.append(f"The unchanged-state control at update {control['update']:,} re-evaluated the archived "
+                    f"pre-update checkpoint on its original batch. All {control['total']:,} projected signs agreed. "
+                    f"{control['equal_weights']:,} weights were bit-identical across the two forward evaluations.")
+    return "\n\n".join(sections)
+
+
 def generated_tables() -> str:
     selection = yaml.safe_load((HERE / "selection.yaml").read_text())
     verify_pinned_runs(ROOT, selection["runs"])
@@ -307,6 +335,11 @@ def generated_tables() -> str:
         (row,) = (json.loads(line) for line in (ROOT / source).read_text().splitlines())
         sections.extend(["### First-token weight signs across the query spike update",
                          query_spike_sign_crossings(row)])
+    if "query_ordinary_sign_crossing" in runs:
+        source = runs["query_ordinary_sign_crossing"]["sources"]["metrics.jsonl"]["path"]
+        observations = [json.loads(line) for line in (ROOT / source).read_text().splitlines()]
+        sections.extend(["### First-token weight signs on an ordinary query update",
+                         ordinary_query_sign_crossings(observations)])
     return "\n\n".join(sections)
 
 

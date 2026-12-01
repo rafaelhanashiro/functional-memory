@@ -112,6 +112,14 @@ Across the batch, **15 of 53,760** first-token observations changed weight sign.
 | Spike row | +2.34739e-05 | -5.90637 | 0.000157998 | 40.5711 | -0.998970 |
 | Saturated crossing (sequence 73, layer 9, head 11) | -0.180229 | +0.836851 | 1.37732 | 7.50076 | -0.997564 |
 
+### First-token weight signs on an ordinary query update
+
+On ordinary optimizer update 7,500, the pre-clip gradient norm was 0.1271 and the clipping multiplier was 1. Among 53,760 first-token outputs across 256 sequences (194 distinct first-token IDs), 9 changed weight sign. Of 53,758 outputs with pre-RMSNorm RMS at least $10\sqrt{\epsilon}$ at both endpoints, 9 changed sign.
+
+For sequence 197 (token ID 4045), layer 2, head 12, the projected weight changed from -3.61137 to +3.58865. The native output RMS changed from 39.6972 to 39.4476.
+
+The unchanged-state control at update 6,376 re-evaluated the archived pre-update checkpoint on its original batch. All 53,760 projected signs agreed. 51,741 weights were bit-identical across the two forward evaluations.
+
 <!-- END GENERATED RESULTS -->
 
 At both static spikes, the query with the largest contribution for the selected coefficient was the first token in its sequence. It could attend only to itself, so the entire head output was one value vector multiplied by a polynomial weight near zero. The measured output RMS was about thirty times below the head RMSNorm stabilization scale of 0.001. In this range, changing the weight changes the normalized output’s magnitude even if its direction stays fixed.
