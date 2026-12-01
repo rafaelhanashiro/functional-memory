@@ -71,6 +71,7 @@ def attention_from_config(config, *, rngs: nnx.Rngs):
         attention_coefficient_scale=config.attention_coefficient_scale,
         attention_coefficient_orders=config.attention_coefficient_orders,
         attention_coefficient_zero_constant=config.attention_coefficient_zero_constant,
+        attention_query_fixed_base=getattr(config, "attention_query_fixed_base", "none"),
         attention_coefficient_gate=getattr(config, "attention_coefficient_gate", "none"),
         attention_fixed_square_factors=config.attention_fixed_square_factors,
         qk_norm=config.qk_norm, qk_norm_eps=config.qk_norm_eps,
@@ -138,6 +139,7 @@ class MultiHeadAttention(nnx.Module):
         attention_coefficient_scale: str = "none",
         attention_coefficient_orders: tuple[int, ...] | None = None,
         attention_coefficient_zero_constant: bool = False,
+        attention_query_fixed_base: str = "none",
         attention_coefficient_gate: str = "none",
         qk_norm_type: str = "cosine_log_scale",
         qk_norm_head_scale: bool = False,
@@ -471,6 +473,7 @@ class MultiHeadAttention(nnx.Module):
         self.attention_coefficient_readout_scale = attention_coefficient_readout_scale
         self.attention_coefficient_orders = attention_coefficient_orders
         self.attention_coefficient_zero_constant = attention_coefficient_zero_constant
+        self.attention_query_fixed_base = attention_query_fixed_base
         self.attention_coefficient_conditioning = attention_coefficient_conditioning
         self.attention_coefficient_parameterization = attention_coefficient_parameterization
         self.attention_coefficient_input_power = attention_coefficient_input_power
@@ -1081,6 +1084,8 @@ class MultiHeadAttention(nnx.Module):
             parameters["score_transform"] = self.attention_score_transform
         if self.attention_score_prefactor != "none":
             parameters["score_prefactor"] = self.attention_score_prefactor
+        if self.attention_query_fixed_base != "none":
+            parameters["query_fixed_base"] = self.attention_query_fixed_base
         if self.attention_exp_shift != "none":
             # Only a shifted recipe passes it, so every other recipe's call is unchanged.
             parameters["exp_shift"] = self.attention_exp_shift

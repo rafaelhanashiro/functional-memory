@@ -53,6 +53,7 @@ def attention_core(
     score_prefactor: str = "none",
     exp_shift: str = "none",
     polynomial_shift: str = "none",
+    query_fixed_base: str = "none",
     **denominators,
 ):
     """Apply the mechanism selected by the existing flat model configuration.
@@ -87,6 +88,11 @@ def attention_core(
     from scaffolds.transformer.attention.rational_polynomial import DENOMINATOR_KINDS
     from scaffolds.transformer.attention.score_transform import validate as validate_transform
 
+    if query_fixed_base != "none" and (
+            query_fixed_base not in ("exp", "taylor", "exp_product") or query_polynomial_coefficients is None
+            or attention_coefficient_activation != "tanh" or key_polynomial_factors is not None
+            or score_transform != "identity" or score_prefactor != "none" or polynomial_shift != "none"):
+        raise ValueError("A fixed base requires a direct tanh query residual on untransformed scores")
     unknown = set(denominators) - set(DENOMINATOR_KINDS)
     if unknown:
         raise TypeError(f"Unknown attention arguments: {sorted(unknown)}")
@@ -293,7 +299,8 @@ def attention_core(
                                           return_diagnostics=return_diagnostics, log_decay=query_log_decay,
                                           decay_mode=query_decay_mode, query_gate_input=query_gate_input,
                                           key_gate_input=key_gate_input, gate_log_rate=gate_log_rate,
-                                          **score_bias, **strips, **transform, **prefactor)
+                                          **score_bias, **strips, **transform, **prefactor,
+                                          **({"query_fixed_base": query_fixed_base} if query_fixed_base != "none" else {}))
     if not attention_normalization:
         from scaffolds.transformer.attention.unnormalized import unnormalized_attention
 

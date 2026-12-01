@@ -11,6 +11,7 @@ import numpy as np
 from scaffolds.transformer.configs.base import packed_data_offset
 from scaffolds.transformer.data.packed import PackedBatchIterator
 from scaffolds.transformer.training.polynomial_gradient_probe import make_probe
+from scaffolds.transformer.training.query_residual_probe import PROBE_STEPS, make_residual_probe
 
 NAMES = ("query_polynomial_bias", "query_polynomial_amplitude", "query_polynomial_kernel")
 
@@ -86,7 +87,8 @@ class QueryDynamics:
         self.manifest = manifest
         self.query = config.model.attention_coefficient_conditioning == "query"
         self.names = NAMES if self.query else ("polynomial_coefficients",)
-        self.probe = make_probe(graph, config.model)
+        self.residual = config.model.attention_query_fixed_base != "none"
+        self.probe = (make_residual_probe if self.residual else make_probe)(graph, config.model)
         self.steps = []
         self.updates = []
         self.gradient_norms = []
@@ -105,7 +107,13 @@ class QueryDynamics:
                          **{name: np.asarray(after[name][...]) for name in self.names})
         # Prespecified ordinary batches span initialization, warmup, middle and late training.
         # 6376 is the same batch as the historical replay, even if this rerun doesn't spike on it.
-        if event or step in (1, 100, 455, 1500, 4000, 6376, 7500):
+        if self.residual and (event or step in PROBE_STEPS):
+            result = self.probe(before, after, batches)
+            save_archive(self.workdir / f"query_dynamics_queries_{step:06d}.npz",
+                         update=step, pre_update_step=step-1, retained_event=event, **result)
+            print(f"query_residual_probe update={step} relative_error={result['reconstruction_relative_error']:.5g}",
+                  flush=True)
+        elif not self.residual and (event or step in (1, 100, 455, 1500, 4000, 6376, 7500)):
             fields = dict(update=step, pre_update_step=step-1, retained_event=event)
             measured = measure_batch(self.probe, before, batches)
             for key in measured:

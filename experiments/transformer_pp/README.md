@@ -4123,3 +4123,17 @@ scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.summarize_c
 ```
 
 For a fresh native capture, use a one-B200 allocation, the recorded framework commit and locked CUDA 13 environment, and both retained parent checkpoints and probe archives. [Execution source](runs/r19b266ac9624/execution_source.json) preserves the exact measurement and launcher scripts, including their SHA256 digests. Extract `scripts.measure.py.contents` into an empty output directory as `measure.py`, use the launcher's CUDA and Python environment, and run that file with the framework checkout as the working directory and `PYTHONPATH`. It verifies the packed-batch hashes and writes both native NPZ archives beside the script. The command above accepts `--artifacts` to read these files from another directory.
+
+### Matched additive and multiplicative query-residual diagnostics
+
+The [polynomial learning-dynamics topic](staging/polynomial_gradient_dynamics/README.md#additive-and-multiplicative-query-residuals) indexes the five seed-42 runs and their fixed-constant Taylor control. They use the 15-layer width-896 recipe with degree eight, key width 64, and one GPU per run. The historical constant-free residual's input projections use the same initialization for orders 1 through 8 as the nine-coordinate generator. The full-size pilot verifies the score gradient decomposition before production.
+
+Submit from the experiment worktree at its frozen source commit. Use a live Kennel standard or long allocation as described in CLUSTERS.md. The run ID, partition, and source commit below refer to the selected row's execution record.
+
+```bash
+sbatch --parsable --partition="$partition" --time=24:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+  --exclude=collie,samoyed,doodle,terrier --job-name="$id" \
+  --output="experiments/transformer_pp/runs/$id/training.log" scaffolds/transformer/launchers/kennel.sbatch \
+  experiments.transformer_pp.query_fixed_base_acceptance "experiments/transformer_pp/runs/$id/config.yaml" \
+  "$commit" 1 B300,B200,H100
+```
