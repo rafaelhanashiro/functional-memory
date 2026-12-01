@@ -198,6 +198,35 @@ def signed_value_table(rows: list[dict], evaluation: dict) -> str:
     return "\n".join(lines)
 
 
+def query_spike_sign_crossings(row: dict) -> str:
+    total, flips = row["total"], row["flips"]
+    saturated, saturated_flips = row["saturated_both"], row["saturated_flips"]
+    example = row["saturated_example"]
+    if (not 0 <= saturated_flips <= saturated <= total or not 0 <= flips - saturated_flips <= total - saturated
+            or (example is None) != (saturated_flips == 0)):
+        raise ValueError("Inconsistent counts or example in the sign-crossing replay")
+    observations = [("Spike row", row["event_row"])]
+    if example is not None:
+        label = f"Saturated crossing (sequence {example['sequence']}, layer {example['layer']}, head {example['head']})"
+        observations.append((label, example))
+    table = ["| First-token observation | Weight before | Weight after | Pre-RMSNorm RMS before "
+             "| Pre-RMSNorm RMS after | Output cosine, before vs. after |",
+             "| --- | ---: | ---: | ---: | ---: | ---: |"]
+    for label, value in observations:
+        table.append(f"| {label} | {value['weight_before']:+.6g} | {value['weight_after']:+.6g} "
+                     f"| {value['rms_before']:.6g} | {value['rms_after']:.6g} | {value['output_cosine']:.6f} |")
+    return "\n\n".join([
+        f"The replay evaluates the same 256 packed sequences immediately before and after optimizer update "
+        f"{row['update']:,}. Counts include each sequence, layer and head at the first token. "
+        "Repeated first-token IDs contribute once per occurrence.",
+        f"Across the batch, **{flips:,} of {total:,}** first-token observations changed weight sign. "
+        f"At both endpoints, **{saturated:,}** observations had pre-RMSNorm head output "
+        f"RMS $\\ge {row['saturation_floor_multiple']:g}\\sqrt{{\\epsilon}}$. "
+        f"Among those saturated observations, **{saturated_flips:,}** changed weight sign.",
+        "\n".join(table),
+    ])
+
+
 def generated_tables() -> str:
     selection = yaml.safe_load((HERE / "selection.yaml").read_text())
     verify_pinned_runs(ROOT, selection["runs"])
@@ -273,6 +302,11 @@ def generated_tables() -> str:
         "First-token incidence and gradient sensitivity conditional on entering the floor require measurements "
         "on individual head outputs.",
     ])
+    if "query_spike_sign_crossing" in runs:
+        source = runs["query_spike_sign_crossing"]["sources"]["metrics.jsonl"]["path"]
+        (row,) = (json.loads(line) for line in (ROOT / source).read_text().splitlines())
+        sections.extend(["### First-token weight signs across the query spike update",
+                         query_spike_sign_crossings(row)])
     return "\n\n".join(sections)
 
 

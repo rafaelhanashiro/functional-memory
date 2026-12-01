@@ -3,7 +3,8 @@ import json
 import pytest
 
 from experiments.transformer_pp.staging.polynomial_gradient_dynamics.report import (
-    BEGIN, END, HERE, dynamics_table, generated_tables, historical_floor_table, paired_loss, signed_value_table,
+    BEGIN, END, HERE, dynamics_table, generated_tables, historical_floor_table, paired_loss,
+    query_spike_sign_crossings, signed_value_table,
 )
 
 
@@ -79,3 +80,20 @@ def test_signed_value_table_pools_mass_and_vector_energy_before_ratios():
     rows[-1]["sequence_sha256"] = "different"
     with pytest.raises(ValueError, match="different held-out sequences"):
         signed_value_table(rows, evaluation)
+
+
+def test_sign_crossings_distinguish_saturated_batch_rows_from_the_spike_row():
+    event = dict(weight_before=.0001, weight_after=-.5, rms_before=.0002, rms_after=1., output_cosine=-.9)
+    example = dict(sequence=4, layer=2, head=1, weight_before=-.1, weight_after=.2,
+                   rms_before=.01, rms_after=.035, output_cosine=-.95)
+    row = dict(update=5117, total=53760, flips=15, saturated_both=53000, saturated_flips=2,
+               saturation_floor_multiple=10, event_row=event, saturated_example=example)
+    result = query_spike_sign_crossings(row)
+    assert "**15 of 53,760**" in result and "**53,000**" in result and "**2** changed" in result
+    assert "RMS $\\ge 10\\sqrt{\\epsilon}$" in result
+    assert "| Spike row | +0.0001 | -0.5 | 0.0002 | 1 | -0.900000 |" in result
+    assert "| Saturated crossing (sequence 4, layer 2, head 1) | -0.1 | +0.2 | 0.01 | 0.035 | -0.950000 |" in result
+    no_saturated_flips = query_spike_sign_crossings(dict(row, saturated_flips=0, saturated_example=None))
+    assert "**0** changed" in no_saturated_flips and "| Saturated crossing" not in no_saturated_flips
+    with pytest.raises(ValueError, match="counts or example"):
+        query_spike_sign_crossings(dict(row, flips=1))
