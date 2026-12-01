@@ -1,0 +1,145 @@
+{
+  "rows_total": 53760,
+  "state_axes": [
+    "layer",
+    "sequence",
+    "head"
+  ],
+  "valid": 53760,
+  "zero_weights": 0,
+  "cosine_negative_count": 15,
+  "floor_rms": 0.001,
+  "resolved_sign": "sign of dot(z,v) on the native kernel forward, over nonzero v",
+  "groups": {
+    "0.0": {
+      "eligible": 53760,
+      "crossings": 15,
+      "example": {
+        "layer": 9,
+        "sequence_in_batch": 73,
+        "head": 11,
+        "first_token_id": 5485,
+        "weight_before": -0.18022869955650145,
+        "weight_after": 0.836850907441502,
+        "rms_before": 1.3773175771701371,
+        "rms_after": 7.5007619628589,
+        "normalized_cosine": -0.9975637174792569,
+        "normalized_change_rms": 0.49203688299055826
+      },
+      "unique_flipping_token_layer_heads": 15
+    },
+    "1.0": {
+      "eligible": 53759,
+      "crossings": 14,
+      "example": {
+        "layer": 9,
+        "sequence_in_batch": 73,
+        "head": 11,
+        "first_token_id": 5485,
+        "weight_before": -0.18022869955650145,
+        "weight_after": 0.836850907441502,
+        "rms_before": 1.3773175771701371,
+        "rms_after": 7.5007619628589,
+        "normalized_cosine": -0.9975637174792569,
+        "normalized_change_rms": 0.49203688299055826
+      },
+      "unique_flipping_token_layer_heads": 14
+    },
+    "3.0": {
+      "eligible": 53756,
+      "crossings": 13,
+      "example": {
+        "layer": 9,
+        "sequence_in_batch": 73,
+        "head": 11,
+        "first_token_id": 5485,
+        "weight_before": -0.18022869955650145,
+        "weight_after": 0.836850907441502,
+        "rms_before": 1.3773175771701371,
+        "rms_after": 7.5007619628589,
+        "normalized_cosine": -0.9975637174792569,
+        "normalized_change_rms": 0.49203688299055826
+      },
+      "unique_flipping_token_layer_heads": 13
+    },
+    "10.0": {
+      "eligible": 53753,
+      "crossings": 12,
+      "example": {
+        "layer": 9,
+        "sequence_in_batch": 73,
+        "head": 11,
+        "first_token_id": 5485,
+        "weight_before": -0.18022869955650145,
+        "weight_after": 0.836850907441502,
+        "rms_before": 1.3773175771701371,
+        "rms_after": 7.5007619628589,
+        "normalized_cosine": -0.9975637174792569,
+        "normalized_change_rms": 0.49203688299055826
+      },
+      "unique_flipping_token_layer_heads": 12
+    }
+  },
+  "target": {
+    "layer": 1,
+    "sequence_in_batch": 73,
+    "head": 10,
+    "first_token_id": 5485,
+    "weight_before": 2.3473933486374093e-05,
+    "weight_after": -5.906370470111708,
+    "rms_before": 0.00015799765248721592,
+    "rms_after": 40.57111925527342,
+    "normalized_cosine": -0.9989703426302765,
+    "normalized_change_rms": 0.7988695306203119
+  },
+  "archived_query_probe_target_native_rms": 0.00015799765248721592,
+  "target_native_z_max_abs_delta_vs_probe": 0.0,
+  "source_commit": "f5f392e6f824a761d3fd02223bc3817e18c6a271",
+  "slurm_job": "22482",
+  "device": "NVIDIA H100 PCIe",
+  "parent": "r1422e8000207",
+  "step": 5117,
+  "pre_state_sha256": "8f605e4e58205e4c6dcb07b6678f7064bb69ad879796438aa14fb58e33b1bd3a",
+  "batch_sha256": "1eb28a876f5a4af6160e24b2272b335b249e12e1e0bd96bcdec8f37695001168",
+  "identical_batch_rng": true,
+  "loss": 2.7734811305999756,
+  "logged_loss": 2.7734994888305664,
+  "gradient_norm": 5.67011022567749,
+  "logged_gradient_norm": 5.532842636108398,
+  "updated_parameter_norm": 631.5266723632812,
+  "logged_updated_parameter_norm": 631.5267333984375,
+  "clip_scale": 0.17636341450143775,
+  "logged_clip_scale": 0.18073891953366017,
+  "coord_comparison": {
+    "bias_grad": {
+      "exact": false,
+      "max_abs": 0.03616487979888916,
+      "rel_l2": 0.025738034244350196
+    },
+    "bias_delta": {
+      "exact": false,
+      "max_abs": 6.437301635742188e-05,
+      "rel_l2": 0.04443492672246032
+    },
+    "amplitude_grad": {
+      "exact": false,
+      "max_abs": 0.036164164543151855,
+      "rel_l2": 0.025738592203596342
+    },
+    "amplitude_delta": {
+      "exact": false,
+      "max_abs": 8.341670036315918e-05,
+      "rel_l2": 0.04684352551031225
+    },
+    "kernel_grad_l2": {
+      "exact": false,
+      "max_abs": 0.02716672420501709,
+      "rel_l2": 0.025741020502080127
+    },
+    "kernel_delta_l2": {
+      "exact": false,
+      "max_abs": 0.0003586278762668371,
+      "rel_l2": 0.008308284780178143
+    }
+  }
+}
