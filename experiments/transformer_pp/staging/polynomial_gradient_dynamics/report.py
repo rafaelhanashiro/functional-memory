@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import math
 import statistics
+from collections.abc import Sequence
 from pathlib import Path
 
 import yaml
@@ -233,7 +234,7 @@ def query_spike_sign_crossings(row: dict) -> str:
     ])
 
 
-def static_spike_sign_crossings(rows: list[dict]) -> str:
+def static_spike_sign_crossings(rows: list[dict], targets: Sequence[dict] = ()) -> str:
     rows = sorted(rows, key=lambda row: row["update"])
     if (not rows or len({row["update"] for row in rows}) != len(rows)
             or any(row["kind"] not in ("spike", "ordinary") for row in rows)):
@@ -241,8 +242,12 @@ def static_spike_sign_crossings(rows: list[dict]) -> str:
     floor, multiple = rows[0]["floor_rms"], rows[0]["saturation_floor_multiple"]
     batch = ["| Update | Type | Pre-clip gradient norm | Clip scale | Sign flips / all observations "
              "| Sign flips / saturated at both endpoints |", "| ---: | --- | ---: | ---: | ---: | ---: |"]
-    events = ["| Update | Sequence, layer, head | Weight before → after | Output RMS before → after "
-              "| Started below floor? | Output cosine |", "| ---: | --- | ---: | ---: | --- | ---: |"]
+    events = ["| Update | Sequence, layer, head | Capture | Weight before → after | Output RMS before → after "
+              "| Started below floor? | Output cosine |", "| ---: | --- | --- | ---: | ---: | --- | ---: |"]
+    by_update = {target["update"]: target for target in targets}
+    if len(by_update) != len(targets) or by_update.keys() - {row["update"] for row in rows if row.get("event_row")}:
+        raise ValueError("Expected one targeted measurement per selected static spike row")
+    matches = []
     for row in rows:
         if (row["floor_rms"], row["saturation_floor_multiple"]) != (floor, multiple):
             raise ValueError("Static replays use different head RMS thresholds")
@@ -253,18 +258,38 @@ def static_spike_sign_crossings(rows: list[dict]) -> str:
         if obs is None:
             continue
         coord = f"{obs['sequence']}, {obs['layer']}, {obs['head']}"
-        below = "Yes" if obs["rms_before"] < floor else "No"
-        events.append(f"| {row['update']:,} | {coord} | {obs['weight_before']:+.6g} → {obs['weight_after']:+.6g} "
-                      f"| {obs['rms_before']:.6g} → {obs['rms_after']:.6g} | {below} | {obs['output_cosine']:.6f} |")
+        captures = [("Batch-wide forward", obs, obs["output_cosine"])]
+        if row["update"] in by_update:
+            target = by_update[row["update"]]
+            if any(target[key] != obs[key] for key in ("sequence", "layer", "head")):
+                raise ValueError("Targeted measurement and batch-wide capture identify different static rows")
+            for kind, label in (("forward", "Targeted forward"), ("attribution", "Gradient attribution")):
+                captures.append((label, target[kind], target[kind]["normalized_cosine"]))
+            winner = target["winner_before"]
+            matched = (winner["sequence"] == obs["sequence"] and winner["head"] == obs["head"]
+                       and winner["position"] == 0 and all(math.isclose(rms, target["reference_rms"], rel_tol=1e-4)
+                           for rms in (winner["native_rms"], target["attribution"]["rms_before"])))
+            matches.append(f"At {row['update']:,} the attribution probe "
+                           f"{'reproduced' if matched else 'did not reproduce'} the archived winning row "
+                           f"and its starting RMS of {target['reference_rms']:.6g}.")
+        for label, value, cosine in captures:
+            below = "Yes" if value["rms_before"] < floor else "No"
+            events.append(f"| {row['update']:,} | {coord} | {label} | {value['weight_before']:+.6g} → {value['weight_after']:+.6g} "
+                          f"| {value['rms_before']:.6g} → {value['rms_after']:.6g} | {below} | {cosine:.6f} |")
     return "\n\n".join([
         "Each replay measures the same first token and head in every sequence of the original batch before and "
         "after one optimizer update. Each occurrence counts separately. Gradient norms and clip scales come from "
         "the original training updates. An output is saturated here when its "
         f"pre-RMSNorm RMS is at least {multiple:g} times the floor of {floor:g}.",
         "\n".join(batch),
-        "Earlier gradient replays identified the spike-driving first-token heads below. "
-        "Cosine compares the two head outputs after RMSNorm.",
+        "Earlier gradient replays identified the first-token coordinates below. The batch-wide forward pass "
+        "used 16 sequences per microbatch. "
+        + ("The targeted forward and gradient-attribution probes use four, matching the original attribution "
+           "microbatch. " if targets else "")
+        + "Each probe compares the archived pre-update state with the state after replaying that optimizer step. "
+        "Cosine compares the head outputs after RMSNorm.",
         "\n".join(events),
+        *matches,
     ])
 
 
@@ -384,8 +409,12 @@ def generated_tables() -> str:
     if "static_spike_sign_crossings" in runs:
         source = runs["static_spike_sign_crossings"]["sources"]["metrics.jsonl"]["path"]
         observations = [json.loads(line) for line in (ROOT / source).read_text().splitlines()]
+        targets = []
+        if "static_first_token_targets" in runs:
+            source = runs["static_first_token_targets"]["sources"]["metrics.jsonl"]["path"]
+            targets = [json.loads(line) for line in (ROOT / source).read_text().splitlines()]
         sections.extend(["### First-token weight signs across static optimizer updates",
-                         static_spike_sign_crossings(observations)])
+                         static_spike_sign_crossings(observations, targets)])
     return "\n\n".join(sections)
 
 

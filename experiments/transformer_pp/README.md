@@ -4119,6 +4119,14 @@ JAX_PLATFORMS=cuda python -m experiments.transformer_pp.evaluate_static_sign_cro
   /data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r6f55fe172f41
 ```
 
+[Evaluation r64700e9b9c8e](runs/r64700e9b9c8e/) repeats the two spike-driving coordinates using the four-sequence microbatch of the original [gradient attribution](runs/r5598c4889939/). From this evaluation's frozen source commit, run
+
+```bash
+JAX_PLATFORMS=cuda python -m experiments.transformer_pp.evaluate_static_first_token_targets \
+  experiments/transformer_pp/runs/r64700e9b9c8e \
+  /data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r6f55fe172f41
+```
+
 ## First-token sign changes across an ordinary optimizer update
 
 Evaluation [r19b266ac9624](runs/r19b266ac9624/) pairs the archived first-token head outputs immediately before update 7,500 of direct-query run `r119a33436bf9` with a forward pass on the same 256 packed sequences at checkpoint 7,500. A second pass holds the model fixed at checkpoint 6,375 and checks agreement with the archived pre-update 6,376 probe. Both passes used Kennel job 22513 on one NVIDIA B200, the native Mosaic implementation, and four sequences per microbatch. The projected weight is the first-token head output dotted with its value vector, divided by that value's squared norm. The [gradient-dynamics topic](staging/polynomial_gradient_dynamics/README.md) contains the results.

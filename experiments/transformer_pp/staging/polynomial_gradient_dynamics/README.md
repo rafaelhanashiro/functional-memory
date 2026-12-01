@@ -12,6 +12,7 @@ Why do degree-eight attention polynomials move away from their initial coefficie
 - **Completed · freeze or continue learning the static coefficients.** The first full checkpoint retained from the instrumented static run was at update 1,675, when fixed Taylor already led on validation. A replay of the static recipe (`r14145c364f8c`) produced a checkpoint at update 500 with validation NLL 3.902374 and PPL 49.5198. From this shared checkpoint, Kennel job 16393 (`r3c1d740f28d1`) trained the entire model. Job 16397 (`r8111c7eda7d3`) held the 1,890 polynomial coefficients at their learned values and trained every other parameter. Both resumed from the same AdamW state and data position and followed the original 7,570-step learning-rate schedule through update 2,000. Both reached their best validation PPL on the final update, 19.83580 with continued coefficient learning and 19.84958 with the coefficients frozen. [Shared checkpoint on W&B](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/eb6e2da7cfb5469db8c7a5ebbcec548c) · [Train all parameters](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/a7ececb182634f5bb3bdbca73c8d50ad) · [Freeze coefficients](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/443da0437f424047aae769a5449ecae4)
 - **Negative weights and head outputs.** Evaluation `r2b0b5f27937c` uses the shared step-500 checkpoint and both step-2,000 branches. On each head’s original inputs it recomputes the value sum with the negative weights removed, keeps the positive weights at their original magnitudes and applies the learned head RMSNorm. The next layer still receives its ordinary signed-attention output. [Evaluation recipe and measurements](../../runs/r2b0b5f27937c/)
 - **Queries at the largest static spikes.** We replayed the batches at updates 1,676 and 4,279 from their original pre-update checkpoints. The replay follows the coefficient gradient into the affected layer and records the winning query’s position, visible keys, score and output before head RMSNorm. [Replay recipe and measurements](../../runs/r5598c4889939/)
+- **First-token weight signs in the learned-static model.** We replayed three clipped optimizer updates and one ordinary update on their original training batches. We also repeated the two previously attributed spike-driving rows with the gradient probe that measured them. [Batch-wide replay](../../runs/r88635b8e2ddb/) · [Attribution replay](../../runs/r64700e9b9c8e/)
 
 ### Additive and multiplicative query residuals
 
@@ -46,6 +47,8 @@ Every training update records the number of first-token outputs below the floor,
 Full-batch probes at fixed updates, including 5,117, three seeded ordinary updates, and retained gradient events record the score, branch values, weight, native output RMS, and coefficient sensitivities for every first-token head. Each retained event also has a neighboring batch evaluated at the same pre-update parameters. The probes record the weight recovered from the native first-token output alongside the weight reconstructed from coefficients. This allows comparison near roots where FP32 polynomial expansion can change the sign of a tiny weight. Validation perplexity and coefficient snapshots track how these local effects relate to training.
 
 The [step-5,117 replay](../../runs/r7223ac463a5d/) restores the recorded optimizer and pre-update model, verifies the packed batch and RNG, and measures the signed first-token weight from each native head output and its own value vector. It also measures the cosine between the two outputs after head RMSNorm. The saved pre-update output for the spike-driving token matches exactly. On an H100 PCIe the replayed pre-clip gradient norm was 5.670, compared with 5.533 in training on an H100 SXM. The post-update counts and angles describe the replay. An update's gradient is computed before its endpoint sign changes can be observed.
+
+In the learned-static model, saturated first-token weights changed sign on all four tested updates. This happened even at the ordinary update, where the gradient norm was 0.137. Both previously attributed heads started below the RMSNorm floor. The one driving update 1,676 crossed from a small negative weight to a large positive weight. The one driving update 4,279 stayed positive. At 1,676 the gradient-attribution probe reproduced the archived starting RMS of 0.0000345, while a forward-only probe gave 1.749 on the same four sequences. The compiled probe affected the observed starting weight even with microbatch size held fixed. The two targeted replays reproduced the original static-coefficient AdamW displacements to within 0.04% relative L2 error. Their post-update weights and directions describe these replays. [Same-batch counts](../../runs/r88635b8e2ddb/) · [Matched spike rows](../../runs/r64700e9b9c8e/)
 
 ## Measurements and results
 
@@ -133,6 +136,32 @@ On ordinary optimizer update 7,500, the pre-clip gradient norm was 0.1271 and th
 For sequence 197 (token ID 4045), layer 2, head 12, the projected weight changed from -3.61137 to +3.58865. The native output RMS changed from 39.6972 to 39.4476.
 
 The unchanged-state control at update 6,376 re-evaluated the archived pre-update checkpoint on its original batch. All 53,760 projected signs agreed. 51,741 weights were bit-identical across the two forward evaluations.
+
+### First-token weight signs across static optimizer updates
+
+Each replay measures the same first token and head in every sequence of the original batch before and after one optimizer update. Each occurrence counts separately. Gradient norms and clip scales come from the original training updates. An output is saturated here when its pre-RMSNorm RMS is at least 10 times the floor of 0.001.
+
+| Update | Type | Pre-clip gradient norm | Clip scale | Sign flips / all observations | Sign flips / saturated at both endpoints |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 1,676 | Spike | 21.98 | 0.04549 | 512 / 53,760 | 506 / 53,751 |
+| 4,279 | Spike | 4.728 | 0.2115 | 44 / 53,760 | 44 / 53,758 |
+| 6,376 | Spike | 2.018 | 0.4956 | 33 / 53,760 | 33 / 53,760 |
+| 7,501 | Ordinary | 0.137 | 1 | 4 / 53,760 | 3 / 53,759 |
+
+Earlier gradient replays identified the first-token coordinates below. The batch-wide forward pass used 16 sequences per microbatch. The targeted forward and gradient-attribution probes use four, matching the original attribution microbatch. Each probe compares the archived pre-update state with the state after replaying that optimizer step. Cosine compares the head outputs after RMSNorm.
+
+| Update | Sequence, layer, head | Capture | Weight before → after | Output RMS before → after | Started below floor? | Output cosine |
+| ---: | --- | --- | ---: | ---: | --- | ---: |
+| 1,676 | 2, 4, 10 | Batch-wide forward | -0.960021 → +251935 | 1.74926 → 646850 | No | -0.722685 |
+| 1,676 | 2, 4, 10 | Targeted forward | -0.960021 → +250310 | 1.74926 → 642599 | No | -0.722932 |
+| 1,676 | 2, 4, 10 | Gradient attribution | -1.89576e-05 → +250310 | 3.45434e-05 → 642599 | Yes | -0.723070 |
+| 4,279 | 186, 2, 12 | Batch-wide forward | +6.96257e-06 → +232.976 | 3.15027e-05 → 668.309 | Yes | 0.968304 |
+| 4,279 | 186, 2, 12 | Targeted forward | +6.96257e-06 → +231.417 | 3.15027e-05 → 660.983 | Yes | 0.968296 |
+| 4,279 | 186, 2, 12 | Gradient attribution | +6.96257e-06 → +231.417 | 3.15027e-05 → 660.983 | Yes | 0.968296 |
+
+At 1,676 the attribution probe reproduced the archived winning row and its starting RMS of 3.45434e-05.
+
+At 4,279 the attribution probe reproduced the archived winning row and its starting RMS of 3.15027e-05.
 
 <!-- END GENERATED RESULTS -->
 

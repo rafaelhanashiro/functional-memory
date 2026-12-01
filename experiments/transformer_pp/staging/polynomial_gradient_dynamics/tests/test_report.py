@@ -121,12 +121,22 @@ def test_static_spikes_distinguish_batch_crossings_from_the_spike_heads():
                   event_row=dict(head, rms_before=.001, weight_after=-.1, output_cosine=.999))
     ordinary = dict(second, update=7501, kind="ordinary", global_gradient_norm=.25, clip_scale=1., event_row=None)
     third = dict(second, update=6376, event_row=None)
-    text = static_spike_sign_crossings([second, ordinary, third, row])
+    targeted = dict(head, rms_before=.002, normalized_cosine=.91)
+    winner = dict(sequence=2, head=10, position=0, native_rms=.002)
+    target = dict(update=1676, sequence=2, layer=4, head=10, forward=targeted, attribution=targeted,
+                  reference_rms=.002, winner_before=winner)
+    text = static_spike_sign_crossings([second, ordinary, third, row],
+                                       [target, dict(target, update=4279, reference_rms=.1)])
     assert "| 1,676 | Spike | 2 | 0.5 | 3 / 100 | 1 / 96 |" in text
     assert "| 4,279 | Spike | 2 | 0.5 | 0 / 100 | 0 / 96 |" in text
     assert "| 7,501 | Ordinary | 0.25 | 1 | 0 / 100 | 0 / 96 |" in text
     assert text.count("| 6,376 |") == 1
-    assert "| 1,676 | 2, 4, 10 | -0.001 → +0.1 | 0.0001 → 0.1 | Yes | -0.999000 |" in text
-    assert "| 4,279 | 2, 4, 10 | -0.001 → -0.1 | 0.001 → 0.1 | No | 0.999000 |" in text
+    assert "| 1,676 | 2, 4, 10 | Batch-wide forward | -0.001 → +0.1 | 0.0001 → 0.1 | Yes | -0.999000 |" in text
+    assert "| 4,279 | 2, 4, 10 | Batch-wide forward | -0.001 → -0.1 | 0.001 → 0.1 | No | 0.999000 |" in text
+    assert "| 1,676 | 2, 4, 10 | Gradient attribution | -0.001 → +0.1 | 0.002 → 0.1 | No | 0.910000 |" in text
+    assert "At 1,676 the attribution probe reproduced" in text
+    assert "At 4,279 the attribution probe did not reproduce" in text
     with pytest.raises(ValueError, match="Expected distinct static"):
         static_spike_sign_crossings([row, row])
+    with pytest.raises(ValueError, match="different static rows"):
+        static_spike_sign_crossings([row], [dict(target, head=0)])
