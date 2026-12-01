@@ -1,0 +1,67 @@
+study: experiments/bottom_up
+question: At fixed scores 0, 1, 2, which next-color probability rules can each attention
+  curve learn from sampled colors?
+analysis:
+  relative_weight_tolerance: 0.1
+  min_remaining_evaluations: 5
+runs:
+- run_id: r533a856e158c
+  rule: independent
+  model: exp
+  seed: 0
+  label: fixed-scores-independent-exp-s0
+- run_id: rf0e5e5e852c7
+  rule: independent
+  model: poly4
+  seed: 0
+  label: fixed-scores-independent-poly4-s0
+- run_id: rbbd6cbf87e85
+  rule: independent
+  model: exp
+  seed: 1
+  label: fixed-scores-independent-exp-s1
+- run_id: rf994bb1e3a4a
+  rule: independent
+  model: poly4
+  seed: 1
+  label: fixed-scores-independent-poly4-s1
+- run_id: ra0e5a35a16ce
+  rule: independent
+  model: exp
+  seed: 2
+  label: fixed-scores-independent-exp-s2
+- run_id: rffa09327a13f
+  rule: independent
+  model: poly4
+  seed: 2
+  label: fixed-scores-independent-poly4-s2
+- run_id: r913a903d9b50
+  rule: redundant
+  model: exp
+  seed: 0
+  label: fixed-scores-redundant-exp-s0
+- run_id: r41fcd527e36c
+  rule: redundant
+  model: poly4
+  seed: 0
+  label: fixed-scores-redundant-poly4-s0
+- run_id: r82bc2641e4d7
+  rule: redundant
+  model: exp
+  seed: 1
+  label: fixed-scores-redundant-exp-s1
+- run_id: r7a5050025f57
+  rule: redundant
+  model: poly4
+  seed: 1
+  label: fixed-scores-redundant-poly4-s1
+- run_id: rfe3aa5ea35f3
+  rule: redundant
+  model: exp
+  seed: 2
+  label: fixed-scores-redundant-exp-s2
+- run_id: r3261de075aec
+  rule: redundant
+  model: poly4
+  seed: 2
+  label: fixed-scores-redundant-poly4-s2

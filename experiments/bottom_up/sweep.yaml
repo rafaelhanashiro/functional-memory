@@ -54,6 +54,30 @@ tasks:
       attention:
       - unnormalized_exponential_head_rms_norm
       - learned_unnormalized_static_degree_4_sos_head_rms_norm
+  fixed_scores:
+    question: At fixed scores 0, 1, 2, which next-color probability rules can each
+      attention curve learn from sampled colors?
+    scores:
+    - 0
+    - 1
+    - 2
+    weights_by_rule:
+      independent:
+      - 1
+      - 3
+      - 9
+      redundant:
+      - 1
+      - 9
+      - 9
+    models:
+    - exp
+    - poly4
+    seeds:
+    - 0
+    - 1
+    - 2
+    selection: minimum exact population KL on scheduled evaluations; latest on a tie
 run_ids:
 - ra683546c9613
 - re4380ce5fbcd
@@ -63,3 +87,15 @@ run_ids:
 - rd965ce09b22c
 - r5e8be3fba12f
 - rc4020a5b63c6
+- r533a856e158c
+- rf0e5e5e852c7
+- rbbd6cbf87e85
+- rf994bb1e3a4a
+- ra0e5a35a16ce
+- rffa09327a13f
+- r913a903d9b50
+- r41fcd527e36c
+- r82bc2641e4d7
+- r7a5050025f57
+- rfe3aa5ea35f3
+- r3261de075aec

@@ -42,3 +42,21 @@ sbatch --partition="$partition" --nodelist=doodle --gres=gpu:1 \
 ```
 
 The launcher qualifies the model and hardware, runs the shared next-token trainer, and retains the checkpoint with the lowest full-sequence validation loss. The comparisons report held-out answers and head measurements for [token-pair retrieval](../../results/bottom_up/pair_lookup/README.md) and [tag evidence](../../results/bottom_up/tag_evidence/README.md). Each task's builder and split manifests define its data. [Token-pair corpus](../../scaffolds/transformer/data/corpora/pair_lookup/) · [Tag-evidence corpus](../../scaffolds/transformer/data/corpora/tag_evidence/)
+
+## Learning a curve from three fixed scores
+
+A single head receives scores 0, 1 and 2 with three distinct colors assigned to them in a random permutation. Its three normalized weights give the next-color probabilities directly. We fit either the learned positive scale of an exponential or five static degree-four polynomial factors with the same sum-of-squares parameterization and Taylor initialization used by the tag-evidence model. There are no trainable embeddings, Q/K projections, value gains or output classifier. Each update sees sampled next colors. Exact population KL is evaluated separately on all three probabilities. The target weights, optimizer, seed, training-stream hash and evaluation cadence are recorded in each recipe. [Fixed-score results](../../results/bottom_up/fixed_scores/README.md)
+
+Each rule uses three independently seeded training streams with 128,000 examples per stream. Exp and polynomial heads use identical data within each seed and rule. One run takes one GPU on Kennel. Reuse the locked worktree environment described above. To allocate and launch a fresh execution of a recipe, use the following commands from the worktree root, substituting a selected template ID and a label for the new execution. Commit all new recipes and membership before submitting the first run.
+
+```bash
+python_cmd=scaffolds/transformer/.venv/bin/python
+run=$("$python_cmd" -m scaffolds.records create --study experiments/bottom_up \
+  --config "experiments/bottom_up/runs/$template_id/config.yaml" --label "$label")
+# After freezing the recipes and the study membership in a commit
+sbatch --partition="$partition" --job-name="${run##*/}" --output="$run/training.log" \
+  --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06 \
+  experiments/bottom_up/fixed_scores.sbatch "$run" "$(git rev-parse HEAD)"
+```
+
+The launcher checks the frozen execution set and runs the head-specific tests on the allocated GPU. The generated stream is verified against its recipe. A requeue can replay this short fit from its seed. The retained evaluation checkpoint has the lowest exact population KL among the scheduled evaluations, including initialization.
