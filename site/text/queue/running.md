@@ -1,16 +1,12 @@
-*Updated 2026-11-29 at 16:48 EST.*
+*Updated 2026-11-30 at 17:00 EST.*
 
 Every run on Kennel since the yellow box's runs, Claude's and Codex's (Codex's are marked), without the stability reruns. The gradient-dynamics runs are in the green box below.
 
 #### In progress
 
-- **Learning rate ×6**, $d_K = 8$
-  - Exp
-  - $z\,h_t(z)$ with a degree-8 core
-- **$e^s\,h_t(z)$**, total degree 8 on the row-power shifted kernel, $d_K = 8$
-  - Learning rate as the recipe's
-  - Learning rate ×2
+- **$z\,h_t(z)$ with a degree-16 core**, $d_K = 8$
   - Learning rate ×4
+  - Learning rate ×6
 - **Fixed Taylor $e^s\,T_8(z)$**, $z = \mathrm{softplus}(s)$, learning rate ×2, $d_K = 64$ · Codex (its job failed at start-up on 11-26 and has not been resubmitted)
 
 #### Finished
@@ -21,10 +17,14 @@ Every run on Kennel since the yellow box's runs, Claude's and Codex's (Codex's a
   - $z\,h_t(z)$ with a degree-8 core: ×2, ×4, ×8
   - $\mathrm{softplus}(s)\,h_t(s)$, SoS core 8 on the raw score: ×1, ×2, ×4
   - $e^s\,h_t(z)$ with a degree-16 core (affine query SoS on $z = \mathrm{softplus}(s)$) · Codex: ×1, ×2, ×4
-- **Learning rate ×2 and ×4**, $d_K = 8$
-  - Exp
-  - Query, $m = 8$
-  - $z\,h_t(z)$ with a degree-8 core
+- **Learning rate**, $d_K = 8$
+  - Exp: ×2, ×4, ×6
+  - Query, $m = 8$: ×2, ×4
+  - $z\,h_t(z)$ with a degree-8 core: ×2, ×4, ×6
+  - $e^s\,h_t(z)$, total degree 8 on the row-power shifted kernel: ×1, ×2, ×4
+- **Query polynomial residual on a fixed base**, starting at zero, $m = 8$, $d_K = 64$ · Codex
+  - Taylor base
+  - Exp base
 - **Twice the Chinchilla budget**, $d_K = 4$ (15,140 updates)
   - Exp
   - Exp, learning rate ×2
@@ -102,12 +102,6 @@ Every run on Kennel since the yellow box's runs, Claude's and Codex's (Codex's a
   - Learned tail scale: raw query, exp, $\mathrm{softplus}(s)\,e^s$, $e^s$ times SoS
   - Tail distance: static polynomial, exp
 - **Layer-8 operand capture** for the learned-polynomials figure
-
-#### Cancelled before training (at your request)
-
-- **Endpoint gates, NoPE**, $d_K = 4$ · Codex
-  - Exp with a query–key distance gate
-  - Query, $m = 4$, with per-order query–key gates
 
 #### The yellow box's runs (all finished)
 

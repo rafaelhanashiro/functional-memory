@@ -27,8 +27,39 @@ tasks:
       attention:
       - softmax
       - learned_normalized_degree_4_sos
+  tag_evidence:
+    question: Can the model learn when a second matching tag supplies redundant or independent evidence?
+    data_identity:
+      redundant:
+        train_manifest_sha256: f5f1322913e85335abe04e6bcd47539610f13e0da9a2285db2ddb0300e9543b0
+        eval_manifest_sha256: bedd433ca0021d4155c64b9fe2ce782191f6f738788caec0f32371c168c0fc24
+      independent:
+        train_manifest_sha256: 045dd86c13e3a4b088d39941a2719c3b3e89042e81301e11ba849d464aad9cf3
+        eval_manifest_sha256: 182694471b75272ae1039e80b6d854fd5eb1069b364e0187d8e4b1f47352bfb8
+    training:
+      next_token_targets_per_sequence: 9
+      batch_size: 64
+      steps: 16000
+      seed: 0
+    conditions:
+      weights_by_match_count:
+        redundant:
+        - 1
+        - 9
+        - 9
+        independent:
+        - 1
+        - 3
+        - 9
+      attention:
+      - unnormalized_exponential_head_rms_norm
+      - learned_unnormalized_static_degree_4_sos_head_rms_norm
 run_ids:
 - ra683546c9613
 - re4380ce5fbcd
 - r753325a5f3fa
 - r88d47a274f76
+- r343e2be32d2d
+- rd965ce09b22c
+- r5e8be3fba12f
+- rc4020a5b63c6

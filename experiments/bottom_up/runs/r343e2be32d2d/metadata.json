@@ -1,0 +1,429 @@
+{
+  "attention_backend": "blocked",
+  "attention_backend_requested": "blocked",
+  "attention_blocked_implementation": "strips",
+  "attention_degree": null,
+  "attention_diagnostics": {
+    "attention_backend": "blocked",
+    "attention_backend_requested": "blocked",
+    "attention_blocked_implementation": "strips",
+    "attention_degree": null,
+    "attention_exp_shift": "row_max",
+    "attention_formula": "causal_exp(QK^T / sqrt(d_k)) V, then per-head RMSNorm over value channels with a learned gain; each row evaluated with its exponents shifted by their causal maximum m_t, a constant to differentiation, and the RMSNorm epsilon scaled by e^(-2 m_t): the same function, finite where the unshifted exponential overflows FP32; head RMSNorm evaluated on each token and head's output divided by its largest magnitude, a constant to differentiation, with its epsilon divided by that magnitude's square (an output too small for that keeps its plain evaluation): the same function, with an FP32 gradient that is exact to rounding wherever FP32 holds the gradient itself (its elements are of size cotangent / output RMS, and FP32's normal range ends at 1.2e-38)",
+    "attention_head_rms_prescale": "max_abs",
+    "attention_implementation": "blocked_causal_strips",
+    "attention_kernel": "exp_unnormalized",
+    "attention_normalization": false,
+    "attention_output_normalization": "head_rms_norm",
+    "attention_output_scaling": "head_rms_norm",
+    "attention_score_formula": "exp(gamma_h) * <RoPE(g_Q * q / sqrt(mean(q^2) + eps)), RoPE(g_K * k / sqrt(mean(k^2) + eps))> / sqrt(d_K); independent Q/K channel gains per layer, shared across heads; gamma_h learned independently per layer/head, initially zero",
+    "attention_score_scale": "1/sqrt(d_k)",
+    "attention_strip_size": 512,
+    "diagnostic_backend": "blocked",
+    "diagnostic_query_block_size": 128,
+    "format": "shared-transformer-attention-diagnostics",
+    "issues": [],
+    "kernel_values": "row_max_shifted_exp",
+    "layers": [
+      {
+        "exp_shift_max": 1.513135552406311,
+        "exp_shift_min": -0.7235850095748901,
+        "invalid_kernel_count": 0,
+        "invalid_output_count": 0,
+        "invalid_score_count": 0,
+        "invalid_weight_sum_count": 0,
+        "kernel_max": 1.0,
+        "kernel_min": 0.06315473467111588,
+        "layer": 0,
+        "score_max": 1.513135552406311,
+        "score_min": -1.410481333732605,
+        "weight_sum_max": 8.022502899169922,
+        "weight_sum_min": 1.0
+      },
+      {
+        "exp_shift_max": 3.2728590965270996,
+        "exp_shift_min": -1.1584851741790771,
+        "invalid_kernel_count": 0,
+        "invalid_output_count": 0,
+        "invalid_score_count": 0,
+        "invalid_weight_sum_count": 0,
+        "kernel_max": 1.0,
+        "kernel_min": 0.0036415879148989916,
+        "layer": 1,
+        "score_max": 3.2728590965270996,
+        "score_min": -3.1244962215423584,
+        "weight_sum_max": 4.412743091583252,
+        "weight_sum_min": 1.0
+      },
+      {
+        "exp_shift_max": 6.749156951904297,
+        "exp_shift_min": -4.39237117767334,
+        "invalid_kernel_count": 0,
+        "invalid_output_count": 0,
+        "invalid_score_count": 0,
+        "invalid_weight_sum_count": 0,
+        "kernel_max": 1.0,
+        "kernel_min": 2.867156354113831e-06,
+        "layer": 2,
+        "score_max": 6.749156951904297,
+        "score_min": -6.927453517913818,
+        "weight_sum_max": 3.938840389251709,
+        "weight_sum_min": 1.0
+      }
+    ],
+    "m0_qk_parameter_note": null,
+    "qk_norm": true,
+    "qk_norm_eps": 1e-06,
+    "qk_norm_gain_shape": [
+      3,
+      2
+    ],
+    "qk_norm_gain_shared_across_heads": true,
+    "qk_norm_gains": {
+      "axes": [
+        "layer",
+        "channel",
+        "query_or_key"
+      ],
+      "effective": [
+        [
+          [
+            1.004636287689209,
+            0.5513039827346802
+          ],
+          [
+            0.06905686110258102,
+            1.0285638570785522
+          ]
+        ],
+        [
+          [
+            1.255109190940857,
+            1.016935110092163
+          ],
+          [
+            0.8761848211288452,
+            1.1530373096466064
+          ]
+        ],
+        [
+          [
+            1.4080569744110107,
+            0.48632603883743286
+          ],
+          [
+            1.2289166450500488,
+            1.8031418323516846
+          ]
+        ]
+      ],
+      "effective_coefficient_names": [
+        "g_Q",
+        "g_K"
+      ],
+      "finite": true,
+      "raw": [
+        [
+          [
+            1.004636287689209,
+            0.5513039827346802
+          ],
+          [
+            0.06905686110258102,
+            1.0285638570785522
+          ]
+        ],
+        [
+          [
+            1.255109190940857,
+            1.016935110092163
+          ],
+          [
+            0.8761848211288452,
+            1.1530373096466064
+          ]
+        ],
+        [
+          [
+            1.4080569744110107,
+            0.48632603883743286
+          ],
+          [
+            1.2289166450500488,
+            1.8031418323516846
+          ]
+        ]
+      ],
+      "raw_parameter_names": [
+        "g_Q",
+        "g_K"
+      ]
+    },
+    "qk_norm_head_scale": true,
+    "qk_norm_head_scale_initial": 1.0,
+    "qk_norm_head_scale_shape": [
+      3,
+      4,
+      1
+    ],
+    "qk_norm_head_scale_sharing": "per_head",
+    "qk_norm_head_scales": {
+      "axes": [
+        "layer",
+        "head",
+        "scalar"
+      ],
+      "effective": [
+        [
+          [
+            1.0505139242290114
+          ],
+          [
+            0.5304013795324941
+          ],
+          [
+            0.420439209943008
+          ],
+          [
+            1.2460200608844485
+          ]
+        ],
+        [
+          [
+            0.7814782702015546
+          ],
+          [
+            1.2754314436998666
+          ],
+          [
+            0.9306570947020766
+          ],
+          [
+            1.8020689740090867
+          ]
+        ],
+        [
+          [
+            1.5813553438467602
+          ],
+          [
+            0.6263597516901576
+          ],
+          [
+            1.5658110376949297
+          ],
+          [
+            2.0613689762126266
+          ]
+        ]
+      ],
+      "effective_coefficient_names": [
+        "alpha_h"
+      ],
+      "finite": true,
+      "raw": [
+        [
+          [
+            0.04927949607372284
+          ],
+          [
+            -0.6341212391853333
+          ],
+          [
+            -0.8664553761482239
+          ],
+          [
+            0.21995452046394348
+          ]
+        ],
+        [
+          [
+            -0.24656793475151062
+          ],
+          [
+            0.24328450858592987
+          ],
+          [
+            -0.07186438888311386
+          ],
+          [
+            0.5889354348182678
+          ]
+        ],
+        [
+          [
+            0.4582822918891907
+          ],
+          [
+            -0.4678303897380829
+          ],
+          [
+            0.448403924703598
+          ],
+          [
+            0.7233703136444092
+          ]
+        ]
+      ],
+      "raw_parameter_names": [
+        "gamma_h"
+      ]
+    },
+    "qk_norm_initial_gain": 1.0,
+    "qk_norm_parameter_count": 24,
+    "qk_norm_sharing": "per_layer",
+    "qk_norm_stats_dtype": "float32",
+    "qk_norm_type": "rms_norm",
+    "query_block_size": null,
+    "sample": {
+      "diagnostic_pass_contributes_to_validation_loss": false,
+      "eval_manifest": "/data/cl/u/rafah/home/datasets/tag_evidence_v1/independent/eval/manifest.json",
+      "eval_manifest_sha256": "182694471b75272ae1039e80b6d854fd5eb1069b364e0187d8e4b1f47352bfb8",
+      "num_sequences": 1,
+      "prediction_tokens": 9,
+      "record_sha256": "624aa064eddfbf52442d3b6c4783bc83ecae3677d134aabee756c6f75f0b8e9a",
+      "selection": "first_heldout_sequence",
+      "sequence_index": 0,
+      "source": "packed"
+    },
+    "step": 16000,
+    "valid": true,
+    "version": 1
+  },
+  "attention_exp_shift": "row_max",
+  "attention_formula": "causal_exp(QK^T / sqrt(d_k)) V, then per-head RMSNorm over value channels with a learned gain; each row evaluated with its exponents shifted by their causal maximum m_t, a constant to differentiation, and the RMSNorm epsilon scaled by e^(-2 m_t): the same function, finite where the unshifted exponential overflows FP32; head RMSNorm evaluated on each token and head's output divided by its largest magnitude, a constant to differentiation, with its epsilon divided by that magnitude's square (an output too small for that keeps its plain evaluation): the same function, with an FP32 gradient that is exact to rounding wherever FP32 holds the gradient itself (its elements are of size cotangent / output RMS, and FP32's normal range ends at 1.2e-38)",
+  "attention_head_rms_prescale": "max_abs",
+  "attention_implementation": "blocked_causal_strips",
+  "attention_kernel": "exp_unnormalized",
+  "attention_normalization": false,
+  "attention_output_normalization": "head_rms_norm",
+  "attention_output_scaling": "head_rms_norm",
+  "attention_score_formula": "exp(gamma_h) * <RoPE(g_Q * q / sqrt(mean(q^2) + eps)), RoPE(g_K * k / sqrt(mean(k^2) + eps))> / sqrt(d_K); independent Q/K channel gains per layer, shared across heads; gamma_h learned independently per layer/head, initially zero",
+  "attention_score_scale": "1/sqrt(d_k)",
+  "attention_strip_size": 512,
+  "checkpoint_retention": {
+    "best_checkpoint_step": 15000,
+    "completion_sha256": "b1c6c6694cae781e2c204104d26d5786c349fd51c8da89937fe15ca8f143bd10",
+    "format": "shared-transformer-checkpoint-retention",
+    "seed": 0,
+    "selection_rule": "lowest_validation_nll_latest_on_tie",
+    "source_commit": "af76f8f16a1b8df655ccc74c53f5d2aedabb7abc",
+    "terminal_metrics_preserved": true,
+    "terminal_step": 16000,
+    "validation_nll": 1.510838707908988,
+    "version": 1
+  },
+  "data_identity": {
+    "batch_size": 64,
+    "eval_manifest_sha256": "182694471b75272ae1039e80b6d854fd5eb1069b364e0187d8e4b1f47352bfb8",
+    "format": "ofm-packed-run-data",
+    "sequence_length": 10,
+    "train_manifest_sha256": "045dd86c13e3a4b088d39941a2719c3b3e89042e81301e11ba849d464aad9cf3",
+    "version": 2
+  },
+  "devices": [
+    "cuda:0"
+  ],
+  "diagnostic_backend": "blocked",
+  "diagnostic_query_block_size": 128,
+  "diagnostic_sample": {
+    "diagnostic_pass_contributes_to_validation_loss": false,
+    "eval_manifest": "/data/cl/u/rafah/home/datasets/tag_evidence_v1/independent/eval/manifest.json",
+    "eval_manifest_sha256": "182694471b75272ae1039e80b6d854fd5eb1069b364e0187d8e4b1f47352bfb8",
+    "num_sequences": 1,
+    "prediction_tokens": 9,
+    "record_sha256": "624aa064eddfbf52442d3b6c4783bc83ecae3677d134aabee756c6f75f0b8e9a",
+    "selection": "first_heldout_sequence",
+    "sequence_index": 0,
+    "source": "packed"
+  },
+  "error": null,
+  "execution_runtime": {
+    "batch_transfer": "host_to_shard",
+    "devices": [
+      {
+        "id": 0,
+        "kind": "NVIDIA RTX A6000",
+        "platform": "gpu"
+      }
+    ],
+    "environment": {
+      "NCCL_P2P_DISABLE": "1",
+      "TRANSFORMER_HOST_STAGING": "1",
+      "XLA_FLAGS": null,
+      "XLA_PYTHON_CLIENT_MEM_FRACTION": "0.90",
+      "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+    },
+    "state_transfer": "host_staged_verified"
+  },
+  "m0_qk_parameter_note": null,
+  "next_train_sequence": 1024000,
+  "numerical_failure_path": null,
+  "parameter_count": 141336,
+  "qk_head_dim": 2,
+  "qk_norm": true,
+  "qk_norm_eps": 1e-06,
+  "qk_norm_gain_shape": [
+    3,
+    2
+  ],
+  "qk_norm_gain_shared_across_heads": true,
+  "qk_norm_head_scale": true,
+  "qk_norm_head_scale_initial": 1.0,
+  "qk_norm_head_scale_shape": [
+    3,
+    4,
+    1
+  ],
+  "qk_norm_head_scale_sharing": "per_head",
+  "qk_norm_initial_gain": 1.0,
+  "qk_norm_parameter_count": 24,
+  "qk_norm_sharing": "per_layer",
+  "qk_norm_stats_dtype": "float32",
+  "qk_norm_type": "rms_norm",
+  "query_block_size": null,
+  "retained_best_checkpoint_step": 15000,
+  "retained_terminal_checkpoint_step": null,
+  "rng_state": {
+    "completed_updates": 16000,
+    "seed": 0
+  },
+  "runtime_history": [
+    {
+      "runtime": {
+        "batch_transfer": "host_to_shard",
+        "devices": [
+          {
+            "id": 0,
+            "kind": "NVIDIA RTX A6000",
+            "platform": "gpu"
+          }
+        ],
+        "environment": {
+          "NCCL_P2P_DISABLE": "1",
+          "TRANSFORMER_HOST_STAGING": "1",
+          "XLA_FLAGS": null,
+          "XLA_PYTHON_CLIENT_MEM_FRACTION": "0.90",
+          "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+        },
+        "state_transfer": "host_staged_verified"
+      },
+      "slurm_job_id": "21474",
+      "timestamp_utc": "2026-11-30T20:33:49.121668+00:00"
+    }
+  ],
+  "scaffold_ofm_source_commit": "8977f529e83efc688daf96cdcfd365ebbce2afa8",
+  "seed": 0,
+  "slurm_job_id": "21474",
+  "slurm_restart_count": 0,
+  "source_commit": "af76f8f16a1b8df655ccc74c53f5d2aedabb7abc",
+  "status": "complete",
+  "step": 16000,
+  "target_steps": 16000,
+  "target_tokens": 9216000,
+  "training_tokens": 9216000,
+  "updated_utc": "2026-11-30T20:37:25.014170+00:00",
+  "validation_nll": 1.5117801763117313,
+  "validation_perplexity": 4.534796350169615,
+  "value_head_dim": 16
+}
