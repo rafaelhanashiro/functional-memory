@@ -3,7 +3,7 @@ import json
 import pytest
 
 from experiments.transformer_pp.staging.polynomial_gradient_dynamics.report import (
-    BEGIN, END, HERE, dynamics_table, generated_tables, paired_loss, signed_value_table,
+    BEGIN, END, HERE, dynamics_table, generated_tables, historical_floor_table, paired_loss, signed_value_table,
 )
 
 
@@ -34,6 +34,26 @@ def test_dynamics_table_preserves_factorial_units_and_uses_all_heads(tmp_path):
         runs[role] = {"run_id": role, "sources": {"metrics.jsonl": {"path": path.name}}}
     result = dynamics_table(runs, tmp_path, [400], [2])
     assert result.splitlines()[-1] == "| 400 | 4.000 / 4.000 | 0.250 | 0.350 |"
+
+
+def test_historical_floor_counts_windows_once_and_clips_by_update(tmp_path):
+    (tmp_path / "config.yaml").write_text("model: {rms_norm_eps: 0.000001, num_layers: 2}")
+    (tmp_path / "completion.json").write_text('{"final_step": 9}')
+    # The first window has clipping and two below-floor layers; the second lands exactly at the floor.
+    windows = []
+    for start, stop, fraction, a, b in ((0, 3, 1, 1e-6, 5e-5), (3, 5, .5, .001, .002), (5, 9, .5, .1, .0009)):
+        windows.append(dict(step=stop, training_window_start_step=start, train_gradient_norm_count=stop-start,
+                            train_telemetry_update_count=stop-start, train_gradient_clipped_fraction=fraction,
+                            train_telemetry={"layer_00/attention_output_head_rms_min": {"min": a},
+                                             "layer_01/attention_output_head_rms_min": {"min": b}}))
+    (tmp_path / "metrics.jsonl").write_text("\n".join(map(json.dumps, windows)))
+    sources = {name: {"path": name} for name in ("config.yaml", "completion.json", "metrics.jsonl")}
+    runs = {role: {"run_id": role, "sources": sources} for role in ("raw_sos_parent", "query_dynamics")}
+    settings = dict(rms_threshold=.001, clip_after_update=3)
+    rows = historical_floor_table(runs, tmp_path, settings).splitlines()
+    assert all(row.endswith("| 2/3 | 1e-06 | 3/6 |") for row in rows[2:])
+    with pytest.raises(ValueError, match="cutoff inside a window"):
+        historical_floor_table(runs, tmp_path, dict(settings, clip_after_update=4))
 
 
 def test_signed_value_table_pools_mass_and_vector_energy_before_ratios():

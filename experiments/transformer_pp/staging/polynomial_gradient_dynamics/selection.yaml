@@ -2,6 +2,9 @@ question: How do polynomial coefficients and their gradients change during train
   and how does the learned backbone depend on them?
 study: transformer_pp
 settings:
+  historical_output_floor:
+    rms_threshold: 0.001
+    clip_after_update: 1500
   negative_score_trajectories:
     scores:
     - -1.0
@@ -189,6 +192,26 @@ runs:
     metadata.json:
       path: experiments/transformer_pp/runs/r2b0b5f27937c/metadata.json
       sha256: 23345b9e4e427d4a75e0d2d351952f022c8c4641202dba8da23ef61e877d9aac
+- study: transformer_pp
+  run_id: reeefbcc19abf
+  role: raw_sos_parent
+  label: Original raw query sum of squares
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/reeefbcc19abf/config.yaml
+      sha256: 7d3fca30ff8fb22520f5bdb6df9bffc3a962b2dc5ab539436a17b4d2b0e3d326
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/reeefbcc19abf/metrics.jsonl
+      sha256: d647b2f1e82f45fbd72d0e68be0d03897f7427477fcbb68ab78d7524b0085ffb
+    completion.json:
+      path: experiments/transformer_pp/runs/reeefbcc19abf/completion.json
+      sha256: e3fae2b3368b9bf83a8ecaf40eba19c127dc51556d4d0802f2bc11600923c0c0
+    metadata.json:
+      path: experiments/transformer_pp/runs/reeefbcc19abf/metadata.json
+      sha256: 622b437d7c55de06d920c91df1d58cf1e18248eb4feb612e970c9ddcde6b6adf
+    best_validation.json:
+      path: experiments/transformer_pp/runs/reeefbcc19abf/best_validation.json
+      sha256: f6433184e61ec98f2794dc448c6f7a2eb9e00910feba32e1234a6b31c8c96ef2
 in_progress:
 - study: transformer_pp
   run_id: r11215998f5f6
