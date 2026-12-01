@@ -1,18 +1,83 @@
 {
+  "artifacts": [
+    {
+      "path": "experiments/transformer_pp/runs/r7223ac463a5d/completion.json",
+      "sha256": "2d2fb2bad376e9c242a36a6d82ce5f70bcfc395b697048b29c9f126c74ffe0d5",
+      "size_bytes": 91
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r7223ac463a5d/metrics.jsonl",
+      "sha256": "b60645d2d4a0aa5d6ffab38db86acf38f6354591f561df9dd19d32c40c2f9816",
+      "size_bytes": 947
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r7223ac463a5d/summary.json",
+      "sha256": "8182a98467bc69af956e912b77bc095e126c9f6c5078d5a8c4045cd515c540a5",
+      "size_bytes": 4342
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r7223ac463a5d/metrics.npz",
+      "sha256": "316d99f3e7ac0cc984a5f64fbebce529fde8182dc7793fe95b917ddf45d528c2",
+      "size_bytes": 40838421
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r7223ac463a5d/training.log",
+      "sha256": "81ef393b26b97478746abb7d9d0f571ff4f4f69bf75b3265b1307c7aa53d665c",
+      "size_bytes": 4615
+    }
+  ],
+  "attempts": [
+    {
+      "exit_code": 0,
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA H100 PCIe",
+      "node": "mastiff",
+      "partition": "standard",
+      "slurm_job_id": "22482",
+      "slurm_state": "COMPLETED",
+      "source_commit": "b19fb17839fbecb52e2a4b9b62b8fc3a261d1b49"
+    }
+  ],
+  "completion": {
+    "path": "experiments/transformer_pp/runs/r7223ac463a5d/completion.json",
+    "sha256": "2d2fb2bad376e9c242a36a6d82ce5f70bcfc395b697048b29c9f126c74ffe0d5",
+    "size_bytes": 91
+  },
   "condition": "learning_dynamics/query_weight_sign_crossing",
   "config": {
     "path": "experiments/transformer_pp/runs/r7223ac463a5d/config.yaml",
     "sha256": "078a8bd68b0b76af6f5e1b0f194ebe2be8eea20c5e107196f2943a2369d964a3"
   },
+  "diagnostic_checkpoints": [],
   "experiment_kind": "query_weight_sign_crossing",
   "frozen_execution_sha256": "2a0813de9cc251d7fd320fe44cdc43340afd7c903a97cc72a8830ed0fb09724a",
   "home_cluster": "kennel",
   "label": "first-token-sign-crossing-at-query-spike",
+  "log": {
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r7223ac463a5d/training.log",
+    "sha256": "81ef393b26b97478746abb7d9d0f571ff4f4f69bf75b3265b1307c7aa53d665c",
+    "size_bytes": 4615
+  },
+  "log_path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r7223ac463a5d/training.log",
+  "metrics": {
+    "path": "experiments/transformer_pp/runs/r7223ac463a5d/metrics.jsonl",
+    "sha256": "b60645d2d4a0aa5d6ffab38db86acf38f6354591f561df9dd19d32c40c2f9816",
+    "size_bytes": 947
+  },
   "name": "first-token-sign-crossing-at-query-spike",
   "record_schema_version": 1,
   "run_id": "r7223ac463a5d",
+  "runtime": {
+    "batch_sha256": "1eb28a876f5a4af6160e24b2272b335b249e12e1e0bd96bcdec8f37695001168",
+    "dtype": "bfloat16",
+    "parent_run_id": "r1422e8000207",
+    "parent_training_source": "f5f392e6f824a761d3fd02223bc3817e18c6a271",
+    "pre_update_state_sha256": "8f605e4e58205e4c6dcb07b6678f7064bb69ad879796438aa14fb58e33b1bd3a",
+    "replay_source_sha256": "c11f76eab1c118c3f9cae6dc40e644a5b38d3e5ce05312ad52128098bb68593d",
+    "resolved_backend": "mosaic"
+  },
   "source_commit": "b19fb17839fbecb52e2a4b9b62b8fc3a261d1b49",
-  "status": "running",
+  "status": "complete",
   "submission": {
     "gpu_count": 1,
     "gpu_type": "H100",
