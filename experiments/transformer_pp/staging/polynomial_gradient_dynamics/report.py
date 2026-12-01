@@ -198,13 +198,19 @@ def signed_value_table(rows: list[dict], evaluation: dict) -> str:
     return "\n".join(lines)
 
 
-def query_spike_sign_crossings(row: dict) -> str:
+def sign_crossing_counts(row: dict) -> tuple[int, int, int, int]:
     total, flips = row["total"], row["flips"]
     saturated, saturated_flips = row["saturated_both"], row["saturated_flips"]
     example = row["saturated_example"]
     if (not 0 <= saturated_flips <= saturated <= total or not 0 <= flips - saturated_flips <= total - saturated
             or (example is None) != (saturated_flips == 0)):
         raise ValueError("Inconsistent counts or example in the sign-crossing replay")
+    return total, flips, saturated, saturated_flips
+
+
+def query_spike_sign_crossings(row: dict) -> str:
+    total, flips, saturated, saturated_flips = sign_crossing_counts(row)
+    example = row["saturated_example"]
     observations = [("Spike row", row["event_row"])]
     if example is not None:
         label = f"Saturated crossing (sequence {example['sequence']}, layer {example['layer']}, head {example['head']})"
@@ -224,6 +230,41 @@ def query_spike_sign_crossings(row: dict) -> str:
         f"RMS $\\ge {row['saturation_floor_multiple']:g}\\sqrt{{\\epsilon}}$. "
         f"Among those saturated observations, **{saturated_flips:,}** changed weight sign.",
         "\n".join(table),
+    ])
+
+
+def static_spike_sign_crossings(rows: list[dict]) -> str:
+    rows = sorted(rows, key=lambda row: row["update"])
+    if (not rows or len({row["update"] for row in rows}) != len(rows)
+            or any(row["kind"] not in ("spike", "ordinary") for row in rows)):
+        raise ValueError("Expected distinct static updates labelled spike or ordinary")
+    floor, multiple = rows[0]["floor_rms"], rows[0]["saturation_floor_multiple"]
+    batch = ["| Update | Type | Pre-clip gradient norm | Clip scale | Sign flips / all observations "
+             "| Sign flips / saturated at both endpoints |", "| ---: | --- | ---: | ---: | ---: | ---: |"]
+    events = ["| Update | Sequence, layer, head | Weight before → after | Output RMS before → after "
+              "| Started below floor? | Output cosine |", "| ---: | --- | ---: | ---: | --- | ---: |"]
+    for row in rows:
+        if (row["floor_rms"], row["saturation_floor_multiple"]) != (floor, multiple):
+            raise ValueError("Static replays use different head RMS thresholds")
+        total, flips, saturated, saturated_flips = sign_crossing_counts(row)
+        batch.append(f"| {row['update']:,} | {row['kind'].capitalize()} | {row['global_gradient_norm']:.4g} "
+                     f"| {row['clip_scale']:.4g} | {flips:,} / {total:,} | {saturated_flips:,} / {saturated:,} |")
+        obs = row.get("event_row")
+        if obs is None:
+            continue
+        coord = f"{obs['sequence']}, {obs['layer']}, {obs['head']}"
+        below = "Yes" if obs["rms_before"] < floor else "No"
+        events.append(f"| {row['update']:,} | {coord} | {obs['weight_before']:+.6g} → {obs['weight_after']:+.6g} "
+                      f"| {obs['rms_before']:.6g} → {obs['rms_after']:.6g} | {below} | {obs['output_cosine']:.6f} |")
+    return "\n\n".join([
+        "Each replay measures the same first token and head in every sequence of the original batch before and "
+        "after one optimizer update. Each occurrence counts separately. Gradient norms and clip scales come from "
+        "the original training updates. An output is saturated here when its "
+        f"pre-RMSNorm RMS is at least {multiple:g} times the floor of {floor:g}.",
+        "\n".join(batch),
+        "Earlier gradient replays identified the spike-driving first-token heads below. "
+        "Cosine compares the two head outputs after RMSNorm.",
+        "\n".join(events),
     ])
 
 
@@ -340,6 +381,11 @@ def generated_tables() -> str:
         observations = [json.loads(line) for line in (ROOT / source).read_text().splitlines()]
         sections.extend(["### First-token weight signs on an ordinary query update",
                          ordinary_query_sign_crossings(observations)])
+    if "static_spike_sign_crossings" in runs:
+        source = runs["static_spike_sign_crossings"]["sources"]["metrics.jsonl"]["path"]
+        observations = [json.loads(line) for line in (ROOT / source).read_text().splitlines()]
+        sections.extend(["### First-token weight signs across static optimizer updates",
+                         static_spike_sign_crossings(observations)])
     return "\n\n".join(sections)
 
 

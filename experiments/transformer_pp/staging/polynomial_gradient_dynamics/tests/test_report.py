@@ -4,7 +4,7 @@ import pytest
 
 from experiments.transformer_pp.staging.polynomial_gradient_dynamics.report import (
     BEGIN, END, HERE, dynamics_table, generated_tables, historical_floor_table, paired_loss,
-    ordinary_query_sign_crossings, query_spike_sign_crossings, signed_value_table,
+    ordinary_query_sign_crossings, query_spike_sign_crossings, signed_value_table, static_spike_sign_crossings,
 )
 
 
@@ -110,3 +110,23 @@ def test_ordinary_update_shows_the_batch_and_requires_an_unchanged_state_sign_co
     assert "from -0.5 to +1.25" in text and "51,555 weights were bit-identical" in text
     with pytest.raises(ValueError, match="unchanged-state control"):
         ordinary_query_sign_crossings([ordinary, dict(control, sign_disagreements=1)])
+
+
+def test_static_spikes_distinguish_batch_crossings_from_the_spike_heads():
+    head = dict(sequence=2, layer=4, head=10, weight_before=-.001, weight_after=.1,
+                rms_before=.0001, rms_after=.1, output_cosine=-.999)
+    row = dict(update=1676, kind="spike", global_gradient_norm=2., clip_scale=.5, total=100, flips=3, saturated_both=96, saturated_flips=1,
+               saturated_example=head, event_row=head, saturation_floor_multiple=10., floor_rms=.001)
+    second = dict(row, update=4279, flips=0, saturated_flips=0, saturated_example=None,
+                  event_row=dict(head, rms_before=.001, weight_after=-.1, output_cosine=.999))
+    ordinary = dict(second, update=7501, kind="ordinary", global_gradient_norm=.25, clip_scale=1., event_row=None)
+    third = dict(second, update=6376, event_row=None)
+    text = static_spike_sign_crossings([second, ordinary, third, row])
+    assert "| 1,676 | Spike | 2 | 0.5 | 3 / 100 | 1 / 96 |" in text
+    assert "| 4,279 | Spike | 2 | 0.5 | 0 / 100 | 0 / 96 |" in text
+    assert "| 7,501 | Ordinary | 0.25 | 1 | 0 / 100 | 0 / 96 |" in text
+    assert text.count("| 6,376 |") == 1
+    assert "| 1,676 | 2, 4, 10 | -0.001 → +0.1 | 0.0001 → 0.1 | Yes | -0.999000 |" in text
+    assert "| 4,279 | 2, 4, 10 | -0.001 → -0.1 | 0.001 → 0.1 | No | 0.999000 |" in text
+    with pytest.raises(ValueError, match="Expected distinct static"):
+        static_spike_sign_crossings([row, row])
