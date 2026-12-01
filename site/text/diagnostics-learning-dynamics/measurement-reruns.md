@@ -1,0 +1,5 @@
+- [Direct query polynomial](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/e405730df4554369a86efd4e6c28c64a)
+- [Learned static polynomial](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/64e734d2d19f4ce99eba1b92daf32226)
+- [Query sum of squares on raw scores (Taylor initialization)](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/075e174240b849b588badf3d99a50d32)
+- [Exp times a query sum of squares on softplus scores](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/b1ecbc8cc042446fbcb540a4357b38a1)
+- [Exp plus a query polynomial with no constant term](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/faa1b2d0d8ed4ca09dd4231aa7109a02)
