@@ -4128,12 +4128,9 @@ For a fresh native capture, use a one-B200 allocation, the recorded framework co
 
 The [polynomial learning-dynamics topic](staging/polynomial_gradient_dynamics/README.md#additive-and-multiplicative-query-residuals) indexes the five seed-42 runs and their fixed-constant Taylor control. They use the 15-layer width-896 recipe with degree eight, key width 64, and one GPU per run. The historical constant-free residual's input projections use the same initialization for orders 1 through 8 as the nine-coordinate generator. The full-size pilot verifies the score gradient decomposition before production.
 
-Submit from the experiment worktree at its frozen source commit. Use a live Kennel standard or long allocation as described in CLUSTERS.md. The run ID, partition, and source commit below refer to the selected row's execution record.
+The submission command in each run's record is executable from this worktree at the recorded source commit. It includes the allocation, the user-readable Kennel Slurm client configuration verified against the login node, and the acceptance adapter. Use the available standard and long allowances described in CLUSTERS.md. To inspect the exact executed command for a selected row:
 
 ```bash
-sbatch --parsable --partition="$partition" --time=24:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
-  --exclude=collie,samoyed,doodle,terrier --job-name="$id" \
-  --output="experiments/transformer_pp/runs/$id/training.log" scaffolds/transformer/launchers/kennel.sbatch \
-  experiments.transformer_pp.query_fixed_base_acceptance "experiments/transformer_pp/runs/$id/config.yaml" \
-  "$commit" 1 B300,B200,H100
+python -c 'import json, shlex, sys; print(shlex.join(json.load(open(sys.argv[1]))["submission"]["command"]))' \
+  "experiments/transformer_pp/runs/$id/record.json"
 ```

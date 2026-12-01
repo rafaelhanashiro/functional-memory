@@ -1,9 +1,44 @@
 {
+  "attempts": [
+    {
+      "error": "Compute-node Slurm client configuration unreadable before qualification",
+      "exit_code": 1,
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "kennel",
+      "launch_commit": "04cb19a942e77c9935a58f61f3eddc974a0425c8",
+      "node": "dogo",
+      "slurm_job_id": "22585",
+      "slurm_partition": "standard",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-12-01T07:00:40+00:00",
+      "status": "failed"
+    },
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-residual-dynamics/experiments/transformer_pp/runs/r22d96f7bc1f9/.runtime/acceptance/B300-1",
+      "allocation": "JobId=22593 JobName=r22d96f7bc1f9 UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=20065 Nice=0 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:11 TimeLimit=1-00:00:00 TimeMin=N/A SubmitTime=2026-12-01T02:02:02 EligibleTime=2026-12-01T02:02:02 AccrueTime=2026-12-01T02:02:02 StartTime=2026-12-01T02:02:02 EndTime=2026-12-02T02:02:02 Deadline=N/A PreemptEligibleTime=2026-12-01T02:02:02 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-01T02:02:02 Scheduler=Main Partition=standard AllocNode:Sid=kennel:2315364 ReqNodeList=(null) ExcNodeList=collie,doodle,samoyed,terrier NodeList=akita BatchHost=akita NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=(null) WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-residual-dynamics StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-residual-dynamics/experiments/transformer_pp/runs/r22d96f7bc1f9/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-residual-dynamics/experiments/transformer_pp/runs/r22d96f7bc1f9/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 86400,
+      "config_path": "experiments/transformer_pp/runs/r22d96f7bc1f9/config.yaml",
+      "config_sha256": "cbf767fd1f8f04a19b84c0ada696186adccf3b583b3d9238abc55c0505e4ae5f",
+      "gpu_count": 1,
+      "gpu_type": "B300",
+      "home_cluster": "kennel",
+      "launch_commit": "04cb19a942e77c9935a58f61f3eddc974a0425c8",
+      "slurm_job_id": "22593",
+      "slurm_partition": "standard",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-12-01T07:02:13.694122+00:00",
+      "stop_after_step": null
+    }
+  ],
   "config": {
     "path": "experiments/transformer_pp/runs/r22d96f7bc1f9/config.yaml",
     "sha256": "cbf767fd1f8f04a19b84c0ada696186adccf3b583b3d9238abc55c0505e4ae5f"
   },
+  "frozen_execution_sha256": "c518c4df53b42f328138e9cb132c8b65312c4a91f4265c67e8bcf9821e5398e4",
+  "home_cluster": "kennel",
   "label": "query-dynamics-m8-exp-add-fixed-c0",
+  "log_path": "experiments/transformer_pp/runs/r22d96f7bc1f9/training.log",
   "name": "query-dynamics-m8-exp-add-fixed-c0",
   "receipt": {
     "arrays_count": 56,
@@ -13,5 +48,30 @@
   },
   "record_schema_version": 1,
   "run_id": "r22d96f7bc1f9",
-  "status": "planned"
+  "source_commit": "04cb19a942e77c9935a58f61f3eddc974a0425c8",
+  "status": "acceptance",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=standard",
+      "--time=24:00:00",
+      "--gres=gpu:1",
+      "--cpus-per-task=16",
+      "--mem=128G",
+      "--exclude=collie,samoyed,doodle,terrier",
+      "--job-name=r22d96f7bc1f9",
+      "--output=experiments/transformer_pp/runs/r22d96f7bc1f9/training.log",
+      "--nodes=1",
+      "--ntasks=1",
+      "--requeue",
+      "--open-mode=append",
+      "--error=experiments/transformer_pp/runs/r22d96f7bc1f9/training.log",
+      "--wrap",
+      "exec env SLURM_CONF=/data/cl/u/rafah/home/.cache/slurm-client/kennel/093e26f891c87a235e2348a4dac3e32849087a14953c9ba41ef083fb3feba679/slurm.conf bash scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.query_fixed_base_acceptance experiments/transformer_pp/runs/r22d96f7bc1f9/config.yaml 04cb19a942e77c9935a58f61f3eddc974a0425c8 1 B300,B200,H100"
+    ],
+    "partition": "standard",
+    "slurm_job_id": "22593",
+    "submitted_utc": "2026-12-01T07:02:02.374647+00:00"
+  }
 }
