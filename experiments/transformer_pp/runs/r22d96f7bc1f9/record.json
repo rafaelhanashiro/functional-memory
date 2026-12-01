@@ -1,4 +1,70 @@
 {
+  "acceptance": {
+    "sha256": "e2d9731dec5402d9c9aafc97ee74c596df9b8a95dab5d8446fbefa41539ea44f",
+    "summary": {
+      "allocation_seconds": 86400,
+      "checks": [
+        "cpu-tests",
+        "cpu-distributed-tests",
+        "gpu-tests",
+        "initialization",
+        "pilot",
+        "resume"
+      ],
+      "completed_utc": "2026-12-01T07:29:32.878254+00:00",
+      "hardware": {
+        "attention_backend": "mosaic",
+        "device_kinds": [
+          "NVIDIA H100 80GB HBM3"
+        ],
+        "devices": [
+          "cuda:0"
+        ],
+        "runtime_test_paths": [],
+        "versions": {
+          "flax": "0.12.7",
+          "jax": "0.10.0",
+          "optax": "0.2.8",
+          "orbax-checkpoint": "0.11.40"
+        }
+      },
+      "identity": "4febf1e479d0099df5da4a4bb12ccce55b31fed5644332e380a07707efbde0fd",
+      "reused_tests": {
+        "cpu-distributed-tests": {
+          "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-residual-dynamics/experiments/transformer_pp/runs/r88183b116ac0/.runtime/acceptance/H100-1",
+          "completed_utc": "2026-12-01T07:18:15.059296+00:00",
+          "junit_sha256": "0a4a980cd1bb0f4a0464ee39313ce19d910d907c48dca2439fd6ef52da274250",
+          "slurm_job_id": "22595",
+          "test_identity": "5627af7366897f9f0d136711622775e1f8f0d409a10153aac77832fb84f4c01e"
+        },
+        "cpu-tests": {
+          "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-residual-dynamics/experiments/transformer_pp/runs/rfa8c7e41d477/.runtime/acceptance/H100-1",
+          "completed_utc": "2026-12-01T07:17:39.726374+00:00",
+          "junit_sha256": "d815a0fbf2c6014d357c6e45afe0b0848520c90845b16255ffaf0a7c5f080242",
+          "slurm_job_id": "22596",
+          "test_identity": "0b88cea1a09e8519389d85482c209f7522c503a0e532119d843be5397d3a141c"
+        },
+        "gpu-tests": {
+          "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-residual-dynamics/experiments/transformer_pp/runs/r8c7a76814dc0/.runtime/acceptance/H100-1",
+          "completed_utc": "2026-12-01T07:23:09.419572+00:00",
+          "junit_sha256": "d49457e294d70ed42e284dfd5ae9c5cfdb7e3e51679c484f58aa637f2d99afdd",
+          "slurm_job_id": "22594",
+          "test_identity": "c2b4c30869730b55d7b8be1d913d66fa61112fe835592aacae24e88e70bd50ec"
+        }
+      },
+      "slurm_job_id": "22603",
+      "slurm_restart_count": "0",
+      "source_commit": "04cb19a942e77c9935a58f61f3eddc974a0425c8",
+      "status": "passed"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "experiments/transformer_pp/runs/r22d96f7bc1f9/training.log",
+      "sha256": "69d49e42ce1d8cc1ca13e4e6adc1ceb787228ccff5f8142db96d5a2594e65c07",
+      "size_bytes": 4589
+    }
+  ],
   "attempts": [
     {
       "error": "Compute-node Slurm client configuration unreadable before qualification",
@@ -20,6 +86,9 @@
       "allocation_seconds": 86400,
       "config_path": "experiments/transformer_pp/runs/r22d96f7bc1f9/config.yaml",
       "config_sha256": "cbf767fd1f8f04a19b84c0ada696186adccf3b583b3d9238abc55c0505e4ae5f",
+      "error": "Hardware qualification failed at test_mosaic_residual_forward_and_vjp[exp_product]. The transformed query Mosaic kernel admits H100 and B200 only. Stopped the B300 qualification before production.",
+      "exit_code": 143,
+      "finished_utc": "2026-12-01T07:24:04.564273+00:00",
       "gpu_count": 1,
       "gpu_type": "B300",
       "home_cluster": "kennel",
@@ -28,6 +97,23 @@
       "slurm_partition": "standard",
       "slurm_restart_count": "0",
       "started_utc": "2026-12-01T07:02:13.694122+00:00",
+      "status": "cancelled",
+      "stop_after_step": null
+    },
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-residual-dynamics/experiments/transformer_pp/runs/r22d96f7bc1f9/.runtime/acceptance/H100-1",
+      "allocation": "JobId=22603 JobName=r22d96f7bc1f9 UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=20065 Nice=0 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:04 TimeLimit=1-00:00:00 TimeMin=N/A SubmitTime=2026-12-01T02:24:19 EligibleTime=2026-12-01T02:24:19 AccrueTime=2026-12-01T02:24:19 StartTime=2026-12-01T02:24:22 EndTime=2026-12-02T02:24:22 Deadline=N/A PreemptEligibleTime=2026-12-01T02:24:22 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-01T02:24:22 Scheduler=Main Partition=standard AllocNode:Sid=kennel:2348603 ReqNodeList=(null) ExcNodeList=akita,collie,doodle,samoyed,terrier NodeList=dogo BatchHost=dogo NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=(null) WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-residual-dynamics StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-residual-dynamics/experiments/transformer_pp/runs/r22d96f7bc1f9/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-residual-dynamics/experiments/transformer_pp/runs/r22d96f7bc1f9/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 86400,
+      "config_path": "experiments/transformer_pp/runs/r22d96f7bc1f9/config.yaml",
+      "config_sha256": "cbf767fd1f8f04a19b84c0ada696186adccf3b583b3d9238abc55c0505e4ae5f",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "kennel",
+      "launch_commit": "04cb19a942e77c9935a58f61f3eddc974a0425c8",
+      "slurm_job_id": "22603",
+      "slurm_partition": "standard",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-12-01T07:24:26.003540+00:00",
       "stop_after_step": null
     }
   ],
@@ -35,11 +121,257 @@
     "path": "experiments/transformer_pp/runs/r22d96f7bc1f9/config.yaml",
     "sha256": "cbf767fd1f8f04a19b84c0ada696186adccf3b583b3d9238abc55c0505e4ae5f"
   },
+  "data_identity": {
+    "batch_size": 256,
+    "eval_manifest_sha256": "0e8615538d9dccad17956d8d9839394d05a56f8ec210dc67716db829a543634f",
+    "format": "ofm-packed-run-data",
+    "sequence_length": 2049,
+    "train_manifest_sha256": "9de775ed836ab7c61857207335a981c09630caa3226d2dc0ee0b799cdcb2f4f4",
+    "version": 2
+  },
+  "diagnostic_checkpoints": [],
+  "error": null,
+  "execution": {
+    "attention_backend": "mosaic",
+    "raw_config": {
+      "path": "config.json",
+      "sha256": "38c3518f303a629be7e233e325629d3220491644fe4cb0d39318b68134c74e9e"
+    },
+    "raw_metadata": {
+      "path": "metadata.json",
+      "sha256": "d1c060544b7122d35ff2166461ea150df7b9db0fe26a0c37d923c3dd22e92100"
+    },
+    "resolved_config": {
+      "continuation": {
+        "data_start_sequence": null,
+        "new_parameter_learning_rate": null,
+        "optimizer": "parent",
+        "parent_checkpoint": "",
+        "parent_checkpoint_sha256": "",
+        "parent_config": "",
+        "parent_config_sha256": "",
+        "parent_data_identity_sha256": "",
+        "parent_step": 0,
+        "preserve_all_parameters": false
+      },
+      "data": {
+        "batch_size": 256,
+        "dataset_config": "sample-100BT",
+        "dataset_name": "HuggingFaceFW/fineweb-edu",
+        "eval_manifest": "/data/cl/u/rafah/home/datasets/fineweb_12b/eval/manifest.json",
+        "sequence_length": 2049,
+        "shuffle_seed": 0,
+        "source": "packed",
+        "split": "train",
+        "synthetic_vocab_size": 32000,
+        "text_field": "text",
+        "tokenizer_name": "NousResearch/Llama-2-7b-hf",
+        "train_manifest": "/data/cl/u/rafah/home/datasets/fineweb_12b/train/manifest.json"
+      },
+      "model": {
+        "attention_backend": "mosaic",
+        "attention_blocked_implementation": "scan",
+        "attention_coefficient_activation": "tanh",
+        "attention_coefficient_amplitude_initial": 0.0,
+        "attention_coefficient_amplitude_scale": "factorial",
+        "attention_coefficient_conditioning": "query",
+        "attention_coefficient_constant_initial": null,
+        "attention_coefficient_feature_count": null,
+        "attention_coefficient_gate": "none",
+        "attention_coefficient_initialization": "zero",
+        "attention_coefficient_input_normalization": "none",
+        "attention_coefficient_input_power": 0,
+        "attention_coefficient_input_source": "post_rmsnorm",
+        "attention_coefficient_kernel_weight_decay": true,
+        "attention_coefficient_orders": null,
+        "attention_coefficient_parameterization": "direct",
+        "attention_coefficient_projection_initial_std": 0.03340765523905305,
+        "attention_coefficient_readout": "diagonal",
+        "attention_coefficient_readout_scale": 1.0,
+        "attention_coefficient_scale": "factorial",
+        "attention_coefficient_sharing": "per_head",
+        "attention_coefficient_tanh_bias": false,
+        "attention_coefficient_tanh_bias_initial": 0.0,
+        "attention_coefficient_zero_constant": true,
+        "attention_coefficients": "learned",
+        "attention_degree": 8,
+        "attention_denominator_constant": "fixed",
+        "attention_denominator_degree": null,
+        "attention_denominator_parameterization": "direct",
+        "attention_exp_shift": "none",
+        "attention_fixed_coefficients": null,
+        "attention_fixed_square_factors": null,
+        "attention_forget_gate": false,
+        "attention_forget_gate_conditioning": "query",
+        "attention_forget_gate_constant_rate": "learned",
+        "attention_forget_gate_form": "input",
+        "attention_forget_gate_mode": "cumulative",
+        "attention_forget_gate_per_order": false,
+        "attention_forget_gate_rate_activation": "softplus",
+        "attention_head_rms_prescale": "max_abs",
+        "attention_kernel_basis": "polynomial",
+        "attention_mechanism": "dot_product",
+        "attention_normalization": false,
+        "attention_output_scaling": "head_rms_norm",
+        "attention_polynomial_shift": "none",
+        "attention_query_fixed_base": "exp",
+        "attention_score_bias": "none",
+        "attention_score_mlp_activation": "silu",
+        "attention_score_mlp_amplitude_initial": null,
+        "attention_score_mlp_architecture": "dynamic_readout",
+        "attention_score_mlp_form": "kernel",
+        "attention_score_mlp_kernel_weight_decay": false,
+        "attention_score_mlp_offset_initial": null,
+        "attention_score_mlp_slope_initial": null,
+        "attention_score_mlp_width": null,
+        "attention_score_prefactor": "none",
+        "attention_score_transform": "identity",
+        "attention_spline_initial_intercept": null,
+        "attention_spline_initial_power_coefficients": null,
+        "attention_spline_initial_slope": null,
+        "attention_spline_knots": null,
+        "attention_static_sos_parameterization": "direct",
+        "dropout": 0.0,
+        "gdn_conv_size": 4,
+        "gdn_erase_mode": "tied",
+        "gdn_polynomial_degree": 1,
+        "gdn_write_activation": "sigmoid",
+        "gla_chunk_size": 64,
+        "gla_gate_rank": 16,
+        "gla_gate_tau": 16.0,
+        "gla_inner_chunk_size": 16,
+        "gla_use_rope": true,
+        "hidden_size": 896,
+        "initialization": "transformer_truncated_reference",
+        "intermediate_size": 2304,
+        "kind": "transformer",
+        "max_seq_len": 2048,
+        "num_heads": 14,
+        "num_kv_heads": 14,
+        "num_layers": 15,
+        "path_conv_size": 3,
+        "path_w_rank": 32,
+        "positional_encoding": "rope",
+        "qk_head_dim": 64,
+        "qk_norm": true,
+        "qk_norm_eps": 1e-06,
+        "qk_norm_head_scale": true,
+        "qk_norm_initial_scale": null,
+        "qk_norm_sharing": "per_layer",
+        "qk_norm_token_scale": "none",
+        "qk_norm_token_scale_kernel_weight_decay": false,
+        "qk_norm_type": "rms_norm",
+        "quadratic_mode": "fixed",
+        "quadratic_sharing": "global",
+        "remat": false,
+        "rms_norm_eps": 1e-06,
+        "rms_norm_fp32": true,
+        "rope_theta": 10000.0,
+        "tie_embeddings": false,
+        "value_head_dim": 64,
+        "vocab_size": 32000
+      },
+      "optim": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "coefficient_penalty": 0.0,
+        "coefficient_penalty_denominator": true,
+        "coefficient_release_end_step": null,
+        "coefficient_release_schedule": null,
+        "coefficient_release_step": null,
+        "grad_clip_norm": 1.0,
+        "learning_rate": 0.001,
+        "min_learning_rate": 0.0001,
+        "query_coefficient_learning_rate_scale": 1.0,
+        "total_steps": 7570,
+        "warmup_steps": 455,
+        "weight_decay": 0.1,
+        "weight_decay_policy": "exclude_embeddings_norms_biases_v1"
+      },
+      "train": {
+        "checkpoint_dir": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-residual-dynamics/experiments/transformer_pp/runs/r22d96f7bc1f9/checkpoints",
+        "ckpt_every": 500,
+        "dtype": "bfloat16",
+        "eval_batches": 19,
+        "eval_early_every": 100,
+        "eval_early_until": 1500,
+        "eval_every": 500,
+        "gradient_event_capture": true,
+        "gradient_event_factor": 5.0,
+        "gradient_event_history": 100,
+        "gradient_event_max_states": 3,
+        "gradient_event_min_history": 20,
+        "gradient_event_min_norm": 1.0,
+        "log_every": 10,
+        "micro_batch_size": 16,
+        "query_gradient_dynamics": true,
+        "retain_terminal_checkpoint": false,
+        "seed": 42,
+        "source_commit": "04cb19a942e77c9935a58f61f3eddc974a0425c8",
+        "wandb_dir": null,
+        "wandb_entity": "rafah-massachusetts-institute-of-technology",
+        "wandb_group": "transformer_pp",
+        "wandb_mode": "online",
+        "wandb_project": "functional-memory",
+        "wandb_run_name": "query-dynamics-m8-exp-add-fixed-c0",
+        "workdir": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-residual-dynamics/experiments/transformer_pp/runs/r22d96f7bc1f9"
+      }
+    },
+    "resolved_config_sha256": "b75ac0c875145ed1f196c8c9538fa74b73797eb5ec594125cbb0eb4e49852eaf",
+    "runtime": {
+      "batch_transfer": "host_to_shard",
+      "devices": [
+        {
+          "id": 0,
+          "kind": "NVIDIA H100 80GB HBM3",
+          "platform": "gpu"
+        }
+      ],
+      "environment": {
+        "NCCL_P2P_DISABLE": null,
+        "TRANSFORMER_HOST_STAGING": "0",
+        "XLA_FLAGS": null,
+        "XLA_PYTHON_CLIENT_MEM_FRACTION": null,
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "state_transfer": "direct"
+    },
+    "runtime_history": [
+      {
+        "runtime": {
+          "batch_transfer": "host_to_shard",
+          "devices": [
+            {
+              "id": 0,
+              "kind": "NVIDIA H100 80GB HBM3",
+              "platform": "gpu"
+            }
+          ],
+          "environment": {
+            "NCCL_P2P_DISABLE": null,
+            "TRANSFORMER_HOST_STAGING": "0",
+            "XLA_FLAGS": null,
+            "XLA_PYTHON_CLIENT_MEM_FRACTION": null,
+            "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+          },
+          "state_transfer": "direct"
+        },
+        "slurm_job_id": "22603",
+        "timestamp_utc": "2026-12-01T07:29:54.708788+00:00"
+      }
+    ]
+  },
   "frozen_execution_sha256": "c518c4df53b42f328138e9cb132c8b65312c4a91f4265c67e8bcf9821e5398e4",
   "home_cluster": "kennel",
   "label": "query-dynamics-m8-exp-add-fixed-c0",
-  "log_path": "experiments/transformer_pp/runs/r22d96f7bc1f9/training.log",
+  "log": {
+    "path": "experiments/transformer_pp/runs/r22d96f7bc1f9/training.log",
+    "sha256": "69d49e42ce1d8cc1ca13e4e6adc1ceb787228ccff5f8142db96d5a2594e65c07",
+    "size_bytes": 4589
+  },
+  "log_path": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-residual-dynamics/experiments/transformer_pp/runs/r22d96f7bc1f9/training.log",
   "name": "query-dynamics-m8-exp-add-fixed-c0",
+  "numerical_failure_path": null,
   "receipt": {
     "arrays_count": 56,
     "digest": "942eb086b96bc146d08d96eec3f39e1bbd168bad991106fb9a760ae6f4f5784e",
@@ -48,8 +380,10 @@
   },
   "record_schema_version": 1,
   "run_id": "r22d96f7bc1f9",
+  "seed": 42,
   "source_commit": "04cb19a942e77c9935a58f61f3eddc974a0425c8",
-  "status": "acceptance",
+  "status": "running",
+  "step": 0,
   "submission": {
     "command": [
       "sbatch",
@@ -59,7 +393,7 @@
       "--gres=gpu:1",
       "--cpus-per-task=16",
       "--mem=128G",
-      "--exclude=collie,samoyed,doodle,terrier",
+      "--exclude=akita,collie,samoyed,doodle,terrier",
       "--job-name=r22d96f7bc1f9",
       "--output=experiments/transformer_pp/runs/r22d96f7bc1f9/training.log",
       "--nodes=1",
@@ -68,10 +402,12 @@
       "--open-mode=append",
       "--error=experiments/transformer_pp/runs/r22d96f7bc1f9/training.log",
       "--wrap",
-      "exec env SLURM_CONF=/data/cl/u/rafah/home/.cache/slurm-client/kennel/093e26f891c87a235e2348a4dac3e32849087a14953c9ba41ef083fb3feba679/slurm.conf bash scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.query_fixed_base_acceptance experiments/transformer_pp/runs/r22d96f7bc1f9/config.yaml 04cb19a942e77c9935a58f61f3eddc974a0425c8 1 B300,B200,H100"
+      "exec env SLURM_CONF=/data/cl/u/rafah/home/.cache/slurm-client/kennel/093e26f891c87a235e2348a4dac3e32849087a14953c9ba41ef083fb3feba679/slurm.conf bash scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.query_fixed_base_acceptance experiments/transformer_pp/runs/r22d96f7bc1f9/config.yaml 04cb19a942e77c9935a58f61f3eddc974a0425c8 1 B200,H100"
     ],
     "partition": "standard",
-    "slurm_job_id": "22593",
-    "submitted_utc": "2026-12-01T07:02:02.374647+00:00"
-  }
+    "slurm_job_id": "22603",
+    "submitted_utc": "2026-12-01T07:24:19.710926+00:00"
+  },
+  "training_tokens": 0,
+  "updated_utc": "2026-12-01T07:29:54.723004+00:00"
 }
