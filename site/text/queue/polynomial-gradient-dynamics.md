@@ -2,6 +2,16 @@
 
 How do attention coefficients and the backbone adapt to each other during training? These Transformer++ diagnostics use degree eight and $d_K=64$. [Runs and measurements](https://github.com/rafaelhanashiro/functional-memory/tree/main/experiments/transformer_pp/staging/polynomial_gradient_dynamics)
 
+#### First-token gradient diagnostics submitted on November 30
+
+Four degree-eight models start with the same attention weight $T_4(s/2)^2$. A fifth repeats raw SoS from its original Taylor initialization. Every update counts first-token heads below the RMSNorm floor. Sampled batches measure how the loss responds to the coefficients on those tokens.
+
+- Raw SoS, original Taylor initialization · [r5ce4f8cdef39](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/r5ce4f8cdef39) · Kennel 22090
+- Single squared quartic · [rce5856ce950a](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/rce5856ce950a) · Kennel 22091
+- Sum of two query polynomials · [r1890858c00ff](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/r1890858c00ff) · Kennel 22092
+- Direct query polynomial · [r119a33436bf9](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/r119a33436bf9) · Kennel 22093
+- Raw sum of two squares · [rfa23b02c0d63](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/rfa23b02c0d63) · Kennel 22094
+
 #### Finished
 
 - **One-key cancellation in the static model** (`r5598c4889939`). At updates 1,676 and 4,279, one first-position query supplied **98.60%** and **99.99%** of the absolute gradient for the affected coefficient. At both queries the polynomial weight nearly vanished, taking the head output below the RMSNorm stabilization scale. [Replay measurements](https://github.com/rafaelhanashiro/functional-memory/tree/main/experiments/transformer_pp/runs/r5598c4889939)
