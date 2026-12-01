@@ -30,15 +30,21 @@ def exponential_optimum(rule):
     return weights, float(p @ np.log(p / (weights / weights.sum())))
 
 
-def sustained_examples(rows, target, tolerance, min_remaining):
-    """Earliest logged point that begins a sufficiently long, in-tolerance final streak."""
-    first = len(rows)
-    for i in range(len(rows) - 1, -1, -1):
-        weights = rows[i]["relative_weights"]
-        if any(abs(weights[j] - target[j]) > tolerance * target[j] for j in (1, 2)):
-            break
-        first = i
-    return rows[first]["examples"] if len(rows) - first >= min_remaining else None
+def tolerance_milestones(rows, target, tolerance, min_remaining):
+    """First in-tolerance evaluation and the start of a sufficiently long final streak."""
+    first_hit = streak_start = None
+    streak_length = 0
+    for point in rows:
+        weights = point["relative_weights"]
+        if all(abs(weights[j] - target[j]) <= tolerance * target[j] for j in (1, 2)):
+            if first_hit is None:
+                first_hit = point["examples"]
+            if streak_length == 0:
+                streak_start = point["examples"]
+            streak_length += 1
+        else:
+            streak_length = 0
+    return first_hit, streak_start if streak_length >= min_remaining else None
 
 
 def load_runs(directory):
@@ -64,14 +70,14 @@ def load_runs(directory):
         record = json.loads((run / "record.json").read_text())
         row = dict(rule=rule, model=model, seed=seed, run_id=run.name, status=record["status"],
                    terminal_examples=None, terminal_weight_1=None, terminal_weight_2=None,
-                   terminal_kl_nats=None, sustained_examples=None)
+                   terminal_kl_nats=None, first_in_tolerance_examples=None, sustained_examples=None)
         outcomes.append(row)
         if record["status"] != "complete":
             continue
         measurements = [json.loads(line) for line in (run / "metrics.jsonl").read_text().splitlines()]
         steps = [point["step"] for point in measurements]
         last_step = recipe["optim"]["total_steps"]
-        if steps != list(range(0, last_step + 1, recipe["train"]["eval_every"])) or steps[-1] != last_step:
+        if steps != [*range(0, last_step, recipe["train"]["eval_every"]), last_step]:
             raise ValueError(f"Missing evaluations in completed run {run.name}")
         for point in measurements:
             weights = point["relative_weights"]
@@ -81,11 +87,11 @@ def load_runs(directory):
                 raise ValueError(f"Invalid evaluation in {run.name} at step {point['step']}")
         curves[rule, model, seed] = measurements
         terminal = measurements[-1]
+        first, sustained = tolerance_milestones(measurements, TARGETS[rule], analysis["relative_weight_tolerance"],
+                                               analysis["min_remaining_evaluations"])
         row.update(terminal_examples=terminal["examples"], terminal_weight_1=terminal["relative_weights"][1],
                    terminal_weight_2=terminal["relative_weights"][2], terminal_kl_nats=terminal["population_kl"],
-                   sustained_examples=sustained_examples(measurements, TARGETS[rule],
-                                                         analysis["relative_weight_tolerance"],
-                                                         analysis["min_remaining_evaluations"]))
+                   first_in_tolerance_examples=first, sustained_examples=sustained)
     return outcomes, curves
 
 
@@ -95,15 +101,16 @@ def group_outcomes(outcomes):
         for model in MODELS:
             selected = [row for row in outcomes if (row["rule"], row["model"]) == (rule, model)]
             completed = [row for row in selected if row["status"] == "complete"]
-            reached = [row["sustained_examples"] for row in completed if row["sustained_examples"] is not None]
-            group = dict(rule=rule, model=model, selected=len(selected), completed=len(completed),
-                         sustained=len(reached))
+            group = dict(rule=rule, model=model, selected=len(selected), completed=len(completed))
+            for key in ("first_in_tolerance", "sustained"):
+                samples = [row[f"{key}_examples"] for row in completed if row[f"{key}_examples"] is not None]
+                group[key] = len(samples)
+                for label, func in (("mean", mean), ("median", median), ("min", min), ("max", max)):
+                    group[f"{key}_examples_{label}"] = func(samples) if samples else None
             for key in ("terminal_weight_1", "terminal_weight_2", "terminal_kl_nats"):
                 values = [row[key] for row in completed]
                 for label, func in (("mean", mean), ("min", min), ("max", max)):
                     group[f"{key}_{label}"] = func(values) if values else None
-            for label, func in (("median", median), ("min", min), ("max", max)):
-                group[f"sustained_examples_{label}"] = func(reached) if reached else None
             optimum, kl = exponential_optimum(rule)
             group.update(exp_optimal_weight_1=optimum[1], exp_optimal_weight_2=optimum[2], exp_minimum_kl_nats=kl)
             groups.append(group)

@@ -95,6 +95,9 @@ packages, unpacked (the `.deb` files are in its `debs/`). With it a run resumed 
 override is the mismatch: jobs carrying it fail there with the same message and are resubmitted without it. A
 CPU-only job checks a node: `srun -p standard -w <node> -c 1 --mem=1G -t 2 nvidia-smi -L` answers "No devices found."
 when its libraries match the module.
+On 2026-11-30, `doodle` and `terrier` had kernel module 620.70.10 and matching system
+libraries. A6000 jobs on these nodes use the system libraries. Setting the 620.70.06
+override there makes GPU discovery exit with code 18.
 
 **Scheduling policy:** use the full permitted `standard` and `long` allowances before
 `sweep`. Prefer `standard` for jobs that fit its time limit and use `long` capacity

@@ -28,14 +28,13 @@ python_cmd=scaffolds/transformer/.venv/bin/python
 "$python_cmd" -m pytest -q experiments/bottom_up/tests
 ```
 
-Allocate a new run ID per fresh execution with `python -m scaffolds.records create --study experiments/bottom_up --config <existing-config.yaml> --label <label>`, then commit the new recipes and membership. Submit each run separately from that worktree, with the partition selected under the live Kennel allowances. The following command uses the A6000 allocation and driver library path used for this pilot.
+Allocate a new run ID per fresh execution with `python -m scaffolds.records create --study experiments/bottom_up --config <existing-config.yaml> --label <label>`, then commit the new recipes and membership. Submit each run separately from that worktree, with the partition selected under the live Kennel allowances. The following command requests an A6000 on `doodle`. Its current system driver is documented in [CLUSTERS.md](../../CLUSTERS.md).
 
 ```bash
 job_prefix=tags  # Use lookup for the token-pair study.
 run="experiments/bottom_up/runs/${run_id:?Set run_id to the newly allocated ID}"
 sbatch --partition="$partition" --nodelist=doodle --gres=gpu:1 \
   --cpus-per-task=8 --mem=48G --time=08:00:00 --job-name="${job_prefix}-${run##*/}" \
-  --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06 \
   --exclude=collie,mastiff --output="$run/training.log" \
   scaffolds/transformer/launchers/kennel.sbatch experiments.bottom_up.acceptance \
   "$run/config.yaml" "$(git rev-parse HEAD)" 1 A6000
@@ -55,7 +54,6 @@ run=$("$python_cmd" -m scaffolds.records create --study experiments/bottom_up \
   --config "experiments/bottom_up/runs/$template_id/config.yaml" --label "$label")
 # After freezing the recipes and the study membership in a commit
 sbatch --partition="$partition" --job-name="${run##*/}" --output="$run/training.log" \
-  --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06 \
   experiments/bottom_up/fixed_scores.sbatch "$run" "$(git rev-parse HEAD)"
 ```
 

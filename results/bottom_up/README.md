@@ -6,3 +6,4 @@ This collection asks when the structure of a synthetic next-token task favors a 
 | --- | --- |
 | [Does reversing a token pair reverse attention scores during retrieval?](pair_lookup/README.md) | All four models chose the same answer token on every held-out lookup. Some within-pair scores flipped, but retrieval stayed at chance in this pilot. |
 | [Does a second matching tag change the answer probability?](tag_evidence/README.md) | Exp and static polynomial attention both gave a second match more weight under the independent rule. Exp had lower overall answer KL on both rules. The polynomial fit the redundant two-tag query more closely. |
+| [Can a single head learn the weighting rule when its scores are given?](fixed_scores/README.md) | On fixed scores 0, 1 and 2, the polynomial learned weights 1, 9, 9 across three seeds. Exp reached its best possible approximation of 1, 1.97, 3.89. Both heads learned 1, 3, 9. |
