@@ -4066,3 +4066,56 @@ sbatch --parsable --partition=standard --nodelist=dogo --gres=gpu:h100:1 --cpus-
   --export=ALL,LD_LIBRARY_PATH= "$study/evaluate_static_spike_rows.sbatch" "$PWD" \
   a538ed5547bb5db206a91c795b2335bdbdd7a15d "$run" "$parent"
 ```
+
+## Single-key RMSNorm floor dynamics in raw query polynomials
+
+Five Kennel runs measure how squaring and independent query-conditioned branches change the training
+gradients when a head has just one visible key. Each uses the 15-layer width-896 Transformer++, key
+width 64, raw scores, unnormalized attention, per-head output RMSNorm with max-abs prescaling, and the
+Mosaic kernel. They share seed 42, packed examples, a global batch of 256, a 455-update warmup and
+7,570 updates. The parent raw SoS run is [reeefbcc19abf](runs/reeefbcc19abf/). Its original head
+RMSNorm used the plain evaluation of the same epsilon-regularized function. The five new runs use the
+same prescaled evaluation for a matched comparison.
+
+Four runs start at the same effective weight function $H_0(s)=[T_4(s/2)]^2$, where
+$T_j(s)=\sum_{r=0}^j s^r/r!$. The fifth measures the reference raw SoS initialization at $T_8(s)$.
+At initialization, each generator's tanh amplitude is zero, so all query tokens have the same weight
+function. The parent and all five initial backbones are bit-identical. The independent additive octics
+each start at $H_0/2$ and have separate projections and optimizer coordinates. For matched SoS, write
+$T_4(s/2)=A(s)^2+B(s)^2$. Initializing the quartic to $A^2-B^2$ and the cubic to $2AB$ gives
+$H_0=(A^2-B^2)^2+(2AB)^2$ with both branches active.
+
+| Run | Attention weight | Initial weight | Stored coordinates per layer and head |
+| --- | --- | --- | --- |
+| [r5ce4f8cdef39](runs/r5ce4f8cdef39/) | Quartic squared plus cubic squared | $T_8$ | 9 |
+| [rce5856ce950a](runs/rce5856ce950a/) | Quartic squared | $H_0$ | 5 |
+| [r1890858c00ff](runs/r1890858c00ff/) | Two signed octics added | $H_0$ | 18 |
+| [r119a33436bf9](runs/r119a33436bf9/) | Signed octic | $H_0$ | 9 |
+| [rfa23b02c0d63](runs/rfa23b02c0d63/) | Quartic squared plus cubic squared | $H_0$ | 9 |
+
+Every optimizer update records the pre-clipping gradients, actual AdamW parameter changes and the
+number of first-position outputs below the RMSNorm floor for each layer and head. This count compares
+the mean square of the native head output with $\epsilon=10^{-6}$, equivalent to RMS below 0.001.
+Full-batch probes record signed weights and component values, value RMS, native output RMS,
+loss sensitivity to the weight, and sensitivity of the normalized output to trainable coordinates.
+The probes retain the original per-coordinate attribution, strongest rows and matched peers, ordinary
+batches sampled across training, the historical event batches at updates 5,117 and 6,376, and newly
+retained events. The [learning-dynamics topic](staging/polynomial_gradient_dynamics/README.md)
+collects these measurements. A shared initial function controls the forward weights. Coordinate
+counts, branch derivatives and AdamW update geometry can differ across the four arms.
+
+Submit from the isolated worktree at its frozen launch commit. Each job requests one GPU and runs its
+own hardware tests, full-recipe pilot and checkpoint resume before training.
+
+```bash
+for id in r5ce4f8cdef39 rce5856ce950a r1890858c00ff r119a33436bf9 rfa23b02c0d63; do
+  partition=standard
+  if [[ "$id" == rfa23b02c0d63 ]]; then partition=long; fi
+  run=experiments/transformer_pp/runs/$id
+  sbatch --parsable --partition="$partition" --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+    --time=24:00:00 --exclude=collie,samoyed,doodle,terrier \
+    --job-name="$id" --output="$run/training.log" --error="$run/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.polynomial_floor_dynamics_acceptance \
+    "$run/config.yaml" "$(git rev-parse HEAD)" 1 H100,B200,B300
+done
+```
