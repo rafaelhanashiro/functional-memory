@@ -11,10 +11,6 @@ settings:
     - -2.0
     - -4.0
     near_zero_fraction_of_intercept: 0.1
-  checkpoint_step: 7500
-  packed_sequences: 4864
-  targets_per_sequence: 2048
-  interval: paired normal 95% interval on mean packed-sequence NLL differences
   training_steps:
   - 400
   - 1500
@@ -37,23 +33,6 @@ runs:
     completion.json:
       path: experiments/transformer_pp/runs/r5598c4889939/completion.json
       sha256: 45b99b422a05201d54403b0e8d8ceed584082f06e773ee471d883d2140cf3da7
-- study: transformer_pp
-  run_id: ra4d05272d53c
-  role: paired_evaluation
-  label: Three validation passes on matched sequences
-  sources:
-    config.yaml:
-      path: experiments/transformer_pp/runs/ra4d05272d53c/config.yaml
-      sha256: d5d6426a4fcab370ebdba3a87d39390f688c5e028b8202909d1606295dc7fcad
-    metrics.jsonl:
-      path: experiments/transformer_pp/runs/ra4d05272d53c/metrics.jsonl
-      sha256: 7731d64bb4663c6d2913cda013a931ab1a2c0b569de109593b380858f675b1b4
-    completion.json:
-      path: experiments/transformer_pp/runs/ra4d05272d53c/completion.json
-      sha256: 9b512194312e9dbd3137daf52a88a5164c08f01e9ba0a0ebadd8f0bc185c2ad3
-    metadata.json:
-      path: experiments/transformer_pp/runs/ra4d05272d53c/metadata.json
-      sha256: 788c2191271604d5c0de9eb7729ce65cd317298a6233190222d75177a42a5c30
 - study: transformer_pp
   run_id: r9c69dd7cfc8d
   role: learned_static_parent

@@ -3,17 +3,9 @@ import json
 import pytest
 
 from experiments.transformer_pp.staging.polynomial_gradient_dynamics.report import (
-    BEGIN, END, HERE, dynamics_table, generated_tables, historical_floor_table, paired_loss,
+    BEGIN, END, HERE, dynamics_table, generated_tables, historical_floor_table,
     ordinary_query_sign_crossings, query_spike_sign_crossings, signed_value_table, static_spike_sign_crossings,
 )
-
-
-def test_paired_interval_uses_within_sequence_differences():
-    mean, lo, hi = paired_loss([2, 11, 101], [1, 10, 100])
-    assert (mean, lo, hi) == (1, 1, 1)
-    mean, lo, hi = paired_loss([2, 4, 6], [1, 2, 3])
-    assert mean == 2
-    assert (lo, hi) == pytest.approx((0.8684143, 3.1315857))
 
 
 def test_published_tables_reproduce():
