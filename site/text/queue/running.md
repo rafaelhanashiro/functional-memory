@@ -1,4 +1,4 @@
-*Updated 2026-12-01 at 15:04 EST.*
+*Updated 2026-12-02 at 11:53 EST.*
 
 Every run on Kennel since the yellow box's runs, Claude's and Codex's (Codex's are marked), without the stability reruns. The gradient-dynamics runs are in the green box below.
 
@@ -16,6 +16,9 @@ Three comparisons finished on Kennel on November 30. [Bottom-up results](https:/
 
 #### Finished
 
+- **Static $e^s\,h(z)$** (static SoS on $z = \mathrm{softplus}(s)$), $d_K = 64$
+  - Degree-8 core: learning rate ×1 and ×2
+  - Degree-12 core: learning rate ×1 and ×2
 - **Learning rate**, $d_K = 4$
   - Exp: ×½, ×2, ×3, ×4, ×5, ×6
   - $z\,h_t(z)$ with a degree-16 core: ×½, ×2, ×3, ×4, ×5, ×6, ×8
