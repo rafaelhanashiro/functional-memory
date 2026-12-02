@@ -2870,14 +2870,13 @@ squares per head for every query.
   3.5 s on a B200 (degree twelve), so 12 hours leave acceptance's reserve.
 
 Submit from the study's worktree after committing the frozen execution set and checking the live allowances,
-`squeue -u lucastor` and node `AllocTRES`, with the [driver-library override](../../CLUSTERS.md):
+`squeue -u lucastor` and node `AllocTRES`, without a [driver-library override](../../CLUSTERS.md):
 
 ```sh
-override="--nice=10 --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06"
 for run in ra27313ba785a r5373bdd75d07 r7d2dd27b3efb r78b0c2ad4a69; do
   d="experiments/transformer_pp/runs/$run"
   sbatch --parsable --partition=standard,long --time=12:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
-    --exclude=akita,dogo,mastiff,collie,samoyed,doodle,terrier $override --job-name="$run" \
+    --exclude=akita,dogo,mastiff,collie,samoyed,doodle,terrier --nice=10 --job-name="$run" \
     --output="$d/training.log" --error="$d/training.log" \
     scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.static_exp_prefactor_sos_acceptance \
     "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,H100
