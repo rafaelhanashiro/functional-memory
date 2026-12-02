@@ -21,9 +21,9 @@ def paired_summary(label, native, modified):
     radius = 1.96 * statistics.stdev(differences) / math.sqrt(len(differences))
     a = math.exp(statistics.fmean(native))
     b = math.exp(statistics.fmean(modified))
-    return dict(model=label, sequences=len(native), native_ppl=a, modified_ppl=b, delta_ppl=b-a,
-                change_percent=100*math.expm1(delta), delta_nll=delta, nll_ci_low=delta-radius,
-                nll_ci_high=delta+radius)
+    return dict(model=label, sequences=len(native), native_ppl=a, modified_ppl=b, delta_ppl=b - a,
+                change_percent=100 * math.expm1(delta), delta_nll=delta, nll_ci_low=delta - radius,
+                nll_ci_high=delta + radius)
 
 
 def sequence_losses(rows, measurements, expected):
@@ -59,7 +59,7 @@ def collect():
     content = subprocess.check_output(["git", "show", f"{archive['commit']}:{path}/metrics.jsonl"], cwd=ROOT)
     if hashlib.sha256(content).hexdigest() != archive["metrics_sha256"]:
         raise ValueError("Archived static-reset measurements differ from the selected input")
-    losses = {row["condition"]:row["sequence_nll"] for row in map(json.loads, content.splitlines())}
+    losses = {row["condition"]: row["sequence_nll"] for row in map(json.loads, content.splitlines())}
     for values in losses.values():
         if len(values) != expected.stop:
             raise ValueError("Unexpected size for the archived validation prefix")

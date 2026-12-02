@@ -2283,6 +2283,20 @@ sbatch --partition=standard --gres="gpu:${gpu_type:?b200 or b300}:1" --cpus-per-
   "$study/evaluate_calibration_mean.sbatch" "$PWD" "$(git rev-parse HEAD)" "$run_id"
 ```
 
+### Matched validation rows for the calibration-mean evaluation
+
+These three forward-only runs use the original Query, raw SoS and softplus-prefactored SoS checkpoints. Each restores update 7,500, computes the all-layer mean polynomials on validation rows 0–63, and scores rows 64–4,863 with native and fixed coefficients. The static reset provides per-sequence losses for the same rows. See the [matched comparison](staging/matched_calibration_mean/README.md).
+
+Submit one H100 per evaluation on Kennel, from this experiment's frozen worktree. Use the run IDs in the matched comparison's selection.
+
+```bash
+study=experiments/transformer_pp
+sbatch --partition=standard,long --gres=gpu:h100:1 --nodelist=dogo \
+  --cpus-per-task=8 --mem=64G --time=03:00:00 --export=ALL,LD_LIBRARY_PATH= \
+  --job-name="$run_id" --output="$study/runs/$run_id/training.log" \
+  "$study/evaluate_calibration_mean.sbatch" "$PWD" "$(git rev-parse HEAD)" "$run_id"
+```
+
 ## Regular-query coefficient activation diagnostic
 
 `r1ac137c4f1ce` is a forward-only Kennel diagnostic of the regular query degree-eight
@@ -4140,17 +4154,3 @@ scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.summarize_c
 ```
 
 For a fresh native capture, use a one-B200 allocation, the recorded framework commit and locked CUDA 13 environment, and both retained parent checkpoints and probe archives. [Execution source](runs/r19b266ac9624/execution_source.json) preserves the exact measurement and launcher scripts, including their SHA256 digests. Extract `scripts.measure.py.contents` into an empty output directory as `measure.py`, use the launcher's CUDA and Python environment, and run that file with the framework checkout as the working directory and `PYTHONPATH`. It verifies the packed-batch hashes and writes both native NPZ archives beside the script. The command above accepts `--artifacts` to read these files from another directory.
-
-### Matched validation rows for the calibration-mean evaluation
-
-These three forward-only runs use the original Query, raw SoS and softplus-prefactored SoS checkpoints. Each restores update 7,500, computes the all-layer mean polynomials on validation rows 0–63, and scores rows 64–4,863 with native and fixed coefficients. The static reset provides per-sequence losses for the same rows. See the [matched comparison](staging/matched_calibration_mean/README.md).
-
-Submit one H100 per evaluation on Kennel, from this experiment's frozen worktree. Use the run IDs in the matched comparison's selection.
-
-```bash
-study=experiments/transformer_pp
-sbatch --partition=standard,long --gres=gpu:h100:1 --nodelist=dogo \
-  --cpus-per-task=8 --mem=64G --time=03:00:00 --export=ALL,LD_LIBRARY_PATH= \
-  --job-name="$run_id" --output="$study/runs/$run_id/training.log" \
-  "$study/evaluate_calibration_mean.sbatch" "$PWD" "$(git rev-parse HEAD)" "$run_id"
-```
