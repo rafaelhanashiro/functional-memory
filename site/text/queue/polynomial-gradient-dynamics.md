@@ -17,7 +17,7 @@ Does preventing a first-token weight from reversing its value vector change PPL 
 
 #### Soft margin on all signed weights · December 2
 
-Two runs train signed degree-eight attention with a soft penalty on small weight magnitudes at every visible query–key pair. The penalty strength was calibrated on each signed control. Position-resolved diagnostics track small weights, pre-RMSNorm floor hits and coefficient gradients. [Static · Kennel 23572](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-weight-margin/experiments/transformer_pp/runs/rf47131b449cd) · [Query · Kennel 23573](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-weight-margin/experiments/transformer_pp/runs/r39dcd522342a)
+Two runs train signed degree-eight attention with a soft penalty on small weight magnitudes at every visible query–key pair. The penalty strength was calibrated on each signed control. Position-resolved diagnostics track small weights, pre-RMSNorm floor hits and coefficient gradients. [Static · Kennel 23572](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/88eeb8c95a664a3fabc9b9672908ccdd) · [Query · Kennel 23573](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/8dfd0e1c582a46bb8d51fed5e857ba78)
 
 #### Finished
 
