@@ -4926,6 +4926,12 @@ production dispatch, shared-factor reductions and causal gradients. GPU executio
 and full-model pilot/resume remain required inside each allocation; the launch
 alone is not a completed hardware qualification.
 
+The exp-prefactor extension (2026-12-01) admits exp of the raw score, `e^s h(z)` on `z = softplus(s)` without an
+input power, through the same per-query kernels; calls without a prefactor are unchanged. On a B200 (jobs 23175 and
+23177, in their runs' acceptance) its CPU cases (forward and gradients against FP64 at cores 8 and 12, the static
+model against the query model at the Taylor start, and the refused prefactors) and GPU cases (factor gradients
+against FP64 on Mosaic, and the production dispatch at 2,048 tokens) pass with the rest of both modules.
+
 ```bash
 JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m pytest -q \
   -c scaffolds/transformer/pyproject.toml \
