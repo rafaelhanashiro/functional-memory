@@ -11,7 +11,17 @@ Four degree-eight models start with the same attention weight $T_4(s/2)^2$ and l
 - Direct query polynomial · [r119a33436bf9](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/r119a33436bf9) · Kennel 22093
 - Raw sum of two squares · [rfa23b02c0d63](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/rfa23b02c0d63) · Kennel 22094
 
+#### First-token absolute weights · December 2
+
+Does preventing a first-token weight from reversing its value vector change PPL or gradient spikes? Both runs train from their signed control's Taylor initialization. They use $|p(s_{00})|$ at position zero and signed $p(s)$ for all later queries. The diagnostics track how often the underlying first-token polynomial is negative in each head. [Static · r49947b1736bc](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/6057056509b0481b894ffb50432e68b1) · [Query · r57ecaf21abb1](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/e1a06661bb4e418ea4312a8a1fcfcece)
+
+#### Soft margin on all signed weights · December 2
+
+Two runs train signed degree-eight attention with a soft penalty on small weight magnitudes at every visible query–key pair. The penalty strength was calibrated on each signed control. Position-resolved diagnostics track small weights, pre-RMSNorm floor hits and coefficient gradients. [Static · Kennel 23572](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/88eeb8c95a664a3fabc9b9672908ccdd) · [Query · Kennel 23573](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/8dfd0e1c582a46bb8d51fed5e857ba78)
+
 #### Finished
+
+- **Head-output rotations across all 2,048 positions on ordinary static update 7,501.** After head RMSNorm, four first-token head outputs turned more than 175°. At later positions, the median rotation was 0.63°, 299 of 110 million exceeded 90°, and the largest reached 159.66°. [Full-context measurements](https://github.com/rafaelhanashiro/functional-memory/tree/main/experiments/transformer_pp/staging/polynomial_gradient_dynamics#attention-output-rotations-throughout-the-context)
 
 - **Predictions around sign flips on ordinary static update 7,501.** Four first-token head outputs reversed on three inputs while the full-model gradient norm was 0.137. Those inputs ranked first, third and sixth among 256 by change in the predicted next-token distribution. The largest shift changed the most likely token. The prediction replay reproduced those flips and detected three more on other inputs. [Figure and measurements](https://github.com/rafaelhanashiro/functional-memory/tree/main/experiments/transformer_pp/staging/polynomial_gradient_dynamics#head-rotations-and-predictions-on-ordinary-static-update-7501)
 

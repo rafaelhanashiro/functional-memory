@@ -279,6 +279,25 @@ def ordinary_query_sign_crossings(rows: list[dict]) -> str:
     return "\n\n".join(sections)
 
 
+def static_position_rotation_table(observations: list[dict]) -> str:
+    """Compare individual head outputs at the first token and all later positions."""
+    normalized = {row["group"]: row for row in observations if row["space"] == "normalized"}
+    lines = [
+        "| Query positions | Head outputs with defined angles | Median | 99th percentile | Largest angle "
+        "| Rotations >90° (per million) | Rotations >175° |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+    ]
+    for group, label in (("first", "First token"), ("later", "All later tokens")):
+        row = normalized[group]
+        valid, right, reversal = row["valid"], row["gt_90"], row["gt_175"]
+        if not 0 <= reversal <= right <= valid or valid == 0:
+            raise ValueError("Invalid rotation counts for head outputs")
+        quantiles = row["quantiles_deg"]
+        lines.append(f"| {label} | {valid:,} | {quantiles['p50']:.3g}° | {quantiles['p99']:.3g}° "
+                     f"| {row['max_deg']:.5g}° | {right:,} ({right * 1e6 / valid:.3g}) | {reversal:,} |")
+    return "\n".join(lines)
+
+
 def generated_tables() -> str:
     selection = yaml.safe_load((HERE / "selection.yaml").read_text())
     verify_pinned_runs(ROOT, selection["runs"])
@@ -370,6 +389,18 @@ def generated_tables() -> str:
             targets = [json.loads(line) for line in (ROOT / source).read_text().splitlines()]
         sections.extend(["### First-token weight signs across static optimizer updates",
                          static_spike_sign_crossings(observations, targets)])
+    if "static_position_rotations" in runs:
+        source = runs["static_position_rotations"]["sources"]["metrics.jsonl"]["path"]
+        measured = [json.loads(line) for line in (ROOT / source).read_text().splitlines()]
+        sections.extend([
+            "### Attention-output rotations throughout the context",
+            "At each packed position we compare the same head on the same sequence before and after "
+            "optimizer update 7,501. Each angle uses the head's complete value sum after its learned "
+            "RMSNorm and before the heads are concatenated and projected. Counts include all 15 layers "
+            "and 14 heads for each of 256 sequences. A zero vector at either endpoint has no defined angle.",
+            static_position_rotation_table(measured),
+            "![Head-output rotations by packed query position at static update 7,501](static_position_rotations.png)",
+        ])
     return "\n\n".join(sections)
 
 

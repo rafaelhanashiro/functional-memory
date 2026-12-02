@@ -13,6 +13,30 @@ Why do degree-eight attention polynomials move away from their initial coefficie
 - **Queries at the largest static spikes after warmup.** We replayed the batches at updates 1,676 and 4,279 from their original pre-update checkpoints. The replay follows the coefficient gradient into the affected layer and records the winning query’s position, visible keys, score and output before head RMSNorm. [Replay recipe and measurements](../../runs/r5598c4889939/)
 - **First-token weight signs in the learned-static model.** We replayed three clipped optimizer updates and one ordinary update on their original training batches. We also repeated the two previously attributed spike-driving rows with the gradient probe that measured them. [Batch-wide replay](../../runs/r88635b8e2ddb/) · [Attribution replay](../../runs/r64700e9b9c8e/)
 
+### Soft margin on all signed polynomial weights
+
+Opened 2026-12-02. Does discouraging near-zero weights across all causal positions reduce coefficient-gradient spikes and improve validation perplexity? The static and tanh query models keep their signed attention weights. Every visible key contributes to the loss through a quadratic shortfall when the magnitude of its weight falls below a fixed threshold. Keys average within each query, with equal weight for every query, head, layer and sequence.
+
+| Coefficients | Margin run | Signed control | Penalty strength |
+| --- | --- | --- | ---: |
+| Static | [rf47131b449cd](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-weight-margin/experiments/transformer_pp/runs/rf47131b449cd) | [r6f55fe172f41](../../runs/r6f55fe172f41/) | 291.706 |
+| Diagonal tanh query | [r39dcd522342a](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-weight-margin/experiments/transformer_pp/runs/r39dcd522342a) | [r1422e8000207](../../runs/r1422e8000207/) | 272.161 |
+
+Both train from Taylor initialization, with degree eight, key width 64, 455 warmup updates, and 7,570 total updates. Per-head thresholds come from the signed models' step-7,500 checkpoints, at twice the head RMSNorm floor divided by median value RMS. The strength targets a 10% median auxiliary-to-LM bias-gradient norm ratio across three eight-sequence slices of ordinary control batches. The run recipes use max-abs arithmetic for the same head RMSNorm. In addition to the usual gradient records, the probes record the fraction of weights inside the margin, how often head outputs reach the RMS floor, and the largest LM bias-gradient contributions in query-position bins starting at 0, 1, 16, 128, and 512. Validation NLL and PPL exclude the auxiliary loss.
+
+Both passed the B200 pilot and checkpoint-resume check. On paired full updates, enabling the exact penalty increased static time from 1.44 to 1.88 seconds and query time from 1.59 to 2.00 seconds. [Static training](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/88eeb8c95a664a3fabc9b9672908ccdd) · [Query training](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/8dfd0e1c582a46bb8d51fed5e857ba78)
+
+### Absolute polynomial weight at the first token
+
+Opened 2026-12-02. Does preventing the single attention weight at position zero from reversing its value vector improve validation PPL or change gradient spikes? At every head, the first output is $|p(s_{00})|v_0$ before head RMSNorm. Later queries use the signed polynomial on every visible key, including key zero.
+
+| Coefficients | First-token absolute weight | Signed control |
+| --- | --- | --- |
+| Static | [r49947b1736bc](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/6057056509b0481b894ffb50432e68b1) | [r6f55fe172f41](../../runs/r6f55fe172f41/) |
+| Tanh query | [r57ecaf21abb1](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/e1a06661bb4e418ea4312a8a1fcfcece) | [r1422e8000207](../../runs/r1422e8000207/) |
+
+Each run trains from the same initial parameters and positive degree-eight Taylor weights as its signed control, on the same data order and 7,570-update schedule. Each records coefficient gradients and optimizer updates, plus the fraction of sampled first-token polynomials below zero per layer and head. The new runs evaluate head RMSNorm with max-abs prescaling. The signed controls evaluated the same function with plain arithmetic, so floating-point rounding can differ.
+
 ### Additive and multiplicative query residuals
 
 Opened 2026-12-01. At the same initial attention weights, does multiplying a query polynomial by the exponential change which scores drive the coefficient updates? What does a learned query-dependent constant contribute to each form?
@@ -149,6 +173,17 @@ At 1,676 the attribution probe reproduced the archived winning row and its start
 
 At 4,279 the attribution probe reproduced the archived winning row and its starting RMS of 3.15027e-05.
 
+### Attention-output rotations throughout the context
+
+At each packed position we compare the same head on the same sequence before and after optimizer update 7,501. Each angle uses the head's complete value sum after its learned RMSNorm and before the heads are concatenated and projected. Counts include all 15 layers and 14 heads for each of 256 sequences. A zero vector at either endpoint has no defined angle.
+
+| Query positions | Head outputs with defined angles | Median | 99th percentile | Largest angle | Rotations >90° (per million) | Rotations >175° |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First token | 53,760 | 0.278° | 0.831° | 179.64° | 4 (74.4) | 4 |
+| All later tokens | 110,046,720 | 0.631° | 2.14° | 159.66° | 299 (2.72) | 0 |
+
+![Head-output rotations by packed query position at static update 7,501](static_position_rotations.png)
+
 <!-- END GENERATED RESULTS -->
 
 At both static spikes, the query with the largest contribution for the selected coefficient was the first token in its sequence. It could attend only to itself, so the entire head output was one value vector multiplied by a polynomial weight near zero. The measured output RMS was about thirty times below the head RMSNorm stabilization scale of 0.001. In this range, changing the weight changes the normalized output’s magnitude even if its direction stays fixed.
@@ -160,6 +195,12 @@ The query and static repeats reversed their original PPL ordering at the same se
 At step 2,000, removing negative weights changed the normalized output more in the trainable arm on all 32 matched sequences. Averaged within a sequence, the relative output change ranged from 5.02% to 6.47% with trainable coefficients and from 2.63% to 3.90% with frozen coefficients. Pooling raw weight magnitudes gives especially large heads more influence. In the frozen arm, one layer/head pair supplied 75.0% of all absolute weight mass. Giving each query/head equal weight is informative here because the model applies RMSNorm separately to each head output.
 
 The evaluation reproduced the original negative-entry fractions on the first validation sequence at all three checkpoints. Reconstructing the complete signed sum changed the normalized output by less than 0.0002% on average relative to the native Mosaic kernel for each checkpoint. The ablation measures a local change before the output projection. Its effect on prediction loss was not evaluated.
+
+### Large rotations beyond the first token
+
+Across the full context, 299 of 110,046,720 later-token head outputs turned more than 90° after head RMSNorm. Every one had pre-RMSNorm RMS at least ten times the floor at both endpoints. The largest later-token rotation occurred at position 858 in sequence 110, layer 3, head 10. Its raw value sum turned 176.55°, and its normalized output turned 159.66°. The head's learned per-channel gains can change the angle. Before RMSNorm, 751 later-token head outputs turned more than 90° and six turned more than 175°. These paired directions reflect changes in the full optimizer update, including upstream activations, scores and values. They do not isolate the effect of a single key's weight. [All-position replay](../../runs/rfab03cf9c439/)
+
+The full-position capture and the earlier first-position capture each found four first-token rotations above 90°, with two at the same sequence, layer and head. The all-position update reproduced the recorded pre-clip gradient norm to within 0.002% and the static-coefficient AdamW displacements to within 0.264% relative L2. The angles describe the replayed step.
 
 ### Head rotations and predictions on ordinary static update 7,501
 
@@ -196,6 +237,8 @@ From the repository root, run `python -m experiments.transformer_pp.staging.poly
 Run `python -m experiments.transformer_pp.staging.polynomial_gradient_dynamics.plot_negative_score_trajectories` to regenerate the fixed-score figure and print the final head counts.
 
 Run `python -m experiments.transformer_pp.staging.polynomial_gradient_dynamics.plot_static_quiet_update` to regenerate the head-rotation and prediction figure from the selected run.
+
+Run `python -m experiments.transformer_pp.staging.polynomial_gradient_dynamics.plot_static_position_rotations` to regenerate the angle-by-position figure from the selected all-position replay.
 
 On Kennel, the intermediate head-angle summary can also be regenerated from the retained native vectors. Run the following in the primary checkout.
 

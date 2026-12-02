@@ -4,8 +4,21 @@ import pytest
 
 from experiments.transformer_pp.staging.polynomial_gradient_dynamics.report import (
     BEGIN, END, HERE, dynamics_table, generated_tables, historical_floor_table,
-    ordinary_query_sign_crossings, query_spike_sign_crossings, signed_value_table, static_spike_sign_crossings,
+    ordinary_query_sign_crossings, query_spike_sign_crossings, signed_value_table, static_position_rotation_table,
+    static_spike_sign_crossings,
 )
+
+
+def test_rotation_rates_use_defined_head_outputs_after_rmsnorm():
+    first = dict(space="normalized", group="first", total=100, valid=80, gt_90=2, gt_175=1,
+                 quantiles_deg={"p50": 0.2, "p99": 98.0}, max_deg=179.2)
+    later = dict(first, group="later", total=1000, valid=1000, gt_90=1, gt_175=0)
+    raw = dict(first, space="raw", gt_90=0, gt_175=0)
+    lines = static_position_rotation_table([first, later, raw]).splitlines()
+    assert "2 (2.5e+04) | 1 |" in lines[2]
+    assert "1 (1e+03) | 0 |" in lines[3]
+    with pytest.raises(ValueError, match="Invalid rotation counts"):
+        static_position_rotation_table([first, dict(later, valid=0)])
 
 
 def test_published_tables_reproduce():

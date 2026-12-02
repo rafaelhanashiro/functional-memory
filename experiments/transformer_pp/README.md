@@ -4157,6 +4157,18 @@ JAX_PLATFORMS=cuda python -m experiments.transformer_pp.evaluate_static_first_to
   /data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r6f55fe172f41
 ```
 
+### Attention-output rotations at every position on static update 7,501
+
+This replay measures the angle between each head's outputs on the same token before and after the optimizer step, both before and after head RMSNorm. It covers all 2,048 positions and preserves counts by exact position and quantiles across position ranges. [Evaluation rfab03cf9c439](runs/rfab03cf9c439/) · [Gradient-dynamics results](staging/polynomial_gradient_dynamics/README.md#attention-output-rotations-throughout-the-context)
+
+To reproduce on Kennel, use one H100, the evaluation's frozen source and locked CUDA environment, the original training checkpoint and packed data, and the retained first-token arrays from the static sign replay.
+
+```bash
+JAX_PLATFORMS=cuda python -m experiments.transformer_pp.evaluate_static_position_rotations \
+  experiments/transformer_pp/runs/rfab03cf9c439 \
+  /data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r6f55fe172f41
+```
+
 ## First-token sign changes across an ordinary optimizer update
 
 Evaluation [r19b266ac9624](runs/r19b266ac9624/) pairs the archived first-token head outputs immediately before update 7,500 of direct-query run `r119a33436bf9` with a forward pass on the same 256 packed sequences at checkpoint 7,500. A second pass holds the model fixed at checkpoint 6,375 and checks agreement with the archived pre-update 6,376 probe. Both passes used Kennel job 22513 on one NVIDIA B200, the native Mosaic implementation, and four sequences per microbatch. The projected weight is the first-token head output dotted with its value vector, divided by that value's squared norm. The [gradient-dynamics topic](staging/polynomial_gradient_dynamics/README.md) contains the results.
