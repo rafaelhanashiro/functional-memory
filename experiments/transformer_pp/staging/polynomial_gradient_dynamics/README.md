@@ -24,6 +24,8 @@ Opened 2026-12-02. Does discouraging near-zero weights across all causal positio
 
 Both train from Taylor initialization, with degree eight, key width 64, 455 warmup updates, and 7,570 total updates. Per-head thresholds come from the signed models' step-7,500 checkpoints, at twice the head RMSNorm floor divided by median value RMS. The strength targets a 10% median auxiliary-to-LM bias-gradient norm ratio across three eight-sequence slices of ordinary control batches. The run recipes use max-abs arithmetic for the same head RMSNorm. In addition to the usual gradient records, the probes record the fraction of weights inside the margin, how often head outputs reach the RMS floor, and the largest LM bias-gradient contributions in query-position bins starting at 0, 1, 16, 128, and 512. Validation NLL and PPL exclude the auxiliary loss.
 
+Both passed the B200 pilot and checkpoint-resume check. On paired full updates, enabling the exact penalty increased static time from 1.44 to 1.88 seconds and query time from 1.59 to 2.00 seconds. [Static training](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/88eeb8c95a664a3fabc9b9672908ccdd) · [Query training](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/8dfd0e1c582a46bb8d51fed5e857ba78)
+
 ### Absolute polynomial weight at the first token
 
 Opened 2026-12-02. Does preventing the single attention weight at position zero from reversing its value vector improve validation PPL or change gradient spikes? At every head, the first output is $|p(s_{00})|v_0$ before head RMSNorm. Later queries use the signed polynomial on every visible key, including key zero.
