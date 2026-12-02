@@ -24,6 +24,7 @@ fi
 export CUDA_HOME="$(transformer_cuda_home "$py")"
 export PATH="$CUDA_HOME/bin:$PATH"
 export JAX_PLATFORMS=cuda,cpu
+export JAX_DEFAULT_MATMUL_PRECISION=highest NVIDIA_TF32_OVERRIDE=0
 if [[ "$mode" == build ]]; then
   git diff --quiet "$commit" -- scaffolds/transformer
   exec "$py" -m scaffolds.transformer.data.corpora.random_teacher_v1.build "$@"
