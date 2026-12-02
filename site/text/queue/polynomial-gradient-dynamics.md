@@ -11,6 +11,10 @@ Four degree-eight models start with the same attention weight $T_4(s/2)^2$ and l
 - Direct query polynomial · [r119a33436bf9](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/r119a33436bf9) · Kennel 22093
 - Raw sum of two squares · [rfa23b02c0d63](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/rfa23b02c0d63) · Kennel 22094
 
+#### First-token absolute weights · December 2
+
+Does preventing a first-token weight from reversing its value vector change PPL or gradient spikes? Both runs train from their signed control's Taylor initialization. They use $|p(s_{00})|$ at position zero and signed $p(s)$ for all later queries. The diagnostics track how often the underlying first-token polynomial is negative in each head. [Static · Kennel 23458](https://github.com/rafaelhanashiro/functional-memory/tree/codex/static-query-first-abs/experiments/transformer_pp/runs/r49947b1736bc) · [Query · Kennel 23459](https://github.com/rafaelhanashiro/functional-memory/tree/codex/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1)
+
 #### Finished
 
 - **Head-output rotations across all 2,048 positions on ordinary static update 7,501.** After head RMSNorm, four first-token head outputs turned more than 175°. At later positions, the median rotation was 0.63°, 299 of 110 million exceeded 90°, and the largest reached 159.66°. [Full-context measurements](https://github.com/rafaelhanashiro/functional-memory/tree/main/experiments/transformer_pp/staging/polynomial_gradient_dynamics#attention-output-rotations-throughout-the-context)
