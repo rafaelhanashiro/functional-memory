@@ -17,8 +17,8 @@ from scaffolds.transformer.configs import config_to_dict, load_config
 
 STUDY = Path(__file__).resolve().parents[1]
 PRESCALE_TESTS = "scaffolds/transformer/tests/test_head_rms_prescale.py"
-# Allocated runs each adapter accepts, all with head RMSNorm and recorded before the prescale existed: one per
-# adapter, each partner kernel of the key-width adapter, and both branches of the static distance gate's check.
+# Allocated runs each adapter accepts, all with head RMSNorm and recorded with either evaluation: one per adapter,
+# each partner kernel of the key-width adapter, and both branches of the static distance gate's check.
 RUNS = {
     "coefficient_forms_acceptance": ("reeefbcc19abf",),
     "coefficient_gdn_gate_acceptance": ("r1a5d217f030d",),
@@ -26,11 +26,16 @@ RUNS = {
     "endpoint_decay_acceptance": ("r02f984133092",),
     "exponential_query_distance_acceptance": ("r17444ad0f60e",),
     "key_width_acceptance": ("r8d6683db38a8", "rcc9e0b03e692", "r161f07127f20", "rd5e3ec5a4f02", "r2739c80cc032"),
+    "narrow_exp_prefactor_acceptance": ("r8aead78ffa55",),
+    "narrow_key_budget_acceptance": ("r0303c5fcd9b6",),
+    "narrow_key_learning_rate_acceptance": ("r6cea37aad81e",),
+    "narrow_prefactor_sos_acceptance": ("r382ea631f6f4",),
     "per_order_cumulative_acceptance": ("r319b83140040",),
     "per_order_decay_acceptance": ("r03be769d2069",),
     "pointwise_attention_acceptance": ("r266c5dd1f935",),
     "query_distance_decay_acceptance": ("r3e26412b2811",),
     "query_distance_degree_acceptance": ("r9320e5cd3071",),
+    "query_prefactor_acceptance": ("rdb8deaab4c91",),
     "score_bias_acceptance": ("r8dc6e147601c",),
     "score_transform_acceptance": ("r1d342ca6e58c",),
     "softplus_direct_acceptance": ("r2026eaa99f9a",),
@@ -41,7 +46,10 @@ RUNS = {
     "spline_quadratic_acceptance": ("r2c5883395415",),
     "static_distance_gate_acceptance": ("r0e76396bdee5", "r527a30ff7ed1"),
     "static_fox_acceptance": ("r17fd7f040bff",),
+    "static_exp_prefactor_sos_acceptance": ("ra27313ba785a",),
     "static_sos_acceptance": ("r54f771e54722",),
+    "wide_exp_prefactor_sos_acceptance": ("r99fe75016666",),
+    "wide_exp_prefactor_sos_l2_acceptance": ("r2c608f03d08c",),
 }
 # The coefficient-gate runs read another cluster's dataset manifests, which the adapter hashes: its case is the
 # pinned control with the gate, as in the adapter's own tests.
@@ -55,7 +63,10 @@ PRESCALED_ONLY = {"shifted_sos_acceptance": ("r2e7f5617fdf2",),
                   "pure_tanh_prefactor_acceptance": ("rfd18b16513a0", "rfa8c0b2f748f", "r6621b4589a3b"),
                   "learning_rate_acceptance": ("r1934bca84bd4",),
                   "pure_tanh_sos_acceptance": ("r70e98e1944d5",),
-                  "pure_tanh_dk64_acceptance": ("re0af7abe427b", "rcb74ec29ab5f", "rbb09d696a5b0")}
+                  "pure_tanh_dk64_acceptance": ("re0af7abe427b", "rcb74ec29ab5f", "rbb09d696a5b0"),
+                  "narrow_key_learning_rate_acceptance": ("rdffb062813dc",)}
+# Diagnostic reruns reproduce a recorded run exactly, its evaluation included: they take its plain evaluation alone.
+EXACT_RERUNS = {"query_dynamics_acceptance": ("r1422e8000207",)}
 CASES = (*((name, run) for name, runs in RUNS.items() for run in runs), *((name, None) for name in CONSTRUCTED))
 
 
@@ -78,7 +89,7 @@ def with_prescale(config, prescale):
 def test_every_adapter_has_a_case():
     """A new adapter joins this module, so its comparison is held to the shared rule too."""
     adapters = {path.stem for path in STUDY.glob("*_acceptance.py")}
-    assert adapters == set(RUNS) | set(CONSTRUCTED) | set(PRESCALED_ONLY)
+    assert adapters == set(RUNS) | set(CONSTRUCTED) | set(PRESCALED_ONLY) | set(EXACT_RERUNS)
 
 
 @pytest.mark.parametrize("name, run", tuple((name, run) for name, runs in PRESCALED_ONLY.items() for run in runs))
@@ -90,16 +101,24 @@ def test_an_adapter_whose_mechanism_needs_the_prescale_refuses_the_plain_evaluat
         adapter.check_recipe(with_prescale(config, "none"))
 
 
+@pytest.mark.parametrize("name, run", tuple((name, run) for name, runs in EXACT_RERUNS.items() for run in runs))
+def test_a_diagnostic_rerun_keeps_its_recorded_evaluation(name, run):
+    adapter, config = adapter_module(name), recipe(name, run)
+    assert config.model.attention_head_rms_prescale == "none"
+    adapter.check_recipe(config)
+    with pytest.raises(ValueError):
+        adapter.check_recipe(with_prescale(config, "max_abs"))
+
+
 @pytest.mark.parametrize("name, run", CASES)
 def test_adapter_takes_either_evaluation_of_head_rms_norm_and_nothing_else(name, run):
     adapter, config = adapter_module(name), recipe(name, run)
     assert config.model.attention_output_scaling == "head_rms_norm"
-    assert config.model.attention_head_rms_prescale == "none"
-    adapter.check_recipe(config)
-    prescaled = with_prescale(config, "max_abs")
+    plain, prescaled = with_prescale(config, "none"), with_prescale(config, "max_abs")
+    adapter.check_recipe(plain)
     adapter.check_recipe(prescaled)
     # The prescale loosens nothing else: any other difference from the partner is refused as before.
-    for changed in (config, prescaled):
+    for changed in (plain, prescaled):
         changed = replace(changed, optim=replace(changed.optim, weight_decay=changed.optim.weight_decay + 0.5))
         with pytest.raises(ValueError, match="optim.weight_decay"):
             adapter.check_recipe(changed)
