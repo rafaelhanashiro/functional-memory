@@ -19,8 +19,8 @@ Opened 2026-12-02. Does preventing the single attention weight at position zero 
 
 | Coefficients | First-token absolute weight | Signed control |
 | --- | --- | --- |
-| Static | [r49947b1736bc](https://github.com/rafaelhanashiro/functional-memory/tree/codex/static-query-first-abs/experiments/transformer_pp/runs/r49947b1736bc) | [r6f55fe172f41](../../runs/r6f55fe172f41/) |
-| Tanh query | [r57ecaf21abb1](https://github.com/rafaelhanashiro/functional-memory/tree/codex/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1) | [r1422e8000207](../../runs/r1422e8000207/) |
+| Static | [r49947b1736bc](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/6057056509b0481b894ffb50432e68b1) | [r6f55fe172f41](../../runs/r6f55fe172f41/) |
+| Tanh query | [r57ecaf21abb1](https://github.com/rafaelhanashiro/functional-memory/tree/codex/first-abs-query-validation/experiments/transformer_pp/runs/r57ecaf21abb1) | [r1422e8000207](../../runs/r1422e8000207/) |
 
 Each run trains from the same initial parameters and positive degree-eight Taylor weights as its signed control, on the same data order and 7,570-update schedule. Each records coefficient gradients and optimizer updates, plus the fraction of sampled first-token polynomials below zero per layer and head. The new runs evaluate head RMSNorm with max-abs prescaling. The signed controls evaluated the same function with plain arithmetic, so floating-point rounding can differ.
 

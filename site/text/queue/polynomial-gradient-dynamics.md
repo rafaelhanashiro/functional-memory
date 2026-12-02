@@ -13,7 +13,7 @@ Four degree-eight models start with the same attention weight $T_4(s/2)^2$ and l
 
 #### First-token absolute weights · December 2
 
-Does preventing a first-token weight from reversing its value vector change PPL or gradient spikes? Both runs train from their signed control's Taylor initialization. They use $|p(s_{00})|$ at position zero and signed $p(s)$ for all later queries. The diagnostics track how often the underlying first-token polynomial is negative in each head. [Static · r49947b1736bc](https://github.com/rafaelhanashiro/functional-memory/tree/codex/static-query-first-abs/experiments/transformer_pp/runs/r49947b1736bc) · [Query · r57ecaf21abb1](https://github.com/rafaelhanashiro/functional-memory/tree/codex/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1)
+Does preventing a first-token weight from reversing its value vector change PPL or gradient spikes? Both runs train from their signed control's Taylor initialization. They use $|p(s_{00})|$ at position zero and signed $p(s)$ for all later queries. The diagnostics track how often the underlying first-token polynomial is negative in each head. [Static · r49947b1736bc](https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/6057056509b0481b894ffb50432e68b1) · [Query · r57ecaf21abb1](https://github.com/rafaelhanashiro/functional-memory/tree/codex/first-abs-query-validation/experiments/transformer_pp/runs/r57ecaf21abb1)
 
 #### Finished
 
