@@ -79,25 +79,21 @@ cannot start, and the failing GPU goes to the next job placed on `dogo`.
 On 2026-11-20 `mastiff`'s H100 at bus `21:00.0` (UUID `GPU-cea82b77-b090-2e61-f425-c4b1608e8739`, Slurm GPU
 index 7) failed the same way (`cuInit` `CUDA_ERROR_UNKNOWN`, with `nvidia-smi` answering); it was the node's only
 idle GPU, so a one-GPU job on `mastiff` lands on it while the other seven are busy.
-From 2026-11-26 06:57 `dogo`, `shiba`, `doodle` and `terrier` have NVIDIA user-space libraries 620.70.10 under
-the loaded 620.70.06 kernel module (`akita` and `samoyed` have 620.70.06 for both). Every new GPU process there
-fails: `nvidia-smi` prints "Failed to initialize NVML: Driver/library version mismatch" and exits 18, so the launcher
-stops at its GPU query within seconds. Running jobs are unaffected, and a job requeued onto such a node fails. Until
-the admins reload the module, submit with the module's own libraries first on the library path:
+A GPU node's NVIDIA user-space libraries must match its loaded kernel module: otherwise every new GPU process fails
+(`nvidia-smi` prints "Failed to initialize NVML: Driver/library version mismatch" and exits 18), so the launcher stops
+at its GPU query within seconds, while running jobs are unaffected. A CPU-only job checks a node:
+`srun -p standard -w <node> -c 1 --mem=1G -t 2 nvidia-smi -L` answers "No devices found." when its libraries match the
+module. On 2026-12-01 `akita`, `dogo` and `shiba` (and from 2026-11-30 `doodle` and `terrier`) matched with their
+system libraries, so jobs carry no library override. Where a node's libraries run ahead of its module, put the
+module's own libraries first on the library path:
 
 ```bash
 sbatch --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06 ...
 ```
 
 The directory holds Ubuntu's `libnvidia-compute`, `libnvidia-cfg1` and `libnvidia-gpucomp` 620.70.06-1ubuntu1
-packages, unpacked (the `.deb` files are in its `debs/`). With it a run resumed and trained on a `shiba` B200 on
-2026-11-26 (job 15568); on `akita` it changes nothing. On a node whose module has been reloaded to 620.70.10 the
-override is the mismatch: jobs carrying it fail there with the same message and are resubmitted without it. A
-CPU-only job checks a node: `srun -p standard -w <node> -c 1 --mem=1G -t 2 nvidia-smi -L` answers "No devices found."
-when its libraries match the module.
-On 2026-11-30, `doodle` and `terrier` had kernel module 620.70.10 and matching system
-libraries. A6000 jobs on these nodes use the system libraries. Setting the 620.70.06
-override there makes GPU discovery exit with code 18.
+packages, unpacked (the `.deb` files are in its `debs/`), which match the 620.70.06 module alone: on a node whose
+libraries already match its module the override is the mismatch, and jobs carrying it exit 18 at their GPU query.
 
 **Scheduling policy:** use the full permitted `standard` and `long` allowances before
 `sweep`. Prefer `standard` for jobs that fit its time limit and use `long` capacity
