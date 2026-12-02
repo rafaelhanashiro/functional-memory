@@ -13,6 +13,17 @@ Why do degree-eight attention polynomials move away from their initial coefficie
 - **Queries at the largest static spikes after warmup.** We replayed the batches at updates 1,676 and 4,279 from their original pre-update checkpoints. The replay follows the coefficient gradient into the affected layer and records the winning query’s position, visible keys, score and output before head RMSNorm. [Replay recipe and measurements](../../runs/r5598c4889939/)
 - **First-token weight signs in the learned-static model.** We replayed three clipped optimizer updates and one ordinary update on their original training batches. We also repeated the two previously attributed spike-driving rows with the gradient probe that measured them. [Batch-wide replay](../../runs/r88635b8e2ddb/) · [Attribution replay](../../runs/r64700e9b9c8e/)
 
+### Absolute polynomial weight at the first token
+
+Opened 2026-12-02. Does preventing the single attention weight at position zero from reversing its value vector improve validation PPL or change gradient spikes? At every head, the first output is $|p(s_{00})|v_0$ before head RMSNorm. Later queries use the signed polynomial on every visible key, including key zero.
+
+| Coefficients | First-token absolute weight | Signed control |
+| --- | --- | --- |
+| Static | [r49947b1736bc](https://github.com/rafaelhanashiro/functional-memory/tree/codex/static-query-first-abs/experiments/transformer_pp/runs/r49947b1736bc) | [r6f55fe172f41](../../runs/r6f55fe172f41/) |
+| Tanh query | [r57ecaf21abb1](https://github.com/rafaelhanashiro/functional-memory/tree/codex/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1) | [r1422e8000207](../../runs/r1422e8000207/) |
+
+Each run trains from the same initial parameters and positive degree-eight Taylor weights as its signed control, on the same data order and 7,570-update schedule. Each records coefficient gradients and optimizer updates, plus the fraction of sampled first-token polynomials below zero per layer and head. The new runs evaluate head RMSNorm with max-abs prescaling. The signed controls evaluated the same function with plain arithmetic, so floating-point rounding can differ.
+
 ### Additive and multiplicative query residuals
 
 Opened 2026-12-01. At the same initial attention weights, does multiplying a query polynomial by the exponential change which scores drive the coefficient updates? What does a learned query-dependent constant contribute to each form?
