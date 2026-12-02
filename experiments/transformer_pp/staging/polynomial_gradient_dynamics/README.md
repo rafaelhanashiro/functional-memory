@@ -13,6 +13,17 @@ Why do degree-eight attention polynomials move away from their initial coefficie
 - **Queries at the largest static spikes after warmup.** We replayed the batches at updates 1,676 and 4,279 from their original pre-update checkpoints. The replay follows the coefficient gradient into the affected layer and records the winning query’s position, visible keys, score and output before head RMSNorm. [Replay recipe and measurements](../../runs/r5598c4889939/)
 - **First-token weight signs in the learned-static model.** We replayed three clipped optimizer updates and one ordinary update on their original training batches. We also repeated the two previously attributed spike-driving rows with the gradient probe that measured them. [Batch-wide replay](../../runs/r88635b8e2ddb/) · [Attribution replay](../../runs/r64700e9b9c8e/)
 
+### Soft margin on all signed polynomial weights
+
+Opened 2026-12-02. Does discouraging near-zero weights across all causal positions reduce coefficient-gradient spikes and improve validation perplexity? The static and tanh query models keep their signed attention weights. Every visible key contributes to the loss through a quadratic shortfall when the magnitude of its weight falls below a fixed threshold. Keys average within each query, with equal weight for every query, head, layer and sequence.
+
+| Coefficients | Margin run | Signed control | Penalty strength |
+| --- | --- | --- | ---: |
+| Static | [rf47131b449cd](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-weight-margin/experiments/transformer_pp/runs/rf47131b449cd) | [r6f55fe172f41](../../runs/r6f55fe172f41/) | 291.706 |
+| Diagonal tanh query | [r39dcd522342a](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-weight-margin/experiments/transformer_pp/runs/r39dcd522342a) | [r1422e8000207](../../runs/r1422e8000207/) | 272.161 |
+
+Both train from Taylor initialization, with degree eight, key width 64, 455 warmup updates, and 7,570 total updates. Per-head thresholds come from the signed models' step-7,500 checkpoints, at twice the head RMSNorm floor divided by median value RMS. The strength targets a 10% median auxiliary-to-LM bias-gradient norm ratio across three eight-sequence slices of ordinary control batches. The run recipes use max-abs arithmetic for the same head RMSNorm. In addition to the usual gradient records, the probes record the fraction of weights inside the margin, how often head outputs reach the RMS floor, and the largest LM bias-gradient contributions in query-position bins starting at 0, 1, 16, 128, and 512. Validation NLL and PPL exclude the auxiliary loss.
+
 ### Absolute polynomial weight at the first token
 
 Opened 2026-12-02. Does preventing the single attention weight at position zero from reversing its value vector improve validation PPL or change gradient spikes? At every head, the first output is $|p(s_{00})|v_0$ before head RMSNorm. Later queries use the signed polynomial on every visible key, including key zero.

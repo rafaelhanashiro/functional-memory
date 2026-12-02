@@ -15,6 +15,10 @@ Four degree-eight models start with the same attention weight $T_4(s/2)^2$ and l
 
 Does preventing a first-token weight from reversing its value vector change PPL or gradient spikes? Both runs train from their signed control's Taylor initialization. They use $|p(s_{00})|$ at position zero and signed $p(s)$ for all later queries. The diagnostics track how often the underlying first-token polynomial is negative in each head. [Static · r49947b1736bc](https://github.com/rafaelhanashiro/functional-memory/tree/codex/static-query-first-abs/experiments/transformer_pp/runs/r49947b1736bc) · [Query · r57ecaf21abb1](https://github.com/rafaelhanashiro/functional-memory/tree/codex/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1)
 
+#### Soft margin on all signed weights · December 2
+
+Two runs train signed degree-eight attention with a soft penalty on small weight magnitudes at every visible query–key pair. The penalty strength was calibrated on each signed control. Position-resolved diagnostics track small weights, pre-RMSNorm floor hits and coefficient gradients. [Static · Kennel 23572](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-weight-margin/experiments/transformer_pp/runs/rf47131b449cd) · [Query · Kennel 23573](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-weight-margin/experiments/transformer_pp/runs/r39dcd522342a)
+
 #### Finished
 
 - **Head-output rotations across all 2,048 positions on ordinary static update 7,501.** After head RMSNorm, four first-token head outputs turned more than 175°. At later positions, the median rotation was 0.63°, 299 of 110 million exceeded 90°, and the largest reached 159.66°. [Full-context measurements](https://github.com/rafaelhanashiro/functional-memory/tree/main/experiments/transformer_pp/staging/polynomial_gradient_dynamics#attention-output-rotations-throughout-the-context)
