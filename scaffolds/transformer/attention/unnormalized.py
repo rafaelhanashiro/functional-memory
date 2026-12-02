@@ -162,6 +162,13 @@ def first_token_absolute_polynomial(q, k, v, *, degree, static_coefficients, que
         result = blocked_backend_attention(
             q, k, v, implementation=blocked_implementation, return_diagnostics=return_diagnostics,
             attention_degree=degree, attention_normalization=False, query_polynomial_coefficients=operands)
+        if return_diagnostics and query_coefficients is not None:
+            from scaffolds.transformer.attention.input_dependent import coefficient_statistics
+
+            # Report the original projected coefficients, including the signed ones at row zero.
+            y, diagnostics = result
+            diagnostics.update(jax.lax.stop_gradient(coefficient_statistics(query_coefficients)))
+            result = y, diagnostics
         return result, slope
 
     if backend == "blocked":

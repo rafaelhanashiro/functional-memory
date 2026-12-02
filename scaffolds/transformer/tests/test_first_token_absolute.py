@@ -49,3 +49,48 @@ def test_first_token_absolute_against_dense(conditioning, implementation):
     np.testing.assert_array_equal(slope, [[-1., 1., 0.]])
     np.testing.assert_allclose(observed, expected, rtol=2e-5, atol=2e-5)
     assert int(diagnostics["negative_weight_count"]) == int(dense(*inputs)[1])
+
+
+def test_query_validation_preserves_projected_coefficients_and_counts_absolute_weights():
+    from dataclasses import replace
+
+    from scaffolds.transformer.configs import Config, ModelConfig
+    from scaffolds.transformer.training.diagnostics import attention_diagnostics, fixed_diagnostic_sample
+    from scaffolds.transformer.training.state import create_state
+
+    config = Config()
+    config.model = ModelConfig(
+        vocab_size=32, max_seq_len=8, hidden_size=16, intermediate_size=32, num_layers=1,
+        num_heads=2, num_kv_heads=2, qk_head_dim=4, value_head_dim=8, attention_backend="blocked",
+        attention_degree=8, attention_normalization=False, attention_coefficients="learned",
+        attention_coefficient_conditioning="query", attention_coefficient_activation="tanh",
+        attention_coefficient_scale="factorial", attention_coefficient_sharing="per_head",
+        attention_coefficient_amplitude_scale="factorial", attention_coefficient_projection_initial_std=.25,
+        attention_coefficient_amplitude_initial=0, attention_output_scaling="head_rms_norm",
+        initialization="transformer_reference")
+    config.train.dtype = "float32"
+    config.data = replace(config.data, synthetic_vocab_size=32, sequence_length=9)
+    sample, provenance = fixed_diagnostic_sample(config)
+
+    def validation(absolute):
+        recipe = replace(config, model=replace(config.model, attention_first_token_absolute=absolute))
+        state = create_state(recipe, jax.random.key(42))
+        # Set only b0 and a0. The actual coefficients vary by query, and every weight is negative.
+        for name, value in (("query_polynomial_bias", -2.), ("query_polynomial_amplitude", .25)):
+            parameter = state.params[name]
+            parameter[...] = jnp.zeros_like(parameter[...]).at[..., 0].set(value)
+        report = attention_diagnostics(state, recipe, sample, provenance)
+        assert report["valid"], report["issues"]
+        return report
+
+    signed, absolute = validation(False), validation(True)
+    expected = signed["coefficients"]["effective_summary"]
+    actual = absolute["coefficients"]["effective_summary"]
+    assert set(actual) == set(expected) == {"mean", "std", "min", "max"}
+    assert np.all(np.asarray(expected["std"])[..., 0] > 0)
+    assert np.all(np.asarray(expected["max"])[..., 0] < 0)
+    for name in expected:
+        np.testing.assert_allclose(actual[name], expected[name], rtol=1e-6, atol=1e-6)
+    signed_layer, absolute_layer = signed["layers"][0], absolute["layers"][0]
+    assert signed_layer["negative_weight_count"] == signed_layer["causal_entry_count"]
+    assert absolute_layer["negative_weight_count"] == signed_layer["negative_weight_count"] - config.model.num_heads
