@@ -2868,6 +2868,7 @@ squares per head for every query.
 - **Acceptance.** The [adapter](static_exp_prefactor_sos_acceptance.py) pins both partners, admits each core at each
   rate alone and checks the initial arrays. The partners trained at 2.9 s per update on an H100 (degree eight) and
   3.5 s on a B200 (degree twelve), so 12 hours leave acceptance's reserve.
+- [Results](staging/static_exp_prefactor_sos/README.md).
 
 Submit from the study's worktree after committing the frozen execution set and checking the live allowances,
 `squeue -u lucastor` and node `AllocTRES`, without a [driver-library override](../../CLUSTERS.md):
