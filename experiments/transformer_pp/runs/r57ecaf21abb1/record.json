@@ -1,11 +1,31 @@
 {
+  "attempts": [
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1/.runtime/acceptance/H100-1",
+      "allocation": "JobId=23463 JobName=r57ecaf21abb1 UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=20048 Nice=0 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:05 TimeLimit=18:00:00 TimeMin=N/A SubmitTime=2026-12-02T01:17:54 EligibleTime=2026-12-02T01:17:54 AccrueTime=2026-12-02T01:17:54 StartTime=2026-12-02T01:18:08 EndTime=2026-12-02T19:18:08 Deadline=N/A PreemptEligibleTime=2026-12-02T01:18:08 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-02T01:18:08 Scheduler=Backfill Partition=long AllocNode:Sid=kennel:238168 ReqNodeList=dogo ExcNodeList=(null) NodeList=dogo BatchHost=dogo NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=(null) WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:h100:1 TresPerTask=cpu:16",
+      "allocation_seconds": 64800,
+      "config_path": "experiments/transformer_pp/runs/r57ecaf21abb1/config.yaml",
+      "config_sha256": "a7a9a04efc5e1e0ec84856e79e4e3bae6587504f18ab92fc21acbeb4cf3789c3",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "kennel",
+      "launch_commit": "76e39afef947c9ebac0f51c44e17e719d8bdd064",
+      "slurm_job_id": "23463",
+      "slurm_partition": "long",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-12-02T06:18:13.045290+00:00",
+      "stop_after_step": null
+    }
+  ],
   "condition": "learning_dynamics/query_first_token_absolute",
   "config": {
     "path": "experiments/transformer_pp/runs/r57ecaf21abb1/config.yaml",
     "sha256": "a7a9a04efc5e1e0ec84856e79e4e3bae6587504f18ab92fc21acbeb4cf3789c3"
   },
+  "frozen_execution_sha256": "eb90d550bf7aa729b51e7faae03639e79b1c5f003dd100980f68144d619b7396",
   "home_cluster": "kennel",
   "label": "query-m8-dk64-first-token-absolute",
+  "log_path": "experiments/transformer_pp/runs/r57ecaf21abb1/training.log",
   "name": "query-m8-dk64-first-token-absolute",
   "receipt": {
     "arrays_count": 56,
@@ -19,5 +39,35 @@
     "config_sha256": "c84cc69cb68b2538ae91245906dd0033ae1c4d3c274850c1e580ea57a513c025",
     "run_id": "r1422e8000207"
   },
-  "status": "planned"
+  "source_commit": "76e39afef947c9ebac0f51c44e17e719d8bdd064",
+  "status": "acceptance",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=standard,long",
+      "--gres=gpu:h100:1",
+      "--nodelist=dogo",
+      "--cpus-per-task=16",
+      "--mem=128G",
+      "--time=18:00:00",
+      "--export=ALL,LD_LIBRARY_PATH=",
+      "--job-name=r57ecaf21abb1",
+      "--output=experiments/transformer_pp/runs/r57ecaf21abb1/training.log",
+      "--error=experiments/transformer_pp/runs/r57ecaf21abb1/training.log",
+      "--nodes=1",
+      "--ntasks=1",
+      "--open-mode=append",
+      "--requeue",
+      "--wrap=exec env SLURM_CONF=/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/.cache/first-token-absolute/slurm.conf bash scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.first_token_absolute_acceptance experiments/transformer_pp/runs/r57ecaf21abb1/config.yaml 76e39afef947c9ebac0f51c44e17e719d8bdd064 1 H100"
+    ],
+    "eligible_nodes": [
+      "dogo"
+    ],
+    "nice": 0,
+    "partition": "standard,long",
+    "slurm_conf_sha256": "093e26f891c87a235e2348a4dac3e32849087a14953c9ba41ef083fb3feba679",
+    "slurm_job_id": "23463",
+    "submitted_utc": "2026-12-02T06:17:54.288415+00:00"
+  }
 }

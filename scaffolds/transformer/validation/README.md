@@ -11,6 +11,16 @@ for these synthetic checks. The authoritative record is
 
 ## Question and method
 
+### First-token absolute polynomial weights on H100 (2026-12-02)
+
+Kennel job 23457 passed both cases in [the Mosaic forward and backward test](../tests/test_first_token_absolute_mosaic.py)
+on one NVIDIA H100 80GB HBM3, driver 620.70.10. The tests use degree eight, 2,048 tokens and 64 key channels
+with learned static or per-query coefficients. They check the absolute first weight for positive, negative and
+exactly zero weights, signed attention to key zero from later tokens, and all four input gradients against the
+signed kernel with a sign-adjusted first cotangent. A separate first-row cotangent verifies analytic gradients,
+including the value gradient when the first value vector is zero. The frozen training launch at `76e39afe`
+includes both cases in its GPU acceptance.
+
 ### ORCD H100 acceptance qualification (2026-11-23)
 
 `qualify_acceptance_orcd.sbatch` qualifies a run's kernels on one ORCD GPU before production. It runs the run's
