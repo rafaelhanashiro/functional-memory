@@ -149,6 +149,17 @@ At 1,676 the attribution probe reproduced the archived winning row and its start
 
 At 4,279 the attribution probe reproduced the archived winning row and its starting RMS of 3.15027e-05.
 
+### Attention-output rotations throughout the context
+
+At each packed position we compare the same head on the same sequence before and after optimizer update 7,501. Each angle uses the head's complete value sum after its learned RMSNorm and before the heads are concatenated and projected. Counts include all 15 layers and 14 heads for each of 256 sequences. A zero vector at either endpoint has no defined angle.
+
+| Query positions | Head outputs with defined angles | Median | 99th percentile | Largest angle | Rotations >90° (per million) | Rotations >175° |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First token | 53,760 | 0.278° | 0.831° | 179.64° | 4 (74.4) | 4 |
+| All later tokens | 110,046,720 | 0.631° | 2.14° | 159.66° | 299 (2.72) | 0 |
+
+![Head-output rotations by packed query position at static update 7,501](static_position_rotations.png)
+
 <!-- END GENERATED RESULTS -->
 
 At both static spikes, the query with the largest contribution for the selected coefficient was the first token in its sequence. It could attend only to itself, so the entire head output was one value vector multiplied by a polynomial weight near zero. The measured output RMS was about thirty times below the head RMSNorm stabilization scale of 0.001. In this range, changing the weight changes the normalized output’s magnitude even if its direction stays fixed.
@@ -160,6 +171,12 @@ The query and static repeats reversed their original PPL ordering at the same se
 At step 2,000, removing negative weights changed the normalized output more in the trainable arm on all 32 matched sequences. Averaged within a sequence, the relative output change ranged from 5.02% to 6.47% with trainable coefficients and from 2.63% to 3.90% with frozen coefficients. Pooling raw weight magnitudes gives especially large heads more influence. In the frozen arm, one layer/head pair supplied 75.0% of all absolute weight mass. Giving each query/head equal weight is informative here because the model applies RMSNorm separately to each head output.
 
 The evaluation reproduced the original negative-entry fractions on the first validation sequence at all three checkpoints. Reconstructing the complete signed sum changed the normalized output by less than 0.0002% on average relative to the native Mosaic kernel for each checkpoint. The ablation measures a local change before the output projection. Its effect on prediction loss was not evaluated.
+
+### Large rotations beyond the first token
+
+Across the full context, 299 of 110,046,720 later-token head outputs turned more than 90° after head RMSNorm. Every one had pre-RMSNorm RMS at least ten times the floor at both endpoints. The largest later-token rotation occurred at position 858 in sequence 110, layer 3, head 10. Its raw value sum turned 176.55°, and its normalized output turned 159.66°. The head's learned per-channel gains can change the angle. Before RMSNorm, 751 later-token head outputs turned more than 90° and six turned more than 175°. These paired directions reflect changes in the full optimizer update, including upstream activations, scores and values. They do not isolate the effect of a single key's weight. [All-position replay](../../runs/rfab03cf9c439/)
+
+The full-position capture and the earlier first-position capture each found four first-token rotations above 90°, with two at the same sequence, layer and head. The all-position update reproduced the recorded pre-clip gradient norm to within 0.002% and the static-coefficient AdamW displacements to within 0.264% relative L2. The angles describe the replayed step.
 
 ### Head rotations and predictions on ordinary static update 7,501
 
@@ -196,6 +213,8 @@ From the repository root, run `python -m experiments.transformer_pp.staging.poly
 Run `python -m experiments.transformer_pp.staging.polynomial_gradient_dynamics.plot_negative_score_trajectories` to regenerate the fixed-score figure and print the final head counts.
 
 Run `python -m experiments.transformer_pp.staging.polynomial_gradient_dynamics.plot_static_quiet_update` to regenerate the head-rotation and prediction figure from the selected run.
+
+Run `python -m experiments.transformer_pp.staging.polynomial_gradient_dynamics.plot_static_position_rotations` to regenerate the angle-by-position figure from the selected all-position replay.
 
 On Kennel, the intermediate head-angle summary can also be regenerated from the retained native vectors. Run the following in the primary checkout.
 
