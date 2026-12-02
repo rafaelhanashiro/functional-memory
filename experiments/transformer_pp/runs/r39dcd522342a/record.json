@@ -1,11 +1,31 @@
 {
+  "attempts": [
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/poly-weight-margin/experiments/transformer_pp/runs/r39dcd522342a/.runtime/acceptance/B200-1",
+      "allocation": "JobId=23573 JobName=r39dcd522342a UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=20048 Nice=0 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:06 TimeLimit=18:00:00 TimeMin=N/A SubmitTime=2026-12-02T01:50:28 EligibleTime=2026-12-02T01:50:28 AccrueTime=2026-12-02T01:50:28 StartTime=2026-12-02T01:51:39 EndTime=2026-12-02T19:51:39 Deadline=N/A PreemptEligibleTime=2026-12-02T01:51:39 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-02T01:51:39 Scheduler=Backfill Partition=long AllocNode:Sid=kennel:302718 ReqNodeList=shiba ExcNodeList=mastiff NodeList=shiba BatchHost=shiba NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=/data/cl/u/rafah/home/projects/functional-memory/worktrees/poly-weight-margin/scaffolds/transformer/launchers/kennel.sbatch WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/poly-weight-margin StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/poly-weight-margin/experiments/transformer_pp/runs/r39dcd522342a/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/poly-weight-margin/experiments/transformer_pp/runs/r39dcd522342a/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:b200:1 TresPerTask=cpu:16",
+      "allocation_seconds": 64800,
+      "config_path": "experiments/transformer_pp/runs/r39dcd522342a/config.yaml",
+      "config_sha256": "85f5dcef1b66c5334b92dbf1fb51f5f1f26ce7f105d741f152d3d6657f719dcf",
+      "gpu_count": 1,
+      "gpu_type": "B200",
+      "home_cluster": "kennel",
+      "launch_commit": "a5c4adacf1580f971a8b3c61a6892964b3768809",
+      "slurm_job_id": "23573",
+      "slurm_partition": "long",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-12-02T06:51:45.868646+00:00",
+      "stop_after_step": null
+    }
+  ],
   "condition": "learning_dynamics/query_all_position_weight_margin",
   "config": {
     "path": "experiments/transformer_pp/runs/r39dcd522342a/config.yaml",
     "sha256": "85f5dcef1b66c5334b92dbf1fb51f5f1f26ce7f105d741f152d3d6657f719dcf"
   },
+  "frozen_execution_sha256": "8ebd3caa1b94ee06f1c929dbeacac6943c006137d31777d420cc2cdce0af8c5a",
   "home_cluster": "kennel",
   "label": "query-m8-dk64-all-position-weight-margin",
+  "log_path": "experiments/transformer_pp/runs/r39dcd522342a/training.log",
   "name": "query-m8-dk64-all-position-weight-margin",
   "receipt": {
     "arrays_count": 56,
@@ -16,5 +36,61 @@
   "record_schema_version": 1,
   "run_id": "r39dcd522342a",
   "signed_control": "r1422e8000207",
-  "status": "planned"
+  "slurm_attempts": [
+    {
+      "command": [
+        "sbatch",
+        "--parsable",
+        "--partition=standard,long",
+        "--nice=0",
+        "--nodelist=shiba",
+        "--exclude=mastiff",
+        "--gres=gpu:b200:1",
+        "--cpus-per-task=16",
+        "--mem=128G",
+        "--time=18:00:00",
+        "--job-name=r39dcd522342a",
+        "--export=ALL,LD_LIBRARY_PATH=,SLURM_CONF=/data/cl/u/rafah/home/projects/functional-memory/worktrees/poly-weight-margin/.cache/weight-margin/slurm.conf",
+        "--output=experiments/transformer_pp/runs/r39dcd522342a/training.log",
+        "--error=experiments/transformer_pp/runs/r39dcd522342a/training.log",
+        "scaffolds/transformer/launchers/kennel.sbatch",
+        "experiments.transformer_pp.weight_margin_acceptance",
+        "experiments/transformer_pp/runs/r39dcd522342a/config.yaml",
+        "a5c4adacf1580f971a8b3c61a6892964b3768809",
+        "1",
+        "B200"
+      ],
+      "job_id": "23573",
+      "submitted_utc": "2026-12-02T06:50:28.631140+00:00"
+    }
+  ],
+  "source_commit": "a5c4adacf1580f971a8b3c61a6892964b3768809",
+  "status": "acceptance",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=standard,long",
+      "--nice=0",
+      "--nodelist=shiba",
+      "--exclude=mastiff",
+      "--gres=gpu:b200:1",
+      "--cpus-per-task=16",
+      "--mem=128G",
+      "--time=18:00:00",
+      "--job-name=r39dcd522342a",
+      "--export=ALL,LD_LIBRARY_PATH=,SLURM_CONF=/data/cl/u/rafah/home/projects/functional-memory/worktrees/poly-weight-margin/.cache/weight-margin/slurm.conf",
+      "--output=experiments/transformer_pp/runs/r39dcd522342a/training.log",
+      "--error=experiments/transformer_pp/runs/r39dcd522342a/training.log",
+      "scaffolds/transformer/launchers/kennel.sbatch",
+      "experiments.transformer_pp.weight_margin_acceptance",
+      "experiments/transformer_pp/runs/r39dcd522342a/config.yaml",
+      "a5c4adacf1580f971a8b3c61a6892964b3768809",
+      "1",
+      "B200"
+    ],
+    "job_id": "23573",
+    "slurm_job_id": "23573",
+    "submitted_utc": "2026-12-02T06:50:28.631140+00:00"
+  }
 }
