@@ -1488,6 +1488,8 @@ class OptimConfig:
     # loss as lambda * sum over polynomials of a_0^2 + sum_(r>=2) r^2 a_r^2
     # (+ sum_(r>=1) r^2 b_r^2 for a rational denominator); a_1 is unpenalized
     # (training/regularization.py). Validation loss never includes it.
+    weight_margin_strength: float = 0.0
+    weight_margin_thresholds: tuple = ()
     coefficient_penalty: float = 0.0
     # Whether that penalty includes a rational kernel's direct denominator coefficients
     # b_r; false penalizes the numerator only.
@@ -1647,6 +1649,23 @@ def validate_config(config: Config) -> None:
     """Validate loaded/overridden settings before allocating a model."""
     config.model.__post_init__()
     data, optim, train = config.data, config.optim, config.train
+    if optim.weight_margin_thresholds or optim.weight_margin_strength:
+        model = config.model
+        if (not math.isfinite(optim.weight_margin_strength) or optim.weight_margin_strength <= 0
+                or len(optim.weight_margin_thresholds) != model.num_layers
+                or any(len(row) != model.num_heads or any(not math.isfinite(x) or x <= 0 for x in row)
+                       for row in optim.weight_margin_thresholds)):
+            raise ValueError("The weight margin needs a positive strength and one positive threshold per layer/head")
+        if (model.attention_mechanism != "dot_product" or model.attention_normalization
+                or model.attention_coefficients != "learned" or model.attention_coefficient_parameterization != "direct"
+                or model.attention_degree is None or model.attention_coefficient_conditioning not in ("static", "query")
+                or model.attention_kernel_basis != "polynomial" or model.attention_forget_gate
+                or model.attention_score_transform != "identity" or model.attention_score_prefactor != "none"
+                or model.attention_score_bias != "none" or model.attention_polynomial_shift != "none"
+                or model.attention_backend not in ("mosaic", "blocked") or model.positional_encoding == "path"
+                or model.attention_score_mlp_width is not None or model.remat or model.dropout):
+            raise ValueError("The weight margin requires plain signed static or query polynomial attention")
+        optim.weight_margin_thresholds = tuple(tuple(row) for row in optim.weight_margin_thresholds)
     continuation = config.continuation
     if config.model.attention_kernel_basis == "bspline":
         # B-spline coefficients weight basis functions, not monomial orders: the coefficient

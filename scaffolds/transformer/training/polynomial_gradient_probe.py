@@ -13,7 +13,7 @@ from scaffolds.transformer.attention.multihead import head_output_probe
 PRECISION = jax.lax.Precision.HIGHEST
 
 
-def stored_bias_contributions(q, k, v, h, degree):
+def stored_bias_contributions(q, k, v, h, degree, coefficients=None, thresholds=None):
     """One layer [batch,time,head,channel]. Return h·M/r! for every query in causal strips."""
     q, k, v, h = (x.astype(jnp.float32).swapaxes(1, 2) for x in (q, k, v, h))
     time = q.shape[2]
@@ -30,9 +30,20 @@ def stored_bias_contributions(q, k, v, h, degree):
         for r in range(1, degree + 1):
             term = term * score / r
             moments.append(term.sum(axis=-1))
-        return jnp.stack(moments, axis=-1)
+        moments = jnp.stack(moments, axis=-1)
+        if thresholds is None:
+            return moments
+        c = jax.lax.dynamic_slice_in_dim(coefficients, start, strip, axis=1).transpose(0, 2, 1, 3)
+        weight = jnp.zeros_like(score)
+        for order in reversed(range(degree + 1)):
+            weight = weight * score + c[..., order, None]
+        count = jnp.sum(mask & (jnp.abs(weight) < thresholds[None, :, None, None]), axis=-1)
+        fraction = count / (start + jnp.arange(1, strip+1))
+        return moments, fraction[..., None]
     pieces = jax.lax.map(rows, jnp.arange(0, time, strip))
-    return pieces.transpose(1, 0, 3, 2, 4).reshape(q.shape[0], time, q.shape[1], degree+1)
+    def unpack(x):
+        return x.transpose(1, 0, 3, 2, 4).reshape(q.shape[0], time, q.shape[1], x.shape[-1])
+    return jax.tree.map(unpack, pieces)
 
 
 class HeadTrace:
@@ -101,7 +112,7 @@ def selected_geometry(capture, h, g, contribution, criterion, monitored, gates, 
     return detail
 
 
-def make_probe(graph, model):
+def make_probe(graph, model, margin_thresholds=()):
     from scaffolds.transformer.training.loop import cross_entropy_loss
 
     query_model = model.attention_coefficient_conditioning == "query"
@@ -134,12 +145,29 @@ def make_probe(graph, model):
             params, tokens, (jnp.zeros(shape), gate_delta), batch_fraction)
         h, g = cotangents
         q,k,v = capture[:3]
-        reconstructed = jax.lax.map(lambda args: stored_bias_contributions(*args, degree), (q, k, v, h))
+        if margin_thresholds:
+            def layer_probe(args):
+                q, k, v, h, c, delta = args
+                return stored_bias_contributions(q, k, v, h, degree, c, delta)
+            reconstructed, inside = jax.lax.map(layer_probe, (q, k, v, h, capture[4], jnp.asarray(margin_thresholds)))
+        else:
+            reconstructed = jax.lax.map(lambda args: stored_bias_contributions(*args, degree), (q, k, v, h))
         factorials = jnp.asarray([math.factorial(r) for r in range(degree + 1)], jnp.float32)
         bias = readout_grad / factorials if query_model else reconstructed
         axes = (1, 2)
         contributions = {"bias": bias}
         sums = dict(nll=loss, reconstructed_bias=reconstructed.sum(axes), direct_bias=direct["query_polynomial_bias" if query_model else "polynomial_coefficients"][...])
+        if margin_thresholds:
+            # Bins start at 0, 1, 16, 128 and 512. Every causal key contributes to its own query's mean.
+            floor = jnp.mean(capture[3].astype(jnp.float32)**2, axis=-1) <= model.rms_norm_eps
+            intervals = [(start, min(end, q.shape[2])) for start, end in
+                         zip((0, 1, 16, 128, 512), (1, 16, 128, 512, q.shape[2])) if start < q.shape[2]]
+            for field, tensor in (("inside_margin_fraction", inside[..., 0]), ("head_rms_floor_fraction", floor)):
+                sums[field + "_by_position"] = batch_fraction * jnp.stack(
+                    [tensor[:, :, lo:hi].mean(axis=(1,2)) for lo, hi in intervals], axis=-1)
+            # LM-only bias contributions; update archives contain the combined pre-clipping gradient.
+            sums["nll_bias_peak_by_position"] = jnp.stack(
+                [jnp.abs(bias[:, :, lo:hi]).max(axis=(1,2)) for lo, hi in intervals], axis=-1)
         amplitude = None
         if query_model:
             amplitude = params["query_polynomial_amplitude"][...]

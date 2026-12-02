@@ -339,6 +339,42 @@ def _query_bwd(precision, residuals, do):
 _query.defvjp(_query_fwd, _query_bwd)
 
 
+def _margin_vectors(c, delta):
+    thresholds = jnp.broadcast_to(delta[None, None, :], c.shape[:3])
+    return jnp.concatenate((_coefficient_vectors(c), thresholds.transpose(0, 2, 1)[None]), axis=0)
+
+
+def _margin_forward(q, k, v, c, delta):
+    _, kernels = _kernels()
+    degree = c.shape[-1] - 1
+    y, rows = kernels.forward(_pad(q), _pad(k), v, _margin_vectors(c, delta), family=common.QUERY_MARGIN,
+                              degree=degree, scale=_scale(q), precision=default_precision(QUERY, degree))
+    return _cast_output(y, v.dtype), rows
+
+
+@jax.custom_vjp
+def margin_attention(q, k, v, c, delta):
+    """Signed attention and the per-row sum of the causal weight penalty, sharing the score tile."""
+    return _margin_forward(q, k, v, c, delta)
+
+
+def _margin_fwd(q, k, v, c, delta):
+    return _margin_forward(q, k, v, c, delta), (q, k, v, c, delta)
+
+
+def _margin_bwd(residuals, cotangents):
+    q, k, v, c, delta = residuals
+    dy, drows = cotangents
+    degree = c.shape[-1] - 1
+    vectors = jnp.concatenate((_margin_vectors(c, delta), drows[None]), axis=0)
+    dq, dc, dk, dv = _backward(common.QUERY_MARGIN, degree, default_precision(QUERY, degree),
+                               q, k, v, dy, vectors)
+    return dq, dk, dv, dc.transpose(1, 3, 2, 0), None
+
+
+margin_attention.defvjp(_margin_fwd, _margin_bwd)
+
+
 def query_polynomial_attention(q, k, v, coefficients, *, precision: str | None = None):
     """Unnormalized causal p_(b,t,h)(QK^T / sqrt(d_K)) V with FP32 coefficients c[B, T, H, m+1]."""
     _check_operands(q, k, v, "Mosaic query-polynomial attention")

@@ -144,6 +144,7 @@ def _loss_and_grads(
     *,
     coefficient_penalty: float = 0.0,
     coefficient_penalty_denominator: bool = True,
+    weight_margin=(),
     telemetry_reductions: dict[str, str] | None = None,
 ):
     """The microbatch NLL and the gradient of NLL + coefficient_penalty * coefficient penalty sum.
@@ -157,27 +158,30 @@ def _loss_and_grads(
     def loss_fn(current_params):
         model = nnx.merge(graphdef, current_params)
         statistics = None
-        if telemetry_reductions is None:
-            logits = model(
-                inputs,
-                deterministic=False,
-                rngs=model_forward_rngs(rng),
-            )
-        else:
-            with telemetry.collect() as collector:
+        from scaffolds.transformer.attention.weight_margin import collect as collect_margin
+        with collect_margin(weight_margin[1] if weight_margin else ()) as margin:
+            if telemetry_reductions is None:
                 logits = model(
                     inputs,
                     deterministic=False,
                     rngs=model_forward_rngs(rng),
                 )
-            telemetry_reductions.update(collector.reductions)
-            statistics = collector.values
+            else:
+                with telemetry.collect() as collector:
+                    logits = model(
+                        inputs,
+                        deterministic=False,
+                        rngs=model_forward_rngs(rng),
+                    )
+                telemetry_reductions.update(collector.reductions)
+                statistics = collector.values
         nll = _cross_entropy(logits, targets)
+        objective = nll if margin is None else nll + weight_margin[0] * margin.mean()
         if coefficient_penalty:
             penalty = coefficient_penalty_sum(current_params, model.config,
                                               include_denominator=coefficient_penalty_denominator)
-            return nll + coefficient_penalty * penalty, (nll, statistics)
-        return nll, (nll, statistics)
+            return objective + coefficient_penalty * penalty, (nll, statistics)
+        return objective, (nll, statistics)
 
     # ``params`` is already a pure NNX State pytree, so the base JAX transform
     # composes cleanly with the surrounding scan and shard_map traces.
@@ -209,6 +213,7 @@ def make_data_parallel_functions(
     *, check_all_gradients: bool = False,
     coefficient_penalty: float = 0.0,
     coefficient_penalty_denominator: bool = True,
+    weight_margin=(),
     collect_telemetry: bool = False,
 ) -> DataParallelFunctions:
     """With ``collect_telemetry``, the train step also returns, as its last output, one
@@ -264,6 +269,7 @@ def make_data_parallel_functions(
                 **({"coefficient_penalty": coefficient_penalty,
                     "coefficient_penalty_denominator": coefficient_penalty_denominator}
                    if coefficient_penalty else {}),
+                **({"weight_margin": weight_margin} if weight_margin else {}),
                 **({"telemetry_reductions": reductions} if collect_telemetry else {}),
             )
             loss, grads, statistics = result if collect_telemetry else (*result, None)

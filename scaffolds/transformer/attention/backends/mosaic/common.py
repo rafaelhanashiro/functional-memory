@@ -200,6 +200,7 @@ def polynomial_and_derivative(s, coefficients):
 #                 and are zeroed; a nonfinite causal score makes its row NaN, since p(z) is nonfinite there
 #                 (and f too, but for exp at -inf, whose zero times the nonfinite p is NaN).
 TAYLOR, QUERY = "taylor", "query"
+QUERY_MARGIN = "query_margin"
 QUERY_SOFTPLUS, QUERY_ABS = "query_softplus", "query_abs"
 QUERY_SIGMOID, QUERY_SWISH = "query_sigmoid", "query_swish"
 # The kernel family of each parameter-free score transform (attention/score_transform.py); the identity is the
@@ -249,7 +250,7 @@ DECAY_FAMILIES = (QUERY_DECAY, ENDPOINT_DECAY, PER_ORDER_QUERY_DECAY, PER_ORDER_
 def has_pair(family):
     """Whether a family's tiles see a ``Pair``: decay families (distance and gate operands) and
     score-bias families (the causal mask, and a pair shift's key vectors and head scalars)."""
-    return family in DECAY_FAMILIES or family in SCORE_BIAS_FAMILIES
+    return family == QUERY_MARGIN or family in DECAY_FAMILIES or family in SCORE_BIAS_FAMILIES
 
 
 def accumulates(family):
@@ -308,6 +309,8 @@ _SERIES = 2.0 ** -6  # below it, log2(1 + y) uses its series instead of the appr
 
 def vector_counts(family, degree):
     """(forward vectors, backward vectors, dQ row sums) for a family."""
+    if family == QUERY_MARGIN:
+        return degree + 2, degree + 3, degree + 1
     if family == TAYLOR:
         return 0, 2, 0
     if family in SCORE_BIAS_FAMILIES:
@@ -757,6 +760,8 @@ def _score_bias_backward(family, degree, s, dp, vectors, pair, sums, *, rows, we
 
 def forward_weights(family, degree, s, vectors, pair=None, terms=None):
     """Weights of a tile; decay families may pass the tile's ``Decay`` as ``terms``."""
+    if family == QUERY_MARGIN:
+        return polynomial(s, vectors[:degree + 1])
     if family in SCORE_BIAS_FAMILIES:
         return _score_bias_weights(family, degree, s, vectors, pair)
     if family in PER_ORDER_FAMILIES:
@@ -769,9 +774,14 @@ def forward_weights(family, degree, s, vectors, pair=None, terms=None):
     return taylor(s, degree) if family == TAYLOR else polynomial(s, vectors)
 
 
-def forward_statistic(family, p):
+def forward_statistic(family, p, vectors=None, causal=None):
     """Per-element contribution to the per-row forward statistic: the row sum (Taylor),
     or p - p, which sums to zero unless some weight is nonfinite (query)."""
+    if family == QUERY_MARGIN:
+        delta = vectors[-1]
+        gap = jnp.maximum(delta - jnp.abs(p), 0.)
+        value = gap * gap / (2. * delta) + (p - p)
+        return jnp.where(causal, value, 0.) if causal is not None else value
     return p if family == TAYLOR else p - p
 
 
@@ -793,6 +803,8 @@ def score_gradient(family, degree, s, dp, vectors):
 
 def value_weights(family, degree, s, vectors, pair=None, terms=None):
     """W for the dV product."""
+    if family == QUERY_MARGIN:
+        return polynomial(s, vectors[:degree + 1])
     if family in SCORE_BIAS_FAMILIES:
         return _score_bias_weights(family, degree, s, vectors, pair)
     if family in PER_ORDER_FAMILIES:
@@ -830,9 +842,24 @@ def _decay_gradient(family, degree, s, dp, vectors, pair, terms=None):
     return gd * slope, gwd, gd, terms
 
 
+def margin_gradient(degree, s, dp, vectors, causal):
+    coefficients = vectors[:degree + 1]
+    delta, row_cotangent = vectors[-2:]
+    weight, slope = polynomial_and_derivative(s, coefficients)
+    sign = jnp.where(weight > 0, 1., jnp.where(weight < 0, -1., 0.))
+    local = -sign * jnp.maximum(delta - jnp.abs(weight), 0.) / delta
+    if causal is not None:
+        local = jnp.where(causal, local, 0.)
+    dp = dp + local * row_cotangent
+    return slope * dp, dp
+
+
 def dq_terms(family, degree, s, dp, vectors, pair=None, sums=None):
     """(dS, dQ-kernel row sums) of a tile; families that ``accumulates`` add the tile's sums to the
     running ``sums`` instead and return (dS, None)."""
+    if family == QUERY_MARGIN:
+        ds, dp = margin_gradient(degree, s, dp, vectors, pair.causal)
+        return ds, row_sums(QUERY, degree, s, dp)
     if family in SCORE_BIAS_FAMILIES:
         return _score_bias_backward(family, degree, s, dp, vectors, pair, sums, rows=True)[0], None
     if family in PER_ORDER_FAMILIES:
@@ -853,6 +880,9 @@ def dk_terms(family, degree, s, dp, vectors, pair=None, terms=None, sums=None):
     """(dS, per-key sums over the tile's queries) of a transposed dK tile; ``terms`` may hold
     the tile's ``Decay`` from ``decay(..., slopes=True)``. Families that ``accumulates`` add the
     tile's sums to the running ``sums`` instead and return (dS, None)."""
+    if family == QUERY_MARGIN:
+        ds, dp = margin_gradient(degree, s, dp, vectors, pair.causal)
+        return ds, []
     if family in SCORE_BIAS_FAMILIES:
         return _score_bias_backward(family, degree, s, dp, vectors, pair, sums, rows=False)[0], None
     if family in PER_ORDER_FAMILIES:

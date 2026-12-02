@@ -173,7 +173,7 @@ def forward(q, k, v, vectors, key_vectors=None, head_constants=None, *, family, 
                     p = common.forward_weights(family, degree, s, vecs, pair)
                 if per_order:  # the weights no longer read this K slot's key vectors
                     plgpu.barrier_arrive(k_free.at[slot])
-                statistic = statistic + common.forward_statistic(family, p).sum(axis=1)
+                statistic = statistic + common.forward_statistic(family, p, vecs, causal).sum(axis=1)
                 parts = common.weight_parts(p, precision)
                 plgpu.barrier_wait(v_bar.at[slot])
 

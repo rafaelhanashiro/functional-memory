@@ -89,15 +89,16 @@ def cross_entropy_loss(logits: jax.Array, targets: jax.Array) -> jax.Array:
     ).mean()
 
 
-def _penalty_arguments(coefficient_penalty: float, coefficient_penalty_denominator: bool = True) -> dict:
+def _penalty_arguments(coefficient_penalty: float, coefficient_penalty_denominator: bool = True, weight_margin=()) -> dict:
     """Forward the penalty settings only when the penalty acts; zero keeps the plain call signature."""
-    if not coefficient_penalty:
-        return {}
-    return {"coefficient_penalty": coefficient_penalty, "coefficient_penalty_denominator": coefficient_penalty_denominator}
+    options = {"weight_margin": weight_margin} if weight_margin else {}
+    if coefficient_penalty:
+        options.update(coefficient_penalty=coefficient_penalty, coefficient_penalty_denominator=coefficient_penalty_denominator)
+    return options
 
 
 def loss_and_grads(state: TrainState, batch: jax.Array, rng: jax.Array, *, coefficient_penalty: float = 0.0,
-                   coefficient_penalty_denominator: bool = True, telemetry_reductions: dict[str, str] | None = None):
+                   coefficient_penalty_denominator: bool = True, weight_margin=(), telemetry_reductions: dict[str, str] | None = None):
     """The batch's NLL and the gradient of NLL + coefficient_penalty * coefficient penalty sum.
 
     The returned loss is the task NLL alone; the penalty enters only the gradient. With
@@ -110,26 +111,29 @@ def loss_and_grads(state: TrainState, batch: jax.Array, rng: jax.Array, *, coeff
     def loss_fn(params):
         model = nnx.merge(state.graphdef, params)
         statistics = None
-        if telemetry_reductions is None:
-            logits = model(
-                inputs,
-                deterministic=False,
-                rngs=model_forward_rngs(rng),
-            )
-        else:
-            with telemetry.collect() as collector:
+        from scaffolds.transformer.attention.weight_margin import collect as collect_margin
+        with collect_margin(weight_margin[1] if weight_margin else ()) as margin:
+            if telemetry_reductions is None:
                 logits = model(
                     inputs,
                     deterministic=False,
                     rngs=model_forward_rngs(rng),
                 )
-            telemetry_reductions.update(collector.reductions)
-            statistics = collector.values
+            else:
+                with telemetry.collect() as collector:
+                    logits = model(
+                        inputs,
+                        deterministic=False,
+                        rngs=model_forward_rngs(rng),
+                    )
+                telemetry_reductions.update(collector.reductions)
+                statistics = collector.values
         nll = cross_entropy_loss(logits, targets)
+        objective = nll if margin is None else nll + weight_margin[0] * margin.mean()
         if coefficient_penalty:
             penalty = coefficient_penalty_sum(params, model.config, include_denominator=coefficient_penalty_denominator)
-            return nll + coefficient_penalty * penalty, (nll, statistics)
-        return nll, (nll, statistics)
+            return objective + coefficient_penalty * penalty, (nll, statistics)
+        return objective, (nll, statistics)
 
     # ``state.params`` is a pure NNX State pytree, so the base JAX transform also
     # traces inside the accumulation scan (an NNX transform rejects the outer trace's Params).
@@ -145,15 +149,15 @@ def _telemetry_options(collect_telemetry: bool) -> tuple[dict[str, str] | None, 
     return reductions, ({"telemetry_reductions": reductions} if collect_telemetry else {})
 
 
-@partial(nnx.jit, static_argnames=("check_all_gradients", "coefficient_penalty", "coefficient_penalty_denominator",
+@partial(nnx.jit, static_argnames=("check_all_gradients", "coefficient_penalty", "coefficient_penalty_denominator", "weight_margin",
                                    "collect_telemetry", "query_gradient_dynamics"))
 def train_step(state: TrainState, batch: jax.Array, rng: jax.Array, *, check_all_gradients=False,
-               coefficient_penalty: float = 0.0, coefficient_penalty_denominator: bool = True,
+               coefficient_penalty: float = 0.0, coefficient_penalty_denominator: bool = True, weight_margin=(),
                collect_telemetry: bool = False, query_gradient_dynamics: bool = False):
     """One update. With ``collect_telemetry``, also return, last, the update's named statistics."""
     reductions, recording = _telemetry_options(collect_telemetry)
     loss, grads, *statistics = loss_and_grads(state, batch, rng, **recording,
-                                              **_penalty_arguments(coefficient_penalty, coefficient_penalty_denominator))
+                                              **_penalty_arguments(coefficient_penalty, coefficient_penalty_denominator, weight_margin))
     grads = mask_frozen_gradients(state, grads)
     updated = state.apply_gradients(grads=grads)
     checked_loss = checked_update_loss(state.params, grads, updated.params, loss,
@@ -169,18 +173,18 @@ def train_step(state: TrainState, batch: jax.Array, rng: jax.Array, *, check_all
 
 
 def microbatch_loss_and_grads(state: TrainState, batch: jax.Array, rng: jax.Array, *, coefficient_penalty: float = 0.0,
-                              coefficient_penalty_denominator: bool = True,
+                              coefficient_penalty_denominator: bool = True, weight_margin=(),
                               telemetry_reductions: dict[str, str] | None = None):
     """One microbatch of ``accumulated_train_step``; traced inside its scan, so not jitted itself."""
     recording = {"telemetry_reductions": telemetry_reductions} if telemetry_reductions is not None else {}
     return loss_and_grads(state, batch, rng, **recording,
-                          **_penalty_arguments(coefficient_penalty, coefficient_penalty_denominator))
+                          **_penalty_arguments(coefficient_penalty, coefficient_penalty_denominator, weight_margin))
 
 
-@partial(nnx.jit, static_argnames=("check_all_gradients", "coefficient_penalty", "coefficient_penalty_denominator",
+@partial(nnx.jit, static_argnames=("check_all_gradients", "coefficient_penalty", "coefficient_penalty_denominator", "weight_margin",
                                    "collect_telemetry", "query_gradient_dynamics"))
 def accumulated_train_step(state: TrainState, batches: jax.Array, rngs: jax.Array, *, check_all_gradients=False,
-                           coefficient_penalty: float = 0.0, coefficient_penalty_denominator: bool = True,
+                           coefficient_penalty: float = 0.0, coefficient_penalty_denominator: bool = True, weight_margin=(),
                            collect_telemetry: bool = False, query_gradient_dynamics: bool = False):
     """One compiled update over ``batches`` (``[microbatches, sequences, tokens]``) and their ``rngs``.
 
@@ -189,7 +193,7 @@ def accumulated_train_step(state: TrainState, batches: jax.Array, rngs: jax.Arra
     parameter for every partial sum, left a single GPU idle for about 40% of each update.
     With ``collect_telemetry``, also return, last, the update's named statistics.
     """
-    penalty = _penalty_arguments(coefficient_penalty, coefficient_penalty_denominator)
+    penalty = _penalty_arguments(coefficient_penalty, coefficient_penalty_denominator, weight_margin)
     reductions, recording = _telemetry_options(collect_telemetry)
 
     def accumulate(carry, values):
@@ -758,7 +762,9 @@ def _run_training(config, manager, layout, devices, *, resume, end_step, audit_c
               f"release_updates={','.join(map(str, release.counts))} "
               f"trainable_orders={release.trainable_orders(start_step)}", flush=True)
     penalty_weight = config.optim.coefficient_penalty
-    penalty_options = _penalty_arguments(penalty_weight, config.optim.coefficient_penalty_denominator)
+    margin = ((config.optim.weight_margin_strength, config.optim.weight_margin_thresholds)
+              if config.optim.weight_margin_strength else ())
+    penalty_options = _penalty_arguments(penalty_weight, config.optim.coefficient_penalty_denominator, margin)
     penalty_sum = (jax.jit(partial(coefficient_penalty_sum, model=config.model,
                                    include_denominator=config.optim.coefficient_penalty_denominator))
                    if penalty_weight else None)

@@ -40,6 +40,8 @@ def measure_batch(probe, params, batches):
         for name, value in sums.items():
             if name not in out:
                 out[name] = np.asarray(value, dtype=np.float64).copy()
+            elif name == "nll_bias_peak_by_position":
+                out[name] = np.maximum(out[name], value)
             else:
                 out[name] += value
         for name, largest in maxima.items():
@@ -86,7 +88,8 @@ class QueryDynamics:
         self.manifest = manifest
         self.query = config.model.attention_coefficient_conditioning == "query"
         self.names = NAMES if self.query else ("polynomial_coefficients",)
-        self.probe = make_probe(graph, config.model)
+        self.margin_enabled = bool(config.optim.weight_margin_thresholds)
+        self.probe = make_probe(graph, config.model, config.optim.weight_margin_thresholds)
         self.steps = []
         self.updates = []
         self.gradient_norms = []
@@ -112,8 +115,14 @@ class QueryDynamics:
                 fields["train_" + key] = measured[key]
             for i, key in ([(0, "bias"), (2, "amplitude")] if self.query else [(0, "bias")]):
                 direct = self.updates[-1][i]
-                fields[key + "_training_replay_relative_error"] = (
-                    np.linalg.norm(direct - measured[key + "_signed"]) / max(1.e-15, np.linalg.norm(direct)))
+                difference = direct - measured[key + "_signed"]
+                if self.margin_enabled:
+                    # The native training gradient includes the penalty; the replay isolates LM gradients.
+                    # Their difference also includes BF16 rounding and the replay's smaller microbatches.
+                    fields[key + "_total_minus_nll_grad"] = difference
+                else:
+                    fields[key + "_training_replay_relative_error"] = (
+                        np.linalg.norm(difference) / max(1.e-15, np.linalg.norm(direct)))
             # The historical batch is update 6376 of a stream read from its start, not of a fork's.
             if event or (step == 6376 and not self.first_sequence):
                 source = PackedBatchIterator(self.data.train_manifest, batch_size=self.data.batch_size,

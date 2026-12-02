@@ -1086,15 +1086,28 @@ class MultiHeadAttention(nnx.Module):
             parameters["exp_shift"] = self.attention_exp_shift
         if self.attention_polynomial_shift != "none":
             parameters["polynomial_shift"] = self.attention_polynomial_shift
-        result = attention_core(
-            q, k, v, backend=self.backend, attention_degree=self.attention_degree,
-            attention_normalization=self.attention_normalization,
-            attention_coefficient_activation=kernel_coefficient_activation,
-            quadratic_mode=self.quadratic_mode, **parameters,
-            return_diagnostics=return_diagnostics, dropout=self.dropout,
-            deterministic=deterministic, rngs=rngs, weights_dtype=x.dtype,
-            blocked_implementation=self.attention_blocked_implementation,
-        )
+        from scaffolds.transformer.attention import weight_margin
+
+        margin = weight_margin.active.get()
+        if margin is not None:
+            c, thresholds = margin.operands(q, parameters)
+        if margin is not None and self.backend == "mosaic":
+            from scaffolds.transformer.attention.backends.mosaic.api import margin_attention
+
+            result, rows = margin_attention(q, k, v, c, thresholds)
+            margin.add(rows)
+        else:
+            if margin is not None:
+                margin.add(weight_margin.dense_rows(q, k, c, thresholds))
+            result = attention_core(
+                q, k, v, backend=self.backend, attention_degree=self.attention_degree,
+                attention_normalization=self.attention_normalization,
+                attention_coefficient_activation=kernel_coefficient_activation,
+                quadratic_mode=self.quadratic_mode, **parameters,
+                return_diagnostics=return_diagnostics, dropout=self.dropout,
+                deterministic=deterministic, rngs=rngs, weights_dtype=x.dtype,
+                blocked_implementation=self.attention_blocked_implementation,
+            )
         y, diagnostics = result if return_diagnostics else (result, None)
         # A shifted output e^(-m) o and its row shifts m [batch, time, heads], which head RMSNorm takes.
         shifted_output = self.attention_exp_shift != "none" or self.attention_polynomial_shift != "none"

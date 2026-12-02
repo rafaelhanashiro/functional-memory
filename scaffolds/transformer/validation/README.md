@@ -4934,3 +4934,11 @@ JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m pytest -q \
   -c scaffolds/transformer/pyproject.toml \
   scaffolds/transformer/tests/test_static_sos.py -k m4
 ```
+
+### Causal polynomial weight-margin loss on B200 (2026-12-02)
+
+The degree-eight Mosaic training kernel returns signed value sums and each query's sum of auxiliary weight penalties from the same QK tiles. On Kennel B200, job 23526 checked static and per-query coefficients at context 2,048 and key/value width 64. Both cases passed against a dense FP32 margin and the original signed Mosaic kernel for outputs, per-query margin sums, penalty-only gradients and combined gradients for Q, K, V and coefficients.
+
+```bash
+python -m pytest -q -m gpu scaffolds/transformer/tests/test_weight_margin.py
+```

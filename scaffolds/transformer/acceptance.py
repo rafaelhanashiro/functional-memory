@@ -199,6 +199,8 @@ def test_paths(spec: AcceptanceSpec, config: dict, *, resolved_backend: str, cpu
         # The capture rule, exact pre-update states with training unchanged, the retention cap, and
         # requeue restoration; its data-parallel case runs in the two-device stage.
         paths.append(GRADIENT_EVENT_TESTS)
+    if config.get("optim", {}).get("weight_margin_strength"):
+        paths.append("scaffolds/transformer/tests/test_weight_margin.py")
     model = config["model"]
     from scaffolds.transformer.configs.base import ModelConfig, _blocked_polynomial
 

@@ -33,6 +33,8 @@ def _pair(family, shape, offset, keys, causal, *, transposed=False, heads=()):
     """``common.Pair`` of a decay family's tile, else None: the FP32 query-minus-key distance of
     each entry, from the tile's loop-invariant local pattern plus ``offset`` (the distance of its
     first entry). Transposed tiles hold keys in rows; ``keys`` are broadcast per-key vectors."""
+    if family == common.QUERY_MARGIN:
+        return common.Pair(None, keys, causal, heads)
     if family not in common.DECAY_FAMILIES:
         return None
     rows, cols = (plgpu.broadcasted_iota(jnp.float32, shape, d, layout=L) for d in (0, 1))
@@ -144,7 +146,7 @@ def forward(q, k, v, vectors, key_vectors=None, head_constants=None, *, family, 
                     p = common.forward_weights(family, degree, s, vecs, pair)
                 # A nonfinite score or weight makes the row statistic nonfinite, so the final
                 # per-row test detects it exactly.
-                statistic = statistic + common.forward_statistic(family, p).sum(axis=1)
+                statistic = statistic + common.forward_statistic(family, p, vecs, causal).sum(axis=1)
                 parts = common.weight_parts(p, precision)
 
                 @pl.when(j > 0)

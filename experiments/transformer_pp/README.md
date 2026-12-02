@@ -4140,3 +4140,23 @@ scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.summarize_c
 ```
 
 For a fresh native capture, use a one-B200 allocation, the recorded framework commit and locked CUDA 13 environment, and both retained parent checkpoints and probe archives. [Execution source](runs/r19b266ac9624/execution_source.json) preserves the exact measurement and launcher scripts, including their SHA256 digests. Extract `scripts.measure.py.contents` into an empty output directory as `measure.py`, use the launcher's CUDA and Python environment, and run that file with the framework checkout as the working directory and `PYTHONPATH`. It verifies the packed-batch hashes and writes both native NPZ archives beside the script. The command above accepts `--artifacts` to read these files from another directory.
+
+## Soft margin on all causal polynomial weights
+
+The static and tanh query models train signed degree-eight attention at key width 64 with a soft margin on every visible weight. The auxiliary loss averages the squared shortfall below each head's fixed magnitude threshold, divided by twice that threshold, over keys within each query, then over queries, sequences, heads and layers. Validation reports plain language-model NLL and PPL. Each initializer, data order and schedule matches its signed control. Both use canonical max-abs arithmetic for the same head RMSNorm. See the [learning-dynamics collection](staging/polynomial_gradient_dynamics/README.md).
+
+Each run's `weight_margin_calibration.json` records its control checkpoint, calibration inputs, thresholds, gradient measurements, and strength. On a B200, run `python -m experiments.transformer_pp.calibrate_weight_margin --output DIRECTORY` to reproduce the calibration. Both recipes use the allocation's full-model acceptance, including a timed comparison against the same model with the penalty disabled.
+
+```bash
+commit=$(git rev-parse HEAD)
+for run in rf47131b449cd r39dcd522342a; do
+  dir=experiments/transformer_pp/runs/$run
+  sbatch -p standard,long -w shiba --exclude=mastiff --gres=gpu:b200:1 -c 16 --mem=128G -t 18:00:00 --nice=0 \
+    --export="ALL,LD_LIBRARY_PATH=,SLURM_CONF=$PWD/.cache/weight-margin/slurm.conf" \
+    --job-name="$run" --output="$dir/training.log" --error="$dir/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.weight_margin_acceptance \
+    "$dir/config.yaml" "$commit" 1 B200
+done
+```
+
+On Kennel the command uses a readable copy of the cluster's active `/usr/local/etc/slurm.conf` at the indicated cache path.

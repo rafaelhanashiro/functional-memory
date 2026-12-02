@@ -54,6 +54,7 @@ def _update_dataclass(target: Any, values: dict[str, Any], *, context: str) -> N
 
 def config_to_dict(config: Config) -> dict[str, Any]:
     values = asdict(config)
+    values["optim"]["weight_margin_thresholds"] = [list(row) for row in config.optim.weight_margin_thresholds]
     if config.model.attention_fixed_coefficients is not None:
         values["model"]["attention_fixed_coefficients"] = list(config.model.attention_fixed_coefficients)
     if config.model.attention_fixed_square_factors is not None:
@@ -81,6 +82,8 @@ def config_dicts_equal(left: dict, right: dict) -> bool:
                                           "parent_checkpoint": "", "parent_checkpoint_sha256": "",
                                           "parent_data_identity_sha256": "",
                                           "parent_step": 0})
+        value.setdefault("optim", {}).setdefault("weight_margin_strength", 0.0)
+        value["optim"].setdefault("weight_margin_thresholds", [])
         value.setdefault("model", {}).setdefault("attention_degree", None)
         value["model"].setdefault("attention_normalization", True)
         value["model"].setdefault("attention_output_scaling", "none")
