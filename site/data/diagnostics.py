@@ -123,6 +123,28 @@ def input_dependence() -> list[dict]:
                                     "degree 8); native: the unchanged model."}]}]
 
 
+def learning_dynamics() -> list[dict]:
+    diagnostic = "r2b0b5f27937c"
+    models = record(diagnostic, "metadata.json")["models"]
+    completion = record(diagnostic, "completion.json")
+    rows = []
+    ppl = {}
+    for role, label in (("prefix", "Shared checkpoint"), ("trainable", "Train all parameters"),
+                        ("frozen", "Freeze coefficients")):
+        model = models[role]
+        ppl[role] = number(math.exp(model["validation_nll"]), 3, model["parent_run_id"])
+        output_change = completion["summaries"][role]["overall"]["mean_post_rms_relative_change"]
+        rows.append([text(label), text(f'{model["checkpoint_step"]:,}'), ppl[role], text(f"{output_change:.2%}")])
+    bold_lowest([ppl["trainable"], ppl["frozen"]])
+    difference = ppl["frozen"]["value"] - ppl["trainable"]["value"]
+    ppl["frozen"]["text"] += f' <span class="change">({difference:+.3f} vs train all)</span>'
+    return [{"key": "freeze-or-continue", "tables": [{
+        "compact": True, "head": ["Checkpoint", "Step", "Validation PPL", "Mean head output change"],
+        "rows": rows, "caption": f'Mean relative change in head output over {completion["evaluation_sequences"]} '
+                                 'validation sequences.',
+    }]}]
+
+
 def copy_figures() -> None:
     for page, figures in FIGURES.items():
         target = Path(__file__).resolve().parents[1] / "figures" / page
@@ -133,7 +155,7 @@ def copy_figures() -> None:
 
 def main() -> None:
     data = {"overfitting": overfitting(), "continued_pretraining": continued_pretraining(),
-            "input_dependence": input_dependence()}
+            "input_dependence": input_dependence(), "learning_dynamics": learning_dynamics()}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     copy_figures()

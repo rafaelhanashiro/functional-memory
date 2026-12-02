@@ -365,5 +365,73 @@
         }
       ]
     }
+  ],
+  "learning_dynamics": [
+    {
+      "key": "freeze-or-continue",
+      "tables": [
+        {
+          "compact": true,
+          "head": [
+            "Checkpoint",
+            "Step",
+            "Validation PPL",
+            "Mean head output change"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Shared checkpoint"
+              },
+              {
+                "text": "500"
+              },
+              {
+                "text": "49.520",
+                "value": 49.5198454991699,
+                "run_id": "r14145c364f8c"
+              },
+              {
+                "text": "4.66%"
+              }
+            ],
+            [
+              {
+                "text": "Train all parameters"
+              },
+              {
+                "text": "2,000"
+              },
+              {
+                "text": "19.836",
+                "value": 19.83579878618447,
+                "run_id": "r3c1d740f28d1",
+                "best": true
+              },
+              {
+                "text": "5.78%"
+              }
+            ],
+            [
+              {
+                "text": "Freeze coefficients"
+              },
+              {
+                "text": "2,000"
+              },
+              {
+                "text": "19.850 <span class=\"change\">(+0.014 vs train all)</span>",
+                "value": 19.849576357257785,
+                "run_id": "r8111c7eda7d3"
+              },
+              {
+                "text": "3.11%"
+              }
+            ]
+          ],
+          "caption": "Mean relative change in head output over 32 validation sequences."
+        }
+      ]
+    }
   ]
 }
