@@ -172,11 +172,15 @@ def attention_core(
             query_decay_mode=query_decay_mode, score_transform=score_transform, score_prefactor=score_prefactor,
             return_diagnostics=return_diagnostics, **operands, **score_bias)
     # The Mosaic transformed query-polynomial kernels evaluate f(s) p(phi(s)) for a per-query polynomial (static and
-    # fixed coefficients arrive broadcast per query) without key factors, decay or score biases.
+    # fixed coefficients arrive broadcast per query) without key factors, decay or score biases; static SoS factors
+    # reach the same kernels, or the blocked reference, as every query's equal coefficients.
     mosaic_prefactor = (backend == "mosaic" and query_polynomial_coefficients is not None
                         and key_polynomial_factors is None and not decay and not score_bias
                         and attention_coefficient_activation == "tanh" and not attention_normalization)
-    if score_prefactor != "none" and not exponential and not mosaic_prefactor:
+    static_sos_prefactor = (polynomial_square_factors is not None and not attention_normalization
+                            and backend in ("blocked", "mosaic") and key_polynomial_factors is None
+                            and not decay and not score_bias)
+    if score_prefactor != "none" and not exponential and not mosaic_prefactor and not static_sos_prefactor:
         raise ValueError("A score prefactor applies to the exponential, on the blocked backend to a per-query "
                          "polynomial, or on the Mosaic transformed kernels to a per-query polynomial without key "
                          "factors, decay or score biases")
@@ -309,7 +313,7 @@ def attention_core(
             return unnormalized_square_attention(
                 q, k, v, polynomial_square_factors, attention_degree=attention_degree,
                 input_power=square_factor_input_power, score_transform=score_transform, backend=backend,
-                return_diagnostics=return_diagnostics, blocked_implementation=blocked_implementation)
+                return_diagnostics=return_diagnostics, blocked_implementation=blocked_implementation, **prefactor)
         return unnormalized_attention(
             q, k, v, attention_degree=attention_degree, backend=backend,
             return_diagnostics=return_diagnostics, polynomial_coefficients=polynomial_coefficients, **strips,

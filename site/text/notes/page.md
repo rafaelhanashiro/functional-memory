@@ -23,3 +23,11 @@ Learning dynamics:
 
 # Some ideas:
 - Learning ends up going in the direction of weight cancellation, and this yields gradient spikes. We have to somehow avoid going in this "bad" direction.
+
+
+
+# Things to check
+- Did worse-performing models see more sign-flips in attention weights? In the sense that if we take the poly at the observed score before and after the gradient update, does the sign flip? If so, does this happen less for the better-performing models?
+- If we use $|p(s)|$ for the weight on the first query position, does this help (this wouldn't allow sign flip)?
+- When we added/multiplied query by exp, did we see less of the behavior of pushing negative score weights smaller?
+- Compare: squaring vs adding two poly vs both.

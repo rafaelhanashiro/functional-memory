@@ -134,21 +134,27 @@ def static_square_coefficients(factors: jax.Array, degree: int, *, input_power: 
 
 def unnormalized_square_attention(q, k, v, factors, *, attention_degree: int, input_power: int = 0,
                                   score_transform: str = "identity", backend: str = "blocked",
-                                  return_diagnostics: bool = False, blocked_implementation: str = "scan"):
-    """Static SoS on the existing unnormalized query-polynomial kernels with equal rows."""
+                                  return_diagnostics: bool = False, blocked_implementation: str = "scan",
+                                  score_prefactor: str = "none"):
+    """Static SoS on the existing unnormalized query-polynomial kernels with equal rows, optionally times exp of
+    the raw score (W = e^s p(phi(s)), without an input power)."""
     from scaffolds.transformer.attention.input_dependent import query_polynomial_attention
 
     if backend not in ("blocked", "mosaic"):
         raise ValueError("Unnormalized static SoS uses backend='blocked' or 'mosaic'")
     if score_transform not in ("identity", "softplus") or input_power and score_transform != "softplus":
         raise ValueError("Static SoS takes identity or softplus scores, with its prefactor on softplus only")
+    if score_prefactor not in ("none", "exp") or score_prefactor != "none" and input_power:
+        raise ValueError("Static SoS takes exp of the raw score as its only score prefactor, without an input power")
     validate_factors(factors, attention_degree - input_power, q.shape[2])
     coefficients = static_square_coefficients(factors, attention_degree, input_power=input_power)
     coefficients = jnp.broadcast_to(coefficients, (q.shape[2], attention_degree + 1))
     coefficients = jnp.broadcast_to(coefficients[None, None], (*q.shape[:3], attention_degree + 1))
+    # Only a prefactored call passes it, so every other call is unchanged.
+    prefactor = {} if score_prefactor == "none" else {"score_prefactor": score_prefactor}
     return query_polynomial_attention(q, k, v, coefficients, backend=backend,
                                       score_transform=score_transform, return_diagnostics=return_diagnostics,
-                                      blocked_implementation=blocked_implementation)
+                                      blocked_implementation=blocked_implementation, **prefactor)
 
 
 def query_square_coefficients(generated: jax.Array, degree: int, *, input_power: int = 0,
