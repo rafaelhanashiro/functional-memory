@@ -2841,6 +2841,49 @@ for run in r6d4217061453 r91e0c1bb8458; do
     "experiments/transformer_pp/runs/$run/config.yaml" "$launch_commit" 1 H100,B200
 done
 ```
+### Static SoS under exp of the raw score
+
+Four runs, requested 2026-12-01 on Kennel. The static SoS above stops at the softplus prefactor (best `z h(z)` with a
+degree-twelve core, 14.121, 0.95% below exp's 14.257), and the best kernel at this width since, `e^s h_t(z)` with
+query coefficients (degree-eight core 14.067, and 14.001 at double the rate on ORCD), has no static counterpart. Each
+run is a query `e^s h_t(z)` recipe, the degree-eight core `raeaa47865867` or the degree-twelve core `r99fe75016666`,
+with the static relative-Taylor factors in place of the query generator (the six settings between `ra3bffee9a528` and
+`r841f35a24241`) and head RMSNorm's max-abs prescale, at the recipe's rate and double: `e^s h(z)`, one learned sum of
+squares per head for every query.
+
+| Run | Label | Core degree | Peak, floor rate | Query partner |
+| --- | --- | ---: | --- | --- |
+| `ra27313ba785a` | `static-sos-m8-exp-prefactor-softplus-input` | 8 | 1e-3, 1e-4 | `raeaa47865867` |
+| `r5373bdd75d07` | `static-sos-m8-exp-prefactor-softplus-input-lr-double` | 8 | 2e-3, 2e-4 | `raeaa47865867` |
+| `r7d2dd27b3efb` | `static-sos-m12-exp-prefactor-softplus-input` | 12 | 1e-3, 1e-4 | `r99fe75016666` |
+| `r78b0c2ad4a69` | `static-sos-m12-exp-prefactor-softplus-input-lr-double` | 12 | 2e-3, 2e-4 | `r99fe75016666` |
+
+- **Kernel.** Static SoS reaches the query-polynomial kernels as every query's equal coefficients; under exp of the
+  raw score it takes the Mosaic kernel its query partners train on, on an H100 or B200. The static-SoS rules admit exp
+  of the raw score as their only prefactor, without an input power, and the static-SoS tests gain its forward and
+  gradients against FP64, its model against the query model at the Taylor start, and its Mosaic cases.
+- **Initialization.** Every array but the coefficient generator's is the partner's, bit for bit; the static factors
+  start at the Taylor factorization, where the query generator's amplitude is zero, so every run starts as its
+  partner's function.
+- **Acceptance.** The [adapter](static_exp_prefactor_sos_acceptance.py) pins both partners, admits each core at each
+  rate alone and checks the initial arrays. The partners trained at 2.9 s per update on an H100 (degree eight) and
+  3.5 s on a B200 (degree twelve), so 12 hours leave acceptance's reserve.
+
+Submit from the study's worktree after committing the frozen execution set and checking the live allowances,
+`squeue -u lucastor` and node `AllocTRES`, with the [driver-library override](../../CLUSTERS.md):
+
+```sh
+override="--nice=10 --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06"
+for run in ra27313ba785a r5373bdd75d07 r7d2dd27b3efb r78b0c2ad4a69; do
+  d="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition=standard,long --time=12:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+    --exclude=akita,dogo,mastiff,collie,samoyed,doodle,terrier $override --job-name="$run" \
+    --output="$d/training.log" --error="$d/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.static_exp_prefactor_sos_acceptance \
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,H100
+done
+```
+
 ## Softplus polynomials with structural zero constants
 
 Opened 2026-11-18 on Kennel. Three fresh Transformer++ runs test a vanishing

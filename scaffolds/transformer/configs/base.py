@@ -1211,13 +1211,15 @@ def _static_sos_problem(model) -> str | None:
             or model.attention_coefficient_amplitude_scale != "none"
             or model.attention_forget_gate or model.attention_score_bias != "none"
             or model.attention_score_transform not in ("identity", "softplus")
-            or getattr(model, "attention_score_prefactor", "none") != "none"
+            or getattr(model, "attention_score_prefactor", "none") not in ("none", "exp")
+            or (getattr(model, "attention_score_prefactor", "none") != "none"
+                and model.attention_coefficient_input_power)
             or model.positional_encoding not in ("rope", "none")
             or getattr(model, "attention_kernel_basis", "polynomial") != "polynomial"):
         return ("it requires learned static Taylor-initialized SoS factors for unnormalized dot-product "
                 "attention, identity coefficient activation, identity or softplus scores, RoPE or no "
-                "positional encoding, without coefficient scales, selected orders, gates, score biases, or a "
-                "prefactor")
+                "positional encoding, without coefficient scales, selected orders, gates or score biases, and "
+                "no prefactor but exp of the raw score, without an input power")
     return None
 
 
@@ -1433,7 +1435,12 @@ def _validate_score_transform(model: ModelConfig) -> None:
     if _blocked_polynomial(model):
         return
     prefactor = model.attention_score_prefactor
-    if prefactor != "none" and model.attention_backend != "mosaic":
+    # Static SoS reaches the per-query kernels through its own path, whose rule (_static_sos_problem, below) states the
+    # prefactor it takes on either backend.
+    static_sos = (model.attention_coefficient_conditioning == "static"
+                  and model.attention_coefficient_parameterization == "sum_of_squares")
+    if prefactor != "none" and model.attention_backend != "mosaic" and not (
+            static_sos and model.attention_backend == "blocked"):
         raise ValueError("A score prefactor applies to the exponential kernel (softmax or unnormalized dot-product "
                          "attention without a degree, coefficients, a score MLP, or score biases), on the blocked "
                          "backend to any unnormalized polynomial, or on the Mosaic transformed query-polynomial "

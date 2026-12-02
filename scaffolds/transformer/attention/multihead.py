@@ -434,12 +434,14 @@ class MultiHeadAttention(nnx.Module):
                 or attention_coefficient_orders is not None or attention_coefficient_gate != "none"
                 or attention_coefficient_scale != "none" or attention_coefficient_amplitude_scale != "none"
                 or attention_forget_gate or attention_score_bias != "none"
-                or attention_score_transform not in ("identity", "softplus") or attention_score_prefactor != "none"
+                or attention_score_transform not in ("identity", "softplus")
+                or attention_score_prefactor not in ("none", "exp")
+                or attention_score_prefactor != "none" and attention_coefficient_input_power
                 or attention_kernel_basis != "polynomial" or positional_encoding not in ("rope", "none")
                 or backend not in ("blocked", "mosaic")):
             raise ValueError("Unnormalized static SoS requires an even core degree, identity coefficient activation, "
-                             "identity or softplus scores, no prefactor or extra scales/gates/biases, and blocked or "
-                             "mosaic attention")
+                             "identity or softplus scores, no prefactor but exp of the raw score (without an input "
+                             "power), no extra scales/gates/biases, and blocked or mosaic attention")
         if attention_coefficient_parameterization == "sum_of_squares" and attention_coefficient_conditioning in (
                 "query", "query_key"):
             core_degree = attention_degree - attention_coefficient_input_power
@@ -600,12 +602,14 @@ class MultiHeadAttention(nnx.Module):
                 if problem is not None:
                     raise ValueError(f"The fused backend cannot run these score functions: {problem}")
         elif attention_score_prefactor != "none" and not blocked_polynomial and attention_polynomial_shift == "none" and not (
-                backend == "mosaic" and attention_score_transform in ("identity", "softplus")
+                static_sos or backend == "mosaic" and attention_score_transform in ("identity", "softplus")
                 and (static_transformed or attention_coefficient_conditioning == "query"
                      and attention_coefficient_activation == "tanh")):
+            # Static SoS's own check (above) states the prefactor it takes on its backends.
             raise ValueError("A score prefactor applies to the exponential (softmax or unnormalized), on the "
-                             "blocked backend to any unnormalized polynomial, or on the mosaic backend to diagonal "
-                             "tanh query or static direct coefficients at identity or softplus scores")
+                             "blocked backend to any unnormalized polynomial, to static SoS as its check states, or "
+                             "on the mosaic backend to diagonal tanh query or static direct coefficients at identity "
+                             "or softplus scores")
         self.attention_score_prefactor = attention_score_prefactor
         # The row-power shift's score functions and coefficient sources are its own guard's (below).
         if (validate_transform(attention_score_transform) != "identity" or attention_score_prefactor != "none") and (

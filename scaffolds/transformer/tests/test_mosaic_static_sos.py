@@ -10,7 +10,7 @@ from scaffolds.transformer.attention.backends.mosaic import api
 from scaffolds.transformer.attention.backends.mosaic.common import PRECISIONS
 from scaffolds.transformer.attention.nonnegative_polynomial import static_square_coefficients, static_square_factors
 from scaffolds.transformer.tests.test_fused_attention import _assert_relative
-from scaffolds.transformer.tests.test_static_sos import STATIC_CASES, _inputs, _numpy_fp64, _operation
+from scaffolds.transformer.tests.test_static_sos import EXP_CASES, STATIC_CASES, _inputs, _numpy_fp64, _operation
 
 pytestmark = pytest.mark.gpu
 
@@ -21,15 +21,16 @@ def _requires_qualified_gpu():
         pytest.skip("Static transformed SoS qualification requires H100 or B200")
 
 
-def _direct_kernel(core_degree, transform, power, precision):
+def _direct_kernel(core_degree, transform, power, precision, prefactor="none"):
     def attend(q, k, v, b):
         factors = static_square_factors(b, core_degree, parameterization="relative_taylor")
         coefficients = static_square_coefficients(factors, core_degree + power, input_power=power)
         coefficients = jnp.broadcast_to(coefficients, (*q.shape[:3], core_degree + power + 1))
-        if transform == "identity":
+        if transform == "identity" and prefactor == "none":
             return api.query_polynomial_attention(q, k, v, coefficients, precision=precision)
         return api.transformed_query_polynomial_attention(q, k, v, coefficients, transform=transform,
-                                                         precision=precision)
+                                                         precision=precision,
+                                                         **({} if prefactor == "none" else {"prefactor": prefactor}))
     return attend
 
 
@@ -73,6 +74,32 @@ def test_production_static_dispatch_at_2048_tokens(core_degree, transform, power
     actual = jax.jit(partial(_vjp, _operation(core_degree, transform, power, "mosaic")))(operands, cotangent)
     assert calls == [(1, 2048, 2, core_degree + power + 1)]
     _assert_all(actual, _numpy_fp64(core_degree, transform, power, operands, cotangent))
+
+
+@pytest.mark.parametrize("core_degree", EXP_CASES)
+@pytest.mark.parametrize("precision", PRECISIONS)
+def test_static_exp_prefactor_factor_gradients_match_explicit_fp64(core_degree, precision):
+    """e^s h(z): the Mosaic exp-prefactor kernel with every query's equal static coefficients."""
+    operands, cotangent = _inputs(core_degree, time=512, batch=2, heads=2, width=64, dtype=jnp.bfloat16)
+    attend = _direct_kernel(core_degree, "softplus", 0, precision, prefactor="exp")
+    actual = jax.jit(partial(_vjp, attend))(operands, cotangent)
+    assert actual[0].dtype == jnp.bfloat16 and actual[1][3].dtype == jnp.float32
+    _assert_all(actual, _numpy_fp64(core_degree, "softplus", 0, operands, cotangent, score_prefactor="exp"))
+
+
+@pytest.mark.parametrize("core_degree", EXP_CASES)
+def test_production_static_exp_prefactor_dispatch_at_2048_tokens(core_degree, monkeypatch):
+    calls = []
+    original = api.transformed_query_polynomial_attention
+    def counted(*args, **kwargs):
+        calls.append((args[3].shape, kwargs.get("prefactor")))
+        return original(*args, **kwargs)
+    monkeypatch.setattr(api, "transformed_query_polynomial_attention", counted)
+    operands, cotangent = _inputs(core_degree, time=2048, batch=1, heads=2, width=64, dtype=jnp.bfloat16)
+    attend = _operation(core_degree, "softplus", 0, "mosaic", prefactor="exp")
+    actual = jax.jit(partial(_vjp, attend))(operands, cotangent)
+    assert calls == [((1, 2048, 2, core_degree + 1), "exp")]
+    _assert_all(actual, _numpy_fp64(core_degree, "softplus", 0, operands, cotangent, score_prefactor="exp"))
 
 
 @pytest.mark.parametrize("core_degree", (4, 8, 12), ids=("m4", "m8", "m12"))
