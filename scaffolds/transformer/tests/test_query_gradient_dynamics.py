@@ -6,13 +6,15 @@ import numpy as np
 import pytest
 
 from scaffolds.transformer.configs import Config, ModelConfig
+from scaffolds.transformer.training.diagnostics import attention_identity
 from scaffolds.transformer.training.loop import accumulated_train_step
 from scaffolds.transformer.training.query_dynamics import QueryDynamics, make_probe, measure_batch
 from scaffolds.transformer.training.state import create_state
 
 
 @pytest.mark.parametrize("static", [False, True])
-def test_query_cancellation_and_actual_updates(tmp_path, static):
+@pytest.mark.parametrize("absolute_first_token", [False, True])
+def test_query_cancellation_and_actual_updates(tmp_path, static, absolute_first_token):
     config = Config()
     config.train.workdir = tmp_path
     config.model = ModelConfig(vocab_size=32, max_seq_len=8, num_layers=2, hidden_size=16, num_heads=2,
@@ -22,15 +24,23 @@ def test_query_cancellation_and_actual_updates(tmp_path, static):
                                attention_coefficient_activation="tanh", attention_coefficient_scale="factorial",
                                attention_coefficient_amplitude_initial=0, attention_coefficient_projection_initial_std=.25,
                                attention_coefficient_amplitude_scale="factorial", attention_backend="blocked",
+                               attention_first_token_absolute=absolute_first_token,
                                initialization="transformer_reference", attention_output_scaling="head_rms_norm")
     if static:
         config.model = replace(config.model, attention_coefficient_conditioning="static",
                                attention_coefficient_amplitude_scale="none", attention_coefficient_activation="identity",
                                attention_coefficient_amplitude_initial=1., attention_coefficient_projection_initial_std=0.)
+    identity = attention_identity(config)
+    assert identity.get("attention_first_token_absolute", False) == absolute_first_token
+    assert ("|p(s_00)|" in identity["attention_formula"]) == absolute_first_token
     config.train.dtype = "float32"
     config.data = replace(config.data, synthetic_vocab_size=32, sequence_length=9)
     rng = jax.random.key(42)
     state = create_state(config, rng)
+    offset = "polynomial_coefficients" if static else "query_polynomial_bias"
+    if absolute_first_token:
+        # Start head 0 at -Taylor and head 1 at +Taylor to exercise both signs.
+        state.params[offset][...] = state.params[offset][...].at[:, 0, :].multiply(-1)
     batches = jax.random.randint(rng, (2, 4, 9), 0, 32)
     rngs = jax.random.split(rng, 2)
     updated, loss, coords = accumulated_train_step(state, batches, rngs, query_gradient_dynamics=True)
@@ -40,10 +50,12 @@ def test_query_cancellation_and_actual_updates(tmp_path, static):
         np.testing.assert_allclose(x, y, atol=2.e-6)
     assert coords.shape == (2 if static else 6, 2, 2, 9)
     assert static or np.all(np.asarray(coords[4]) == 0)  # a=0 on the first update.
-    offset = "polynomial_coefficients" if static else "query_polynomial_bias"
     np.testing.assert_allclose(coords[1], updated.params[offset][...] - state.params[offset][...], atol=1.e-7)
     probe = make_probe(state.graphdef, config.model)
     measured = measure_batch(probe, state.params, batches)
+    if absolute_first_token:
+        np.testing.assert_array_equal(measured["first_token_negative_polynomial_fraction"], [[1, 0], [1, 0]])
+        assert measured["bias_geometry_relative_error"] < .002
     np.testing.assert_allclose(measured["rows_bias_key_bias_gradient"].sum(-1), measured["rows_bias_bias"],
                                atol=2.e-6, rtol=1.e-4)
     np.testing.assert_allclose(measured["rows_bias_moment_dot_h"], measured["rows_bias_bias"], atol=2.e-6)

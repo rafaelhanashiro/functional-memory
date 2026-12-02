@@ -99,9 +99,9 @@ def _smem(shape):
     return plgpu.SMEM(shape, jnp.bfloat16, transforms=(plgpu.TilingTransform((8, swizzle // 2)), plgpu.SwizzleTransform(swizzle)))
 
 
-@partial(jax.jit, static_argnames=("family", "degree", "scale", "precision", "block_k", "stages"))
+@partial(jax.jit, static_argnames=("family", "degree", "scale", "precision", "block_k", "stages", "first_token_weight"))
 def forward(q, k, v, vectors, key_vectors=None, head_constants=None, *, family, degree, scale, precision,
-            block_k=64, stages=3):
+            block_k=64, stages=3, first_token_weight=False):
     BQ = B
     batch, time, heads, dq = q.shape
     dv = v.shape[-1]
@@ -173,7 +173,11 @@ def forward(q, k, v, vectors, key_vectors=None, head_constants=None, *, family, 
                     p = common.forward_weights(family, degree, s, vecs, pair)
                 if per_order:  # the weights no longer read this K slot's key vectors
                     plgpu.barrier_arrive(k_free.at[slot])
-                statistic = statistic + common.forward_statistic(family, p).sum(axis=1)
+                terms = common.forward_statistic(family, p)
+                if first_token_weight and masked:
+                    # Row zero has one causal key, so its sum gives the signed FP32 weight.
+                    terms = jnp.where(r == 0, p, terms)
+                statistic = statistic + terms.sum(axis=1)
                 parts = common.weight_parts(p, precision)
                 plgpu.barrier_wait(v_bar.at[slot])
 

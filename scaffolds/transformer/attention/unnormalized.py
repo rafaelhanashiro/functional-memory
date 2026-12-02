@@ -129,3 +129,49 @@ def unnormalized_attention(q, k, v, *, attention_degree=None, backend="blocked",
         return_diagnostics=True, **learned, **functions, **shift,
     )
     return output, diagnostics
+
+
+def first_token_absolute_polynomial(q, k, v, *, degree, static_coefficients, query_coefficients,
+                                    backend, blocked_implementation, return_diagnostics):
+    """Absolute polynomial weight at (0,0); all later causal pairs keep their signed weights."""
+    from scaffolds.transformer.attention.backends.reference import blocked_backend_attention
+
+    shape = (*q.shape[:3], degree + 1)
+    if query_coefficients is None:
+        c = (jnp.asarray(initial_coefficients(degree), jnp.float32)
+             if static_coefficients is None else static_coefficients)
+        _validate_coefficients(c, degree, q.shape[2])
+        c = jnp.broadcast_to(c, shape)
+    elif query_coefficients.shape == shape:
+        c = query_coefficients
+    else:
+        raise ValueError(f"Query-polynomial coefficients must have shape {shape}, got {query_coefficients.shape}")
+
+    def reference():
+        dtype = jnp.promote_types(jnp.result_type(q, k, v), jnp.float32)
+        s0 = jnp.einsum("bhd,bhd->bh", q[:, 0], k[:, 0], preferred_element_type=dtype) * (1 / math.sqrt(q.shape[-1]))
+        c0 = c[:, 0].astype(dtype)
+        p0 = c0[..., -1]
+        for order in reversed(range(degree)):
+            p0 = p0 * s0 + c0[..., order]
+        slope = jax.lax.stop_gradient(jnp.sign(p0))
+        # The only causal key of this row is key zero. A constant polynomial with value
+        # |p0| lets the usual blocked kernel and its weight diagnostics see the same function.
+        first = jnp.zeros_like(c0).at[..., 0].set(slope * p0)
+        operands = c.at[:, 0].set(first.astype(c.dtype))
+        result = blocked_backend_attention(
+            q, k, v, implementation=blocked_implementation, return_diagnostics=return_diagnostics,
+            attention_degree=degree, attention_normalization=False, query_polynomial_coefficients=operands)
+        return result, slope
+
+    if backend == "blocked":
+        return reference()
+    if backend != "mosaic":
+        raise ValueError("First-token absolute polynomial attention requires the blocked or Mosaic backend")
+    from scaffolds.transformer.attention.backends.mosaic.api import first_token_absolute_attention
+
+    y, slope = first_token_absolute_attention(q, k, v, c.astype(jnp.float32))
+    if return_diagnostics:
+        (_, diagnostics), _ = reference()
+        return (y, diagnostics), slope
+    return y, slope

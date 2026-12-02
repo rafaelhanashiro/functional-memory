@@ -311,24 +311,30 @@ def _cast_output(output, dtype):
     return jnp.where(jnp.all(jnp.isfinite(output), axis=-1, keepdims=True), output, jnp.nan)
 
 
-def _query_forward(q, k, v, coefficients, precision):
+def _query_forward(q, k, v, coefficients, precision, first_token_weight):
     _, kernels = _kernels()
     degree = coefficients.shape[-1] - 1
-    out, _ = kernels.forward(_pad(q), _pad(k), v, _coefficient_vectors(coefficients),
-                             family=QUERY, degree=degree, scale=_scale(q), precision=precision)
-    return _cast_output(out, v.dtype)
+    out, statistic = kernels.forward(
+        _pad(q), _pad(k), v, _coefficient_vectors(coefficients), family=QUERY,
+        degree=degree, scale=_scale(q), precision=precision, first_token_weight=first_token_weight)
+    y = _cast_output(out, v.dtype)
+    if first_token_weight:
+        return y, jax.lax.stop_gradient(jnp.sign(statistic[:, :, 0]))
+    return y
 
 
-@partial(jax.custom_vjp, nondiff_argnums=(4,))
-def _query(q, k, v, coefficients, precision):
-    return _query_forward(q, k, v, coefficients, precision)
+@partial(jax.custom_vjp, nondiff_argnums=(4, 5))
+def _query(q, k, v, coefficients, precision, first_token_weight):
+    return _query_forward(q, k, v, coefficients, precision, first_token_weight)
 
 
-def _query_fwd(q, k, v, coefficients, precision):
-    return _query_forward(q, k, v, coefficients, precision), (q, k, v, coefficients)
+def _query_fwd(q, k, v, coefficients, precision, first_token_weight):
+    return _query_forward(q, k, v, coefficients, precision, first_token_weight), (q, k, v, coefficients)
 
 
-def _query_bwd(precision, residuals, do):
+def _query_bwd(precision, first_token_weight, residuals, do):
+    if first_token_weight:
+        do, _ = do  # The sign is piecewise constant, with a zero subgradient at the root.
     q, k, v, coefficients = residuals
     degree = coefficients.shape[-1] - 1
     grad_q, sums, grad_k, grad_v = _backward(QUERY, degree, precision, q, k, v, do,
@@ -339,7 +345,7 @@ def _query_bwd(precision, residuals, do):
 _query.defvjp(_query_fwd, _query_bwd)
 
 
-def query_polynomial_attention(q, k, v, coefficients, *, precision: str | None = None):
+def query_polynomial_attention(q, k, v, coefficients, *, precision: str | None = None, first_token_weight=False):
     """Unnormalized causal p_(b,t,h)(QK^T / sqrt(d_K)) V with FP32 coefficients c[B, T, H, m+1]."""
     _check_operands(q, k, v, "Mosaic query-polynomial attention")
     precision = default_precision(QUERY, coefficients.shape[-1] - 1) if precision is None else precision
@@ -348,7 +354,13 @@ def query_polynomial_attention(q, k, v, coefficients, *, precision: str | None =
             or not 2 <= coefficients.shape[-1] <= MAX_QUERY_DEGREE + 1):
         raise ValueError("Mosaic query-polynomial attention requires FP32 coefficients [batch, time, heads, m+1] "
                          f"with 1 <= m <= {MAX_QUERY_DEGREE}, got {coefficients.dtype} {coefficients.shape}")
-    return _query(q, k, v, coefficients, precision)
+    return _query(q, k, v, coefficients, precision, first_token_weight)
+
+
+def first_token_absolute_attention(q, k, v, coefficients, *, precision=None):
+    """Apply |p| only at (query 0, key 0), using its native FP32 sign even when v[0] is zero."""
+    y, slope = query_polynomial_attention(q, k, v, coefficients, precision=precision, first_token_weight=True)
+    return y.at[:, 0].set(y[:, 0] * slope[..., None].astype(y.dtype)), slope
 
 
 # ----------------------------------------------------------------------------------------

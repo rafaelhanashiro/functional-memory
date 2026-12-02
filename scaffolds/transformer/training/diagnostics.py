@@ -812,6 +812,11 @@ def attention_identity(config) -> dict:
                 "; each row evaluated in units e^(-m_t), m_t = M log max(1, max_i |z_ti|) over its transformed "
                 "scores, a constant to differentiation, with the RMSNorm epsilon scaled by e^(-2 m_t): the same "
                 "function, finite where z^M overflows FP32"))
+    if getattr(config.model, "attention_first_token_absolute", False):
+        identity.update(
+            attention_first_token_absolute=True,
+            attention_formula=identity["attention_formula"] + (
+                "; at query position zero the only weight is |p(s_00)|, giving |p(s_00)| v_0 before head RMSNorm"))
     if getattr(config.model, "attention_head_rms_prescale", "none") != "none":
         # How the formula's head RMSNorm is evaluated (attention/output_scaling.py), after every other clause.
         identity.update(

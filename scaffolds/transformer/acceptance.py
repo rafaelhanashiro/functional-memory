@@ -200,6 +200,11 @@ def test_paths(spec: AcceptanceSpec, config: dict, *, resolved_backend: str, cpu
         # requeue restoration; its data-parallel case runs in the two-device stage.
         paths.append(GRADIENT_EVENT_TESTS)
     model = config["model"]
+    if model.get("attention_first_token_absolute", False):
+        if cpu:
+            paths.append("scaffolds/transformer/tests/test_first_token_absolute.py")
+        elif resolved_backend == "mosaic":
+            paths.append("scaffolds/transformer/tests/test_first_token_absolute_mosaic.py")
     from scaffolds.transformer.configs.base import ModelConfig, _blocked_polynomial
 
     composed = (resolved_backend == "blocked" and (

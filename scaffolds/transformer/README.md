@@ -483,6 +483,14 @@ parameterization, per-head sharing, Taylor coefficient initialization, and
 unnormalized dot-product attention. The default `static` keeps input-independent
 coefficients.
 
+For either static or query polynomials, `attention_first_token_absolute: true`
+makes the first head output of each sequence `abs(p(s_00)) * v_0` before
+output scaling. Later queries use signed weights for every key, including key
+zero. The blocked and Mosaic implementations use a zero subgradient at an exact
+root. On sampled gradient-diagnostic batches, `first_token_negative_polynomial_fraction`
+records the fraction of examples with a negative underlying first-position weight
+for each layer and head.
+
 `attention_coefficient_activation` selects the coefficient function:
 
 | Activation | Coefficients | Degree |

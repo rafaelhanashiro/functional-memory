@@ -4140,3 +4140,28 @@ scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.summarize_c
 ```
 
 For a fresh native capture, use a one-B200 allocation, the recorded framework commit and locked CUDA 13 environment, and both retained parent checkpoints and probe archives. [Execution source](runs/r19b266ac9624/execution_source.json) preserves the exact measurement and launcher scripts, including their SHA256 digests. Extract `scripts.measure.py.contents` into an empty output directory as `measure.py`, use the launcher's CUDA and Python environment, and run that file with the framework checkout as the working directory and `PYTHONPATH`. It verifies the packed-batch hashes and writes both native NPZ archives beside the script. The command above accepts `--artifacts` to read these files from another directory.
+
+## First-token absolute polynomial weights
+
+Does constraining the sign of the first token's single attention weight change validation perplexity? Each model trains from seed 42 at the 15-layer width-896 shape. It evaluates its learned degree-eight polynomial as an absolute value at packed query position zero in every layer and head. At later query positions it evaluates the signed polynomial on all visible keys, including the key at position zero.
+
+The static and diagonal tanh query models both start with the positive degree-eight Taylor polynomial. The query amplitudes start at zero. The signed controls share the same seed, initialization, 7,570 AdamW updates, 455-update warmup, packed data order, and gradient instrumentation. The new runs use the canonical max-abs arithmetic for the learned head RMSNorm. The signed controls used plain arithmetic for the same normalization function, which can give different floating-point trajectories. The [gradient-dynamics topic](staging/polynomial_gradient_dynamics/README.md) collects the comparisons.
+
+| Coefficients | First-token absolute weight | Signed control |
+|---|---|---|
+| Learned static | [r49947b1736bc](runs/r49947b1736bc/) | [r6f55fe172f41](runs/r6f55fe172f41/) |
+| Diagonal tanh query | [r57ecaf21abb1](runs/r57ecaf21abb1/) | [r1422e8000207](runs/r1422e8000207/) |
+
+Submit independently from the frozen experiment checkout on Kennel. Both allocations use one H100 SXM on Dogo.
+
+```bash
+commit=$(git rev-parse HEAD)
+for id in r49947b1736bc r57ecaf21abb1; do
+  run=experiments/transformer_pp/runs/$id
+  sbatch --parsable --partition=standard,long --gres=gpu:h100:1 --nodelist=dogo \
+    --cpus-per-task=16 --mem=128G --time=18:00:00 --export=ALL,LD_LIBRARY_PATH= \
+    --job-name="$id" --output="$run/training.log" --error="$run/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.first_token_absolute_acceptance \
+    "$run/config.yaml" "$commit" 1 H100
+done
+```

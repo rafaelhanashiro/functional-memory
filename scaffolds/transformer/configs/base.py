@@ -66,6 +66,8 @@ class ModelConfig:
     # divides by the number of visible keys t; "head_rms_norm" applies an RMSNorm over
     # the head's value channels with a learned gain per layer, head, and channel.
     attention_output_scaling: Literal["none", "inverse_position", "head_rms_norm"] = "none"
+    # Only the first causal pair uses the absolute value of its polynomial weight.
+    attention_first_token_absolute: bool = False
     # How the unnormalized exponential is evaluated before head RMSNorm: "none" (historical) as e^s; "row_max" as
     # e^(s - m_t), m_t the largest logit of query t's causal row, with RMSNorm's epsilon scaled by e^(-2 m_t)
     # (attention/output_scaling.py). The same function in real arithmetic, but finite where e^s overflows FP32
@@ -517,6 +519,18 @@ class ModelConfig:
                              "degree and width")
         if not isinstance(self.attention_normalization, bool):
             raise ValueError("model.attention_normalization must be a boolean")
+        if self.attention_first_token_absolute and (
+            self.attention_mechanism != "dot_product" or self.attention_normalization
+            or self.attention_degree is None or self.attention_degree < 1 or self.quadratic_mode != "fixed"
+            or self.attention_coefficient_parameterization != "direct" or self.attention_fixed_square_factors is not None
+            or self.attention_coefficient_conditioning not in ("static", "query") or self.attention_kernel_basis != "polynomial"
+            or self.attention_score_mlp_width is not None or self.attention_forget_gate or self.attention_score_bias != "none"
+            or self.attention_score_transform != "identity" or self.attention_score_prefactor != "none"
+            or self.attention_polynomial_shift != "none" or self.positional_encoding == "path"
+            or self.attention_backend not in ("auto", "blocked", "mosaic")
+        ):
+            raise ValueError("attention_first_token_absolute requires a plain unnormalized static or query "
+                             "polynomial on the blocked or Mosaic backend")
         if self.attention_output_scaling not in ("none", "inverse_position", "head_rms_norm"):
             raise ValueError(f"Unknown attention output scaling: {self.attention_output_scaling}")
         if self.attention_output_scaling != "none" and self.attention_mechanism != "dot_product":

@@ -82,9 +82,9 @@ def _transforms(cols, dtype):
     return (plgpu.TilingTransform((8, swizzle // jnp.dtype(dtype).itemsize)), plgpu.SwizzleTransform(swizzle))
 
 
-@partial(jax.jit, static_argnames=("family", "degree", "scale", "precision", "block_k", "stages"))
+@partial(jax.jit, static_argnames=("family", "degree", "scale", "precision", "block_k", "stages", "first_token_weight"))
 def forward(q, k, v, vectors, key_vectors=None, head_constants=None, *, family, degree, scale, precision,
-            block_k=64, stages=3):
+            block_k=64, stages=3, first_token_weight=False):
     _refuse_h100_only(family)
     BQ = 128
     n_parts = common.part_count(precision)
@@ -144,7 +144,11 @@ def forward(q, k, v, vectors, key_vectors=None, head_constants=None, *, family, 
                     p = common.forward_weights(family, degree, s, vecs, pair)
                 # A nonfinite score or weight makes the row statistic nonfinite, so the final
                 # per-row test detects it exactly.
-                statistic = statistic + common.forward_statistic(family, p).sum(axis=1)
+                terms = common.forward_statistic(family, p)
+                if first_token_weight and masked:
+                    # Row zero has one causal key, so its sum gives the signed FP32 weight.
+                    terms = jnp.where(r == 0, p, terms)
+                statistic = statistic + terms.sum(axis=1)
                 parts = common.weight_parts(p, precision)
 
                 @pl.when(j > 0)

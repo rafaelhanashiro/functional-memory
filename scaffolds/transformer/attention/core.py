@@ -17,6 +17,8 @@ def attention_core(
     backend: str = "blocked",
     attention_degree: int | None = None,
     attention_normalization: bool = True,
+    first_token_absolute: bool = False,
+    return_first_token_slope: bool = False,
     quadratic_mode: str = "fixed",
     coefficients: jax.Array | None = None,
     polynomial_coefficients: jax.Array | None = None,
@@ -126,6 +128,24 @@ def attention_core(
         raise ValueError("The row-maximum shift applies to the unnormalized exponential alone")
     endpoint_operands = any(value is not None for value in (query_gate_input, key_gate_input, gate_log_rate))
     decay = query_log_decay is not None or endpoint_operands
+    if return_first_token_slope and not first_token_absolute:
+        raise ValueError("The first-token polynomial slope requires first_token_absolute")
+    if first_token_absolute:
+        from scaffolds.transformer.attention.unnormalized import first_token_absolute_polynomial
+
+        if (attention_normalization or attention_degree is None or attention_degree < 1 or quadratic_mode != "fixed"
+                or decay or functions or score_bias or shift or polynomial_shift != "none" or square_factor_input_power
+                or query_decay_mode != "cumulative" or any(x is not None for x in denominators.values())
+                or (polynomial_coefficients is not None and query_polynomial_coefficients is not None)
+                or any(x is not None for x in (coefficients, polynomial_square_factors, key_polynomial_factors,
+                                               spline_knots, spline_coefficients, query_spline_coefficients,
+                                               score_mlp_amplitude, score_mlp_offset, score_mlp_slope, score_mlp_output_bias))):
+            raise ValueError("first_token_absolute requires a plain unnormalized static or query polynomial")
+        result, slope = first_token_absolute_polynomial(
+            q, k, v, degree=attention_degree, static_coefficients=polynomial_coefficients,
+            query_coefficients=query_polynomial_coefficients, backend=backend,
+            blocked_implementation=blocked_implementation, return_diagnostics=return_diagnostics)
+        return (result, slope) if return_first_token_slope else result
     per_order = ((query_log_decay is not None and query_log_decay.ndim == 4)
                  or (query_gate_input is not None and query_gate_input.ndim == 4))
     if polynomial_shift != "none":

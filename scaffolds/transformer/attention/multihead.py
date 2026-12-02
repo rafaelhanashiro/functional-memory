@@ -78,6 +78,7 @@ def attention_from_config(config, *, rngs: nnx.Rngs):
         qk_norm_head_scale=config.qk_norm_head_scale,
         qk_norm_token_scale=getattr(config, "qk_norm_token_scale", "none"),
         attention_output_scaling=config.attention_output_scaling, rms_norm_eps=config.rms_norm_eps,
+        attention_first_token_absolute=getattr(config, "attention_first_token_absolute", False),
         positional_encoding=config.positional_encoding,
         attention_forget_gate=getattr(config, "attention_forget_gate", False),
         attention_forget_gate_mode=getattr(config, "attention_forget_gate_mode", "cumulative"),
@@ -124,6 +125,7 @@ class MultiHeadAttention(nnx.Module):
         qk_norm_eps: float = 1e-6, *, attention_fixed_coefficients: tuple[float, ...] | None = None,
         attention_fixed_square_factors: tuple[float, ...] | None = None,
         attention_output_scaling: str = "none", rms_norm_eps: float = 1e-6,
+        attention_first_token_absolute: bool = False,
         attention_coefficient_conditioning: str = "static",
         attention_coefficient_parameterization: str = "direct",
         attention_coefficient_input_power: int = 0,
@@ -690,6 +692,7 @@ class MultiHeadAttention(nnx.Module):
         self.qk_norm_token_scale = qk_norm_token_scale
         self.qk_norm_eps = qk_norm_eps
         self.attention_output_scaling = attention_output_scaling
+        self.attention_first_token_absolute = attention_first_token_absolute
         self.rms_norm_eps = rms_norm_eps
         self.dtype = jnp.float32
         # Preserve the reference constructor order/default initialization exactly.
@@ -1091,10 +1094,14 @@ class MultiHeadAttention(nnx.Module):
             attention_normalization=self.attention_normalization,
             attention_coefficient_activation=kernel_coefficient_activation,
             quadratic_mode=self.quadratic_mode, **parameters,
+            first_token_absolute=self.attention_first_token_absolute,
+            return_first_token_slope=self.attention_first_token_absolute,
             return_diagnostics=return_diagnostics, dropout=self.dropout,
             deterministic=deterministic, rngs=rngs, weights_dtype=x.dtype,
             blocked_implementation=self.attention_blocked_implementation,
         )
+        if self.attention_first_token_absolute:
+            result, first_token_slope = result
         y, diagnostics = result if return_diagnostics else (result, None)
         # A shifted output e^(-m) o and its row shifts m [batch, time, heads], which head RMSNorm takes.
         shifted_output = self.attention_exp_shift != "none" or self.attention_polynomial_shift != "none"
@@ -1123,6 +1130,8 @@ class MultiHeadAttention(nnx.Module):
             **shifted)
         probe = head_output_probe.get()
         if probe is not None:
+            if self.attention_first_token_absolute:
+                parameters = {**parameters, "first_token_polynomial_slope": first_token_slope}
             y = probe.before_norm(q, k, v, y, parameters, output_norm_scale, x)
         y = scale_attention_output(y, self.attention_output_scaling,
                                    output_norm_scale=output_norm_scale, eps=self.rms_norm_eps, **shifted,

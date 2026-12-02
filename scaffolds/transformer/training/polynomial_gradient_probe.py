@@ -40,12 +40,15 @@ class HeadTrace:
         self.perturbations = perturbations
         self.rows = []
         self.gates = []
+        self.first_token_slopes = []
 
     def readout(self, coefficients, gate):
         self.gates.append(gate)
         return coefficients + self.perturbations[1][len(self.gates)-1]
 
     def before_norm(self, q, k, v, z, operands, gain, x):
+        if "first_token_polynomial_slope" in operands:
+            self.first_token_slopes.append(operands["first_token_polynomial_slope"])
         c = operands.get("query_polynomial_coefficients")
         if c is None:
             c = jnp.broadcast_to(operands["polynomial_coefficients"], (*q.shape[:3], operands["polynomial_coefficients"].shape[-1]))
@@ -57,7 +60,8 @@ class HeadTrace:
         return y + self.perturbations[0][1, len(self.rows)-1].astype(y.dtype)
 
 
-def selected_geometry(capture, h, g, contribution, criterion, monitored, gates, amplitude):
+def selected_geometry(capture, h, g, contribution, criterion, monitored, gates, amplitude,
+                      first_token_slopes=None):
     """Strongest row per monitored layer/order and same-position peer. The microbatch caller merges maxima."""
     q, k, v, z, c, gain, x = capture
     n_sequences, time, heads = q.shape[1:4]
@@ -84,6 +88,12 @@ def selected_geometry(capture, h, g, contribution, criterion, monitored, gates, 
     weight = jnp.where(valid, weight, 0.)
     factorials = jnp.asarray([math.factorial(r) for r in range(orders)], jnp.float32)
     basis = jnp.where(valid, scores ** order[..., None] / factorials[order, None], 0.)
+    if first_token_slopes is not None:
+        # At position zero the output uses |p| and its coefficient gradient uses d|p|/dp.
+        # Take the slope from the native forward: expanding p near a root can change its sign.
+        slope = jnp.where(position == 0, first_token_slopes[layer, sequence, head], 1.)
+        basis = basis * slope[..., None]
+        weight = jnp.where(position[..., None] == 0, jnp.abs(weight), weight)
     moment = jnp.einsum("...k,...kd->...d", basis, values, precision=PRECISION)
     hv = jnp.einsum("...d,...kd->...k", grad, values, precision=PRECISION)
     per_key = basis*hv
@@ -98,6 +108,8 @@ def selected_geometry(capture, h, g, contribution, criterion, monitored, gates, 
         u = gates[(*row, order)]
         detail.update(gate=u, amplitude=amplitude[layer, head, order], x=x[layer, sequence, position],
                       kernel_multiplier=contribution[(*row, order)]*amplitude[layer, head, order]*(1-u*u))
+    if first_token_slopes is not None:
+        detail["attention_weight_slope"] = slope
     return detail
 
 
@@ -122,7 +134,10 @@ def make_probe(graph, model):
             raise ValueError("Missing polynomial head or gate in the diagnostic trace")
         captured = tuple(jnp.stack(parts) for parts in zip(*trace.rows, strict=True))
         gates = jnp.stack(trace.gates) if query_model else None
-        return cross_entropy_loss(logits, tokens[:, 1:])*batch_fraction, (captured, gates)
+        if model.attention_first_token_absolute and len(trace.first_token_slopes) != layers:
+            raise ValueError("Missing native first-token polynomial slope in the diagnostic trace")
+        first_token_slopes = jnp.stack(trace.first_token_slopes) if model.attention_first_token_absolute else None
+        return cross_entropy_loss(logits, tokens[:, 1:])*batch_fraction, (captured, gates, first_token_slopes)
 
     differentiate = jax.value_and_grad(forward, argnums=(0, 2), has_aux=True)
 
@@ -130,16 +145,20 @@ def make_probe(graph, model):
     def measure(params, tokens, batch_fraction):
         shape = (2, layers, tokens.shape[0], tokens.shape[1]-1, model.num_heads, model.value_head_dim)
         gate_delta = jnp.zeros((*shape[1:-1], degree + 1), jnp.float32) if query_model else None
-        (loss, (capture, gates)), (direct, (cotangents, readout_grad)) = differentiate(
+        (loss, (capture, gates, first_token_slopes)), (direct, (cotangents, readout_grad)) = differentiate(
             params, tokens, (jnp.zeros(shape), gate_delta), batch_fraction)
         h, g = cotangents
         q,k,v = capture[:3]
         reconstructed = jax.lax.map(lambda args: stored_bias_contributions(*args, degree), (q, k, v, h))
+        if first_token_slopes is not None:
+            reconstructed = reconstructed.at[:, :, 0].multiply(first_token_slopes[..., None])
         factorials = jnp.asarray([math.factorial(r) for r in range(degree + 1)], jnp.float32)
         bias = readout_grad / factorials if query_model else reconstructed
         axes = (1, 2)
         contributions = {"bias": bias}
         sums = dict(nll=loss, reconstructed_bias=reconstructed.sum(axes), direct_bias=direct["query_polynomial_bias" if query_model else "polynomial_coefficients"][...])
+        if first_token_slopes is not None:
+            sums["first_token_negative_polynomial_fraction"] = (first_token_slopes < 0).mean(axis=1) * batch_fraction
         amplitude = None
         if query_model:
             amplitude = params["query_polynomial_amplitude"][...]
@@ -157,6 +176,7 @@ def make_probe(graph, model):
             sums[name+"_abs"] = jnp.abs(value).sum(axes)
             flattened = jnp.abs(value).transpose(0,3,4,1,2).reshape(layers, model.num_heads, degree+1, -1)
             largest[name] = jax.lax.top_k(flattened, min(8, flattened.shape[-1]))[0]
-            geometry[name] = selected_geometry(capture, h, g, bias, value, monitored, gates, amplitude)
+            geometry[name] = selected_geometry(capture, h, g, bias, value, monitored, gates, amplitude,
+                                               first_token_slopes)
         return sums, largest, geometry
     return measure

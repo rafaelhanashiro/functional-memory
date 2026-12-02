@@ -183,6 +183,11 @@ def resolve_attention_backend(model_config, *, dtype="float32", platform=None, s
             return "mosaic"
         if request == "mosaic":
             raise ValueError(problems[0])
+    if getattr(model_config, "attention_first_token_absolute", False):
+        # Auto-selection reaches here if the native Mosaic shape or hardware is unavailable.
+        if request not in ("auto", "blocked"):
+            raise ValueError("First-token absolute polynomial attention requires the blocked or Mosaic backend")
+        return "blocked"
     polynomial = model_config.attention_degree is not None
     unnormalized = not model_config.attention_normalization
     custom_kernel = polynomial or unnormalized
