@@ -1,4 +1,28 @@
 {
+  "acceptance": {
+    "allocation_seconds": 64800,
+    "error": "CalledProcessError: Command '['/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/scaffolds/transformer/.venv/bin/python', '-m', 'experiments.transformer_pp.first_token_absolute_acceptance', '/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1/config.yaml', '--directory', '/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1/.runtime/acceptance/H100-1', '--gpu-count', '1', '--gpu-type', 'H100', '--worker', 'pilot', '--output', '/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1/.runtime/acceptance/H100-1/pilot-result.json', '--stop-after-step', '20']' returned non-zero exit status 1.",
+    "failed_utc": "2026-12-02T06:43:35.587568+00:00",
+    "failure": {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1/.runtime/acceptance/H100-1/failure.json",
+      "sha256": "a20f3611d1d155d8a016c5ab8b16eb856606e3599ee528c378bb247bac45948c"
+    },
+    "identity": "5db8edec8ea7a3d3797d7f319f3720bc89f0880dee316d07552ef04a4a1b5cd6",
+    "pilot_metadata": {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1/.runtime/acceptance/H100-1/pilot/metadata.json",
+      "sha256": "fa852f4cb5bd3b655bfe161a2c8bf818c61117ac4587d2230f0a0fca0bae7f78"
+    },
+    "slurm_job_id": "23463",
+    "stage": "pilot",
+    "status": "failed"
+  },
+  "artifacts": [
+    {
+      "path": "experiments/transformer_pp/runs/r57ecaf21abb1/training.log",
+      "sha256": "fe39c96f58b9b394c4eb39bb13976c9952afec1ea7f2475ad370df2cd55a1303",
+      "size_bytes": 11118
+    }
+  ],
   "attempts": [
     {
       "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1/.runtime/acceptance/H100-1",
@@ -6,6 +30,8 @@
       "allocation_seconds": 64800,
       "config_path": "experiments/transformer_pp/runs/r57ecaf21abb1/config.yaml",
       "config_sha256": "a7a9a04efc5e1e0ec84856e79e4e3bae6587504f18ab92fc21acbeb4cf3789c3",
+      "exit_code": 1,
+      "finished_utc": "2026-12-02T06:43:36.234544+00:00",
       "gpu_count": 1,
       "gpu_type": "H100",
       "home_cluster": "kennel",
@@ -15,6 +41,22 @@
       "slurm_restart_count": "0",
       "started_utc": "2026-12-02T06:18:13.045290+00:00",
       "stop_after_step": null
+    },
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/first-abs-query-validation/experiments/transformer_pp/runs/r57ecaf21abb1/.runtime/acceptance/H100-1",
+      "allocation": "JobId=23551 JobName=r57ecaf21abb1 UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=20048 Nice=0 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:08 TimeLimit=18:00:00 TimeMin=N/A SubmitTime=2026-12-02T01:47:45 EligibleTime=2026-12-02T01:47:45 AccrueTime=2026-12-02T01:47:45 StartTime=2026-12-02T01:48:09 EndTime=2026-12-02T19:48:09 Deadline=N/A PreemptEligibleTime=2026-12-02T01:48:09 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-02T01:48:09 Scheduler=Backfill Partition=long AllocNode:Sid=kennel:296367 ReqNodeList=dogo ExcNodeList=(null) NodeList=dogo BatchHost=dogo NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=(null) WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/first-abs-query-validation StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/first-abs-query-validation/experiments/transformer_pp/runs/r57ecaf21abb1/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/first-abs-query-validation/experiments/transformer_pp/runs/r57ecaf21abb1/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:h100:1 TresPerTask=cpu:16",
+      "allocation_seconds": 64800,
+      "config_path": "experiments/transformer_pp/runs/r57ecaf21abb1/config.yaml",
+      "config_sha256": "a7a9a04efc5e1e0ec84856e79e4e3bae6587504f18ab92fc21acbeb4cf3789c3",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "kennel",
+      "launch_commit": "d34dfb9068bb31cfb08c9a57a57572133fe249d6",
+      "slurm_job_id": "23551",
+      "slurm_partition": "long",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-12-02T06:48:17.186732+00:00",
+      "stop_after_step": null
     }
   ],
   "condition": "learning_dynamics/query_first_token_absolute",
@@ -22,9 +64,15 @@
     "path": "experiments/transformer_pp/runs/r57ecaf21abb1/config.yaml",
     "sha256": "a7a9a04efc5e1e0ec84856e79e4e3bae6587504f18ab92fc21acbeb4cf3789c3"
   },
-  "frozen_execution_sha256": "eb90d550bf7aa729b51e7faae03639e79b1c5f003dd100980f68144d619b7396",
+  "error": "CalledProcessError: Command '['/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/scaffolds/transformer/.venv/bin/python', '-m', 'experiments.transformer_pp.first_token_absolute_acceptance', '/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1/config.yaml', '--directory', '/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1/.runtime/acceptance/H100-1', '--gpu-count', '1', '--gpu-type', 'H100', '--worker', 'pilot', '--output', '/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/experiments/transformer_pp/runs/r57ecaf21abb1/.runtime/acceptance/H100-1/pilot-result.json', '--stop-after-step', '20']' returned non-zero exit status 1.",
+  "frozen_execution_sha256": "c7124385e411e4bc011150978fa348ccbd1c46b4566ecc5d4f380964c1d55675",
   "home_cluster": "kennel",
   "label": "query-m8-dk64-first-token-absolute",
+  "log": {
+    "path": "experiments/transformer_pp/runs/r57ecaf21abb1/training.log",
+    "sha256": "fe39c96f58b9b394c4eb39bb13976c9952afec1ea7f2475ad370df2cd55a1303",
+    "size_bytes": 11118
+  },
   "log_path": "experiments/transformer_pp/runs/r57ecaf21abb1/training.log",
   "name": "query-m8-dk64-first-token-absolute",
   "receipt": {
@@ -39,7 +87,7 @@
     "config_sha256": "c84cc69cb68b2538ae91245906dd0033ae1c4d3c274850c1e580ea57a513c025",
     "run_id": "r1422e8000207"
   },
-  "source_commit": "76e39afef947c9ebac0f51c44e17e719d8bdd064",
+  "source_commit": "d34dfb9068bb31cfb08c9a57a57572133fe249d6",
   "status": "acceptance",
   "submission": {
     "command": [
@@ -59,7 +107,7 @@
       "--ntasks=1",
       "--open-mode=append",
       "--requeue",
-      "--wrap=exec env SLURM_CONF=/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-query-first-abs/.cache/first-token-absolute/slurm.conf bash scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.first_token_absolute_acceptance experiments/transformer_pp/runs/r57ecaf21abb1/config.yaml 76e39afef947c9ebac0f51c44e17e719d8bdd064 1 H100"
+      "--wrap=exec env SLURM_CONF=/data/cl/u/rafah/home/projects/functional-memory/worktrees/first-abs-query-validation/.cache/first-token-absolute/slurm.conf bash scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.first_token_absolute_acceptance experiments/transformer_pp/runs/r57ecaf21abb1/config.yaml d34dfb9068bb31cfb08c9a57a57572133fe249d6 1 H100"
     ],
     "eligible_nodes": [
       "dogo"
@@ -67,7 +115,7 @@
     "nice": 0,
     "partition": "standard,long",
     "slurm_conf_sha256": "093e26f891c87a235e2348a4dac3e32849087a14953c9ba41ef083fb3feba679",
-    "slurm_job_id": "23463",
-    "submitted_utc": "2026-12-02T06:17:54.288415+00:00"
+    "slurm_job_id": "23551",
+    "submitted_utc": "2026-12-02T06:47:45.621747+00:00"
   }
 }

@@ -4152,21 +4152,27 @@ The static and diagonal tanh query models both start with the positive degree-ei
 | Learned static | [r49947b1736bc](runs/r49947b1736bc/) | [r6f55fe172f41](runs/r6f55fe172f41/) |
 | Diagonal tanh query | [r57ecaf21abb1](runs/r57ecaf21abb1/) | [r1422e8000207](runs/r1422e8000207/) |
 
-Submit independently from the frozen experiment checkout on Kennel. Both allocations use one H100 SXM on Dogo. The jobs read the login node's public Slurm configuration through the shared worktree so the acceptance checks can query the allocation from the GPU node.
+Submit from the primary repository checkout on Kennel. Each run uses its own frozen worktree and one H100 SXM on Dogo. The query run uses the validation implementation that measures the effective query-conditioned coefficients. The jobs read the login node's public Slurm configuration through the shared worktree so the acceptance checks can query the allocation from the GPU node.
 
 ```bash
-commit=76e39afef947c9ebac0f51c44e17e719d8bdd064
-mkdir -p .cache/first-token-absolute
-install -m 0444 /usr/local/etc/slurm.conf .cache/first-token-absolute/slurm.conf
-scheduler_config=$PWD/.cache/first-token-absolute/slurm.conf
-launcher=scaffolds/transformer/launchers/kennel.sbatch
-adapter=experiments.transformer_pp.first_token_absolute_acceptance
-for id in r49947b1736bc r57ecaf21abb1; do
+repo=$(git rev-parse --show-toplevel)
+submit_first_token_run() (
+  set -e
+  cd "$repo/worktrees/$1"
+  id=$2
+  commit=$3
+  mkdir -p .cache/first-token-absolute
+  install -m 0444 /usr/local/etc/slurm.conf .cache/first-token-absolute/slurm.conf
+  scheduler_config=$PWD/.cache/first-token-absolute/slurm.conf
+  launcher=scaffolds/transformer/launchers/kennel.sbatch
+  adapter=experiments.transformer_pp.first_token_absolute_acceptance
   run=experiments/transformer_pp/runs/$id
   sbatch --parsable --partition=standard,long --gres=gpu:h100:1 --nodelist=dogo \
     --cpus-per-task=16 --mem=128G --time=18:00:00 --export=ALL,LD_LIBRARY_PATH= \
     --job-name="$id" --output="$run/training.log" --error="$run/training.log" \
     --nodes=1 --ntasks=1 --open-mode=append --requeue \
     --wrap="exec env SLURM_CONF=$scheduler_config bash $launcher $adapter $run/config.yaml $commit 1 H100"
-done
+)
+submit_first_token_run static-query-first-abs r49947b1736bc 76e39afef947c9ebac0f51c44e17e719d8bdd064
+submit_first_token_run first-abs-query-validation r57ecaf21abb1 d34dfb9068bb31cfb08c9a57a57572133fe249d6
 ```
