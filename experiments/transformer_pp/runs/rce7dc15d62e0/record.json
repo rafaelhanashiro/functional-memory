@@ -1,4 +1,20 @@
 {
+  "attempts": [
+    {
+      "config_path": "experiments/transformer_pp/runs/rce7dc15d62e0/config.yaml",
+      "config_sha256": "4aa912f5595428a587d8d3a95f1114cf3b080166d68cfff74e0e79d3722f603a",
+      "exit_code": 18,
+      "finished_utc": "2026-11-26T15:30:08+00:00",
+      "gpu_count": 1,
+      "home_cluster": "kennel",
+      "launch_commit": "219218d972c32527c534b3e2ca84878ca92bc7ae",
+      "node": "shiba",
+      "slurm_job_id": "14010",
+      "slurm_partition": "long",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-11-26T15:29:57+00:00"
+    }
+  ],
   "config": {
     "path": "experiments/transformer_pp/runs/rce7dc15d62e0/config.yaml",
     "sha256": "4aa912f5595428a587d8d3a95f1114cf3b080166d68cfff74e0e79d3722f603a"
@@ -23,7 +39,7 @@
       "sbatch",
       "--parsable",
       "--hold",
-      "--partition=long",
+      "--partition=standard",
       "--time=24:00:00",
       "--gres=gpu:1",
       "--exclude=akita,collie,dogo,doodle,mastiff,samoyed,terrier",
@@ -39,8 +55,8 @@
       "1",
       "B200"
     ],
-    "partition": "long",
-    "slurm_job_id": "14010",
-    "submitted_utc": "2026-11-25T15:27:46.398778+00:00"
+    "partition": "standard",
+    "slurm_job_id": "24666",
+    "submitted_utc": "2026-12-03T04:35:20.531767+00:00"
   }
 }
