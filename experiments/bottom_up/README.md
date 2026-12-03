@@ -134,3 +134,20 @@ py=scaffolds/transformer/.venv/bin/python
 sbatch -p "$partition" --job-name="$run_id" --output="experiments/bottom_up/runs/$run_id/training.log" \
   experiments/bottom_up/two_query_games.sbatch "experiments/bottom_up/runs/$run_id" "$(git rev-parse HEAD)"
 ```
+
+## Drawing colors from bit-pattern matches
+
+Each prompt contains three records in shuffled order, one per color, followed by a four-bit query. Each record carries a distinct four-bit key. The answer is a sampled color token. With m matching bits, the both-extremes rule assigns a key weight 1 + 2(m − 2)² and the monotone control assigns 3^(m/2). Both give the strongest key up to nine times as much weight as the weakest. The rules use separate models. Within each seed all four runs share the same contexts and uniform random draws, and both attention models see identical token sequences for a given rule. [Comparison and selection](../../results/bottom_up/bit_pattern_games/README.md)
+
+Both one-layer, one-head Transformer++ models have hidden and head width 64 and SwiGLU width 192. The input embeddings combine learned color or query offsets with four learned vectors shared by records and queries, one signed contribution per bit. Exponential and learned static degree-four polynomial attention each use unnormalized weights and per-head RMSNorm. Training uses ordinary full-vocabulary next-token loss on all four transitions. Each run gets 32,000 AdamW updates of 64 sequences, with 240 warmup updates, peak learning rate 0.001, cosine decay to 0.00001 and evaluation every 2,000 updates. Three seeds pair the comparisons.
+
+For every query, training uses twelve keys and withholds four. We test prompts with all three records drawn from the four unseen keys for that query. The seen-pair validation set matches the distribution of match counts across records. Each split has 2,304 prompts, evaluated against the exact next-color probabilities. The primary comparison uses terminal held-out answer KL; checkpoint selection uses the lowest seen-pair answer KL, choosing the latest step on a tie. The held-out labels never enter training or checkpoint selection. [Corpus construction and manifests](../../scaffolds/transformer/data/corpora/bit_pattern_games/README.md)
+
+Run from the experiment worktree on Kennel with the locked Transformer environment and one A6000 per run. Allocate fresh IDs for new executions and submit each frozen recipe independently.
+
+```bash
+py=scaffolds/transformer/.venv/bin/python
+"$py" -m scaffolds.transformer.data.corpora.bit_pattern_games.build "$HOME/datasets/bit_pattern_games_v1"
+sbatch -p "$partition" --job-name="$run_id" --output="experiments/bottom_up/runs/$run_id/training.log" \
+  experiments/bottom_up/bit_pattern_games.sbatch "experiments/bottom_up/runs/$run_id" "$(git rev-parse HEAD)"
+```

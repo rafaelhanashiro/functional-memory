@@ -213,6 +213,25 @@ def fit(config, rule, *, run_dir, convergence, on_eval=None, game=SINGLE_RULE):
     eval_forward = jax.jit(lambda params: forward(graph, params, game.prefixes))
     probe = jax.jit(lambda params: probe_forward(graph, params, game.prefixes))
 
+    def evaluate(current):
+        return game.evaluate(eval_forward(current.params), counts)[0]
+
+    state, best, terminal, reason = train_evaluated(config, run, state, data, evaluate, phase_at, learning_rate,
+            lambda rows: reached_target(rows, convergence), on_eval, "lowest_answer_kl_latest_on_tie")
+    best_state = state if terminal["step"] == best["step"] else restore_state(root / str(best["step"]), state)
+    terminal_probe = snapshot(state, counts, terminal, probe, game)
+    best_probe = terminal_probe if terminal["step"] == best["step"] else snapshot(best_state, counts, best, probe, game)
+    write_json_atomic(run / "head_probe.json", dict(terminal=terminal_probe, best=best_probe))
+    return dict(terminal=terminal, best=best, parameter_count=parameter_count, fit_steps=terminal["step"],
+                stop_reason=reason)
+
+
+def train_evaluated(config, run, state, data, evaluate, phase_at, learning_rate, should_stop, on_eval, selection_rule):
+    """Train from sampled rows and keep checkpoints by the supplied validation answer KL."""
+    root = run / "checkpoints"
+    root.mkdir(parents=True, exist_ok=True)
+    seed = jax.random.PRNGKey(config.train.seed)
+    max_steps, batch_size, cadence = config.optim.total_steps, config.data.batch_size, config.train.eval_every
     @jax.jit
     def train_interval(current, batches):
         def one_update(carry, batch):
@@ -240,7 +259,7 @@ def fit(config, rule, *, run_dir, convergence, on_eval=None, game=SINGLE_RULE):
     interval_loss = None
     while True:
         if not rows or rows[-1]["step"] != current:
-            info, _ = game.evaluate(eval_forward(state.params), counts)
+            info = evaluate(state)
             previous_step = max(0, current - 1)
             fixed_rate, _ = phase_at(previous_step)
             lr = float(learning_rate(previous_step)) if fixed_rate is None else fixed_rate
@@ -252,11 +271,11 @@ def fit(config, rule, *, run_dir, convergence, on_eval=None, game=SINGLE_RULE):
             if on_eval:
                 on_eval(row)
         _write_text_atomic(metrics_file, "".join(json.dumps(r, sort_keys=True, allow_nan=False) + "\n" for r in rows))
-        write_json_atomic(run/"best_validation.json", dict(**best, selection_rule="lowest_answer_kl_latest_on_tie"))
+        write_json_atomic(run/"best_validation.json", dict(**best, selection_rule=selection_rule))
         for step in _checkpoints(root):
             if step not in {current, best["step"]}:
                 shutil.rmtree(root / str(step))
-        if reached_target(rows, convergence) or current == max_steps:
+        if should_stop(rows) or current == max_steps:
             break
         end = min(current + cadence, max_steps)
         _, optimizer = phase_at(current)
@@ -274,10 +293,4 @@ def fit(config, rule, *, run_dir, convergence, on_eval=None, game=SINGLE_RULE):
         interval_loss = float(losses.mean(dtype=np.float64))
         current = end
 
-    terminal = rows[-1]
-    best_state = state if current == best["step"] else restore_state(root / str(best["step"]), state)
-    terminal_probe = snapshot(state, counts, terminal, probe, game)
-    best_probe = terminal_probe if current == best["step"] else snapshot(best_state, counts, best, probe, game)
-    write_json_atomic(run / "head_probe.json", dict(terminal=terminal_probe, best=best_probe))
-    return dict(terminal=terminal, best=best, parameter_count=parameter_count, fit_steps=current,
-                stop_reason="target_reached" if reached_target(rows, convergence) else "budget_reached")
+    return state, best, rows[-1], "target_reached" if should_stop(rows) else "budget_reached"

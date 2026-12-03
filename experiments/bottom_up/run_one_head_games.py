@@ -63,11 +63,13 @@ def log_evaluation(tracker, row):
                "val/max_probability_error": row["max_probability_error"]}
     if row["train_nll"] is not None:
         payload["train/nll"] = row["train_nll"]
-    for pos, value in enumerate(row["mean_answer_probs"]):
+    for pos, value in enumerate(row.get("mean_answer_probs", [])):
         payload[f"val/mean_answer_probability_{pos}"] = value
     for rule, values in row.get("by_rule", {}).items():
         for name in ("answer_kl", "answer_nll", "validation_nll", "max_probability_error"):
             payload[f"val/{rule}/{name}"] = values[name]
+    for split, values in row.get("by_split", {}).items():
+        payload.update({f"val/{split}/{key}": value for key, value in values.items() if isinstance(value, (int, float))})
     tracking._log(tracker, payload, step)
     print(f"step={step} answer_kl={row['answer_kl']:.6g} "
           f"worst_probability_error={row['max_probability_error']:.6g}", flush=True)
@@ -83,6 +85,10 @@ def mirror_summary(tracker, best, terminal, probe, kernel, reason):
         for rule, values in row.get("by_rule", {}).items():
             for name in ("answer_kl", "max_probability_error", "validation_nll"):
                 payload[f"{role}/{rule}/{name}"] = values[name]
+        for split, values in row.get("by_split", {}).items():
+            payload.update({f"{role}/{split}/{key}": value for key, value in values.items() if isinstance(value, (int, float))})
+        if probe is None:
+            continue
         permutations = probe[role]["permutations"]
         for field in ("scores", "weights"):
             for pos, values in enumerate(zip(*(sample[field] for sample in permutations), strict=True)):
@@ -100,7 +106,7 @@ def prune_terminal(run, best_step, terminal_step):
             shutil.rmtree(path)
 
 
-def execute(run, commit, *, task="one_head_games", qualification=TEST, game=SINGLE_RULE):
+def execute(run, commit, *, task="one_head_games", qualification=TEST, game=SINGLE_RULE, trainer=fit):
     if run.parent != STUDY / "runs":
         raise ValueError("Expected a registered bottom_up run")
     rec = load_run(run)
@@ -148,7 +154,7 @@ def execute(run, commit, *, task="one_head_games", qualification=TEST, game=SING
                                             "test_sha256": hashlib.sha256((ROOT / qualification).read_bytes()).hexdigest()},
                                 wandb_run_id=tracker_id))
         stage = "fit"
-        output = fit(config, rule, run_dir=run, convergence=convergence,
+        output = trainer(config, rule, run_dir=run, convergence=convergence,
                      on_eval=lambda row: log_evaluation(tracker, row), game=game)
         terminal, best = output["terminal"], output["best"]
         reason = output["stop_reason"]
@@ -156,8 +162,10 @@ def execute(run, commit, *, task="one_head_games", qualification=TEST, game=SING
                           validation_perplexity=math.exp(terminal["validation_nll"]))
         write_json_atomic(run / "metadata.json", dict(condition=rule, model_id=task,
                           parameter_count=output["parameter_count"], seed=config.train.seed, runtime=runtime,
-                          source_commit=commit))
-        mirror_summary(tracker, best, terminal, json.loads((run / "head_probe.json").read_bytes()), kernel, reason)
+                          source_commit=commit, **output.get("model_metadata", {})))
+        probe_path = run / "head_probe.json"
+        probe = json.loads(probe_path.read_bytes()) if probe_path.is_file() else None
+        mirror_summary(tracker, best, terminal, probe, kernel, reason)
         write_json_atomic(run / "completion.json", completion)
         assets = capture_artifacts(run, run / "checkpoints" / str(best["step"]))
         assets["selected_checkpoint"].update(step=best["step"], role="validation_best")

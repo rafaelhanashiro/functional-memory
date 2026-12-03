@@ -180,3 +180,7 @@ scaffolds/transformer/.venv/bin/python -m scaffolds.transformer.data.corpora.one
 ## two_query_games_v1
 
 The fourth token selects the answer distribution in a single shared vocabulary. Three sampled training streams pair the two attention mechanisms, and a separate split evaluates all twelve prompts with equal weight. [Construction and checksums](two_query_games/README.md)
+
+## bit_pattern_games_v1
+
+The answer color is drawn according to the number of matching bits in the query and each record's key. Separate rules reward high similarity or both extremes. Three paired training streams and two matched evaluation splits per rule measure transfer to unseen query–key pairs. [Construction and checksums](bit_pattern_games/README.md)

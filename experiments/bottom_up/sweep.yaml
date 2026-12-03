@@ -240,6 +240,29 @@ tasks:
       seed: 1
     - model: exp
       seed: 2
+  bit_pattern_games:
+    question: "Does a learned polynomial transfer the both-extremes drawing rule to unseen query\u2013key pairs better than\
+      \ exponential attention?"
+    corpus: bit_pattern_games_v1
+    seeds:
+    - 0
+    - 1
+    - 2
+    bits: 4
+    colors: 3
+    weights_by_rule:
+      extremes: 1 + 2*(matches - 2)^2
+      monotone: 3^(matches/2)
+    input_embedding: four shared trainable signed bit vectors and additive role/color offsets; untied output
+    convergence:
+      stopping: fixed update budget
+      total_steps: 32000
+      eval_interval: 2000
+      selected_checkpoint: lowest train-support exact answer KL, latest on tie
+    heldout: Four of sixteen keys per query, balanced by Hamming distance. All three keys are unseen with that query in every
+      test prompt.
+    objective: full causal next-token loss on four transitions; one sampled answer color
+    primary: terminal exact full-vocabulary answer KL, heldout split
 run_ids:
 - ra683546c9613
 - re4380ce5fbcd
@@ -319,3 +342,15 @@ run_ids:
 - r2018143e6a28
 - rce98fe9a9e94
 - rb73fa6dae9ce
+- r7d145b92cfcb
+- r51697f3a59e0
+- rf727d89d61ba
+- rbf910552dfa6
+- rd4c09a1bd7a9
+- r3721760554b4
+- rc62d95746313
+- re13e06062cda
+- r80b5d97ee8c7
+- r4a7195309fd8
+- r3b667244ebb9
+- r1afbeb1e2b97
