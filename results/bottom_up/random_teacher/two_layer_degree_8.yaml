@@ -1,0 +1,87 @@
+study: experiments/bottom_up
+steps:
+- 0
+- 128
+- 512
+- 1024
+- 2048
+- 4096
+- 6144
+- 8192
+temperature: 0.1
+architecture:
+  num_layers: 2
+  degree: 8
+runs:
+- teacher: poly
+  teacher_seed: 11
+  student: poly
+  student_seed: 1011
+  run_id: rae20068304a7
+  label: random-poly-teacher-11-poly-student-temp01-l2d8
+- teacher: poly
+  teacher_seed: 11
+  student: exp
+  student_seed: 1011
+  run_id: r5b1feef7694f
+  label: random-poly-teacher-11-exp-student-temp01-l2d8
+- teacher: exp
+  teacher_seed: 11
+  student: poly
+  student_seed: 1011
+  run_id: r800798a4fc13
+  label: random-exp-teacher-11-poly-student-temp01-l2d8
+- teacher: exp
+  teacher_seed: 11
+  student: exp
+  student_seed: 1011
+  run_id: r8484be02d76d
+  label: random-exp-teacher-11-exp-student-temp01-l2d8
+- teacher: poly
+  teacher_seed: 23
+  student: poly
+  student_seed: 1023
+  run_id: ra59746c19fab
+  label: random-poly-teacher-23-poly-student-temp01-l2d8
+- teacher: poly
+  teacher_seed: 23
+  student: exp
+  student_seed: 1023
+  run_id: r9d7480a7356a
+  label: random-poly-teacher-23-exp-student-temp01-l2d8
+- teacher: exp
+  teacher_seed: 23
+  student: poly
+  student_seed: 1023
+  run_id: rc59a392917bb
+  label: random-exp-teacher-23-poly-student-temp01-l2d8
+- teacher: exp
+  teacher_seed: 23
+  student: exp
+  student_seed: 1023
+  run_id: red3a351031e8
+  label: random-exp-teacher-23-exp-student-temp01-l2d8
+- teacher: poly
+  teacher_seed: 37
+  student: poly
+  student_seed: 1037
+  run_id: r7be74d7b0ec6
+  label: random-poly-teacher-37-poly-student-temp01-l2d8
+- teacher: poly
+  teacher_seed: 37
+  student: exp
+  student_seed: 1037
+  run_id: rcaa8708f763d
+  label: random-poly-teacher-37-exp-student-temp01-l2d8
+- teacher: exp
+  teacher_seed: 37
+  student: poly
+  student_seed: 1037
+  run_id: rda13f6c743d3
+  label: random-exp-teacher-37-poly-student-temp01-l2d8
+- teacher: exp
+  teacher_seed: 37
+  student: exp
+  student_seed: 1037
+  run_id: ra4842a7475c1
+  label: random-exp-teacher-37-exp-student-temp01-l2d8

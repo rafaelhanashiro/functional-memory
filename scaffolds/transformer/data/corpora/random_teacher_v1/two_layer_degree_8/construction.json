@@ -1,0 +1,91 @@
+{
+  "generator_commit": "5f8dbc93170dfaecb83315be97524565c2e700bf",
+  "temperature": 0.1,
+  "num_layers": 2,
+  "degree": 8,
+  "lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+  "home_cluster": "kennel",
+  "gpu": "NVIDIA RTX A6000",
+  "jax_default_matmul_precision": "highest",
+  "nvidia_tf32_override": 0,
+  "builds": [
+    {
+      "teacher": "poly",
+      "seed": 11,
+      "slurm_job_id": "24607",
+      "node": "doodle",
+      "partition": "standard",
+      "maximum_logit_error_by_split": {
+        "train": 5.36442e-06,
+        "eval": 2.72691e-06,
+        "test": 5.84126e-06,
+        "appended_train": 7.98702e-06
+      }
+    },
+    {
+      "teacher": "exp",
+      "seed": 11,
+      "slurm_job_id": "24608",
+      "node": "doodle",
+      "partition": "standard",
+      "maximum_logit_error_by_split": {
+        "train": 3.12924e-07,
+        "eval": 2.98023e-07,
+        "test": 3.27826e-07,
+        "appended_train": 2.83122e-07
+      }
+    },
+    {
+      "teacher": "poly",
+      "seed": 23,
+      "slurm_job_id": "24609",
+      "node": "doodle",
+      "partition": "long",
+      "maximum_logit_error_by_split": {
+        "train": 2.67476e-06,
+        "eval": 9.14931e-06,
+        "test": 8.75443e-06,
+        "appended_train": 7.16746e-06
+      }
+    },
+    {
+      "teacher": "exp",
+      "seed": 23,
+      "slurm_job_id": "24610",
+      "node": "doodle",
+      "partition": "long",
+      "maximum_logit_error_by_split": {
+        "train": 3.57628e-07,
+        "eval": 2.98023e-07,
+        "test": 2.98023e-07,
+        "appended_train": 2.83122e-07
+      }
+    },
+    {
+      "teacher": "poly",
+      "seed": 37,
+      "slurm_job_id": "24611",
+      "node": "doodle",
+      "partition": "long",
+      "maximum_logit_error_by_split": {
+        "train": 4.73857e-06,
+        "eval": 1.15931e-05,
+        "test": 5.64754e-06,
+        "appended_train": 3.18885e-06
+      }
+    },
+    {
+      "teacher": "exp",
+      "seed": 37,
+      "slurm_job_id": "24612",
+      "node": "doodle",
+      "partition": "long",
+      "maximum_logit_error_by_split": {
+        "train": 3.57628e-07,
+        "eval": 3.12924e-07,
+        "test": 3.27826e-07,
+        "appended_train": 2.68221e-07
+      }
+    }
+  ]
+}

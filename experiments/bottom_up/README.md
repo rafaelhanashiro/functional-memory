@@ -134,3 +134,14 @@ py=scaffolds/transformer/.venv/bin/python
 sbatch -p "$partition" --job-name="$run_id" --output="experiments/bottom_up/runs/$run_id/training.log" \
   experiments/bottom_up/two_query_games.sbatch "experiments/bottom_up/runs/$run_id" "$(git rev-parse HEAD)"
 ```
+
+### Two layers and degree eight
+
+The smaller random-teacher comparison uses two layers of width 128, four heads of width 32, and feed-forward width 384. Each polynomial teacher draws nine ordinary-power coefficients independently from the uniform distribution on [−1, 1] for each of its eight heads. The matched static polynomial student has 459,856 parameters and the exponential student has 459,784. The exponential and polynomial teachers for each seed share the same backbone. The sampling temperature, vocabulary, sequence length, seeds, optimizer, 16.78M target-token budget and evaluation checkpoints follow the temperature-0.1 comparison above.
+
+```bash
+sbatch -p "$partition" experiments/bottom_up/random_teacher.sbatch build "$(git rev-parse HEAD)" \
+  "$two_layer_dataset_root" "$family" "$seed" --temperature 0.1 --num-layers 2 --degree 8 --full-budget
+```
+
+Launch both student families per teacher with the same training command above. [Two-layer degree-eight selection](../../results/bottom_up/random_teacher/two_layer_degree_8.yaml)
