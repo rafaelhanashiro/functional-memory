@@ -421,6 +421,62 @@ JAX_PLATFORMS=cuda,cpu python -m pytest -q -m gpu -c scaffolds/transformer/pypro
   scaffolds/transformer/tests/test_even_gate_exp_attention.py scaffolds/transformer/tests/test_even_gate_exp_head.py
 ```
 
+#### Horner evaluation and tuned tiles (2026-11-21)
+
+The fused programs evaluate the eight even powers as one polynomial in `w = u^2` by Horner's rule, with per-row
+coefficients `a_r = c_r exp(-(16 - r) shift / 16)`, instead of forming each power and its row factor; the slope is a
+second Horner sum, and each gate's derivative is its row factor times the moment `sum_i dp_i w_i^(r/2)`. The function,
+the common shift and the FP32 three-part products are unchanged. The output cotangent's BF16 split is formed once per
+backward pass rather than in every tile, and each program takes its own tiles: forward 64 x 64 on 8 warps, dQ
+64 x 64 on 4, dK/dV 64 queries by 32 keys on 4 (a sweep of 31 settings on a shiba B200, job 9687; the tiles change
+no result). Splitting the cotangent once leaves the output, dQ, dK and every gate gradient bitwise equal to splitting
+it in every tile; dV, whose product takes the components' FP32 sum, differs in 24-440 of its 3.7 million elements at
+2,048 tokens by one BF16 rounding step (akita B300, job 9699).
+
+On a shiba B200 (job 9695) the seven FP64 tests of `test_even_gate_exp_attention.py` pass, and against an FP64
+reference at 2,048 tokens the Horner kernel's relative errors equal the previous kernel's to two digits (output
+7.8e-7 against 9.2e-7, dQ/dK/dV 2.4-3.3e-3 for both, gate gradients 0.36-13 against 0.33-8.4 parts per million). At
+the training micro-batch (16 x 2,048 tokens, 14 heads, Q/K width 4, value width 64), one call took:
+
+| Kernel | B200 forward, ms | B200 forward and backward, ms | B300 forward, ms | B300 forward and backward, ms |
+| --- | ---: | ---: | ---: | ---: |
+| Previous (commit `415969bd`) | 1.70 | 21.21 | 1.65 | 20.77 |
+| Horner, tuned tiles | 1.39 | 7.36 | 1.36 | 7.13 |
+| Horner with BF16 weights in every product (not adopted) | 1.15 | 5.53 | | |
+| Mosaic degree-8 query polynomial, for scale | 0.47 | 2.25 | | |
+
+BF16 weights would cost the gate gradients 1-2% against FP64 (2.3e-2 and 1.0e-2), so the kernel keeps FP32-level
+products. A training step calls the kernel 240 times (15 layers, 16 micro-batches), about 5.1 of the 5.86 s per update
+measured with the previous kernel on B200; the Horner kernel projects to about 2.5 s per update.
+`test_even_gate_exp_attention.py::test_fused_horner_arithmetic_matches_the_shifted_basis` checks the programs'
+arithmetic against FP64 on CPU, where the Triton programs cannot run. On an akita B300 (job 9699, commit `c021f5bf`)
+the six GPU tests of `test_even_gate_exp_attention.py` and `test_even_gate_exp_head.py` above pass. H100 is not yet
+qualified for this kernel.
+
+Where the remaining time goes, on a shiba B200 at the same shape (job 9702, ms per call, forward / forward and
+backward): the Mosaic degree-8 query kernel takes 0.47 / 2.25 with BF16 products and 0.57 / 2.74 with FP32-level
+(BF16x3) products; the Triton fixed Taylor degree-8 kernel, without gates or shift, takes 1.54 / 5.57; the Triton
+exponential with its row-maximum shift 1.14 / 3.41; this kernel 1.49 / 7.36. For the same polynomial work at the same
+precision the Triton programs take about twice as long as Mosaic's, the larger part of the gap to a degree-8 query run;
+the gated exponential, the shift and the ninth gate add about 1.8 ms over the Triton Taylor kernel.
+A Mosaic version of this kernel (job 9872, B300) took 0.97 / 5.73 ms with FP32-level (BF16x3) weight products and
+0.77 / 5.21 with BF16; Mosaic's backward programs read the output cotangent as BF16, which left its gate gradients
+0.2-3% from FP64 (this kernel: under 0.002%) and the exponential gate's unreliable in rows the exponential dominates,
+where head RMSNorm makes that gradient a small difference of large terms. It was not adopted.
+
+#### Degree eight (2026-11-21)
+
+The same programs take the highest even degree from the number of gates: 8 (powers 2, 4, 6, 8 and five gates) or
+16. On an akita B300 (job 10001) the twelve GPU tests of `test_even_gate_exp_attention.py` and
+`test_even_gate_exp_head.py`, now at both degrees, pass. Against FP64 at 2,048 tokens, degree 8 keeps the output
+within 1.1e-6, dQ/dK/dV within 3.2e-3 and the polynomial gates' gradients within 6.5e-6. The exponential gate's
+gradient is 6.4e-7 from FP64 at score scale 1 but 2.0e-2 at scale 20, where exp outweighs the even powers in every
+row by more than FP32 resolves: head RMSNorm then makes that gradient a small difference of large terms, and the
+FP32 blocked reference misses it by 5.3e-2 on the same inputs (CPU). At degree 16, s^16 keeps the powers' share of
+those rows resolvable, and both stay within 4e-6. One call at the training micro-batch takes 1.16 ms forward and
+6.07 ms forward and backward at degree 8, against 1.35 / 7.11 at degree 16: the exponential and the FP32-level
+products, not the powers, set the cost.
+
 ### Degree-eight query polynomial at key width four on B300
 
 On 2026-11-21 (Atlantic time), Kennel job `9516` on an akita B300 checked the
