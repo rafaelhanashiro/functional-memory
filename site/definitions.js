@@ -6,11 +6,11 @@ export function mountDefinitions(root = document) {
   for (const popup of root.querySelectorAll(".definition-popup[popover]")) {
     if (mounted.has(popup)) continue;
     mounted.add(popup);
-    define(popup);
+    define(popup, root);
   }
 }
 
-function define(popup) {
+function define(popup, root) {
   const selector = `.definition-term[popovertarget="${CSS.escape(popup.id)}"]`;
   let anchor;
   let pinned = false;
@@ -40,26 +40,26 @@ function define(popup) {
     }, 180);
   }
 
-  document.addEventListener("pointerover", (event) => {
+  root.addEventListener("pointerover", (event) => {
     const term = event.target.closest(selector);
     if (term && event.pointerType !== "touch" && !pinned) show(term);
   });
-  document.addEventListener("pointerout", (event) => {
+  root.addEventListener("pointerout", (event) => {
     if (event.target.closest(selector)) leave();
   });
   popup.addEventListener("pointerenter", () => clearTimeout(closeTimer));
   popup.addEventListener("pointerleave", leave);
-  document.addEventListener("focusin", (event) => {
+  root.addEventListener("focusin", (event) => {
     const term = event.target.closest(selector);
     if (term?.matches(":focus-visible")) show(term);
   });
-  document.addEventListener("focusout", (event) => {
+  root.addEventListener("focusout", (event) => {
     if (event.target === anchor && event.relatedTarget) {
       pinned = false;
       leave();
     }
   });
-  document.addEventListener("click", (event) => {
+  root.addEventListener("click", (event) => {
     const term = event.target.closest(selector);
     if (!term || event.defaultPrevented) return;
     event.preventDefault();
@@ -72,13 +72,16 @@ function define(popup) {
   // Escape and outside clicks use the popover's native dismissal.
   popup.addEventListener("beforetoggle", (event) => {
     if (event.newState === "closed") {
+      window.removeEventListener("scroll", position, true);
+      window.removeEventListener("resize", position);
       clearTimeout(closeTimer);
       anchor = null;
       pinned = false;
+    } else {
+      window.addEventListener("scroll", position, true);
+      window.addEventListener("resize", position);
     }
   });
-  window.addEventListener("scroll", position, true);
-  window.addEventListener("resize", position);
 }
 
 mountDefinitions();

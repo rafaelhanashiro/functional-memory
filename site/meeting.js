@@ -4,6 +4,7 @@
 // its agenda and notes (meeting/<date>-agenda.md and meeting/<date>-notes.md), each rendered,
 // edited with the shared editor and saved through serve.py, and printed alone by its PDF button.
 import {button, dirty, element, failure, saveText, showEditor, showView} from "./editor.js";
+import {mountDefinitions} from "./definitions.js";
 
 const API = "api/meetings";
 const EMPTY = '<p class="empty">Nothing yet.</p>';
@@ -95,9 +96,12 @@ async function showMeeting(date) {
       node.title = "Save as PDF";
       return node;
     };
-    const open = (text) => showView(sheet, text, {
-      empty: EMPTY, onEdit: () => edit(text), actions: text.trim() ? [pdf()] : [],
-    });
+    const open = (text) => {
+      showView(sheet, text, {
+        empty: EMPTY, onEdit: () => edit(text), actions: text.trim() ? [pdf()] : [],
+      });
+      mountDefinitions(sheet.querySelector(".writeup-view"));
+    };
     const edit = (text) => showEditor(sheet, {
       key: sheet, text, empty: EMPTY, save: ({text: next}) => next === text ? undefined : saveText(path, next), close: open,
     });
