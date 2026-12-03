@@ -11,6 +11,7 @@ import json
 import math
 import shutil
 from pathlib import Path
+import yaml
 
 from cells import bold_lowest, number, text
 from polynomial import RESULTS, ROOT, RUNS, best, rows as read_rows
@@ -38,6 +39,8 @@ CONTINUATIONS = (
 # {folder in figures/: ((source, name), ...)}.
 EXTRAPOLATION = RESULTS / "diagnostics/length_extrapolation/extrapolation_ablation"
 LEARNING = RESULTS / "diagnostics/learning_dynamics"
+RANDOM_TEACHER = ROOT / "results/bottom_up/random_teacher"
+BOTTOM_UP_RUNS = ROOT / "experiments/bottom_up/runs"
 FIGURES = {
     "length-extrapolation": tuple((EXTRAPOLATION / name, name) for name in (
         "long_documents_16k.png", "long_documents_16k_zoom.png", "long_documents_16k_ablations.png",
@@ -49,6 +52,10 @@ FIGURES = {
         (LEARNING / "query_parameter_dynamics/head_parameters_combined.png", "query.png"),
         (LEARNING / "sos_training_dynamics/head_parameters_combined.png", "sos.png"),
         (RESULTS / "pretraining/parametrizations/sos/softplus_sos/head_parameters_combined.png", "sos-softplus-prefactor.png"),
+    ),
+    "fixed-poly-teachers": (
+        (RANDOM_TEACHER / "narrow_l2_linear_teacher_kl.png", "linear.png"),
+        (RANDOM_TEACHER / "narrow_l2_concave_teacher_kl.png", "concave.png"),
     ),
 }
 
@@ -150,6 +157,79 @@ def learning_dynamics() -> list[dict]:
     }]}]
 
 
+def fixed_poly_teachers() -> list[dict]:
+    def mean(values: list[float]) -> float:
+        return sum(values) / len(values)
+
+    def fmt_coeffs(values: list[float]) -> str:
+        scale = max(abs(v) for v in values) or 1.0
+        parts = [f"{(0.0 if abs(v / scale) < 0.005 else v / scale):.2f}" for v in values]
+        return "[" + ", ".join(parts) + "]"
+
+    setups = (
+        ("Fixed linear <var>p</var>(<var>s</var>) = <var>s</var>", "narrow_l2_linear", "poly"),
+        ("Fixed concave <var>p</var>(<var>s</var>) = 1 + <var>s</var> − <var>s</var><sup>2</sup>", "narrow_l2_concave", "poly"),
+        ("Exponential control <var>e</var><sup><var>s</var></sup>", "narrow_l2_linear", "exp"),
+    )
+    summary_rows = []
+    for label, sel_name, teacher_family in setups:
+        paired = [r for r in read_rows(RANDOM_TEACHER / f"{sel_name}_paired_terminal.csv")
+                  if r["teacher"] == teacher_family]
+        unif = mean([float(r["uniform_kl"]) for r in paired])
+        poly_kl = mean([float(r["poly_terminal_kl"]) for r in paired])
+        exp_kl = mean([float(r["exp_terminal_kl"]) for r in paired])
+        poly_gap = 1.0 - poly_kl / unif
+        exp_gap = 1.0 - exp_kl / unif
+        wins = sum(float(r["poly_terminal_kl"]) < float(r["exp_terminal_kl"]) for r in paired)
+        poly_cell = number(poly_kl, 4)
+        exp_cell = number(exp_kl, 4)
+        bold_lowest([poly_cell, exp_cell])
+        if teacher_family == "poly":
+            rel = (poly_kl - exp_kl) / exp_kl * 100.0
+            poly_cell["text"] += f' <span class="change">({rel:+.1f}% vs exp)</span>'
+        summary_rows.append([
+            text(label),
+            number(unif, 4),
+            poly_cell,
+            exp_cell,
+            text(f"{poly_gap:.1%} / {exp_gap:.1%}"),
+            text(f"{wins} / {len(paired)}"),
+        ])
+
+    coeff_rows = []
+    for group_index, (label, sel_name, teacher_family) in enumerate(setups):
+        selection = yaml.safe_load((RANDOM_TEACHER / f"{sel_name}.yaml").read_text())
+        entries = [e for e in selection["runs"] if e["teacher"] == teacher_family and e["student"] == "poly"]
+        for index, entry in enumerate(entries):
+            run_id = entry["run_id"]
+            last = json.loads((BOTTOM_UP_RUNS / run_id / "metrics.jsonl").read_text().splitlines()[-1])
+            eff = last["attention_diagnostics"]["coefficients"]["effective"]
+            kl = json.loads((BOTTOM_UP_RUNS / run_id / "teacher_kl.json").read_text())["evaluations"]["8192"]["kl_nats"]
+            cells = [
+                text(str(entry["teacher_seed"])),
+                text(f"<code>{fmt_coeffs(eff[0][0])}</code>"),
+                text(f"<code>{fmt_coeffs(eff[1][0])}</code>"),
+                number(kl, 4, run_id),
+            ]
+            if index == 0:
+                cells.insert(0, {**text(label), "rowspan": len(entries), "label": True})
+            coeff_rows.append({"cells": cells, "className": "shade"} if group_index % 2 else cells)
+
+    return [
+        {"key": "terminal-kl", "title": "Held-out KL at 16.78M tokens",
+         "tables": [{"head": ["Teacher", "Uniform KL", "Poly student", "Exp student", "Gap closed (poly / exp)", "Poly wins"],
+                     "rows": summary_rows,
+                     "caption": "Mean held-out KL in nats per token across seeds 11, 23 and 37 at update 8,192 "
+                                "(lower is better). Gap closed is 1 − KL / KL(teacher ‖ uniform)."}]},
+        {"key": "learned-coefficients", "title": "Learned polynomial coefficients",
+         "tables": [{"compact": True, "grouped": True,
+                     "head": ["Teacher", "Seed", "Layer 0", "Layer 1", "Terminal KL"],
+                     "rows": coeff_rows,
+                     "caption": "Normalized coefficients c / max|c| for (c₀, c₁, c₂, c₃, c₄) at update 8,192. "
+                                "All polynomial students start from Taylor [1.00, 1.00, 0.50, 0.17, 0.04]."}]},
+    ]
+
+
 def copy_figures() -> None:
     for page, figures in FIGURES.items():
         target = Path(__file__).resolve().parents[1] / "figures" / page
@@ -160,7 +240,8 @@ def copy_figures() -> None:
 
 def main() -> None:
     data = {"overfitting": overfitting(), "continued_pretraining": continued_pretraining(),
-            "input_dependence": input_dependence(), "learning_dynamics": learning_dynamics()}
+            "input_dependence": input_dependence(), "learning_dynamics": learning_dynamics(),
+            "fixed_poly_teachers": fixed_poly_teachers()}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     copy_figures()

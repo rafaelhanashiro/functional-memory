@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixed-polynomial teachers · Functional Memory</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/marked/marked.min.js"></script>
+<script defer src="vendor/katex/katex.min.js"></script>
+<script type="module" src="text.js"></script>
+<script type="module" src="results.js"></script>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a class="brand" href="index.html">Functional Memory</a>
+    <nav>
+      <a href="runs.html">Runs</a>
+      <a href="diagnostics.html" aria-current="true">Diagnostics</a>
+      <a href="literature.html">Literature</a>
+      <a href="meeting.html">Meetings</a>
+      <a href="queue.html">Plan</a>
+      <a href="notes.html">Notes</a>
+    </nav>
+  </header>
+  <main>
+    <a class="back" href="diagnostics-bottom-up.html">← Bottom-up experiments</a>
+    <h1 class="page-title">Fixed-polynomial teachers</h1>
+    <div class="text-block page-text" data-text="page"></div>
+    <div data-source="data/diagnostics.json" data-key="fixed_poly_teachers"></div>
+    <section class="result">
+      <h2 data-title="learning-curves">Learning curves</h2>
+      <div class="text-block intro" data-text="learning-curves"></div>
+      <a class="figure" href="figures/fixed-poly-teachers/linear.png"><img src="figures/fixed-poly-teachers/linear.png" alt="Held-out KL over training tokens for fixed linear p(s) = s and paired exponential teachers" loading="lazy"></a>
+      <div class="text-block note" data-text="linear-notes"></div>
+      <a class="figure" href="figures/fixed-poly-teachers/concave.png"><img src="figures/fixed-poly-teachers/concave.png" alt="Held-out KL over training tokens for fixed concave p(s) = 1 + s - s^2 and paired exponential teachers" loading="lazy"></a>
+      <div class="text-block note" data-text="concave-notes"></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

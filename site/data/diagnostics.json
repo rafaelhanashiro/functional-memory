@@ -502,5 +502,286 @@
         }
       ]
     }
+  ],
+  "fixed_poly_teachers": [
+    {
+      "key": "terminal-kl",
+      "title": "Held-out KL at 16.78M tokens",
+      "tables": [
+        {
+          "head": [
+            "Teacher",
+            "Uniform KL",
+            "Poly student",
+            "Exp student",
+            "Gap closed (poly / exp)",
+            "Poly wins"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Fixed linear <var>p</var>(<var>s</var>) = <var>s</var>"
+              },
+              {
+                "text": "1.9843",
+                "value": 1.9842601160836322
+              },
+              {
+                "text": "0.0417 <span class=\"change\">(-92.8% vs exp)</span>",
+                "value": 0.04165430753755067,
+                "best": true
+              },
+              {
+                "text": "0.5794",
+                "value": 0.5794322191941345
+              },
+              {
+                "text": "97.9% / 70.8%"
+              },
+              {
+                "text": "3 / 3"
+              }
+            ],
+            [
+              {
+                "text": "Fixed concave <var>p</var>(<var>s</var>) = 1 + <var>s</var> − <var>s</var><sup>2</sup>"
+              },
+              {
+                "text": "1.9223",
+                "value": 1.9223395974083572
+              },
+              {
+                "text": "0.5747 <span class=\"change\">(-26.6% vs exp)</span>",
+                "value": 0.5746733573129913,
+                "best": true
+              },
+              {
+                "text": "0.7834",
+                "value": 0.783445193186877
+              },
+              {
+                "text": "70.1% / 59.2%"
+              },
+              {
+                "text": "3 / 3"
+              }
+            ],
+            [
+              {
+                "text": "Exponential control <var>e</var><sup><var>s</var></sup>"
+              },
+              {
+                "text": "1.8288",
+                "value": 1.82883137986408
+              },
+              {
+                "text": "0.0189",
+                "value": 0.018860871801968913
+              },
+              {
+                "text": "0.0187",
+                "value": 0.018727999377676774,
+                "best": true
+              },
+              {
+                "text": "99.0% / 99.0%"
+              },
+              {
+                "text": "1 / 3"
+              }
+            ]
+          ],
+          "caption": "Mean held-out KL in nats per token across seeds 11, 23 and 37 at update 8,192 (lower is better). Gap closed is 1 − KL / KL(teacher ‖ uniform)."
+        }
+      ]
+    },
+    {
+      "key": "learned-coefficients",
+      "title": "Learned polynomial coefficients",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Teacher",
+            "Seed",
+            "Layer 0",
+            "Layer 1",
+            "Terminal KL"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Fixed linear <var>p</var>(<var>s</var>) = <var>s</var>",
+                "rowspan": 3,
+                "label": true
+              },
+              {
+                "text": "11"
+              },
+              {
+                "text": "<code>[0.00, 1.00, 0.00, 0.00, 0.00]</code>"
+              },
+              {
+                "text": "<code>[0.00, 1.00, 0.00, 0.00, 0.00]</code>"
+              },
+              {
+                "text": "0.0270",
+                "value": 0.027048175934370686,
+                "run_id": "r565b2891b8a1"
+              }
+            ],
+            [
+              {
+                "text": "23"
+              },
+              {
+                "text": "<code>[0.00, 1.00, 0.00, 0.00, 0.00]</code>"
+              },
+              {
+                "text": "<code>[0.00, 1.00, 0.00, 0.00, 0.00]</code>"
+              },
+              {
+                "text": "0.0258",
+                "value": 0.02575775443648106,
+                "run_id": "r7004cce8ff1c"
+              }
+            ],
+            [
+              {
+                "text": "37"
+              },
+              {
+                "text": "<code>[0.00, 1.00, 0.00, 0.00, 0.00]</code>"
+              },
+              {
+                "text": "<code>[0.00, 1.00, 0.00, 0.00, 0.00]</code>"
+              },
+              {
+                "text": "0.0722",
+                "value": 0.07215699224180028,
+                "run_id": "rf8bfe883a248"
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "Fixed concave <var>p</var>(<var>s</var>) = 1 + <var>s</var> − <var>s</var><sup>2</sup>",
+                  "rowspan": 3,
+                  "label": true
+                },
+                {
+                  "text": "11"
+                },
+                {
+                  "text": "<code>[0.93, 1.00, -0.63, -0.05, -0.01]</code>"
+                },
+                {
+                  "text": "<code>[0.76, 1.00, -0.83, -0.01, -0.01]</code>"
+                },
+                {
+                  "text": "0.5388",
+                  "value": 0.5388461954188734,
+                  "run_id": "rb74623d994dc"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "23"
+                },
+                {
+                  "text": "<code>[0.73, 0.81, -1.00, 0.06, 0.10]</code>"
+                },
+                {
+                  "text": "<code>[0.94, 1.00, 0.43, 0.39, 0.14]</code>"
+                },
+                {
+                  "text": "0.5850",
+                  "value": 0.5849503368723943,
+                  "run_id": "r9bd568307d14"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "37"
+                },
+                {
+                  "text": "<code>[0.88, 1.00, -0.60, -0.09, -0.02]</code>"
+                },
+                {
+                  "text": "<code>[0.75, 1.00, -0.78, -0.01, -0.01]</code>"
+                },
+                {
+                  "text": "0.6002",
+                  "value": 0.600223539647706,
+                  "run_id": "rbdfba4367e4e"
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "Exponential control <var>e</var><sup><var>s</var></sup>",
+                "rowspan": 3,
+                "label": true
+              },
+              {
+                "text": "11"
+              },
+              {
+                "text": "<code>[0.97, 1.00, 0.54, 0.20, 0.04]</code>"
+              },
+              {
+                "text": "<code>[0.96, 1.00, 0.52, 0.21, 0.05]</code>"
+              },
+              {
+                "text": "0.0320",
+                "value": 0.03201358953507992,
+                "run_id": "rf6eebf8871af"
+              }
+            ],
+            [
+              {
+                "text": "23"
+              },
+              {
+                "text": "<code>[0.97, 1.00, 0.54, 0.23, 0.05]</code>"
+              },
+              {
+                "text": "<code>[0.98, 1.00, 0.53, 0.21, 0.05]</code>"
+              },
+              {
+                "text": "0.0098",
+                "value": 0.009775027494291204,
+                "run_id": "rfa2a3439e06f"
+              }
+            ],
+            [
+              {
+                "text": "37"
+              },
+              {
+                "text": "<code>[0.95, 1.00, 0.55, 0.24, 0.05]</code>"
+              },
+              {
+                "text": "<code>[0.99, 1.00, 0.52, 0.20, 0.04]</code>"
+              },
+              {
+                "text": "0.0148",
+                "value": 0.014793998376535614,
+                "run_id": "reeeb58a87ced"
+              }
+            ]
+          ],
+          "caption": "Normalized coefficients c / max|c| for (c₀, c₁, c₂, c₃, c₄) at update 8,192. All polynomial students start from Taylor [1.00, 1.00, 0.50, 0.17, 0.04]."
+        }
+      ]
+    }
   ]
 }
