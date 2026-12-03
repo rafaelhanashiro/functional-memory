@@ -58,9 +58,14 @@ def summarize(pin=False, extension=False, *, selection_name=None):
             model = yaml.safe_load((run/"config.yaml").read_text())["model"]
             desired = selection["architecture"]
             degree = desired["degree"] if e["student"] == "poly" else None
+            extra_mismatch = any(model[k] != desired[k] for k in desired if k not in ("num_layers", "degree"))
             if (ref.get("architecture") != desired or model["num_layers"] != desired["num_layers"]
-                    or model["attention_degree"] != degree):
+                    or model["attention_degree"] != degree or extra_mismatch):
                 raise ValueError("Run architecture differs from the selection")
+        if "fixed_coefficients" in selection:
+            expected_fixed = selection["fixed_coefficients"] if e["teacher"] == "poly" else None
+            if ref.get("fixed_coefficients") != expected_fixed:
+                raise ValueError("Run teacher fixed_coefficients differs from the selection")
         previous = teachers.setdefault(coord[:2], ref)
         for field in ("teacher", "teacher_seed", "parameters_sha256", "test_manifest_sha256",
                       "test_sequences", "predictions"):
@@ -118,7 +123,8 @@ def summarize(pin=False, extension=False, *, selection_name=None):
                     axis.plot(xs,ys,lw=.8,alpha=.3,color=color)
                 axis.plot(xs,np.mean(paths,axis=0),color=color,marker="o",ms=4,
                           label="Exponential student" if student=="exp" else "Polynomial student")
-        axis.set_title(("Signed polynomial" if family=="poly" else "Exponential")+" teachers")
+        poly_title = selection.get("poly_title", "Signed polynomial teachers")
+        axis.set_title(poly_title if family=="poly" else "Exponential teachers")
         axis.set_xlabel("Training tokens (millions)")
         axis.grid(axis="y",alpha=.22)
         axis.spines[["top","right"]].set_visible(False)
@@ -136,5 +142,7 @@ if __name__=="__main__":
     group.add_argument("--extension", action="store_const", const="extension", dest="selection_name")
     group.add_argument("--temperature-01", action="store_const", const="temperature_01", dest="selection_name")
     group.add_argument("--two-layer-degree-8", action="store_const", const="two_layer_degree_8", dest="selection_name")
+    group.add_argument("--narrow-l2-linear", action="store_const", const="narrow_l2_linear", dest="selection_name")
+    group.add_argument("--narrow-l2-concave", action="store_const", const="narrow_l2_concave", dest="selection_name")
     args = p.parse_args()
     summarize(args.pin_kl, selection_name=args.selection_name)

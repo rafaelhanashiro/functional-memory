@@ -17,7 +17,7 @@ from scaffolds.records import capture_artifacts, load_run, update_record
 from scaffolds.transformer.attention.multihead import head_output_probe
 from scaffolds.transformer.attention.unnormalized import _learned_polynomial
 from scaffolds.transformer.configs import load_config
-from scaffolds.transformer.data.corpora.random_teacher_v1.build import teacher
+from scaffolds.transformer.data.corpora.random_teacher_v1.build import DEFAULT_ARCHITECTURE, teacher
 from scaffolds.transformer.data.packed import load_packed_manifest, manifest_fingerprint
 from scaffolds.transformer.retention import finalize_run
 from scaffolds.transformer.training.coefficient_fit import restore_parent
@@ -65,9 +65,18 @@ def make_reference(cfg, directory):
     meta = manifest["metadata"]["teacher"]
     family, seed = meta["family"], meta["seed"]
     architecture = meta.get("architecture", {"num_layers": 3, "degree": 4})
-    if cfg.model.num_layers != architecture["num_layers"] or cfg.model.attention_degree not in (None, architecture["degree"]):
+    full_arch = {**DEFAULT_ARCHITECTURE, **architecture}
+    fixed_coefficients = meta.get("fixed_coefficients")
+    if (cfg.model.num_layers != full_arch["num_layers"]
+            or cfg.model.attention_degree not in (None, full_arch["degree"])
+            or cfg.model.hidden_size != full_arch["hidden_size"]
+            or cfg.model.num_heads != full_arch["num_heads"]
+            or cfg.model.qk_head_dim != full_arch["qk_head_dim"]
+            or cfg.model.value_head_dim != full_arch["value_head_dim"]
+            or cfg.model.intermediate_size != full_arch["intermediate_size"]
+            or cfg.model.vocab_size != full_arch["vocab_size"]):
         raise ValueError("Student shape does not match its teacher comparison")
-    graph, params, identity = teacher(family, seed, **architecture)
+    graph, params, identity = teacher(family, seed, **architecture, fixed_coefficients=fixed_coefficients)
     if identity != meta:
         raise ValueError("Frozen teacher differs from the sampling manifest")
     other_graph, other_params, other = teacher("poly" if family == "exp" else "exp", seed, **architecture)
@@ -109,6 +118,8 @@ def make_reference(cfg, directory):
             teacher_to_unigram_kl=float(np.mean([relative_entropy(lp, unigram_logp).mean() for lp in teacher_logp])))
     if "architecture" in meta:
         diagnostics["architecture"] = architecture
+    if fixed_coefficients is not None:
+        diagnostics["fixed_coefficients"] = fixed_coefficients
     return batches, teacher_logp, dict(**diagnostics, teacher=family, teacher_seed=seed, parameters_sha256=identity["parameters_sha256"],
         test_manifest_sha256=manifest_fingerprint(manifest_path), test_sequences=len(tokens),
         predictions=int(tokens[:,1:].size), teacher_to_uniform_kl=float(np.mean(uniform)),

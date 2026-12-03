@@ -146,6 +146,19 @@ sbatch -p "$partition" experiments/bottom_up/random_teacher.sbatch build "$(git 
 
 Launch both student families per teacher with the same training command above. [Two-layer degree-eight selection](../../results/bottom_up/random_teacher/two_layer_degree_8.yaml)
 
+### Narrow two-layer fixed-polynomial teachers
+
+To isolate kernel shape from multi-head cancellation and high-degree random-coefficient saddles, this paired comparison uses two-layer, one-head Transformer++ models (`hidden_size = 32`, `qk_head_dim = 4`, `value_head_dim = 32`, SwiGLU width 96, vocabulary 64, context 64, degree 4 for polynomial students). Within each seed (11, 23, 37), three teachers share the same backbone: fixed linear `p(s) = s` (`[0, 1, 0, 0, 0]`), fixed concave signed `p(s) = 1 + s - s^2` (`[1, 1, -1, 0, 0]`), and the paired exponential control, all sampled at temperature `0.05` (`16,777,216` training tokens). Both student families train from standard initialization (`transformer_reference`, Taylor initialization for per-head polynomial coefficients) for 8,192 AdamW updates of 32 sequences (`lr = 0.003` cosine-decayed to `0.0003` over 8,192 updates, `warmup_steps = 100`, `weight_decay = 0.01`).
+
+```bash
+sbatch -p "$partition" experiments/bottom_up/random_teacher.sbatch build "$(git rev-parse HEAD)" \
+  "$narrow_dataset_root" "$family" "$seed" --temperature 0.05 --num-layers 2 --degree 4 \
+  --hidden-size 32 --num-heads 1 --qk-head-dim 4 --value-head-dim 32 --intermediate-size 96 \
+  --vocab-size 64 --fixed-coefficients 0,1,0,0,0 --full-budget
+```
+
+Omit `--fixed-coefficients` for the paired exponential control, or pass `1,1,-1,0,0` for the concave signed teacher. [Fixed linear selection](../../results/bottom_up/random_teacher/narrow_l2_linear.yaml) · [Fixed concave selection](../../results/bottom_up/random_teacher/narrow_l2_concave.yaml)
+
 ## Drawing colors from bit-pattern matches
 
 Each prompt contains three records in shuffled order, one per color, followed by a four-bit query. Each record carries a distinct four-bit key. The answer is a sampled color token. With m matching bits, the both-extremes rule assigns a key weight 1 + 2(m − 2)² and the monotone control assigns 3^(m/2). Both give the strongest key up to nine times as much weight as the weakest. The rules use separate models. Within each seed all four runs share the same contexts and uniform random draws, and both attention models see identical token sequences for a given rule. [Comparison and selection](../../results/bottom_up/bit_pattern_games/README.md)
