@@ -64,7 +64,9 @@ PRESCALED_ONLY = {"shifted_sos_acceptance": ("r2e7f5617fdf2",),
                   "learning_rate_acceptance": ("r1934bca84bd4",),
                   "pure_tanh_sos_acceptance": ("r70e98e1944d5", "r772cbbc3a0d9"),
                   "pure_tanh_dk64_acceptance": ("re0af7abe427b", "rcb74ec29ab5f", "rbb09d696a5b0"),
-                  "narrow_key_learning_rate_acceptance": ("rdffb062813dc",)}
+                  "narrow_key_learning_rate_acceptance": ("rdffb062813dc",),
+                  "exp_prefactor_sos_lr_acceptance": ("r84d89a108626",),
+                  "pure_tanh_sos_prefactor_acceptance": ("rab2bd658a26f", "r7d5720ce44c8")}
 # Diagnostic reruns reproduce a recorded run exactly, its evaluation included: they take its plain evaluation alone.
 EXACT_RERUNS = {"query_dynamics_acceptance": ("r1422e8000207",)}
 CASES = (*((name, run) for name, runs in RUNS.items() for run in runs), *((name, None) for name in CONSTRUCTED))
