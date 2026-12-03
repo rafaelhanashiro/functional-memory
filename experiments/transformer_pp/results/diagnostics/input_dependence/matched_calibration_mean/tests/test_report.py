@@ -2,7 +2,9 @@ import math
 
 import pytest
 
-from experiments.transformer_pp.staging.matched_calibration_mean.report import paired_summary, sequence_losses
+from experiments.transformer_pp.results.diagnostics.input_dependence.matched_calibration_mean.report import (
+    TOPIC, paired_summary, sequence_losses, write_summary,
+)
 
 
 def test_recipient_order_and_loss_pairing():
@@ -18,8 +20,6 @@ def test_recipient_order_and_loss_pairing():
 
 
 def test_summary_regenerates(tmp_path):
-    from experiments.transformer_pp.staging.matched_calibration_mean.report import TOPIC, write_summary
-
     path = tmp_path / "summary.csv"
     write_summary(path)
     assert path.read_bytes() == (TOPIC / "summary.csv").read_bytes()

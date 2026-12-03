@@ -14,7 +14,6 @@ from pathlib import Path
 
 from cells import bold_lowest, number, text
 from polynomial import RESULTS, ROOT, RUNS, best, rows as read_rows
-from scaling import change
 
 # (fit, batch size, start checkpoint, run)
 FITS = (
@@ -111,16 +110,22 @@ def continued_pretraining() -> list[dict]:
 
 def input_dependence() -> list[dict]:
     rows = []
-    summary = RESULTS / "diagnostics/input_dependence/calibration_mean/summary.csv"
+    summary = RESULTS / "diagnostics/input_dependence/matched_calibration_mean/summary.csv"
     for row in read_rows(summary):
-        native, mean = float(row["native_ppl"]), float(row["mean_ppl"])
-        cell = number(mean, 3, row["run_id"])
-        cell["text"] += f' <span class="change">({change(mean, native)})</span>'
-        rows.append([text(row["model"]), cell])
+        # Paired bounds are in nats per token. Convert them to relative PPL change.
+        low = math.expm1(float(row["nll_ci_low"]))
+        high = math.expm1(float(row["nll_ci_high"]))
+        rows.append([text(row["model"]), text(row["intervention"]),
+                     number(float(row["native_ppl"]), 3, row["run_id"]),
+                     number(float(row["modified_ppl"]), 3, row["run_id"]),
+                     text(f'{float(row["change_percent"]):+.2f}%'),
+                     text(f'{low:+.2%} to {high:+.2%}')])
     return [{"key": "calibration-means",
-             "tables": [{"head": ["Model", "Calibration means (% vs native)"], "compact": True, "rows": rows,
-                         "caption": "PPL on 256 validation sequences at update 7,500 of the degree-8 runs (prefactor: core "
-                                    "degree 8); native: the unchanged model."}]}]
+             "tables": [{"head": ["Model", "Replacement", "Native PPL", "Modified PPL", "PPL change", "Paired 95% CI"],
+                         "rows": rows,
+                         "caption": "Each model uses its validation-best checkpoint at step 7,500 and a degree-8 "
+                                    "polynomial core. Intervals show uncertainty in the relative PPL change across "
+                                    "the 4,800 paired sequences at each fixed checkpoint."}]}]
 
 
 def learning_dynamics() -> list[dict]:

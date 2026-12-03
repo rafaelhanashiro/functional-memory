@@ -2285,7 +2285,7 @@ sbatch --partition=standard --gres="gpu:${gpu_type:?b200 or b300}:1" --cpus-per-
 
 ### Matched validation rows for the calibration-mean evaluation
 
-These three forward-only runs use the original Query, raw SoS and softplus-prefactored SoS checkpoints. Each restores update 7,500, computes the all-layer mean polynomials on validation rows 0–63, and scores rows 64–4,863 with native and fixed coefficients. The static reset provides per-sequence losses for the same rows. See the [matched comparison](staging/matched_calibration_mean/README.md).
+These three forward-only runs use the original Query, raw SoS and softplus-prefactored SoS checkpoints. Each restores update 7,500, computes the all-layer mean polynomials on validation rows 0–63, and scores rows 64–4,863 with native and fixed coefficients. The static reset provides per-sequence losses for the same rows. See the [matched comparison](results/diagnostics/input_dependence/matched_calibration_mean/README.md).
 
 Submit one H100 per evaluation on Kennel, from this experiment's frozen worktree. Use the run IDs in the matched comparison's selection.
 

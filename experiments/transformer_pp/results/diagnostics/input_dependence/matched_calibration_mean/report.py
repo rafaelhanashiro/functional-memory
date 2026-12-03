@@ -52,7 +52,8 @@ def collect():
             raise ValueError(f"Unexpected checkpoint or evaluation data for {p.name}")
         rows = metadata["recipient_rows"]
         losses = sequence_losses(rows, map(json.loads, (p / "metrics.jsonl").read_text().splitlines()), expected)
-        result.append(paired_summary(entry["label"], losses["native"], losses["calibration_mean"]))
+        result.append(dict(run_id=entry["run_id"], intervention="Calibration mean",
+                           **paired_summary(entry["label"], losses["native"], losses["calibration_mean"])))
 
     archive = selection["static_reset"]
     path = f"experiments/transformer_pp/runs/{archive['run_id']}"
@@ -63,8 +64,8 @@ def collect():
     for values in losses.values():
         if len(values) != expected.stop:
             raise ValueError("Unexpected size for the archived validation prefix")
-    return [*result, paired_summary("Static → Taylor", losses["static_native"][expected.start:],
-                                    losses["static_reset"][expected.start:])]
+    static = paired_summary("Static", losses["static_native"][expected.start:], losses["static_reset"][expected.start:])
+    return [*result, dict(run_id=archive["run_id"], intervention="Taylor", **static)]
 
 
 def write_summary(path):
