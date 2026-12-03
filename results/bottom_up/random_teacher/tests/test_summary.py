@@ -43,3 +43,13 @@ def test_paired_table_and_plot_regenerate(tmp_path, monkeypatch, name):
         delta = (np.mean(reports["exp"]["evaluations"][step]["kl_by_position"])
                  - np.mean(reports["poly"]["evaluations"][step]["kl_by_position"]))
         np.testing.assert_allclose(delta, float(pair["exp_minus_poly_kl"]), rtol=0, atol=1e-12)
+
+
+def test_fixed_poly_combined_plot_regenerates(tmp_path, monkeypatch):
+    source = summarize.HERE
+    for name in ("narrow_l2_linear.yaml", "narrow_l2_concave.yaml"):
+        (tmp_path / name).write_bytes((source / name).read_bytes())
+    monkeypatch.setattr(summarize, "HERE", tmp_path)
+    summarize.summarize_fixed_poly_combined()
+    png = "narrow_l2_fixed_poly_teacher_kl.png"
+    assert (tmp_path / png).read_bytes() == (source / png).read_bytes()

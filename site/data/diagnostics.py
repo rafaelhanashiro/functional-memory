@@ -54,8 +54,7 @@ FIGURES = {
         (RESULTS / "pretraining/parametrizations/sos/softplus_sos/head_parameters_combined.png", "sos-softplus-prefactor.png"),
     ),
     "fixed-poly-teachers": (
-        (RANDOM_TEACHER / "narrow_l2_linear_teacher_kl.png", "linear.png"),
-        (RANDOM_TEACHER / "narrow_l2_concave_teacher_kl.png", "concave.png"),
+        (RANDOM_TEACHER / "narrow_l2_fixed_poly_teacher_kl.png", "learning-curves.png"),
     ),
 }
 
