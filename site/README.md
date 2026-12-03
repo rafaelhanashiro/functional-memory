@@ -48,7 +48,7 @@ without committing them.
 
 The result pages draw their tables from `data/*.json`, each written by the generator beside it
 from the Transformer++ runs' records and result summaries: `polynomial.py` (Polynomial, with its
-chart), `dk_scaling.py` (its d_K scaling subpage), `other.py` (Other runs), `scaling.py` (2.5× Chinchilla, 4k sequences and 100M),
+chart), `other.py` (Other runs), `dk_scaling.py` (Polynomial's d_K scaling subpage), `scaling.py` (2.5× Chinchilla, 4k sequences and 100M),
 `parametrizations.py` (Activations, Dense, and SoS / Softplus), `alternatives.py` (Fixed
 kernels, MLP and Splines), `fox.py` (FoX / ALiBi / PaTH), `diagnostics.py` (the Diagnostics
 pages; it also copies their figures from the result collections that draw them into `figures/`),
