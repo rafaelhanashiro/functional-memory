@@ -1,10 +1,713 @@
 {
+  "acceptance": {
+    "sha256": "93c03deaa2018fbf53cacba0371640f7df14f72ce884e8a7b0884228e733e963",
+    "summary": {
+      "allocation_seconds": 82800,
+      "checks": [
+        "cpu-tests",
+        "cpu-distributed-tests",
+        "gpu-tests",
+        "initialization",
+        "pilot",
+        "resume"
+      ],
+      "completed_utc": "2026-11-21T16:04:43.776133+00:00",
+      "hardware": {
+        "attention_backend": "fused",
+        "device_kinds": [
+          "NVIDIA B200"
+        ],
+        "devices": [
+          "cuda:0"
+        ],
+        "runtime_test_paths": [],
+        "versions": {
+          "flax": "0.12.7",
+          "jax": "0.10.0",
+          "optax": "0.2.8",
+          "orbax-checkpoint": "0.11.40"
+        }
+      },
+      "identity": "dc49b12fe90045d95e393191f4c87c7ea43eac61734b439604803a588a4b2190",
+      "reused_tests": {
+        "cpu-distributed-tests": {
+          "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/even-gate-exp-m16/experiments/transformer_pp/runs/r9047be7f01c3/.runtime/acceptance/B200-1",
+          "completed_utc": "2026-11-21T14:56:21.991994+00:00",
+          "junit_sha256": "ab36bb33d3309ea8f587b57893d8f071cacb3a5b31dc6bf5927103f3789a7739",
+          "slurm_job_id": "9653",
+          "test_identity": "2e3be75683917443a513b0c7fd430ccfb3af49bf82f494ec3b126ffbe52c8c39"
+        },
+        "cpu-tests": {
+          "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/even-gate-exp-m16/experiments/transformer_pp/runs/r9047be7f01c3/.runtime/acceptance/B200-1",
+          "completed_utc": "2026-11-21T14:55:24.299224+00:00",
+          "junit_sha256": "4ffdbde618c659ce5dbedf6ad5028a017760918ab0b52fa78458f8998bb17add",
+          "slurm_job_id": "9653",
+          "test_identity": "5bc2c7b1f6ae13d3bfeb8d297a4996b75eb575a82724f37d48f85ff0c21ff339"
+        },
+        "gpu-tests": {
+          "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/even-gate-exp-m16/experiments/transformer_pp/runs/r9047be7f01c3/.runtime/acceptance/B200-1",
+          "completed_utc": "2026-11-21T14:57:14.668308+00:00",
+          "junit_sha256": "aa394a830cdb2fb60b2d4c8bc2d897092c37affe2a6117e74cdeb62a8bbe3747",
+          "slurm_job_id": "9653",
+          "test_identity": "318351ffd8a944f98534a6dd1992bbd8472a640734f6bfd07b46cc274e326768"
+        }
+      },
+      "slurm_job_id": "9654",
+      "slurm_restart_count": "0",
+      "source_commit": "415969bd09114065c37534a48fc793d7b500e838",
+      "status": "passed"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "experiments/transformer_pp/runs/r2572a21e0362/best_validation.json",
+      "sha256": "a137cd5efb54db0f9ae469672704312eb90d9e51a2a8593c0e24318d6c87ae82",
+      "size_bytes": 183
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r2572a21e0362/completion.json",
+      "sha256": "4edda616640d520199616546eb6f092de4d446ef00d175318635d92ed09f7971",
+      "size_bytes": 948573
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r2572a21e0362/config.json",
+      "sha256": "39b83e4b8a0f4e3169cd300e6539449689e719b8abe3bc3fde9f692b77816a81",
+      "size_bytes": 6532
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r2572a21e0362/data_identity.json",
+      "sha256": "6aad8549d983f9bc8dfb2e3bd7ff15954d112c6aeb15656635a91019c0b2c1ba",
+      "size_bytes": 291
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r2572a21e0362/gradient_events.jsonl",
+      "sha256": "578063150604a3aa1284ae21c6088c12fccb28f35a2dd296aff730537f208243",
+      "size_bytes": 45617
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r2572a21e0362/metadata.json",
+      "sha256": "ca0c4f67d6466ab026b3d9768e420df10493391eb7f0bb78609cc6912014e630",
+      "size_bytes": 949414
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r2572a21e0362/metrics.jsonl",
+      "sha256": "353142e2162f8e3e7c73c7ad51f13473a6e429441c3d8af072fed37629215300",
+      "size_bytes": 11811515
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r2572a21e0362/retention.json",
+      "sha256": "1662110327d9e7bcba9b54b23fa7f03bac4cd2f924a22b7ff04dd1ec46d3775d",
+      "size_bytes": 509
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r2572a21e0362/wandb_run.json",
+      "sha256": "c70a8b7ab81784c8cd1c9fe3377fca6ab72397d07a6a6590ac757e4aba967f53",
+      "size_bytes": 194
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r2572a21e0362/training.log",
+      "sha256": "0459d55b222da9a14870f1d74faddce6608d012faca624c823110747b7049d79",
+      "size_bytes": 728691
+    }
+  ],
+  "attempts": [
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/even-gate-exp-m16/experiments/transformer_pp/runs/r2572a21e0362/.runtime/acceptance/B200-1",
+      "allocation": "JobId=9654 JobName=r2572a21e0362 UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=20069 Nice=0 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:19 TimeLimit=23:00:00 TimeMin=N/A SubmitTime=2026-11-21T07:57:02 EligibleTime=2026-11-21T07:57:02 AccrueTime=2026-11-21T07:57:02 StartTime=2026-11-21T10:58:10 EndTime=2026-11-22T09:58:10 Deadline=N/A PreemptEligibleTime=2026-11-21T10:58:10 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-11-21T10:58:10 Scheduler=Main Partition=standard AllocNode:Sid=kennel:3114941 ReqNodeList=(null) ExcNodeList=collie,doodle,mastiff,samoyed,terrier NodeList=shiba BatchHost=shiba NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=/data/cl/u/rafah/home/projects/functional-memory/worktrees/even-gate-exp-m16/scaffolds/transformer/launchers/kennel.sbatch WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/even-gate-exp-m16 StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/even-gate-exp-m16/experiments/transformer_pp/runs/r2572a21e0362/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/even-gate-exp-m16/experiments/transformer_pp/runs/r2572a21e0362/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 82800,
+      "config_path": "experiments/transformer_pp/runs/r2572a21e0362/config.yaml",
+      "config_sha256": "7a4fb82932977799c2c493abdd38f6d8c8db9035cd195198682467d07ebc11b2",
+      "exit_code": 0,
+      "finished_utc": "2026-11-22T04:48:05.803636+00:00",
+      "gpu_count": 1,
+      "gpu_type": "B200",
+      "home_cluster": "kennel",
+      "launch_commit": "415969bd09114065c37534a48fc793d7b500e838",
+      "slurm_job_id": "9654",
+      "slurm_partition": "standard",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-11-21T15:58:29.316383+00:00",
+      "stop_after_step": null
+    }
+  ],
+  "best_validation": {
+    "path": "experiments/transformer_pp/runs/r2572a21e0362/best_validation.json",
+    "sha256": "a137cd5efb54db0f9ae469672704312eb90d9e51a2a8593c0e24318d6c87ae82",
+    "size_bytes": 183
+  },
+  "checkpoint_retention": {
+    "best_checkpoint_step": 7500,
+    "completion_sha256": "4edda616640d520199616546eb6f092de4d446ef00d175318635d92ed09f7971",
+    "format": "shared-transformer-checkpoint-retention",
+    "retained_gradient_event_updates": [
+      5987,
+      6376,
+      7176
+    ],
+    "seed": 42,
+    "selection_rule": "lowest_validation_nll_latest_on_tie",
+    "source_commit": "415969bd09114065c37534a48fc793d7b500e838",
+    "terminal_metrics_preserved": true,
+    "terminal_step": 7570,
+    "validation_nll": 2.9818301718485984,
+    "version": 1
+  },
+  "completion": {
+    "path": "experiments/transformer_pp/runs/r2572a21e0362/completion.json",
+    "sha256": "4edda616640d520199616546eb6f092de4d446ef00d175318635d92ed09f7971",
+    "size_bytes": 948573
+  },
   "config": {
     "path": "experiments/transformer_pp/runs/r2572a21e0362/config.yaml",
     "sha256": "7a4fb82932977799c2c493abdd38f6d8c8db9035cd195198682467d07ebc11b2"
   },
+  "data_identity": {
+    "batch_size": 256,
+    "eval_manifest_sha256": "0e8615538d9dccad17956d8d9839394d05a56f8ec210dc67716db829a543634f",
+    "format": "ofm-packed-run-data",
+    "path": "experiments/transformer_pp/runs/r2572a21e0362/data_identity.json",
+    "sequence_length": 2049,
+    "sha256": "6aad8549d983f9bc8dfb2e3bd7ff15954d112c6aeb15656635a91019c0b2c1ba",
+    "size_bytes": 291,
+    "train_manifest_sha256": "9de775ed836ab7c61857207335a981c09630caa3226d2dc0ee0b799cdcb2f4f4",
+    "version": 2
+  },
+  "diagnostic_checkpoints": [
+    {
+      "event": "gradient_spike",
+      "file_count": 16,
+      "files": [
+        {
+          "path": "5986/default/_CHECKPOINT_METADATA",
+          "sha256": "4abdea09e7298133b374d352d04b62b7c8b4b79634fb4580a95fd9a7b68ace3f",
+          "size_bytes": 262
+        },
+        {
+          "path": "5986/default/_METADATA",
+          "sha256": "df1021dc95db26229998118f9e0322f6e9fbb44208e575a22efe0debfc00da94",
+          "size_bytes": 220053
+        },
+        {
+          "path": "5986/default/_sharding",
+          "sha256": "6ae8f43312a7867dfbec3db758a6a135847b631477b1eca3cb5d6992a012477d",
+          "size_bytes": 69184
+        },
+        {
+          "path": "5986/default/array_metadatas/process_0",
+          "sha256": "3f841c2b244d9a5287333c6130d92236d938b5e0c9142a8d60abad62fb3a2930",
+          "size_bytes": 75574
+        },
+        {
+          "path": "5986/default/d/ef4db32aa987c460f9837d4c49da2ddd",
+          "sha256": "2f1c9f8f21d6095d32e7dc03dd340dc4a29dbbe74ff12b22a949b3858cce0e6a",
+          "size_bytes": 11409
+        },
+        {
+          "path": "5986/default/manifest.ocdbt",
+          "sha256": "925c7d71c8495d69ea62a05b0bb1b65f23e74f414d8d8eff9339bbe0d176430d",
+          "size_bytes": 118
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/49907b90cd0c1ac12d3cca358d15098e",
+          "sha256": "2983b8809be23e7314748d7ac671166b1dda465a9610efdcac551a9efea14409",
+          "size_bytes": 1188806656
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/8f89c795455b2336c68378744a337327",
+          "sha256": "d9d6c995903eb7ec0521293657057ca315da586284d9c47f6764e2b75a11a26e",
+          "size_bytes": 196
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/99ba22c8655aa25b5e1e3a2b480b673f",
+          "sha256": "f7ca51867c65e41ee82d04f8d77bcb1e87a497750dece5bdda724cccb6b8b9da",
+          "size_bytes": 850
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/a6914a03c5ae19628131dc835a054550",
+          "sha256": "086187942d8b9638d766a91bcf40faa78d91a5bbed73298f11059372fa72bf56",
+          "size_bytes": 25030656
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/d424b709eb7db60418996b7f99eb9ae4",
+          "sha256": "ede335a969a6abba7d8d1da387b8503f240fff3cedf4985841ff4be6d560b2b7",
+          "size_bytes": 762
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/d5766898a42672df19acef736cc60d9d",
+          "sha256": "be8ded0c57f493433fa9be965e01774f3e4c913a7f4f4fe65ac4fe79b2bc61a0",
+          "size_bytes": 445
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/eb54e6f8b175ea222ccb27d3f2ca622f",
+          "sha256": "a303f5f3511f8c65a56f021635c025a37eb0abe2c5442ec91e950804d6aabafb",
+          "size_bytes": 746827776
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/eff5407d97065f285306dace3e960b86",
+          "sha256": "68faeedd915bbcb7856ffa0a48a2bb3049bf772b8060f148b742665d7ff31380",
+          "size_bytes": 419
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/manifest.ocdbt",
+          "sha256": "b1d953b14a4ab0fa210de8defd5287d84dbb84779fa0310bba22ca9e0a9a6911",
+          "size_bytes": 428
+        },
+        {
+          "path": "event.json",
+          "sha256": "3f9a5997898632910d52d55105b526e6c2ecc1e5a53b71dd8b2ace627307f33c",
+          "size_bytes": 16347
+        }
+      ],
+      "gradient_norm_pre_clip": 2.9668614864349365,
+      "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+      "justification": "pre-update state of gradient event at update 5987, norm 2.96686",
+      "kind": "directory",
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r2572a21e0362/checkpoints/gradient_events/5987",
+      "pre_update_state_sha256": "61e3eb12935fc9df6f7bfc0f77954c8f734f90b04177c7d4ac672ef4e7e48996",
+      "pre_update_step": 5986,
+      "sha256": "9c47334a428ca160e6ec4225e6a9c249bbee015e74929691291e99089a9dfbb5",
+      "size_bytes": 1961061135,
+      "update": 5987
+    },
+    {
+      "event": "gradient_spike",
+      "file_count": 15,
+      "files": [
+        {
+          "path": "6375/default/_CHECKPOINT_METADATA",
+          "sha256": "fcf939a11ea5abb8d6fc18d28f78922cf4a6a3b16dd4c0d50f27370fe694a16a",
+          "size_bytes": 262
+        },
+        {
+          "path": "6375/default/_METADATA",
+          "sha256": "df1021dc95db26229998118f9e0322f6e9fbb44208e575a22efe0debfc00da94",
+          "size_bytes": 220053
+        },
+        {
+          "path": "6375/default/_sharding",
+          "sha256": "6ae8f43312a7867dfbec3db758a6a135847b631477b1eca3cb5d6992a012477d",
+          "size_bytes": 69184
+        },
+        {
+          "path": "6375/default/array_metadatas/process_0",
+          "sha256": "3f841c2b244d9a5287333c6130d92236d938b5e0c9142a8d60abad62fb3a2930",
+          "size_bytes": 75574
+        },
+        {
+          "path": "6375/default/d/8a732e70ffda6040bb67393b85a05612",
+          "sha256": "0fd3fecd36929b84ba7fe1bd7e24e82c8ff326cd7791b2f0e847e498d250a5a5",
+          "size_bytes": 11434
+        },
+        {
+          "path": "6375/default/manifest.ocdbt",
+          "sha256": "dfc94e06818b784ae8273473e84cd9141bf1029d0a587e864b0718e21e8cfd01",
+          "size_bytes": 118
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/d/52ea15ea57b688633eedf41cb8216301",
+          "sha256": "f7dd133540fe57434c69c626a0875d510a8c833c8919952ae80b10c97e0dfcc0",
+          "size_bytes": 47964160
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/d/5d6cb214911649ce313954d3f20f2e2b",
+          "sha256": "574138c522800f03e4b36a4b50d955d98fd3f82b8d77d38cdb2f4951483eb970",
+          "size_bytes": 901443584
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/d/62b44a3e69bc442f33266e63168388bd",
+          "sha256": "9bd44caf3a78c7b32e513e408693679cad7ebaca25488628d5fdd534f7f82faf",
+          "size_bytes": 784
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/d/756bd9fadf38ff875d10c78d17bea9ff",
+          "sha256": "0a3698da11a444b4bd1d71aba6be7b85b34f3474a2e17082f9c742da6a7618b6",
+          "size_bytes": 1011638272
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/d/87483df113c1a6574c2c32ef7ebbd3b8",
+          "sha256": "d9d6c995903eb7ec0521293657057ca315da586284d9c47f6764e2b75a11a26e",
+          "size_bytes": 196
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/d/9875a2d2d8191bf77f0665102dd1ebec",
+          "sha256": "223dc8a6f28289eee0d88e07c7ba413cf26807f7f33495c7ac81729fba37df20",
+          "size_bytes": 775
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/d/e10bc7c5bfcdd401ba29ca27372b7f7b",
+          "sha256": "e06ca5abc5234a9055a2f770a1ad73c29fd3a7e16f37bb7839f6c7adfb931d26",
+          "size_bytes": 190307
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/manifest.ocdbt",
+          "sha256": "60eb8c2f36c122b5ffaca581395b0e854f72429ff35a9579e68f48016f298fcb",
+          "size_bytes": 397
+        },
+        {
+          "path": "event.json",
+          "sha256": "e7187d320fdd88111cfc07c1f7a7540c5af1302b1ee25ff0d856dbbaffb2c621",
+          "size_bytes": 16379
+        }
+      ],
+      "gradient_norm_pre_clip": 4.262429714202881,
+      "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+      "justification": "pre-update state of gradient event at update 6376, norm 4.26243",
+      "kind": "directory",
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r2572a21e0362/checkpoints/gradient_events/6376",
+      "pre_update_state_sha256": "08b9e6e8f4f666b0cb5ad80a84a16cbeb6bb95b87016efab0e7ecba5861dee65",
+      "pre_update_step": 6375,
+      "sha256": "4aadfaecebfce479757c4d30b2b5ee3f4ff263a6bcb2166e7f9d4332332da6b8",
+      "size_bytes": 1961631479,
+      "update": 6376
+    },
+    {
+      "event": "gradient_spike",
+      "file_count": 15,
+      "files": [
+        {
+          "path": "7175/default/_CHECKPOINT_METADATA",
+          "sha256": "3fc06aefe39b95fdfef349af63ac9a385127203330db8f37c40d989343f96b0c",
+          "size_bytes": 262
+        },
+        {
+          "path": "7175/default/_METADATA",
+          "sha256": "df1021dc95db26229998118f9e0322f6e9fbb44208e575a22efe0debfc00da94",
+          "size_bytes": 220053
+        },
+        {
+          "path": "7175/default/_sharding",
+          "sha256": "6ae8f43312a7867dfbec3db758a6a135847b631477b1eca3cb5d6992a012477d",
+          "size_bytes": 69184
+        },
+        {
+          "path": "7175/default/array_metadatas/process_0",
+          "sha256": "3f841c2b244d9a5287333c6130d92236d938b5e0c9142a8d60abad62fb3a2930",
+          "size_bytes": 75574
+        },
+        {
+          "path": "7175/default/d/cb4e142ed764f210867d84c39fa1ab78",
+          "sha256": "51d22f9410e99716b320f3ca235b6e1b4fa37d2dc2301c70ab3dd22ab8da2edc",
+          "size_bytes": 11421
+        },
+        {
+          "path": "7175/default/manifest.ocdbt",
+          "sha256": "a1e17ffabbb1f31814014b7df3b1b12a5755ca70c754059d9642de39dacf9f45",
+          "size_bytes": 118
+        },
+        {
+          "path": "7175/default/ocdbt.process_0/d/1242532560c0dd067a102df7267eb0b5",
+          "sha256": "d9d6c995903eb7ec0521293657057ca315da586284d9c47f6764e2b75a11a26e",
+          "size_bytes": 196
+        },
+        {
+          "path": "7175/default/ocdbt.process_0/d/2390a9373a41cc70b6a85c0556c0b798",
+          "sha256": "41f8647af8b27fe00c46387a0d421b984dfda8375075ca96e0a98a2d8f155e9c",
+          "size_bytes": 797
+        },
+        {
+          "path": "7175/default/ocdbt.process_0/d/357b4f73967ad62f28af7a8ad9b6c561",
+          "sha256": "fdc8cf2732356f16d5d78caf8317044a6795c5c51f6b8d9e55762c04b2838111",
+          "size_bytes": 460
+        },
+        {
+          "path": "7175/default/ocdbt.process_0/d/7f5e7fac64f48f6946ce9d1a027a78b3",
+          "sha256": "3e419f999b1ea86dd59d1b01dee5710a00fd8737efba3c12c7b469bc20a41568",
+          "size_bytes": 2990553
+        },
+        {
+          "path": "7175/default/ocdbt.process_0/d/ced64a734b78f20c77007dde8b914761",
+          "sha256": "b7ee08c1bf7b76198b8b8605f453327018301385a4e46592e75877e00bb096c0",
+          "size_bytes": 1623920640
+        },
+        {
+          "path": "7175/default/ocdbt.process_0/d/d24034df1012d60d4608bfd89432d7e1",
+          "sha256": "f806d606ec591ad12a252c95d7a0cc8135a7471d7194e9e4b69464f9a7517f1d",
+          "size_bytes": 323465216
+        },
+        {
+          "path": "7175/default/ocdbt.process_0/d/e9af96908fb9464a268560b8e9380f06",
+          "sha256": "c71194c42fada2a555cb56a6503b9da17b75bb4657004b5ddda28f67cc60a548",
+          "size_bytes": 11005952
+        },
+        {
+          "path": "7175/default/ocdbt.process_0/manifest.ocdbt",
+          "sha256": "5841ae36ace3302389de2628210aee6a2a911a4f9c5fd25e989de4824cc23b1e",
+          "size_bytes": 396
+        },
+        {
+          "path": "event.json",
+          "sha256": "aecb5e34691c5f45f106248bf3cfea51b1b461be865c4d8576c4624a626c34fb",
+          "size_bytes": 16365
+        }
+      ],
+      "gradient_norm_pre_clip": 1.4383611679077148,
+      "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+      "justification": "pre-update state of gradient event at update 7176, norm 1.43836",
+      "kind": "directory",
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r2572a21e0362/checkpoints/gradient_events/7176",
+      "pre_update_state_sha256": "507cc5530c02621d6a373161c2b92048a583b15b43bc909cfc9f5042ab33537f",
+      "pre_update_step": 7175,
+      "sha256": "24579a3857eea3d4a7791e6f31d19362eac7d6d606de71ae9268ce66e1611f02",
+      "size_bytes": 1961777187,
+      "update": 7176
+    }
+  ],
+  "error": null,
+  "execution": {
+    "attention_backend": "fused",
+    "raw_config": {
+      "path": "config.json",
+      "sha256": "39b83e4b8a0f4e3169cd300e6539449689e719b8abe3bc3fde9f692b77816a81"
+    },
+    "raw_metadata": {
+      "path": "metadata.json",
+      "sha256": "ca0c4f67d6466ab026b3d9768e420df10493391eb7f0bb78609cc6912014e630"
+    },
+    "resolved_config": {
+      "continuation": {
+        "new_parameter_learning_rate": null,
+        "parent_checkpoint": "",
+        "parent_checkpoint_sha256": "",
+        "parent_config": "",
+        "parent_config_sha256": "",
+        "parent_data_identity_sha256": "",
+        "parent_step": 0,
+        "preserve_all_parameters": false
+      },
+      "data": {
+        "batch_size": 256,
+        "dataset_config": "sample-100BT",
+        "dataset_name": "HuggingFaceFW/fineweb-edu",
+        "eval_manifest": "/data/cl/u/rafah/home/datasets/fineweb_12b/eval/manifest.json",
+        "sequence_length": 2049,
+        "shuffle_seed": 0,
+        "source": "packed",
+        "split": "train",
+        "synthetic_vocab_size": 32000,
+        "text_field": "text",
+        "tokenizer_name": "NousResearch/Llama-2-7b-hf",
+        "train_manifest": "/data/cl/u/rafah/home/datasets/fineweb_12b/train/manifest.json"
+      },
+      "model": {
+        "attention_backend": "fused",
+        "attention_blocked_implementation": "scan",
+        "attention_coefficient_activation": "sigmoid",
+        "attention_coefficient_amplitude_initial": 1.0,
+        "attention_coefficient_amplitude_scale": "none",
+        "attention_coefficient_conditioning": "query",
+        "attention_coefficient_constant_initial": null,
+        "attention_coefficient_exp_gate": true,
+        "attention_coefficient_feature_count": null,
+        "attention_coefficient_gate": "none",
+        "attention_coefficient_initialization": "taylor",
+        "attention_coefficient_input_normalization": "l2",
+        "attention_coefficient_input_power": 0,
+        "attention_coefficient_input_source": "pre_rmsnorm",
+        "attention_coefficient_kernel_weight_decay": true,
+        "attention_coefficient_orders": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16
+        ],
+        "attention_coefficient_parameterization": "direct",
+        "attention_coefficient_projection_initial_std": 0.03340765523905305,
+        "attention_coefficient_readout": "diagonal",
+        "attention_coefficient_readout_scale": 1.0,
+        "attention_coefficient_scale": "none",
+        "attention_coefficient_sharing": "per_head",
+        "attention_coefficient_sigmoid_bias_initial": "logit_taylor",
+        "attention_coefficient_tanh_bias": false,
+        "attention_coefficient_zero_constant": false,
+        "attention_coefficients": "learned",
+        "attention_degree": 16,
+        "attention_denominator_constant": "fixed",
+        "attention_denominator_degree": null,
+        "attention_denominator_parameterization": "direct",
+        "attention_exp_shift": "none",
+        "attention_fixed_coefficients": null,
+        "attention_fixed_square_factors": null,
+        "attention_forget_gate": false,
+        "attention_forget_gate_conditioning": "query",
+        "attention_forget_gate_constant_rate": "learned",
+        "attention_forget_gate_form": "input",
+        "attention_forget_gate_mode": "cumulative",
+        "attention_forget_gate_per_order": false,
+        "attention_forget_gate_rate_activation": "softplus",
+        "attention_head_rms_prescale": "max_abs",
+        "attention_kernel_basis": "polynomial",
+        "attention_mechanism": "dot_product",
+        "attention_normalization": false,
+        "attention_output_scaling": "head_rms_norm",
+        "attention_score_bias": "none",
+        "attention_score_mlp_activation": "silu",
+        "attention_score_mlp_amplitude_initial": null,
+        "attention_score_mlp_architecture": "dynamic_readout",
+        "attention_score_mlp_form": "kernel",
+        "attention_score_mlp_kernel_weight_decay": false,
+        "attention_score_mlp_offset_initial": null,
+        "attention_score_mlp_slope_initial": null,
+        "attention_score_mlp_width": null,
+        "attention_score_prefactor": "none",
+        "attention_score_transform": "identity",
+        "attention_spline_initial_intercept": null,
+        "attention_spline_initial_power_coefficients": null,
+        "attention_spline_initial_slope": null,
+        "attention_spline_knots": null,
+        "attention_static_sos_parameterization": "direct",
+        "dropout": 0.0,
+        "gdn_conv_size": 4,
+        "gdn_erase_mode": "tied",
+        "gdn_polynomial_degree": 1,
+        "gdn_write_activation": "sigmoid",
+        "gla_chunk_size": 64,
+        "gla_gate_rank": 16,
+        "gla_gate_tau": 16.0,
+        "gla_inner_chunk_size": 16,
+        "gla_use_rope": true,
+        "hidden_size": 896,
+        "initialization": "transformer_truncated_reference",
+        "intermediate_size": 2304,
+        "kind": "transformer",
+        "max_seq_len": 2048,
+        "num_heads": 14,
+        "num_kv_heads": 14,
+        "num_layers": 15,
+        "path_conv_size": 3,
+        "path_w_rank": 32,
+        "positional_encoding": "rope",
+        "qk_head_dim": 4,
+        "qk_norm": true,
+        "qk_norm_eps": 1e-06,
+        "qk_norm_head_scale": true,
+        "qk_norm_initial_scale": null,
+        "qk_norm_sharing": "per_layer",
+        "qk_norm_token_scale": "none",
+        "qk_norm_token_scale_kernel_weight_decay": false,
+        "qk_norm_type": "rms_norm",
+        "quadratic_mode": "fixed",
+        "quadratic_sharing": "global",
+        "remat": false,
+        "rms_norm_eps": 1e-06,
+        "rms_norm_fp32": true,
+        "rope_theta": 10000.0,
+        "tie_embeddings": false,
+        "value_head_dim": 64,
+        "vocab_size": 32000
+      },
+      "optim": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "coefficient_penalty": 0.0,
+        "coefficient_penalty_denominator": true,
+        "coefficient_release_end_step": null,
+        "coefficient_release_schedule": null,
+        "coefficient_release_step": null,
+        "grad_clip_norm": 1.0,
+        "learning_rate": 0.001,
+        "min_learning_rate": 0.0001,
+        "query_coefficient_learning_rate_scale": 1.0,
+        "total_steps": 7570,
+        "warmup_steps": 455,
+        "weight_decay": 0.1,
+        "weight_decay_policy": "exclude_embeddings_norms_biases_v1"
+      },
+      "train": {
+        "checkpoint_dir": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/even-gate-exp-m16/experiments/transformer_pp/runs/r2572a21e0362/checkpoints",
+        "ckpt_every": 500,
+        "dtype": "bfloat16",
+        "eval_batches": 19,
+        "eval_early_every": 100,
+        "eval_early_until": 1500,
+        "eval_every": 500,
+        "gradient_event_capture": true,
+        "gradient_event_factor": 5.0,
+        "gradient_event_history": 100,
+        "gradient_event_max_states": 3,
+        "gradient_event_min_history": 20,
+        "gradient_event_min_norm": 1.0,
+        "log_every": 10,
+        "micro_batch_size": 16,
+        "seed": 42,
+        "source_commit": "415969bd09114065c37534a48fc793d7b500e838",
+        "wandb_dir": null,
+        "wandb_entity": "rafah-massachusetts-institute-of-technology",
+        "wandb_group": "transformer_pp",
+        "wandb_mode": "online",
+        "wandb_project": "functional-memory",
+        "wandb_run_name": "even-gates-exp-m16-dk4-qk-taylor",
+        "workdir": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/even-gate-exp-m16/experiments/transformer_pp/runs/r2572a21e0362"
+      }
+    },
+    "resolved_config_sha256": "94026549d396a3ed4a9d40fc67c70dc22a07c66c5398f7b5e6647b5613862dde",
+    "runtime": {
+      "batch_transfer": "host_to_shard",
+      "devices": [
+        {
+          "id": 0,
+          "kind": "NVIDIA B200",
+          "platform": "gpu"
+        }
+      ],
+      "environment": {
+        "NCCL_P2P_DISABLE": null,
+        "TRANSFORMER_HOST_STAGING": "0",
+        "XLA_FLAGS": "--xla_gpu_disable_async_collectives=ALLCOLLECTIVES",
+        "XLA_PYTHON_CLIENT_MEM_FRACTION": null,
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "state_transfer": "direct"
+    },
+    "runtime_history": [
+      {
+        "runtime": {
+          "batch_transfer": "host_to_shard",
+          "devices": [
+            {
+              "id": 0,
+              "kind": "NVIDIA B200",
+              "platform": "gpu"
+            }
+          ],
+          "environment": {
+            "NCCL_P2P_DISABLE": null,
+            "TRANSFORMER_HOST_STAGING": "0",
+            "XLA_FLAGS": "--xla_gpu_disable_async_collectives=ALLCOLLECTIVES",
+            "XLA_PYTHON_CLIENT_MEM_FRACTION": null,
+            "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+          },
+          "state_transfer": "direct"
+        },
+        "slurm_job_id": "9654",
+        "timestamp_utc": "2026-11-21T16:05:11.471016+00:00"
+      }
+    ]
+  },
+  "frozen_execution_sha256": "963ed29baf8e6350c6ccabcefe14afcaa9aaf8b7cccb747d9d0ad724504a5ba3",
+  "home_cluster": "kennel",
   "label": "even-gates-exp-m16-dk4-qk-taylor",
+  "log": {
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r2572a21e0362/training.log",
+    "sha256": "0459d55b222da9a14870f1d74faddce6608d012faca624c823110747b7049d79",
+    "size_bytes": 728691
+  },
+  "log_path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r2572a21e0362/training.log",
+  "metadata": {
+    "path": "experiments/transformer_pp/runs/r2572a21e0362/metadata.json",
+    "sha256": "ca0c4f67d6466ab026b3d9768e420df10493391eb7f0bb78609cc6912014e630",
+    "size_bytes": 949414
+  },
+  "metrics": {
+    "path": "experiments/transformer_pp/runs/r2572a21e0362/metrics.jsonl",
+    "sha256": "353142e2162f8e3e7c73c7ad51f13473a6e429441c3d8af072fed37629215300",
+    "size_bytes": 11811515
+  },
   "name": "even-gates-exp-m16-dk4-qk-taylor",
+  "numerical_failure_path": null,
   "receipt": {
     "arrays_count": 58,
     "digest": "a3faf1652e139cf2be72e78506e18f9068fe0b5b8b29c565e13ec5e788ec9ee7",
@@ -12,6 +715,121 @@
     "version": 1
   },
   "record_schema_version": 1,
+  "retained_best_checkpoint_step": 7500,
+  "retained_terminal_checkpoint_step": null,
+  "retention": {
+    "path": "experiments/transformer_pp/runs/r2572a21e0362/retention.json",
+    "sha256": "1662110327d9e7bcba9b54b23fa7f03bac4cd2f924a22b7ff04dd1ec46d3775d",
+    "size_bytes": 509
+  },
   "run_id": "r2572a21e0362",
-  "status": "planned"
+  "seed": 42,
+  "selected_checkpoint": {
+    "file_count": 15,
+    "files": [
+      {
+        "path": "_CHECKPOINT_METADATA",
+        "sha256": "85a491972180d5b1f46adc3457d617d5cda2e9588f4b1d7b9378f3b373a6c8af",
+        "size_bytes": 366
+      },
+      {
+        "path": "default/_METADATA",
+        "sha256": "df1021dc95db26229998118f9e0322f6e9fbb44208e575a22efe0debfc00da94",
+        "size_bytes": 220053
+      },
+      {
+        "path": "default/_sharding",
+        "sha256": "6ae8f43312a7867dfbec3db758a6a135847b631477b1eca3cb5d6992a012477d",
+        "size_bytes": 69184
+      },
+      {
+        "path": "default/array_metadatas/process_0",
+        "sha256": "3f841c2b244d9a5287333c6130d92236d938b5e0c9142a8d60abad62fb3a2930",
+        "size_bytes": 75574
+      },
+      {
+        "path": "default/d/4304f491df702f3c1b7075a1d493b0ed",
+        "sha256": "3508a15d1df03781334f6e87b54f074b1070aa28de2a205248922829c3deabe5",
+        "size_bytes": 11405
+      },
+      {
+        "path": "default/manifest.ocdbt",
+        "sha256": "dfecd2b3d6227439826845299e25b0de1cb93f4d911a56c0853f9c5f38acbe8f",
+        "size_bytes": 118
+      },
+      {
+        "path": "default/ocdbt.process_0/d/104f9b80d3291c721f2bc21d29d9a0a5",
+        "sha256": "41a8cca13c9db618132bd430fef6ad151ea84ad9e78bb37e8d04df23f60b74f7",
+        "size_bytes": 443
+      },
+      {
+        "path": "default/ocdbt.process_0/d/232e6fdc4d45c5cee3577f4bb6f389fc",
+        "sha256": "91a60b7a21a7af2e2e602fd658c56e447ef705ae8bdcdb9520f2da866437754d",
+        "size_bytes": 413
+      },
+      {
+        "path": "default/ocdbt.process_0/d/258fff2f6d3e7cfdb0a7edf8b938f7f9",
+        "sha256": "9e05ef5290f9b3f4abb7b439bfd9f83a025e2e659951ce071bbe172c2d984699",
+        "size_bytes": 29327360
+      },
+      {
+        "path": "default/ocdbt.process_0/d/41f718f477f5a539acdca3d0e9b6095c",
+        "sha256": "056a797f0badcce214941f3ec8825334f5e90248a585383df2937408563a2170",
+        "size_bytes": 3880
+      },
+      {
+        "path": "default/ocdbt.process_0/d/7cd579070a19bbde13a9d373d2d05958",
+        "sha256": "53eb3ba913eb561ebdd7c0e8166e29affc23ddcceaf4367d3d4fac63bc1fe12f",
+        "size_bytes": 923611136
+      },
+      {
+        "path": "default/ocdbt.process_0/d/91ae26a962bf5b5638a93de0ef4a1129",
+        "sha256": "d9d6c995903eb7ec0521293657057ca315da586284d9c47f6764e2b75a11a26e",
+        "size_bytes": 196
+      },
+      {
+        "path": "default/ocdbt.process_0/d/cd7d4728e6c8459533b7e0cacc1acff7",
+        "sha256": "a2bbea3c055cb8adb4e88da9ae5992ea72c194475680bfedf91ff4c9da5b2fec",
+        "size_bytes": 1008005120
+      },
+      {
+        "path": "default/ocdbt.process_0/manifest.ocdbt",
+        "sha256": "3f7463f074bf7ac6cf722ea973a887473968b32363354baf84e7c317a19ad1be",
+        "size_bytes": 392
+      },
+      {
+        "path": "metrics/metrics",
+        "sha256": "03f1420ef7db86363c5e531b41fcd5ac2e60223a1070f2c2bfe5d0629a757e17",
+        "size_bytes": 137
+      }
+    ],
+    "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+    "kind": "directory",
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r2572a21e0362/checkpoints/7500",
+    "sha256": "b49dc7f0463d9e660b68e1f0f575cd927977c188c2692621db71e9f924047d87",
+    "size_bytes": 1961325777,
+    "step": 7500,
+    "validation_nll": 2.9818301718485984
+  },
+  "source_commit": "415969bd09114065c37534a48fc793d7b500e838",
+  "status": "complete",
+  "step": 7570,
+  "submission": {
+    "eligible_gpu_types": [
+      "B200",
+      "B300",
+      "H100"
+    ],
+    "gpu_count": 1,
+    "partition": "standard,long",
+    "slurm_job_id": "9654",
+    "submitted_utc": "2026-11-21T12:57:02.587495+00:00"
+  },
+  "training_tokens": 3968860160,
+  "updated_utc": "2026-11-22T04:47:35.943578+00:00",
+  "wandb_run": {
+    "path": "experiments/transformer_pp/runs/r2572a21e0362/wandb_run.json",
+    "sha256": "c70a8b7ab81784c8cd1c9fe3377fca6ab72397d07a6a6590ac757e4aba967f53",
+    "size_bytes": 194
+  }
 }
