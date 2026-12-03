@@ -1,0 +1,100 @@
+study: experiments/bottom_up
+steps:
+- 0
+- 128
+- 512
+- 1024
+- 2048
+- 4096
+- 6144
+- 8192
+temperature: 0.05
+architecture:
+  num_layers: 2
+  degree: 4
+  hidden_size: 32
+  num_heads: 1
+  qk_head_dim: 4
+  value_head_dim: 32
+  intermediate_size: 96
+  vocab_size: 64
+fixed_coefficients:
+- 1.0
+- 1.0
+- -1.0
+- 0.0
+- 0.0
+poly_title: Fixed polynomial p(s) = 1 + s - s^2
+runs:
+- teacher: poly
+  teacher_seed: 11
+  student: poly
+  student_seed: 1011
+  run_id: rb74623d994dc
+  label: narrow-l2-concave-11-poly-student
+- teacher: poly
+  teacher_seed: 11
+  student: exp
+  student_seed: 1011
+  run_id: r1dc1923a7070
+  label: narrow-l2-concave-11-exp-student
+- teacher: exp
+  teacher_seed: 11
+  student: poly
+  student_seed: 1011
+  run_id: rf6eebf8871af
+  label: narrow-l2-exp-11-poly-student
+- teacher: exp
+  teacher_seed: 11
+  student: exp
+  student_seed: 1011
+  run_id: rcb3b5a9abe39
+  label: narrow-l2-exp-11-exp-student
+- teacher: poly
+  teacher_seed: 23
+  student: poly
+  student_seed: 1023
+  run_id: r9bd568307d14
+  label: narrow-l2-concave-23-poly-student
+- teacher: poly
+  teacher_seed: 23
+  student: exp
+  student_seed: 1023
+  run_id: r9b87dc4a8fd1
+  label: narrow-l2-concave-23-exp-student
+- teacher: exp
+  teacher_seed: 23
+  student: poly
+  student_seed: 1023
+  run_id: rfa2a3439e06f
+  label: narrow-l2-exp-23-poly-student
+- teacher: exp
+  teacher_seed: 23
+  student: exp
+  student_seed: 1023
+  run_id: r1c0640447d50
+  label: narrow-l2-exp-23-exp-student
+- teacher: poly
+  teacher_seed: 37
+  student: poly
+  student_seed: 1037
+  run_id: rbdfba4367e4e
+  label: narrow-l2-concave-37-poly-student
+- teacher: poly
+  teacher_seed: 37
+  student: exp
+  student_seed: 1037
+  run_id: r11da8665b9ad
+  label: narrow-l2-concave-37-exp-student
+- teacher: exp
+  teacher_seed: 37
+  student: poly
+  student_seed: 1037
+  run_id: reeeb58a87ced
+  label: narrow-l2-exp-37-poly-student
+- teacher: exp
+  teacher_seed: 37
+  student: exp
+  student_seed: 1037
+  run_id: r5da6b79c0c2e
+  label: narrow-l2-exp-37-exp-student

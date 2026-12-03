@@ -147,6 +147,78 @@ tasks:
       - 6144
       - 8192
       corpus: random_teacher_l2d8_t01
+    narrow_l2_linear:
+      num_layers: 2
+      num_heads: 1
+      hidden_size: 32
+      qk_head_dim: 4
+      value_head_dim: 32
+      intermediate_size: 96
+      vocab_size: 64
+      degree: 4
+      fixed_coefficients:
+      - 0.0
+      - 1.0
+      - 0.0
+      - 0.0
+      - 0.0
+      temperature: 0.05
+      total_steps: 8192
+      cosine_decay_steps: 8192
+      learning_rate: 0.003
+      min_learning_rate: 0.0003
+      weight_decay: 0.01
+      teacher_seeds:
+      - 11
+      - 23
+      - 37
+      evaluation_steps:
+      - 0
+      - 128
+      - 512
+      - 1024
+      - 2048
+      - 4096
+      - 6144
+      - 8192
+      corpus: random_teacher_narrow_l2_linear_t005
+      control_corpus: random_teacher_narrow_l2_exp_t005
+    narrow_l2_concave:
+      num_layers: 2
+      num_heads: 1
+      hidden_size: 32
+      qk_head_dim: 4
+      value_head_dim: 32
+      intermediate_size: 96
+      vocab_size: 64
+      degree: 4
+      fixed_coefficients:
+      - 1.0
+      - 1.0
+      - -1.0
+      - 0.0
+      - 0.0
+      temperature: 0.05
+      total_steps: 8192
+      cosine_decay_steps: 8192
+      learning_rate: 0.003
+      min_learning_rate: 0.0003
+      weight_decay: 0.01
+      teacher_seeds:
+      - 11
+      - 23
+      - 37
+      evaluation_steps:
+      - 0
+      - 128
+      - 512
+      - 1024
+      - 2048
+      - 4096
+      - 6144
+      - 8192
+      corpus: random_teacher_narrow_l2_concave_t005
+      control_corpus: random_teacher_narrow_l2_exp_t005
   one_head_games:
     question: Can one learned Transformer++ head and layer fit both position-based
       next-color laws?
@@ -266,8 +338,8 @@ tasks:
     - model: exp
       seed: 2
   bit_pattern_games:
-    question: "Does a learned polynomial transfer the both-extremes drawing rule to unseen query\u2013key pairs better than\
-      \ exponential attention?"
+    question: "Does a learned polynomial transfer the both-extremes drawing rule to\
+      \ unseen query\u2013key pairs better than exponential attention?"
     corpus: bit_pattern_games_v1
     seeds:
     - 0
@@ -278,15 +350,17 @@ tasks:
     weights_by_rule:
       extremes: 1 + 2*(matches - 2)^2
       monotone: 3^(matches/2)
-    input_embedding: four shared trainable signed bit vectors and additive role/color offsets; untied output
+    input_embedding: four shared trainable signed bit vectors and additive role/color
+      offsets; untied output
     convergence:
       stopping: fixed update budget
       total_steps: 32000
       eval_interval: 2000
       selected_checkpoint: lowest train-support exact answer KL, latest on tie
-    heldout: Four of sixteen keys per query, balanced by Hamming distance. All three keys are unseen with that query in every
-      test prompt.
-    objective: full causal next-token loss on four transitions; one sampled answer color
+    heldout: Four of sixteen keys per query, balanced by Hamming distance. All three
+      keys are unseen with that query in every test prompt.
+    objective: full causal next-token loss on four transitions; one sampled answer
+      color
     primary: terminal exact full-vocabulary answer KL, heldout split
 run_ids:
 - ra683546c9613
@@ -391,3 +465,21 @@ run_ids:
 - r4a7195309fd8
 - r3b667244ebb9
 - r1afbeb1e2b97
+- rf6eebf8871af
+- rcb3b5a9abe39
+- rfa2a3439e06f
+- r1c0640447d50
+- reeeb58a87ced
+- r5da6b79c0c2e
+- r565b2891b8a1
+- re191bfa86d12
+- r7004cce8ff1c
+- r86f5529feece
+- rf8bfe883a248
+- rf8efc24b21e8
+- rb74623d994dc
+- r1dc1923a7070
+- r9bd568307d14
+- r9b87dc4a8fd1
+- rbdfba4367e4e
+- r11da8665b9ad
