@@ -21,6 +21,7 @@ local_env="/tmp/$(id -u)-fm-random-teacher-$lock_digest"
 if [[ -O "$local_env" && ! -L "$local_env" && -f "$local_env/ready" ]]; then
   py="$local_env/env/bin/python"
 fi
+py="${RANDOM_TEACHER_PYTHON:-$py}"
 export CUDA_HOME="$(transformer_cuda_home "$py")"
 export PATH="$CUDA_HOME/bin:$PATH"
 export JAX_PLATFORMS=cuda,cpu

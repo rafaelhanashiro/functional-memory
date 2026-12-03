@@ -1,6 +1,6 @@
 """Sample next-token streams from six seeded, frozen Transformer teachers."""
 import argparse
-from dataclasses import asdict
+import os
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -111,7 +111,8 @@ def decoder(graph, family):
     return generate
 
 
-def build(destination, family, seed):
+def build(destination, family, seed, *, splits=None, stream_offset=0):
+    splits = SPLITS if splits is None else splits
     graph, params, identity = teacher(family, seed)
     _, _, paired = teacher("exp" if family == "poly" else "poly", seed)
     if identity["backbone_sha256"] != paired["backbone_sha256"]:
@@ -122,7 +123,7 @@ def build(destination, family, seed):
     with TemporaryDirectory(dir=destination.parent) as tmp:
         stage = Path(tmp)/"corpus"
         stage.mkdir()
-        for split_index, (split, size) in enumerate(SPLITS.items()):
+        for split_index, (split, size) in enumerate(splits.items(), start=stream_offset):
             rng = np.random.default_rng(np.random.SeedSequence([8609, seed, split_index]))
             writer = ResumablePackedSequenceWriter(stage/split, sequence_length=CONTEXT+1,
                       num_sequences=size, shard_sequences=size, metadata=dict(corpus="random_teacher_v1",
@@ -142,7 +143,7 @@ def build(destination, family, seed):
             writer.finish()
             print(f"{family} teacher {seed} {split} {size} sequences", flush=True)
         if destination.exists():
-            for split in SPLITS:
+            for split in splits:
                 load_packed_manifest(destination/split/"manifest.json")
                 if (destination/split/"manifest.json").read_bytes() != (stage/split/"manifest.json").read_bytes():
                     raise ValueError(f"Existing {destination}/{split} differs")
@@ -150,10 +151,46 @@ def build(destination, family, seed):
             stage.rename(destination)
 
 
+def extend_training(directory, family, seed):
+    """Append three budgets from a fresh RNG stream while preserving the original shard."""
+    _, parent = load_packed_manifest(directory / "train" / "manifest.json")
+    if len(parent["shards"]) != 1 or parent["num_sequences"] != SPLITS["train"]:
+        raise ValueError("Expected the original random-teacher training corpus")
+    destination = directory / "train_4x"
+    with TemporaryDirectory(dir=directory) as tmp:
+        stage = Path(tmp)
+        build(stage / "suffix", family, seed, splits={"train": 3 * SPLITS["train"]}, stream_offset=3)
+        suffix_dir = stage / "suffix" / "train"
+        _, suffix = load_packed_manifest(suffix_dir / "manifest.json")
+        if suffix["metadata"]["teacher"] != parent["metadata"]["teacher"]:
+            raise ValueError("Appended data uses a different teacher")
+        out = stage / "combined"
+        out.mkdir()
+        first, = parent["shards"]
+        last, = suffix["shards"]
+        os.link(directory / "train" / first["path"], out / first["path"])
+        last_name = "shard-00001.npy"
+        (suffix_dir / last["path"]).rename(out / last_name)
+        manifest = dict(parent, num_sequences=parent["num_sequences"] + suffix["num_sequences"],
+                        num_tokens=parent["num_tokens"] + suffix["num_tokens"],
+                        metadata=dict(parent["metadata"], appended_split_key=suffix["metadata"]["split_key"]),
+                        shards=[first, dict(last, path=last_name, sequence_start=parent["num_sequences"])])
+        (out / "manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+        load_packed_manifest(out / "manifest.json")
+        if destination.exists():
+            _, current = load_packed_manifest(destination / "manifest.json")
+            if current != manifest:
+                raise ValueError("An existing extended corpus differs")
+        else:
+            out.rename(destination)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
     parser.add_argument("family", choices=("exp","poly"))
     parser.add_argument("seed", type=int)
+    parser.add_argument("--extend", action="store_true", help="Append fresh training sequences to reach four times the original budget")
     args=parser.parse_args()
-    build(args.root/f"{args.family}_{args.seed}", args.family, args.seed)
+    generate_corpus = extend_training if args.extend else build
+    generate_corpus(args.root/f"{args.family}_{args.seed}", args.family, args.seed)
