@@ -1,0 +1,89 @@
+{
+  "generator_commit": "50c1ad12560099028e475067b20b287830dc8c8d",
+  "temperature": 0.1,
+  "lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+  "home_cluster": "kennel",
+  "gpu": "NVIDIA RTX A6000",
+  "jax_default_matmul_precision": "highest",
+  "nvidia_tf32_override": 0,
+  "builds": [
+    {
+      "teacher": "poly",
+      "seed": 11,
+      "slurm_job_id": "24566",
+      "node": "doodle",
+      "partition": "standard",
+      "maximum_logit_error_by_split": {
+        "train": 1.23084e-05,
+        "eval": 2.6226e-06,
+        "test": 2.33948e-06,
+        "appended_train": 3.91901e-06
+      }
+    },
+    {
+      "teacher": "exp",
+      "seed": 11,
+      "slurm_job_id": "24567",
+      "node": "doodle",
+      "partition": "standard",
+      "maximum_logit_error_by_split": {
+        "train": 2.98023e-07,
+        "eval": 2.98023e-07,
+        "test": 2.98023e-07,
+        "appended_train": 3.12924e-07
+      }
+    },
+    {
+      "teacher": "poly",
+      "seed": 23,
+      "slurm_job_id": "24568",
+      "node": "doodle",
+      "partition": "long",
+      "maximum_logit_error_by_split": {
+        "train": 2.14577e-06,
+        "eval": 2.95043e-06,
+        "test": 3.69549e-06,
+        "appended_train": 4.64916e-06
+      }
+    },
+    {
+      "teacher": "exp",
+      "seed": 23,
+      "slurm_job_id": "24569",
+      "node": "doodle",
+      "partition": "long",
+      "maximum_logit_error_by_split": {
+        "train": 4.32134e-07,
+        "eval": 5.66244e-07,
+        "test": 4.76837e-07,
+        "appended_train": 4.09782e-07
+      }
+    },
+    {
+      "teacher": "poly",
+      "seed": 37,
+      "slurm_job_id": "24570",
+      "node": "terrier",
+      "partition": "long",
+      "maximum_logit_error_by_split": {
+        "train": 1.96695e-06,
+        "eval": 1.87755e-06,
+        "test": 2.45124e-06,
+        "appended_train": 1.8999e-06
+      }
+    },
+    {
+      "teacher": "exp",
+      "seed": 37,
+      "slurm_job_id": "24571",
+      "node": "terrier",
+      "partition": "long",
+      "maximum_logit_error_by_split": {
+        "train": 4.91738e-07,
+        "eval": 4.76837e-07,
+        "test": 4.76837e-07,
+        "appended_train": 5.06639e-07
+      }
+    }
+  ]
+}

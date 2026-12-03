@@ -30,8 +30,8 @@ STEPS = (0, 128, 512, 1024, 2048)
 EXTENDED_STEPS = (2048, 4096, 6144, 8192)
 
 
-def forward(graph):
-    return jax.jit(lambda params, x: jax.nn.log_softmax(nnx.merge(graph, params)(x, deterministic=True), axis=-1))
+def forward(graph, temperature=1):
+    return jax.jit(lambda params, x: jax.nn.log_softmax(nnx.merge(graph, params)(x, deterministic=True) / temperature, axis=-1))
 
 
 def relative_entropy(log_p, log_q):
@@ -70,7 +70,8 @@ def make_reference(cfg, directory):
     other_graph, other_params, other = teacher("poly" if family == "exp" else "exp", seed)
     if identity["backbone_sha256"] != other["backbone_sha256"]:
         raise ValueError("Swap must keep the teacher backbone fixed")
-    full, swap = forward(graph), forward(other_graph)
+    temperature = manifest["metadata"]["temperature"]
+    full, swap = forward(graph, temperature), forward(other_graph, temperature)
     tokens = np.concatenate([np.load(manifest_path.parent/s["path"]) for s in manifest["shards"]])
     batches = np.split(tokens[:, :-1], len(tokens)//cfg.data.batch_size)
     teacher_logp = [np.asarray(full(params, x)) for x in batches]
@@ -88,7 +89,22 @@ def make_reference(cfg, directory):
                 head_output_probe.reset(t)
             return jnp.stack(tracer.fracs)
         fractions = np.mean([np.asarray(negative(params, x)) for x in batches], axis=0).tolist()
-    return batches, teacher_logp, dict(teacher=family, teacher_seed=seed, parameters_sha256=identity["parameters_sha256"],
+    diagnostics = {}
+    if temperature != 1:
+        # Fit one context-independent token distribution using only sampled training targets.
+        train_path, train = load_packed_manifest(cfg.data.train_manifest)
+        counts = np.ones(cfg.model.vocab_size, dtype=np.int64)
+        for shard in train["shards"]:
+            sequences = np.load(train_path.parent / shard["path"], mmap_mode="r")
+            for offset in range(0, len(sequences), 4096):
+                targets = sequences[offset:offset+4096, 1:]
+                counts += np.bincount(targets.ravel(), minlength=len(counts))
+        unigram_logp = np.log(counts / counts.sum())
+        diagnostics = dict(temperature=temperature,
+            teacher_entropy_nats=float(np.log(cfg.model.vocab_size) - np.mean(uniform)),
+            teacher_top1_probability=float(np.mean([np.exp(lp.max(axis=-1)).mean(dtype=np.float64) for lp in teacher_logp])),
+            teacher_to_unigram_kl=float(np.mean([relative_entropy(lp, unigram_logp).mean() for lp in teacher_logp])))
+    return batches, teacher_logp, dict(**diagnostics, teacher=family, teacher_seed=seed, parameters_sha256=identity["parameters_sha256"],
         test_manifest_sha256=manifest_fingerprint(manifest_path), test_sequences=len(tokens),
         predictions=int(tokens[:,1:].size), teacher_to_uniform_kl=float(np.mean(uniform)),
         swapped_attention_kl=float(np.mean(difference)), negative_fractions_by_layer_head=fractions)
@@ -130,6 +146,8 @@ def execute(run, commit):
             raise ValueError(f"Teacher reference changed on resume: {field}")
     continued = bool(cfg.continuation.parent_checkpoint)
     steps = EXTENDED_STEPS if continued else STEPS
+    if not continued and cfg.optim.total_steps == EXTENDED_STEPS[-1]:
+        steps = STEPS + EXTENDED_STEPS[1:]
     if cfg.optim.total_steps != steps[-1]:
         raise ValueError("Evaluation grid differs from the training budget")
     for step in steps:

@@ -27,3 +27,17 @@ def test_kl_direction_and_full_vocabulary():
     assert np.isclose(relative_entropy(np.log(p),np.log(q)),np.sum(p*np.log(p/q)))
     assert np.isclose(relative_entropy(np.log(p),np.log(p)),0)
     assert not np.isclose(relative_entropy(np.log(q),np.log(p)),np.sum(p*np.log(p/q)))
+
+
+def test_cold_teacher_draws_and_evaluation_match_full_temperature_distribution():
+    from experiments.bottom_up.random_teacher import forward
+
+    graph, params, _ = teacher("exp", 11)
+    uniforms = np.random.default_rng(102).random((64, 4), dtype=np.float32)
+    tokens, _ = decoder(graph, "exp", 0.1)(params, np.arange(4, dtype=np.int32), uniforms)
+    logits = np.asarray(nnx.merge(graph, params)(tokens[:, :-1], deterministic=True), dtype=np.float64)
+    scaled = logits / 0.1
+    expected = scaled - np.logaddexp.reduce(scaled, axis=-1, keepdims=True)
+    np.testing.assert_allclose(forward(graph, 0.1)(params, tokens[:, :-1]), expected, atol=8e-6, rtol=0)
+    draws = (uniforms.T[:, :, None] >= np.exp(expected).cumsum(axis=-1)).sum(axis=-1).clip(max=127)
+    np.testing.assert_array_equal(tokens[:, 1:], draws)

@@ -10,6 +10,7 @@
 <script defer src="vendor/katex/katex.min.js"></script>
 <script type="module" src="text.js"></script>
 <script type="module" src="results.js"></script>
+<script type="module" src="definitions.js"></script>
 </head>
 <body>
 <div class="page">
@@ -30,10 +31,9 @@
     <div class="text-block page-text" data-text="page"></div>
     <section class="result">
       <h2 data-title="coefficients-and-backbone">How do the coefficients and backbone learn together?</h2>
-      <h3 data-title="measurement-reruns">Measurement reruns</h3>
-      <div class="text-block" data-text="measurement-reruns"></div>
       <h3 data-title="freeze-or-continue">Freeze or continue learning the static coefficients</h3>
       <div data-source="data/diagnostics.json" data-key="learning_dynamics"></div>
+      <div id="head-output-change" class="definition-popup" popover role="tooltip">For each head and token, we measure the L2 distance between the post-RMSNorm outputs with and without negative weights. We divide by the original output’s L2 norm, then average.</div>
     </section>
     <div class="subpages">
       <a class="subpage" href="diagnostics-coefficient-plots.html">
@@ -51,6 +51,12 @@
       <a class="subpage" href="diagnostics-input-dependence.html">
         <span class="subpage-head">
           <span class="subpage-title">Input dependence</span>
+        </span>
+        <span class="subpage-arrow"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
+      </a>
+      <a class="subpage" href="diagnostics-bottom-up.html">
+        <span class="subpage-head">
+          <span class="subpage-title">Bottom-up experiments</span>
         </span>
         <span class="subpage-arrow"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5"/></svg></span>
       </a>

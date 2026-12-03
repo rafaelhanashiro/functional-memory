@@ -1,0 +1,1151 @@
+{
+  "attention_backend": "blocked",
+  "attention_backend_requested": "blocked",
+  "attention_backend_resume_requested": "blocked",
+  "attention_blocked_implementation": "strips",
+  "attention_degree": null,
+  "attention_diagnostics": {
+    "attention_backend": "blocked",
+    "attention_backend_requested": "blocked",
+    "attention_backend_resume_requested": "blocked",
+    "attention_blocked_implementation": "strips",
+    "attention_degree": null,
+    "attention_exp_shift": "row_max",
+    "attention_formula": "causal_exp(QK^T / sqrt(d_k)) V, then per-head RMSNorm over value channels with a learned gain; each row evaluated with its exponents shifted by their causal maximum m_t, a constant to differentiation, and the RMSNorm epsilon scaled by e^(-2 m_t): the same function, finite where the unshifted exponential overflows FP32; head RMSNorm evaluated on each token and head's output divided by its largest magnitude, a constant to differentiation, with its epsilon divided by that magnitude's square (an output too small for that keeps its plain evaluation): the same function, with an FP32 gradient that is exact to rounding wherever FP32 holds the gradient itself (its elements are of size cotangent / output RMS, and FP32's normal range ends at 1.2e-38)",
+    "attention_head_rms_prescale": "max_abs",
+    "attention_implementation": "blocked_causal_strips",
+    "attention_kernel": "exp_unnormalized",
+    "attention_normalization": false,
+    "attention_output_normalization": "head_rms_norm",
+    "attention_output_scaling": "head_rms_norm",
+    "attention_score_formula": "exp(gamma_h) * <RoPE(g_Q * q / sqrt(mean(q^2) + eps)), RoPE(g_K * k / sqrt(mean(k^2) + eps))> / sqrt(d_K); independent Q/K channel gains per layer, shared across heads; gamma_h learned independently per layer/head, initially zero",
+    "attention_score_scale": "1/sqrt(d_k)",
+    "attention_strip_size": 512,
+    "diagnostic_backend": "blocked",
+    "diagnostic_query_block_size": 128,
+    "format": "shared-transformer-attention-diagnostics",
+    "issues": [],
+    "kernel_values": "row_max_shifted_exp",
+    "layers": [
+      {
+        "exp_shift_max": 2.2204322814941406,
+        "exp_shift_min": -0.4068867564201355,
+        "invalid_kernel_count": 0,
+        "invalid_output_count": 0,
+        "invalid_score_count": 0,
+        "invalid_weight_sum_count": 0,
+        "kernel_max": 1.0,
+        "kernel_min": 0.02038506045937538,
+        "layer": 0,
+        "score_max": 2.2204322814941406,
+        "score_min": -1.9755276441574097,
+        "weight_sum_max": 27.483924865722656,
+        "weight_sum_min": 1.0
+      },
+      {
+        "exp_shift_max": 1.6423840522766113,
+        "exp_shift_min": -1.7966735363006592,
+        "invalid_kernel_count": 0,
+        "invalid_output_count": 0,
+        "invalid_score_count": 0,
+        "invalid_weight_sum_count": 0,
+        "kernel_max": 1.0,
+        "kernel_min": 0.02675476484000683,
+        "layer": 1,
+        "score_max": 1.6423840522766113,
+        "score_min": -2.1822926998138428,
+        "weight_sum_max": 38.075477600097656,
+        "weight_sum_min": 1.0
+      },
+      {
+        "exp_shift_max": 3.183669090270996,
+        "exp_shift_min": -3.897325038909912,
+        "invalid_kernel_count": 0,
+        "invalid_output_count": 0,
+        "invalid_score_count": 0,
+        "invalid_weight_sum_count": 0,
+        "kernel_max": 1.0,
+        "kernel_min": 0.0040096682496368885,
+        "layer": 2,
+        "score_max": 3.183669090270996,
+        "score_min": -3.897557497024536,
+        "weight_sum_max": 34.861289978027344,
+        "weight_sum_min": 1.0
+      }
+    ],
+    "m0_qk_parameter_note": null,
+    "qk_norm": true,
+    "qk_norm_eps": 1e-06,
+    "qk_norm_gain_shape": [
+      3,
+      32
+    ],
+    "qk_norm_gain_shared_across_heads": true,
+    "qk_norm_gains": {
+      "axes": [
+        "layer",
+        "channel",
+        "query_or_key"
+      ],
+      "effective": [
+        [
+          [
+            0.7704429030418396,
+            0.8377764225006104
+          ],
+          [
+            0.7090528011322021,
+            0.7213727235794067
+          ],
+          [
+            0.6516402363777161,
+            0.6279525756835938
+          ],
+          [
+            0.7831066250801086,
+            0.7569684982299805
+          ],
+          [
+            0.8243963718414307,
+            0.8070734739303589
+          ],
+          [
+            0.8151365518569946,
+            0.8314801454544067
+          ],
+          [
+            0.8645884990692139,
+            0.849027156829834
+          ],
+          [
+            0.8748148083686829,
+            0.8638157844543457
+          ],
+          [
+            0.9088521599769592,
+            0.9040637016296387
+          ],
+          [
+            0.8682666420936584,
+            0.866389274597168
+          ],
+          [
+            0.8929940462112427,
+            0.8907976150512695
+          ],
+          [
+            0.8722481727600098,
+            0.8700771331787109
+          ],
+          [
+            0.8819958567619324,
+            0.8816187977790833
+          ],
+          [
+            0.8880639672279358,
+            0.8884553909301758
+          ],
+          [
+            0.8764590620994568,
+            0.8754909038543701
+          ],
+          [
+            0.8708972930908203,
+            0.8710333108901978
+          ],
+          [
+            0.7211592197418213,
+            0.687258243560791
+          ],
+          [
+            0.7583144903182983,
+            0.7643390893936157
+          ],
+          [
+            0.6477442979812622,
+            0.696715235710144
+          ],
+          [
+            0.7509381771087646,
+            0.7861025333404541
+          ],
+          [
+            0.7798737287521362,
+            0.8036093711853027
+          ],
+          [
+            0.8271896243095398,
+            0.8188696503639221
+          ],
+          [
+            0.8468682169914246,
+            0.8604260683059692
+          ],
+          [
+            0.8971132636070251,
+            0.897663950920105
+          ],
+          [
+            0.8963210582733154,
+            0.9073260426521301
+          ],
+          [
+            0.8753000497817993,
+            0.8793402910232544
+          ],
+          [
+            0.8993156552314758,
+            0.901679515838623
+          ],
+          [
+            0.8819360136985779,
+            0.884141743183136
+          ],
+          [
+            0.8430199027061462,
+            0.8433682918548584
+          ],
+          [
+            0.8888148069381714,
+            0.8885990977287292
+          ],
+          [
+            0.8880186676979065,
+            0.8888551592826843
+          ],
+          [
+            0.8577396869659424,
+            0.8575046062469482
+          ]
+        ],
+        [
+          [
+            0.7102658152580261,
+            0.7056694626808167
+          ],
+          [
+            0.720294713973999,
+            0.703412652015686
+          ],
+          [
+            0.740086019039154,
+            0.774178147315979
+          ],
+          [
+            0.7832574248313904,
+            0.8005611300468445
+          ],
+          [
+            0.8053603768348694,
+            0.8039314150810242
+          ],
+          [
+            0.8516124486923218,
+            0.8424856066703796
+          ],
+          [
+            0.8302391171455383,
+            0.8324167728424072
+          ],
+          [
+            0.837128758430481,
+            0.8197765350341797
+          ],
+          [
+            0.7942245006561279,
+            0.7900250554084778
+          ],
+          [
+            0.8319306969642639,
+            0.8290456533432007
+          ],
+          [
+            0.8206325173377991,
+            0.8224855661392212
+          ],
+          [
+            0.8011804223060608,
+            0.8008145093917847
+          ],
+          [
+            0.7992224097251892,
+            0.8007591366767883
+          ],
+          [
+            0.8057828545570374,
+            0.8060034513473511
+          ],
+          [
+            0.8246306777000427,
+            0.8248991370201111
+          ],
+          [
+            0.7934628129005432,
+            0.7931551933288574
+          ],
+          [
+            0.6631054282188416,
+            0.7027260065078735
+          ],
+          [
+            0.696868360042572,
+            0.7362001538276672
+          ],
+          [
+            0.7365924715995789,
+            0.7013683319091797
+          ],
+          [
+            0.8036115169525146,
+            0.8008199334144592
+          ],
+          [
+            0.8591635823249817,
+            0.8642245531082153
+          ],
+          [
+            0.8470940589904785,
+            0.8618805408477783
+          ],
+          [
+            0.8440178036689758,
+            0.8389456272125244
+          ],
+          [
+            0.8340614438056946,
+            0.8537055850028992
+          ],
+          [
+            0.8133004307746887,
+            0.8142463564872742
+          ],
+          [
+            0.8010600805282593,
+            0.8058494925498962
+          ],
+          [
+            0.8121485710144043,
+            0.8115997314453125
+          ],
+          [
+            0.812456488609314,
+            0.8135152459144592
+          ],
+          [
+            0.8479112982749939,
+            0.8465107679367065
+          ],
+          [
+            0.7836329936981201,
+            0.7833523154258728
+          ],
+          [
+            0.7800648212432861,
+            0.7799098491668701
+          ],
+          [
+            0.7751780152320862,
+            0.7754471302032471
+          ]
+        ],
+        [
+          [
+            0.8721632361412048,
+            0.8318567276000977
+          ],
+          [
+            0.8625884056091309,
+            0.8522416949272156
+          ],
+          [
+            0.8793367743492126,
+            0.867580771446228
+          ],
+          [
+            0.8845555186271667,
+            0.9308003187179565
+          ],
+          [
+            0.9712548851966858,
+            0.9723050594329834
+          ],
+          [
+            0.9655817747116089,
+            0.9715977311134338
+          ],
+          [
+            0.9475181102752686,
+            0.9461918473243713
+          ],
+          [
+            0.9380165934562683,
+            0.9271527528762817
+          ],
+          [
+            0.914953351020813,
+            0.924526572227478
+          ],
+          [
+            0.921111524105072,
+            0.9093696475028992
+          ],
+          [
+            0.9275250434875488,
+            0.9218127131462097
+          ],
+          [
+            0.8900986313819885,
+            0.8899043202400208
+          ],
+          [
+            0.9098523259162903,
+            0.9138013124465942
+          ],
+          [
+            0.9256572127342224,
+            0.9264598488807678
+          ],
+          [
+            0.9308292269706726,
+            0.9308580756187439
+          ],
+          [
+            0.8640872240066528,
+            0.8640143275260925
+          ],
+          [
+            0.8500775098800659,
+            0.8921783566474915
+          ],
+          [
+            0.8281912207603455,
+            0.8334330916404724
+          ],
+          [
+            0.855829119682312,
+            0.8696836233139038
+          ],
+          [
+            0.9277908205986023,
+            0.887928307056427
+          ],
+          [
+            0.9506344795227051,
+            0.9395043849945068
+          ],
+          [
+            0.9970498085021973,
+            0.988045871257782
+          ],
+          [
+            0.9892752170562744,
+            0.9820868372917175
+          ],
+          [
+            0.934526801109314,
+            0.9350525140762329
+          ],
+          [
+            0.944006621837616,
+            0.9343881607055664
+          ],
+          [
+            0.8939558267593384,
+            0.9006242156028748
+          ],
+          [
+            0.9401443600654602,
+            0.9453705549240112
+          ],
+          [
+            0.8963748812675476,
+            0.896497368812561
+          ],
+          [
+            0.9305639863014221,
+            0.9279350638389587
+          ],
+          [
+            0.9067599177360535,
+            0.9062343835830688
+          ],
+          [
+            0.9047518372535706,
+            0.9048833250999451
+          ],
+          [
+            0.8938117623329163,
+            0.8938769102096558
+          ]
+        ]
+      ],
+      "effective_coefficient_names": [
+        "g_Q",
+        "g_K"
+      ],
+      "finite": true,
+      "raw": [
+        [
+          [
+            0.7704429030418396,
+            0.8377764225006104
+          ],
+          [
+            0.7090528011322021,
+            0.7213727235794067
+          ],
+          [
+            0.6516402363777161,
+            0.6279525756835938
+          ],
+          [
+            0.7831066250801086,
+            0.7569684982299805
+          ],
+          [
+            0.8243963718414307,
+            0.8070734739303589
+          ],
+          [
+            0.8151365518569946,
+            0.8314801454544067
+          ],
+          [
+            0.8645884990692139,
+            0.849027156829834
+          ],
+          [
+            0.8748148083686829,
+            0.8638157844543457
+          ],
+          [
+            0.9088521599769592,
+            0.9040637016296387
+          ],
+          [
+            0.8682666420936584,
+            0.866389274597168
+          ],
+          [
+            0.8929940462112427,
+            0.8907976150512695
+          ],
+          [
+            0.8722481727600098,
+            0.8700771331787109
+          ],
+          [
+            0.8819958567619324,
+            0.8816187977790833
+          ],
+          [
+            0.8880639672279358,
+            0.8884553909301758
+          ],
+          [
+            0.8764590620994568,
+            0.8754909038543701
+          ],
+          [
+            0.8708972930908203,
+            0.8710333108901978
+          ],
+          [
+            0.7211592197418213,
+            0.687258243560791
+          ],
+          [
+            0.7583144903182983,
+            0.7643390893936157
+          ],
+          [
+            0.6477442979812622,
+            0.696715235710144
+          ],
+          [
+            0.7509381771087646,
+            0.7861025333404541
+          ],
+          [
+            0.7798737287521362,
+            0.8036093711853027
+          ],
+          [
+            0.8271896243095398,
+            0.8188696503639221
+          ],
+          [
+            0.8468682169914246,
+            0.8604260683059692
+          ],
+          [
+            0.8971132636070251,
+            0.897663950920105
+          ],
+          [
+            0.8963210582733154,
+            0.9073260426521301
+          ],
+          [
+            0.8753000497817993,
+            0.8793402910232544
+          ],
+          [
+            0.8993156552314758,
+            0.901679515838623
+          ],
+          [
+            0.8819360136985779,
+            0.884141743183136
+          ],
+          [
+            0.8430199027061462,
+            0.8433682918548584
+          ],
+          [
+            0.8888148069381714,
+            0.8885990977287292
+          ],
+          [
+            0.8880186676979065,
+            0.8888551592826843
+          ],
+          [
+            0.8577396869659424,
+            0.8575046062469482
+          ]
+        ],
+        [
+          [
+            0.7102658152580261,
+            0.7056694626808167
+          ],
+          [
+            0.720294713973999,
+            0.703412652015686
+          ],
+          [
+            0.740086019039154,
+            0.774178147315979
+          ],
+          [
+            0.7832574248313904,
+            0.8005611300468445
+          ],
+          [
+            0.8053603768348694,
+            0.8039314150810242
+          ],
+          [
+            0.8516124486923218,
+            0.8424856066703796
+          ],
+          [
+            0.8302391171455383,
+            0.8324167728424072
+          ],
+          [
+            0.837128758430481,
+            0.8197765350341797
+          ],
+          [
+            0.7942245006561279,
+            0.7900250554084778
+          ],
+          [
+            0.8319306969642639,
+            0.8290456533432007
+          ],
+          [
+            0.8206325173377991,
+            0.8224855661392212
+          ],
+          [
+            0.8011804223060608,
+            0.8008145093917847
+          ],
+          [
+            0.7992224097251892,
+            0.8007591366767883
+          ],
+          [
+            0.8057828545570374,
+            0.8060034513473511
+          ],
+          [
+            0.8246306777000427,
+            0.8248991370201111
+          ],
+          [
+            0.7934628129005432,
+            0.7931551933288574
+          ],
+          [
+            0.6631054282188416,
+            0.7027260065078735
+          ],
+          [
+            0.696868360042572,
+            0.7362001538276672
+          ],
+          [
+            0.7365924715995789,
+            0.7013683319091797
+          ],
+          [
+            0.8036115169525146,
+            0.8008199334144592
+          ],
+          [
+            0.8591635823249817,
+            0.8642245531082153
+          ],
+          [
+            0.8470940589904785,
+            0.8618805408477783
+          ],
+          [
+            0.8440178036689758,
+            0.8389456272125244
+          ],
+          [
+            0.8340614438056946,
+            0.8537055850028992
+          ],
+          [
+            0.8133004307746887,
+            0.8142463564872742
+          ],
+          [
+            0.8010600805282593,
+            0.8058494925498962
+          ],
+          [
+            0.8121485710144043,
+            0.8115997314453125
+          ],
+          [
+            0.812456488609314,
+            0.8135152459144592
+          ],
+          [
+            0.8479112982749939,
+            0.8465107679367065
+          ],
+          [
+            0.7836329936981201,
+            0.7833523154258728
+          ],
+          [
+            0.7800648212432861,
+            0.7799098491668701
+          ],
+          [
+            0.7751780152320862,
+            0.7754471302032471
+          ]
+        ],
+        [
+          [
+            0.8721632361412048,
+            0.8318567276000977
+          ],
+          [
+            0.8625884056091309,
+            0.8522416949272156
+          ],
+          [
+            0.8793367743492126,
+            0.867580771446228
+          ],
+          [
+            0.8845555186271667,
+            0.9308003187179565
+          ],
+          [
+            0.9712548851966858,
+            0.9723050594329834
+          ],
+          [
+            0.9655817747116089,
+            0.9715977311134338
+          ],
+          [
+            0.9475181102752686,
+            0.9461918473243713
+          ],
+          [
+            0.9380165934562683,
+            0.9271527528762817
+          ],
+          [
+            0.914953351020813,
+            0.924526572227478
+          ],
+          [
+            0.921111524105072,
+            0.9093696475028992
+          ],
+          [
+            0.9275250434875488,
+            0.9218127131462097
+          ],
+          [
+            0.8900986313819885,
+            0.8899043202400208
+          ],
+          [
+            0.9098523259162903,
+            0.9138013124465942
+          ],
+          [
+            0.9256572127342224,
+            0.9264598488807678
+          ],
+          [
+            0.9308292269706726,
+            0.9308580756187439
+          ],
+          [
+            0.8640872240066528,
+            0.8640143275260925
+          ],
+          [
+            0.8500775098800659,
+            0.8921783566474915
+          ],
+          [
+            0.8281912207603455,
+            0.8334330916404724
+          ],
+          [
+            0.855829119682312,
+            0.8696836233139038
+          ],
+          [
+            0.9277908205986023,
+            0.887928307056427
+          ],
+          [
+            0.9506344795227051,
+            0.9395043849945068
+          ],
+          [
+            0.9970498085021973,
+            0.988045871257782
+          ],
+          [
+            0.9892752170562744,
+            0.9820868372917175
+          ],
+          [
+            0.934526801109314,
+            0.9350525140762329
+          ],
+          [
+            0.944006621837616,
+            0.9343881607055664
+          ],
+          [
+            0.8939558267593384,
+            0.9006242156028748
+          ],
+          [
+            0.9401443600654602,
+            0.9453705549240112
+          ],
+          [
+            0.8963748812675476,
+            0.896497368812561
+          ],
+          [
+            0.9305639863014221,
+            0.9279350638389587
+          ],
+          [
+            0.9067599177360535,
+            0.9062343835830688
+          ],
+          [
+            0.9047518372535706,
+            0.9048833250999451
+          ],
+          [
+            0.8938117623329163,
+            0.8938769102096558
+          ]
+        ]
+      ],
+      "raw_parameter_names": [
+        "g_Q",
+        "g_K"
+      ]
+    },
+    "qk_norm_head_scale": true,
+    "qk_norm_head_scale_initial": 1.0,
+    "qk_norm_head_scale_shape": [
+      3,
+      4,
+      1
+    ],
+    "qk_norm_head_scale_sharing": "per_head",
+    "qk_norm_head_scales": {
+      "axes": [
+        "layer",
+        "head",
+        "scalar"
+      ],
+      "effective": [
+        [
+          [
+            0.8201992793665285
+          ],
+          [
+            0.8190756573662261
+          ],
+          [
+            0.7545920968864688
+          ],
+          [
+            0.8047943300231559
+          ]
+        ],
+        [
+          [
+            0.6474073886156165
+          ],
+          [
+            0.6691411328894327
+          ],
+          [
+            0.743286518101243
+          ],
+          [
+            0.7250734199465577
+          ]
+        ],
+        [
+          [
+            0.8599459966679958
+          ],
+          [
+            0.8993935023968632
+          ],
+          [
+            0.8124257728794182
+          ],
+          [
+            0.8613154624615977
+          ]
+        ]
+      ],
+      "effective_coefficient_names": [
+        "alpha_h"
+      ],
+      "finite": true,
+      "raw": [
+        [
+          [
+            -0.19820794463157654
+          ],
+          [
+            -0.19957882165908813
+          ],
+          [
+            -0.2815779447555542
+          ],
+          [
+            -0.21716852486133575
+          ]
+        ],
+        [
+          [
+            -0.4347795248031616
+          ],
+          [
+            -0.4017602801322937
+          ],
+          [
+            -0.2966736853122711
+          ],
+          [
+            -0.3214823603630066
+          ]
+        ],
+        [
+          [
+            -0.1508856862783432
+          ],
+          [
+            -0.10603462904691696
+          ],
+          [
+            -0.2077307254076004
+          ],
+          [
+            -0.14929445087909698
+          ]
+        ]
+      ],
+      "raw_parameter_names": [
+        "gamma_h"
+      ]
+    },
+    "qk_norm_initial_gain": 1.0,
+    "qk_norm_parameter_count": 204,
+    "qk_norm_sharing": "per_layer",
+    "qk_norm_stats_dtype": "float32",
+    "qk_norm_type": "rms_norm",
+    "query_block_size": null,
+    "sample": {
+      "diagnostic_pass_contributes_to_validation_loss": false,
+      "eval_manifest": "/data/cl/u/rafah/home/datasets/random_teacher_t01/exp_11/eval/manifest.json",
+      "eval_manifest_sha256": "5f4af69e897cb9ac9d91c21c54d42c49057e912d26eec94993b8b99042855bb3",
+      "num_sequences": 1,
+      "prediction_tokens": 64,
+      "record_sha256": "c97795ae6a027b53750ca265da275546594237bef471cdf1d37a63626b6a1a40",
+      "selection": "first_heldout_sequence",
+      "sequence_index": 0,
+      "source": "packed"
+    },
+    "step": 8192,
+    "valid": true,
+    "version": 1
+  },
+  "attention_exp_shift": "row_max",
+  "attention_formula": "causal_exp(QK^T / sqrt(d_k)) V, then per-head RMSNorm over value channels with a learned gain; each row evaluated with its exponents shifted by their causal maximum m_t, a constant to differentiation, and the RMSNorm epsilon scaled by e^(-2 m_t): the same function, finite where the unshifted exponential overflows FP32; head RMSNorm evaluated on each token and head's output divided by its largest magnitude, a constant to differentiation, with its epsilon divided by that magnitude's square (an output too small for that keeps its plain evaluation): the same function, with an FP32 gradient that is exact to rounding wherever FP32 holds the gradient itself (its elements are of size cotangent / output RMS, and FP32's normal range ends at 1.2e-38)",
+  "attention_head_rms_prescale": "max_abs",
+  "attention_implementation": "blocked_causal_strips",
+  "attention_kernel": "exp_unnormalized",
+  "attention_normalization": false,
+  "attention_output_normalization": "head_rms_norm",
+  "attention_output_scaling": "head_rms_norm",
+  "attention_score_formula": "exp(gamma_h) * <RoPE(g_Q * q / sqrt(mean(q^2) + eps)), RoPE(g_K * k / sqrt(mean(k^2) + eps))> / sqrt(d_K); independent Q/K channel gains per layer, shared across heads; gamma_h learned independently per layer/head, initially zero",
+  "attention_score_scale": "1/sqrt(d_k)",
+  "attention_strip_size": 512,
+  "checkpoint_retention": {
+    "best_checkpoint_step": 8192,
+    "completion_sha256": "ddd23c9cae9c9030aeeb556d3fe0302e601f3fccaf43537680a6622834aa0afa",
+    "format": "shared-transformer-checkpoint-retention",
+    "seed": 1011,
+    "selection_rule": "lowest_validation_nll_latest_on_tie",
+    "source_commit": "ce8b1460556109ed9ba434965077e7318373b2f3",
+    "terminal_metrics_preserved": true,
+    "terminal_step": 8192,
+    "validation_nll": 3.2808277010917664,
+    "version": 1
+  },
+  "data_identity": {
+    "batch_size": 32,
+    "eval_manifest_sha256": "5f4af69e897cb9ac9d91c21c54d42c49057e912d26eec94993b8b99042855bb3",
+    "format": "ofm-packed-run-data",
+    "sequence_length": 65,
+    "train_manifest_sha256": "e8d3bb7d91682249ceb436cefe7468af8335ecd5e70a6b585c06704ca4174914",
+    "version": 2
+  },
+  "devices": [
+    "cuda:0"
+  ],
+  "diagnostic_backend": "blocked",
+  "diagnostic_query_block_size": 128,
+  "diagnostic_sample": {
+    "diagnostic_pass_contributes_to_validation_loss": false,
+    "eval_manifest": "/data/cl/u/rafah/home/datasets/random_teacher_t01/exp_11/eval/manifest.json",
+    "eval_manifest_sha256": "5f4af69e897cb9ac9d91c21c54d42c49057e912d26eec94993b8b99042855bb3",
+    "num_sequences": 1,
+    "prediction_tokens": 64,
+    "record_sha256": "c97795ae6a027b53750ca265da275546594237bef471cdf1d37a63626b6a1a40",
+    "selection": "first_heldout_sequence",
+    "sequence_index": 0,
+    "source": "packed"
+  },
+  "error": null,
+  "execution_runtime": {
+    "batch_transfer": "host_to_shard",
+    "devices": [
+      {
+        "id": 0,
+        "kind": "NVIDIA RTX A6000",
+        "platform": "gpu"
+      }
+    ],
+    "environment": {
+      "NCCL_P2P_DISABLE": "1",
+      "TRANSFORMER_HOST_STAGING": "1",
+      "XLA_FLAGS": null,
+      "XLA_PYTHON_CLIENT_MEM_FRACTION": "0.90",
+      "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+    },
+    "state_transfer": "host_staged_verified"
+  },
+  "m0_qk_parameter_note": null,
+  "next_train_sequence": 262144,
+  "numerical_failure_path": null,
+  "parameter_count": 673228,
+  "qk_head_dim": 32,
+  "qk_norm": true,
+  "qk_norm_eps": 1e-06,
+  "qk_norm_gain_shape": [
+    3,
+    32
+  ],
+  "qk_norm_gain_shared_across_heads": true,
+  "qk_norm_head_scale": true,
+  "qk_norm_head_scale_initial": 1.0,
+  "qk_norm_head_scale_shape": [
+    3,
+    4,
+    1
+  ],
+  "qk_norm_head_scale_sharing": "per_head",
+  "qk_norm_initial_gain": 1.0,
+  "qk_norm_parameter_count": 204,
+  "qk_norm_sharing": "per_layer",
+  "qk_norm_stats_dtype": "float32",
+  "qk_norm_type": "rms_norm",
+  "query_block_size": null,
+  "retained_best_checkpoint_step": 8192,
+  "retained_terminal_checkpoint_step": 8192,
+  "rng_state": {
+    "completed_updates": 8192,
+    "seed": 1011
+  },
+  "runtime_history": [
+    {
+      "runtime": {
+        "batch_transfer": "host_to_shard",
+        "devices": [
+          {
+            "id": 0,
+            "kind": "NVIDIA RTX A6000",
+            "platform": "gpu"
+          }
+        ],
+        "environment": {
+          "NCCL_P2P_DISABLE": "1",
+          "TRANSFORMER_HOST_STAGING": "1",
+          "XLA_FLAGS": null,
+          "XLA_PYTHON_CLIENT_MEM_FRACTION": "0.90",
+          "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+        },
+        "state_transfer": "host_staged_verified"
+      },
+      "slurm_job_id": "24581",
+      "timestamp_utc": "2026-12-03T03:20:10.612082+00:00"
+    }
+  ],
+  "scaffold_ofm_source_commit": "8977f529e83efc688daf96cdcfd365ebbce2afa8",
+  "seed": 1011,
+  "slurm_job_id": "24581",
+  "slurm_restart_count": 0,
+  "source_commit": "ce8b1460556109ed9ba434965077e7318373b2f3",
+  "status": "complete",
+  "step": 8192,
+  "target_steps": 8192,
+  "target_tokens": 16777216,
+  "training_tokens": 16777216,
+  "updated_utc": "2026-12-03T03:23:58.570626+00:00",
+  "validation_nll": 3.2808277010917664,
+  "validation_perplexity": 26.59777860185039,
+  "value_head_dim": 32
+}

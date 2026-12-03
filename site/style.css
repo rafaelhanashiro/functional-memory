@@ -562,6 +562,31 @@ body:not(.has-categories) .move-category { display: none; }
 .results-table tbody tr.band td { padding: 8px 18px; background: #eef2f7; font-weight: 600; text-align: left; }
 .table-caption { margin: 8px 2px 0; color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
 .table-wrap.compact + .table-caption { text-align: center; }  /* under a centered table */
+.definition-term {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+.definition-popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(19rem, calc(100vw - 16px));
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+  background: white;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
 .table-pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
