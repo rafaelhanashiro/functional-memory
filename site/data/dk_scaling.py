@@ -95,9 +95,17 @@ def kernels() -> dict:
                                    "Only the query and key width changes; values stay 64 wide."}]}
 
 
-def multiple(value: float, tried: dict) -> dict:
-    shown = "½×" if value == 0.5 else f"{value:g}×"
-    return text(f"{shown}*" if value in (min(tried), max(tried)) else shown)
+def rate(value: float) -> str:
+    return "½×" if value == 0.5 else f"{value:g}×"
+
+
+def multiple(value: float, tried: dict, key: str) -> dict:
+    """The best multiple, starred at the edge of those tried, where it lists them on hover (definitions.js)."""
+    if value not in (min(tried), max(tried)):
+        return text(rate(value))
+    return text(f'<button type="button" class="definition-term" popovertarget="{key}" aria-describedby="{key}">'
+                f'{rate(value)}*</button><div id="{key}" class="definition-popup fit" popover role="tooltip">'
+                f'Rates tried: {", ".join(map(rate, sorted(tried)))}</div>')
 
 
 def learning_rate() -> dict:
@@ -105,9 +113,10 @@ def learning_rate() -> dict:
     body = []
     for index, (width, attentions) in enumerate(LEARNING_RATE):
         group = []
-        for label, runs in attentions:
+        for position, (label, runs) in enumerate(attentions):
             top = min(runs, key=lambda value: best(runs[value]))
-            group.append([text(label), perplexity(runs.get(1)), perplexity(runs[top]), multiple(top, runs)])
+            group.append([text(label), perplexity(runs.get(1)), perplexity(runs[top]),
+                          multiple(top, runs, f"rates-tried-{width}-{position}")])
         for column in (1, 2):
             bold_lowest([row[column] for row in group])
         for row in group[1:]:
@@ -118,10 +127,9 @@ def learning_rate() -> dict:
     return {"key": "learning-rate", "title": f"Learning rate across {DK}",
             "tables": [{"head": [DK, "Attention", "Recipe's rate", "Best rate", "Multiple"], "grouped": True,
                         "rows": body,
-                        "caption": "PPL (% vs exp at the same width) at the recipe's learning rate (peak "
-                                   "10<sup>−3</sup>), and at each attention's best multiple of it against exp at "
-                                   "its best. * The smallest or largest multiple tried, so a rate beyond it may do "
-                                   "better. —: not run."}]}
+                        "caption": "PPL (% vs exp at the same width and learning rate; under Best rate, vs exp at its "
+                                   "best). Multiple: the best rate over the recipe's (peak 10<sup>−3</sup>). * The "
+                                   "smallest or largest multiple tried. —: not run."}]}
 
 
 def main() -> None:

@@ -54,7 +54,9 @@ kernels, MLP and Splines), `fox.py` (FoX / ALiBi / PaTH), `diagnostics.py` (the 
 pages; it also copies their figures from the result collections that draw them into `figures/`),
 and `home.py` (the home page's reference model, from `experiments/transformer_pp/recipe.yaml`
 and the softmax reference run's parameter count). `results.js` draws the tables of all but the
-first two from cells the generators format.
+first two from cells the generators format. A cell or page text can carry an inline definition: a
+`.definition-term` button whose `popovertarget` names a `.definition-popup`, which `definitions.js`
+shows on hover, focus or tap.
 
 The home page, `index.html`, which the site's name in every header links to, introduces the
 project in its text and shows the reference model under it.
