@@ -4269,3 +4269,20 @@ scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.summarize_c
 ```
 
 For a fresh native capture, use a one-B200 allocation, the recorded framework commit and locked CUDA 13 environment, and both retained parent checkpoints and probe archives. [Execution source](runs/r19b266ac9624/execution_source.json) preserves the exact measurement and launcher scripts, including their SHA256 digests. Extract `scripts.measure.py.contents` into an empty output directory as `measure.py`, use the launcher's CUDA and Python environment, and run that file with the framework checkout as the working directory and `PYTHONPATH`. It verifies the packed-batch hashes and writes both native NPZ archives beside the script. The command above accepts `--artifacts` to read these files from another directory.
+
+### Static prefactor comparison at key width four
+
+Run `r6a0b400f4c68` is the static counterpart of the `rabfbab32a594` narrow query control
+([comparison](staging/dk4_static_sos/README.md)). On Kennel, sync both locked environments
+as described in [CLUSTERS.md](../../CLUSTERS.md) and submit from the committed worktree.
+
+```bash
+run=r6a0b400f4c68
+sbatch --parsable --partition=standard,long --time=23:00:00 \
+  --exclude=akita,mastiff,collie,samoyed,doodle,terrier,dogo \
+  --gres=gpu:1 --cpus-per-task=16 --mem=128G --job-name="$run" \
+  --output="experiments/transformer_pp/runs/$run/training.log" \
+  --error="experiments/transformer_pp/runs/$run/training.log" \
+  scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.static_sos_acceptance \
+  "experiments/transformer_pp/runs/$run/config.yaml" "$(git rev-parse HEAD)" 1 B200
+```

@@ -124,3 +124,11 @@ def test_static_prefactor_causal_prefix_and_gradients_ignore_future_tokens(core_
         np.testing.assert_array_equal(left, right)
         if index < 3:
             np.testing.assert_array_equal(left[:, prefix:], 0.)
+
+
+def test_narrow_prefactor_static_factor_vjp():
+    (q, k, v, b), cotangent = _inputs(8, time=512, batch=2, heads=2, width=64, dtype=jnp.bfloat16)
+    operands = (q[..., :4], k[..., :4], v, b)
+    operation = _operation(8, "softplus", 1, "mosaic")
+    actual = jax.jit(partial(_vjp, operation))(operands, cotangent)
+    _assert_all(actual, _numpy_fp64(8, "softplus", 1, operands, cotangent))
