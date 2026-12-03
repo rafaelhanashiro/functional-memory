@@ -54,6 +54,13 @@ def summarize(pin=False, extension=False, *, selection_name=None):
         ref=probe["reference"]
         if (ref["teacher"],ref["teacher_seed"]) != coord[:2]:
             raise ValueError(f"Teacher mismatch in {run}")
+        if "architecture" in selection:
+            model = yaml.safe_load((run/"config.yaml").read_text())["model"]
+            desired = selection["architecture"]
+            degree = desired["degree"] if e["student"] == "poly" else None
+            if (ref.get("architecture") != desired or model["num_layers"] != desired["num_layers"]
+                    or model["attention_degree"] != degree):
+                raise ValueError("Run architecture differs from the selection")
         previous = teachers.setdefault(coord[:2], ref)
         for field in ("teacher", "teacher_seed", "parameters_sha256", "test_manifest_sha256",
                       "test_sequences", "predictions"):
@@ -128,5 +135,6 @@ if __name__=="__main__":
     group = p.add_mutually_exclusive_group()
     group.add_argument("--extension", action="store_const", const="extension", dest="selection_name")
     group.add_argument("--temperature-01", action="store_const", const="temperature_01", dest="selection_name")
+    group.add_argument("--two-layer-degree-8", action="store_const", const="two_layer_degree_8", dest="selection_name")
     args = p.parse_args()
     summarize(args.pin_kl, selection_name=args.selection_name)

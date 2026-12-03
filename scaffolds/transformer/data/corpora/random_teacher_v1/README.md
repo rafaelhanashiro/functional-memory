@@ -9,3 +9,5 @@ In the Transformer scaffold's locked environment, run `python -m scaffolds.trans
 The four-budget continuation adds 196,608 sequences to each training corpus using split index 3. Add `--extend` to the builder command to create `train_4x/manifest.json`. Its first shard is byte-identical to the original training corpus; its second shard contains the new sequences. Validation and test use the original manifests. [Construction record](construction.json)
 
 To regenerate the temperature-0.1 comparison, use a separate dataset root and add `--temperature 0.1 --full-budget`. The temperature divides the final vocabulary logits at each sampling step. The teacher weights and the seed streams for starts and sampling uniforms match the temperature-1 run. [Temperature-0.1 construction record](temperature_01/construction.json)
+
+For the two-layer degree-eight comparison, use a separate dataset root and add `--num-layers 2 --degree 8 --temperature 0.1 --full-budget`. The new manifests identify the depth and the polynomial degree in the paired comparison. [Two-layer construction record](two_layer_degree_8/construction.json)

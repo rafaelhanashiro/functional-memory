@@ -27,13 +27,13 @@ BATCH = 128
 SPLITS = {"train": 65536, "eval": 512, "test": 512}
 
 
-def shape(family):
+def shape(family, *, num_layers=3, degree=4):
     if family not in ("poly", "exp"):
         raise ValueError(family)
-    return ModelConfig(vocab_size=VOCAB, max_seq_len=CONTEXT, num_layers=3, hidden_size=128,
+    return ModelConfig(vocab_size=VOCAB, max_seq_len=CONTEXT, num_layers=num_layers, hidden_size=128,
                        num_heads=4, num_kv_heads=4, qk_head_dim=32, value_head_dim=32, intermediate_size=384,
                        attention_backend="blocked", attention_blocked_implementation="strips",
-                       attention_degree=4 if family == "poly" else None, attention_normalization=False,
+                       attention_degree=degree if family == "poly" else None, attention_normalization=False,
                        attention_output_scaling="head_rms_norm", attention_head_rms_prescale="max_abs",
                        attention_exp_shift="row_max" if family == "exp" else "none",
                        attention_coefficients="learned" if family == "poly" else "fixed",
@@ -43,14 +43,15 @@ def shape(family):
                        qk_norm_initial_scale=None, qk_norm_head_scale=True, initialization="transformer_reference")
 
 
-def teacher(family, seed):
+def teacher(family, seed, *, num_layers=3, degree=4):
     # Construct all common weights on the CPU to give each paired teacher the identical backbone.
     with jax.default_device(jax.devices("cpu")[0]):
-        model = build_model(shape(family), jax.random.PRNGKey(seed))
+        cfg = shape(family, num_layers=num_layers, degree=degree)
+        model = build_model(cfg, jax.random.PRNGKey(seed))
         coefficients = None
         if family == "poly":
             rng = np.random.default_rng(np.random.SeedSequence([2391, seed]))
-            coefficients = rng.uniform(-1, 1, (3, 4, 5)).astype(np.float32)
+            coefficients = rng.uniform(-1, 1, (cfg.num_layers, cfg.num_heads, cfg.attention_degree + 1)).astype(np.float32)
             model.polynomial_coefficients[...] = jnp.asarray(coefficients)
         graph, params = nnx.split(model, nnx.Param)
         backbone = nnx.from_flat_state([(k,v) for k,v in nnx.to_flat_state(params)
@@ -58,6 +59,8 @@ def teacher(family, seed):
         identity = dict(family=family, seed=seed, backbone_sha256=state_sha256(backbone),
                         parameters_sha256=state_sha256(params),
                         coefficients=coefficients.tolist() if coefficients is not None else None)
+    if (num_layers, degree) != (3, 4):
+        identity["architecture"] = dict(num_layers=num_layers, degree=degree)
     return graph, jax.device_put(params, jax.devices()[0]), identity
 
 
@@ -114,10 +117,11 @@ def decoder(graph, family, temperature=1):
     return generate
 
 
-def build(destination, family, seed, *, splits=None, stream_offset=0, temperature=1):
+def build(destination, family, seed, *, splits=None, stream_offset=0, temperature=1, num_layers=3, degree=4):
     splits = SPLITS if splits is None else splits
-    graph, params, identity = teacher(family, seed)
-    _, _, paired = teacher("exp" if family == "poly" else "poly", seed)
+    architecture = dict(num_layers=num_layers, degree=degree)
+    graph, params, identity = teacher(family, seed, **architecture)
+    _, _, paired = teacher("exp" if family == "poly" else "poly", seed, **architecture)
     if identity["backbone_sha256"] != paired["backbone_sha256"]:
         raise ValueError("Paired teachers have different non-kernel parameters")
     generate = decoder(graph, family, temperature)
@@ -163,7 +167,7 @@ def extend_training(directory, family, seed):
     with TemporaryDirectory(dir=directory) as tmp:
         stage = Path(tmp)
         build(stage / "suffix", family, seed, splits={"train": 3 * SPLITS["train"]}, stream_offset=3,
-              temperature=parent["metadata"]["temperature"])
+              temperature=parent["metadata"]["temperature"], **parent["metadata"]["teacher"].get("architecture", {}))
         suffix_dir = stage / "suffix" / "train"
         _, suffix = load_packed_manifest(suffix_dir / "manifest.json")
         if suffix["metadata"]["teacher"] != parent["metadata"]["teacher"]:
@@ -195,14 +199,17 @@ if __name__ == "__main__":
     parser.add_argument("family", choices=("exp","poly"))
     parser.add_argument("seed", type=int)
     parser.add_argument("--temperature", type=float, default=None, help="Sampling temperature for a new corpus")
+    parser.add_argument("--num-layers", type=int, help="Teacher depth (default 3)")
+    parser.add_argument("--degree", type=int, help="Degree of the polynomial teacher in the pair (default 4)")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--full-budget", action="store_true", help="Build the original splits and append three training budgets")
     mode.add_argument("--extend", action="store_true", help="Append fresh training sequences to reach four times the original budget")
     args=parser.parse_args()
     destination = args.root / f"{args.family}_{args.seed}"
-    if args.extend and args.temperature is not None:
-        parser.error("--extend inherits the original corpus temperature")
+    if args.extend and any(value is not None for value in (args.temperature, args.num_layers, args.degree)):
+        parser.error("--extend inherits the original corpus temperature and architecture")
     if not args.extend:
-        build(destination, args.family, args.seed, temperature=1 if args.temperature is None else args.temperature)
+        build(destination, args.family, args.seed, temperature=1 if args.temperature is None else args.temperature,
+              num_layers=3 if args.num_layers is None else args.num_layers, degree=4 if args.degree is None else args.degree)
     if args.extend or args.full_budget:
         extend_training(destination, args.family, args.seed)

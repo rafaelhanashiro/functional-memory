@@ -64,10 +64,13 @@ def make_reference(cfg, directory):
     _, manifest = load_packed_manifest(manifest_path)
     meta = manifest["metadata"]["teacher"]
     family, seed = meta["family"], meta["seed"]
-    graph, params, identity = teacher(family, seed)
+    architecture = meta.get("architecture", {"num_layers": 3, "degree": 4})
+    if cfg.model.num_layers != architecture["num_layers"] or cfg.model.attention_degree not in (None, architecture["degree"]):
+        raise ValueError("Student shape does not match its teacher comparison")
+    graph, params, identity = teacher(family, seed, **architecture)
     if identity != meta:
         raise ValueError("Frozen teacher differs from the sampling manifest")
-    other_graph, other_params, other = teacher("poly" if family == "exp" else "exp", seed)
+    other_graph, other_params, other = teacher("poly" if family == "exp" else "exp", seed, **architecture)
     if identity["backbone_sha256"] != other["backbone_sha256"]:
         raise ValueError("Swap must keep the teacher backbone fixed")
     temperature = manifest["metadata"]["temperature"]
@@ -104,6 +107,8 @@ def make_reference(cfg, directory):
             teacher_entropy_nats=float(np.log(cfg.model.vocab_size) - np.mean(uniform)),
             teacher_top1_probability=float(np.mean([np.exp(lp.max(axis=-1)).mean(dtype=np.float64) for lp in teacher_logp])),
             teacher_to_unigram_kl=float(np.mean([relative_entropy(lp, unigram_logp).mean() for lp in teacher_logp])))
+    if "architecture" in meta:
+        diagnostics["architecture"] = architecture
     return batches, teacher_logp, dict(**diagnostics, teacher=family, teacher_seed=seed, parameters_sha256=identity["parameters_sha256"],
         test_manifest_sha256=manifest_fingerprint(manifest_path), test_sequences=len(tokens),
         predictions=int(tokens[:,1:].size), teacher_to_uniform_kl=float(np.mean(uniform)),

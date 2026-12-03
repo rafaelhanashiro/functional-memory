@@ -127,6 +127,26 @@ tasks:
       - 6144
       - 8192
       corpus: random_teacher_t01
+    two_layer_degree_8:
+      num_layers: 2
+      degree: 8
+      temperature: 0.1
+      total_steps: 8192
+      cosine_decay_steps: 2048
+      teacher_seeds:
+      - 11
+      - 23
+      - 37
+      evaluation_steps:
+      - 0
+      - 128
+      - 512
+      - 1024
+      - 2048
+      - 4096
+      - 6144
+      - 8192
+      corpus: random_teacher_l2d8_t01
   one_head_games:
     question: Can one learned Transformer++ head and layer fit both position-based
       next-color laws?
@@ -160,7 +180,8 @@ tasks:
       seed: 1
       max_steps: 48000
   two_query_games:
-    question: Can a single Transformer++ head and layer switch between drawing rules using the query token?
+    question: Can a single Transformer++ head and layer switch between drawing rules
+      using the query token?
     corpus: two_query_games_v1
     seeds:
     - 0
@@ -194,11 +215,13 @@ tasks:
       patience_evals: 5
       answer_kl_tolerance: 0.001
       max_probability_error: 0.01
-    validation: uniform average over both queries and six permutations; worst absolute error over all five tokens
-    selected_checkpoint: lowest exact answer KL averaged over both queries, latest on tie
+    validation: uniform average over both queries and six permutations; worst absolute
+      error over all five tokens
+    selected_checkpoint: lowest exact answer KL averaged over both queries, latest
+      on tie
   two_query_extended:
-    question: Do the two mixed-query models reaching the initial budget pass the same sustained fit test with more
-      training?
+    question: Do the two mixed-query models reaching the initial budget pass the same
+      sustained fit test with more training?
     corpus: two_query_games_v1
     seeds:
     - 1
@@ -233,8 +256,10 @@ tasks:
       max_probability_error: 0.01
       late_lr_step: 48000
       late_lr: 2.0e-06
-    validation: uniform average over both queries and six permutations; worst absolute error over all five tokens
-    selected_checkpoint: lowest exact answer KL averaged over both queries, latest on tie
+    validation: uniform average over both queries and six permutations; worst absolute
+      error over all five tokens
+    selected_checkpoint: lowest exact answer KL averaged over both queries, latest
+      on tie
     selected_models:
     - model: poly4
       seed: 1
@@ -342,6 +367,18 @@ run_ids:
 - r2018143e6a28
 - rce98fe9a9e94
 - rb73fa6dae9ce
+- rae20068304a7
+- r5b1feef7694f
+- r800798a4fc13
+- r8484be02d76d
+- ra59746c19fab
+- r9d7480a7356a
+- rc59a392917bb
+- red3a351031e8
+- r7be74d7b0ec6
+- rcaa8708f763d
+- rda13f6c743d3
+- ra4842a7475c1
 - r7d145b92cfcb
 - r51697f3a59e0
 - rf727d89d61ba

@@ -1,5 +1,16 @@
-// Show inline definitions on hover or focus and pin them on click.
-for (const popup of document.querySelectorAll(".definition-popup[popover]")) {
+// Show inline definitions on hover or focus and pin them on click. Pages whose definitions come with
+// their data (results.js) mount them once drawn.
+const mounted = new WeakSet();
+
+export function mountDefinitions(root = document) {
+  for (const popup of root.querySelectorAll(".definition-popup[popover]")) {
+    if (mounted.has(popup)) continue;
+    mounted.add(popup);
+    define(popup);
+  }
+}
+
+function define(popup) {
   const selector = `.definition-term[popovertarget="${CSS.escape(popup.id)}"]`;
   let anchor;
   let pinned = false;
@@ -69,3 +80,5 @@ for (const popup of document.querySelectorAll(".definition-popup[popover]")) {
   window.addEventListener("scroll", position, true);
   window.addEventListener("resize", position);
 }
+
+mountDefinitions();

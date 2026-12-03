@@ -2,6 +2,25 @@
 
 Opened 2026-12-02. Each of three random backbones is evaluated with two frozen kernels, a random static signed degree-four polynomial per head and an exponential. An independently initialized student from each family learns by next-token prediction on the same sampled corpus for a given teacher. [Study method and launch commands](../../../experiments/bottom_up/README.md#random-transformer-teachers)
 
+## Two layers and degree eight at temperature 0.1
+
+The exponential student finished with slightly lower held-out KL on all three degree-eight polynomial teachers. Both students trained on the same 16,777,216 sampled targets per teacher. Columns give mean KL in nats per token across the three seeds. The last column gives the percentage of the gap from uniform predictions to the teacher that each student closed at the terminal checkpoint.
+
+| Teacher | Student | 4.19M tokens | 8.39M | 12.58M | 16.78M | Uniform gap closed |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Degree-eight polynomial | Static degree-eight polynomial | 1.5816 | 1.5526 | 1.5311 | 1.5142 | 23.1% |
+| Degree-eight polynomial | Exponential | 1.5764 | 1.5476 | 1.5267 | 1.5098 | 23.4% |
+| Exponential | Static degree-eight polynomial | 0.4343 | 0.4011 | 0.3736 | 0.3458 | 83.0% |
+| Exponential | Exponential | 0.4227 | 0.3869 | 0.3548 | 0.3199 | 84.2% |
+
+At 16.78M tokens exp's KL advantage on the polynomial teachers was 0.0037, 0.0040 and 0.0057 nats per token for seeds 11, 23 and 37. Its mean KL was about 0.30% lower. On exponential teachers, exp had lower KL in two of three seeds. All twelve students improved from the penultimate to the terminal checkpoint.
+
+The two-layer polynomial teachers had a conditional perplexity of 17.85, close to 17.80 for the three-layer degree-four teachers at the same temperature. The matching polynomial student's fraction of the uniform gap closed fell from 41.2% to 23.1%. Degree and depth changed together, and new teachers generated the sequences. The comparison measures their combined effect at this budget. It leaves open the effect of each change individually and the eventual fit. [Per-seed results](two_layer_degree_8_paired_terminal.csv) · [Per-run curves](two_layer_degree_8_learning_curves.csv) · [Run selection](two_layer_degree_8.yaml)
+
+![Held-out KL for two-layer polynomial and exponential students](two_layer_degree_8_teacher_kl.png)
+
+Regenerate with `python -m results.bottom_up.random_teacher.summarize --two-layer-degree-8`. When selecting new runs, refresh the collection's selections and add `--pin-kl` to pin their conditional KL measurements.
+
 ## Sampling the teacher at temperature 0.1
 
 Twelve fresh students trained on 16,777,216 sampled next tokens each. Temperature applies only to the teacher's final vocabulary logits during sampling and evaluation. Students learn from token IDs by ordinary next-token prediction. Teacher weights, student initialization seeds, random sampling streams, model sizes, token budget and learning-rate schedules match the temperature-1 comparison. Each student pair uses identical training sequences and 32,768 held-out next-token distributions for its teacher.

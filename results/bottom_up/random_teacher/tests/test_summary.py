@@ -9,7 +9,7 @@ import pytest
 from results.bottom_up.random_teacher import summarize
 
 
-@pytest.mark.parametrize("name", ["selection", "extension", "temperature_01"])
+@pytest.mark.parametrize("name", ["selection", "extension", "temperature_01", "two_layer_degree_8"])
 def test_paired_table_and_plot_regenerate(tmp_path, monkeypatch, name):
     selection_file = name + ".yaml"
     prefix = "" if name == "selection" else name + "_"
