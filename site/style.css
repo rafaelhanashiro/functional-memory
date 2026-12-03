@@ -492,6 +492,19 @@ body:not(.has-categories) .move-category { display: none; }
 }
 .writeup-view th { font-weight: 600; }
 .writeup-view th:not([align]) { text-align: left; }
+.writeup-view .score-comparison table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid #b9d1dc;
+  border-radius: 8px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.writeup-view .score-comparison :is(th, td) { padding: 6px 12px; }
+.writeup-view .score-comparison th { background: #234f64; color: white; }
+.writeup-view .score-comparison th:last-child { background: #12676c; }
+.writeup-view .score-comparison td:last-child { background: #e5f3f2; color: #114e50; font-weight: 700; }
+.writeup-view .score-comparison tbody tr:last-child td { border-bottom: 0; }
 .writeup-view img {
   display: block;
   max-width: 100%;
