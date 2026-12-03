@@ -144,9 +144,7 @@ def learning_dynamics() -> list[dict]:
     difference = ppl["frozen"]["value"] - ppl["trainable"]["value"]
     ppl["frozen"]["text"] += f' <span class="change">({difference:+.3f} vs train all)</span>'
     return [{"key": "freeze-or-continue", "tables": [{
-        "compact": True, "head": ["Checkpoint", "Step", "Validation PPL",
-                                  '<button type="button" class="definition-term" popovertarget="head-output-change" '
-                                  'aria-describedby="head-output-change">Mean head output change</button>'],
+        "compact": True, "head": ["Checkpoint", "Step", "Validation PPL", "Mean head output change"],
         "rows": rows, "caption": f'Mean relative change in head output over {completion["evaluation_sequences"]} '
                                  'validation sequences.',
     }]}]

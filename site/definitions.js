@@ -1,4 +1,4 @@
-// The same definition can be opened from the prose or a generated table heading.
+// Show inline definitions on hover or focus and pin them on click.
 for (const popup of document.querySelectorAll(".definition-popup[popover]")) {
   const selector = `.definition-term[popovertarget="${CSS.escape(popup.id)}"]`;
   let anchor;
