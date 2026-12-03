@@ -1,0 +1,82 @@
+{
+  "generator_commit": "a828ae078a2fd823a7c6326f4d156240ba460c36",
+  "lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+  "home_cluster": "kennel",
+  "gpu": "NVIDIA RTX A6000",
+  "jax_default_matmul_precision": "highest",
+  "nvidia_tf32_override": 0,
+  "builds": [
+    {
+      "teacher": "poly",
+      "seed": 11,
+      "slurm_job_id": "24368",
+      "partition": "standard",
+      "node": "doodle",
+      "maximum_logit_error_by_split": {
+        "train": 1.23605e-05,
+        "eval": 3.74019e-06,
+        "test": 3.33786e-06
+      }
+    },
+    {
+      "teacher": "exp",
+      "seed": 11,
+      "slurm_job_id": "24369",
+      "partition": "standard",
+      "node": "doodle",
+      "maximum_logit_error_by_split": {
+        "train": 3.27826e-07,
+        "eval": 3.50177e-07,
+        "test": 3.57628e-07
+      }
+    },
+    {
+      "teacher": "poly",
+      "seed": 23,
+      "slurm_job_id": "24370",
+      "partition": "long",
+      "node": "doodle",
+      "maximum_logit_error_by_split": {
+        "train": 2.75671e-06,
+        "eval": 1.51247e-06,
+        "test": 3.36766e-06
+      }
+    },
+    {
+      "teacher": "exp",
+      "seed": 23,
+      "slurm_job_id": "24371",
+      "partition": "long",
+      "node": "doodle",
+      "maximum_logit_error_by_split": {
+        "train": 2.90573e-07,
+        "eval": 2.98023e-07,
+        "test": 3.35276e-07
+      }
+    },
+    {
+      "teacher": "poly",
+      "seed": 37,
+      "slurm_job_id": "24372",
+      "partition": "long",
+      "node": "doodle",
+      "maximum_logit_error_by_split": {
+        "train": 2.08616e-06,
+        "eval": 3.44217e-06,
+        "test": 2.93553e-06
+      }
+    },
+    {
+      "teacher": "exp",
+      "seed": 37,
+      "slurm_job_id": "24373",
+      "partition": "long",
+      "node": "doodle",
+      "maximum_logit_error_by_split": {
+        "train": 2.98023e-07,
+        "eval": 2.98023e-07,
+        "test": 2.98023e-07
+      }
+    }
+  ]
+}

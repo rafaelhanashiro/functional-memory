@@ -52,9 +52,17 @@ def summarize(pin=False):
         ref=probe["reference"]
         if (ref["teacher"],ref["teacher_seed"]) != coord[:2]:
             raise ValueError(f"Teacher mismatch in {run}")
-        if coord[:2] in teachers and teachers[coord[:2]] != ref:
-            raise ValueError("Student pair evaluated on different teacher or prefixes")
-        teachers[coord[:2]]=ref
+        previous = teachers.setdefault(coord[:2], ref)
+        for field in ("teacher", "teacher_seed", "parameters_sha256", "test_manifest_sha256",
+                      "test_sequences", "predictions"):
+            if previous[field] != ref[field]:
+                raise ValueError(f"Student pair evaluated on different {field}")
+        for field in ("teacher_to_uniform_kl", "swapped_attention_kl"):
+            np.testing.assert_allclose(previous[field], ref[field], rtol=0, atol=1e-8)
+        if e["teacher"] == "poly":
+            # One score near a root can round to either sign on different GPU executions.
+            np.testing.assert_allclose(previous["negative_fractions_by_layer_head"],
+                                       ref["negative_fractions_by_layer_head"], rtol=0, atol=2e-6)
         if sorted(map(int,probe["evaluations"]))!=selection["steps"]:
             raise ValueError("Missing checkpoint measures")
         for step in selection["steps"]:
