@@ -2,7 +2,8 @@
 // data-source="data/<name>.json" and data-key="<page>" gets that page's sections, each an optional
 // heading over its tables, whose cells the generator has already formatted (rows may be grouped
 // under a label, and a table may carry a caption), with places for the user's text above and below
-// them and the heading renamable (text.js).
+// them and the heading renamable (text.js); definitions in the cells show on hover (definitions.js).
+import {mountDefinitions} from "./definitions.js";
 import {html, table} from "./tables.js";
 import {mountText, slot} from "./text.js";
 
@@ -45,6 +46,7 @@ for (const host of document.querySelectorAll("[data-source]")) {
     .then((data) => {
       render(data[host.dataset.key], host);
       mountText(host);
+      mountDefinitions(host);
     })
     .catch(() => host.append(html("p", "empty", "Could not load the results.")));
 }

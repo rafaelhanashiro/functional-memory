@@ -65,6 +65,8 @@ main {
   display: grid;
   gap: 12px;
 }
+/* A card list after a page's section (Polynomial learning dynamics) stands clear of the section's last caption. */
+.result + .subpages, [data-source] + .subpages { margin-top: 36px; }
 .subpage {
   display: flex;
   align-items: center;
@@ -203,6 +205,7 @@ body:not(.has-categories) .uncategorized > .category-head { display: none; }
 .category-name { margin: 0; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .category-name[tabindex] { cursor: text; }  /* a name that renames in place */
 .category-name:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 4px; }
+.category-name:has(> .category-input) { flex: 1; max-width: 32rem; }  /* a name being typed gets room */
 .uncategorized .category-name { color: var(--muted); cursor: default; }
 .category-count { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .category-actions { display: flex; gap: 2px; margin-left: auto; opacity: 0; transition: opacity 0.15s; }
@@ -345,6 +348,35 @@ body.reordering, body.reordering * { cursor: grabbing !important; user-select: n
 .seen-toggle[aria-pressed="true"] svg { stroke: #fff; }
 .seen-toggle:active { transform: scale(0.92); }
 .seen-toggle:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+/* The bin and the folder beside the check (literature.js) show on hover, like the grip. The bin
+   removes a card after asking; the folder files it under another category, through an unseen
+   native picker over its icon. */
+.remove-resource, .move-category {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: #a1a1aa;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s, background 0.15s;
+}
+.has-categories .remove-resource { margin-right: -12px; }
+.remove-resource svg, .move-category svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.move-category select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; font: inherit; font-size: 0.9rem; opacity: 0; cursor: pointer; }
+.paper:hover :is(.remove-resource, .move-category), .remove-resource:focus-visible, .move-category:focus-within { opacity: 1; }
+.move-category:hover, .move-category:focus-within { color: var(--text); background: rgba(24, 24, 27, 0.06); }
+.remove-resource:hover { color: #dc2626; background: #fef2f2; }
+.remove-resource:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
+body:not(.has-categories) .move-category { display: none; }
+@media (hover: none) { .remove-resource, .move-category { opacity: 0.55; } }
 .paper summary:focus-visible {
   outline: 2px solid var(--text);
   outline-offset: 2px;
@@ -460,6 +492,19 @@ body.reordering, body.reordering * { cursor: grabbing !important; user-select: n
 }
 .writeup-view th { font-weight: 600; }
 .writeup-view th:not([align]) { text-align: left; }
+.writeup-view .score-comparison table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid #b9d1dc;
+  border-radius: 8px;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.writeup-view .score-comparison :is(th, td) { padding: 6px 12px; }
+.writeup-view .score-comparison th { background: #234f64; color: white; }
+.writeup-view .score-comparison th:last-child { background: #12676c; }
+.writeup-view .score-comparison td:last-child { background: #e5f3f2; color: #114e50; font-weight: 700; }
+.writeup-view .score-comparison tbody tr:last-child td { border-bottom: 0; }
 .writeup-view img {
   display: block;
   max-width: 100%;
@@ -484,6 +529,7 @@ body.reordering, body.reordering * { cursor: grabbing !important; user-select: n
   font-weight: 600;
 }
 .result h2 + h3 { margin-top: 4px; }
+.result h3 + [data-source] > .result:first-child { margin-top: 0; }
 .result .intro {
   margin: 0 0 12px;
   color: var(--muted);
@@ -529,6 +575,34 @@ body.reordering, body.reordering * { cursor: grabbing !important; user-select: n
 .results-table tbody tr.band td { padding: 8px 18px; background: #eef2f7; font-weight: 600; text-align: left; }
 .table-caption { margin: 8px 2px 0; color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
 .table-wrap.compact + .table-caption { text-align: center; }  /* under a centered table */
+.definition-term {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: help;
+}
+.definition-popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(19rem, calc(100vw - 16px));
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+  background: white;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+}
+.definition-popup.fit { width: max-content; max-width: min(19rem, calc(100vw - 16px)); }
 .table-pair {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
@@ -768,6 +842,7 @@ var { font-style: italic; }
 .text-block.page-text { margin: 14px 0 4px; }
 .text-block.intro { margin: 0 0 12px; }
 .text-block.intro .writeup-view { color: var(--muted); font-size: 0.92rem; line-height: 1.6; }
+.text-block[data-text="freeze-or-continue"] .writeup-view { color: var(--text); }
 .text-block.note { margin: 14px 0 0; }
 .figure + .text-block.note { margin: -2px 0 16px; }
 .text-empty { margin: 0; color: #a1a1aa; font-size: 0.88rem; }
@@ -839,6 +914,9 @@ header { position: relative; }
 /* A box under both lists for another of the user's texts (text/queue/running.md), hidden while empty. */
 .queue-box { grid-column: 1 / -1; padding: 14px 18px; border: 1px solid #bfdbfe; border-radius: 14px; background: #eff6ff; }
 .queue-box:has(> .text-block:empty) { display: none; }
+/* The same box for ORCD's runs (text/queue/running-orcd.md), in violet. */
+.queue-box-orcd { border-color: #ddd6fe; background: #f5f3ff; }
+.queue-box-diagnostics { border-color: #bbf7d0; background: #f0fdf4; }
 .queue-head { display: flex; align-items: center; gap: 10px; min-height: 34px; margin: 0 4px 8px; }
 .queue-head h2 { margin: 0; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
 .queue-count { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
@@ -915,3 +993,7 @@ header { position: relative; }
 .queue-icon:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
 .queue-run.dragging, .queue-group.dragging { border-radius: 9px; background: #fff; box-shadow: 0 14px 36px rgba(24, 24, 27, 0.16); }
 .queue-slot { border: 1.5px dashed #d4d4d8; border-radius: 9px; }
+
+/* The Notes tab: one text of the user's (text/notes/page.md), with a hint while it is empty. */
+.notes-hint { display: none; color: var(--muted); }
+.notes:has(> .text-block:empty) > .notes-hint { display: block; }

@@ -16,6 +16,8 @@
     "runs-dense": {
       "page": "> [!info] Dense model\n> $$c_r(x_t) = \\frac{1}{r!}\\left[b_r + \\frac{1}{\\sqrt{K}} \\sum_{j=1}^{K} V_{rj} \\tanh(w_j^\\top x_t)\\right]$$\n>\n> We also test a sigmoid variant:\n>\n> $$c_r(x_t) = \\frac{1}{r!\\sqrt{K}} \\sum_{j=1}^{K} V_{rj}\\, \\sigma(w_j^\\top x_t)$$\n"
     },
+    "runs-dk-scaling": {},
+    "runs-dk4": {},
     "runs-fixed-kernels": {
       "prefactors-notes": "> [!tip] Observations:\n> - Prefactors helped exp.\n"
     },
@@ -53,16 +55,28 @@
     "runs": {
       "page": "Reported PPL are validation best.\n"
     },
+    "diagnostics-bottom-up": {
+      "page": "- Color drawing with fixed attention scores\n- Color drawing with a one-head Transformer++\n- Tag matching\n- Token-pair lookup\n- Fitting random polynomial and exponential teachers\n"
+    },
+    "diagnostics-coefficient-plots": {},
     "diagnostics-continued-pretraining": {
       "cpt": "Each model trains for 2,000 more updates from a 1× checkpoint, fixed Taylor's or exp's, with the parameters it adds at learning rate $10^{-3}$; or from its own, keeping its coefficient optimizer state, at $10^{-4}$. Fixed Taylor's own start is its Taylor start.\n",
       "page": "> [!info] Models\n> - Query temperature: QK RMSNorm's per-head query scale $\\exp(\\gamma_h)$ becomes $\\exp(\\gamma_h + a_h \\cos(w_h, x_t))$, a bounded temperature for each token and head read from the attention input $x_t$; $W$ decay is weight decay on $w_h$.\n"
     },
+    "diagnostics-fixed-poly-teachers": {
+      "learned-coefficients-notes": "**Observations:**\n- On $\\phi(s) = s$, all layers converged to the correct poly.\n- On $\\phi(s) = 1 + s - s^2$, seeds 11 and 37 flip $c_2$ negative in both layers while suppressing $c_3, c_4$; on seed 23 only layer 0 flips negative.\n- On the exponential control, the polynomial stays near Taylor and both close $99.0\\%$ of the gap.\n",
+      "page": "In this teacher-student setup, we show how a learned static poly can beat exp due to its learned shape.\n\n> [!note] Setup\n> - **Architecture:** \n>    - 2-layer, 1-head, $d = 32$, $d_K = 4$, $d_V = 32$, SwiGLU width $96$, $V = 64$, context $T = 64$.\n>    - $\\approx 27.4\\text{k}$ parameters.\n>    - Per-head RMSNorm:\n>   $$y_t = \\operatorname{RMSNorm}\\!\\left(\\sum_{j \\le t} \\phi(s_{tj})\\, v_j\\right), \\qquad s_{tj} = \\frac{e^{\\gamma}\\, q_t^\\top k_j}{\\sqrt{d_K}}.$$\n> - **Teachers:** the same $\\phi$ is applied to both layers:\n>   - **Fixed linear:** $\\phi(s) = s$.\n>   - **Fixed concave:** $\\phi(s) = 1 + s - s^2$.\n>   - **Exp control:** $\\phi(s) = e^s$.\n> - **Sampling:** autoregressive draws at temperature $\\tau = 0.05$.\n> - **Students:** static is initialized at Taylor.\n> - **Metric:** $\\mathrm{KL}(p_{\\text{teacher}} \\,\\|\\, p_{\\text{student}})$.\n"
+    },
     "diagnostics-input-dependence": {
-      "calibration-means-notes": "> [!tip] Observations:\n> - Removing input dependence clearly degraded performance.\n",
+      "calibration-means-notes": "> [!tip] Observations:\n> - Removing input dependence degraded performance, but not by much.\n> - Switching static to Taylor coeff had a much bigger impact.\n",
       "page": "> [!note] Calibration-mean intervention\n> - Compute each head's average coefficients over a calibration set (64 validation sequences).\n> - Fix every head's polynomial, in all layers at once, to these coefficients.\n> - Evaluate the original and modified checkpoints on the same 4,800 other validation sequences.\n\nFor the learned static model, replace every head's polynomial with the degree-eight Taylor polynomial of the exponential and evaluate on those same sequences. The calibration mean preserves each head's learned average polynomial. The Taylor reset gives every head the same polynomial.\n"
     },
     "diagnostics-learned-polynomials": {},
-    "diagnostics-learning-dynamics": {},
+    "diagnostics-learning-dynamics": {
+      "freeze-or-continue": "We took a static model's step-500 checkpoint and continued training to step 2k on two different variants:\n- Continue training the entire model.\n- Freeze the poly coefficients and train the backbone.\n\nWe also measured how much the <button type=\"button\" class=\"definition-term\" popovertarget=\"head-output-change\" aria-describedby=\"head-output-change\">attention output (post RMSNorm) changes</button> if we remove the negative weights.\n",
+      "head-output-change-definition": "For each head and token, we measure the L2 distance between the post-RMSNorm outputs with and without negative weights. We divide by the original output’s L2 norm, then average.\n\n$$\n\\frac{\\lVert y_{\\text{all}}-y_{\\text{positive only}}\\rVert_2}{\\lVert y_{\\text{all}}\\rVert_2}\n$$\n",
+      "page": "Unless otherwise specified, all models here use $d_k=64$ and poly models use core degree $8$.\n"
+    },
     "diagnostics-length-extrapolation": {
       "ablations-notes": "> [!tip] Notes\n> - Attending only to the last 2k tokens greatly improves performance.\n> - Clamping RoPE at distance 2k keeps PPL stable from lengths 2k–4k, but then blows up past that.\n",
       "position-weights-notes": "> [!tip] Notes\n> - The 4k run places less weight on far away tokens, unlike the 2k run.\n"
