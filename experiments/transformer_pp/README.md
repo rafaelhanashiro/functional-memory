@@ -4336,6 +4336,7 @@ sbatch --partition=standard,long --gres=gpu:1 --cpus-per-task=16 --mem=128G --ti
   --output="$d/training.log" --error="$d/training.log" \
   scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.even_gate_acceptance \
   "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,B300,H100
+```
 
 ### Degree-sixteen even powers with a gated exponential
 
@@ -4355,7 +4356,6 @@ for run in rd77e8919453a r9047be7f01c3 r2572a21e0362; do
 done
 ```
 
-
 ### Degree-eight even powers with a gated exponential
 
 The [even-power comparison](results/pretraining/other/even_powers/README.md#degree-eight-with-a-separately-gated-exponential)
@@ -4372,5 +4372,25 @@ for run in r0404d6d81446 rc766a892ce73 r6490cdf696da; do
     --output="$d/training.log" --error="$d/training.log" \
     scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.even_gate_exp_acceptance \
     "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,B300
+done
+```
+
+### All positive orders with sigmoid coefficients and cosine scores at key width four
+
+At the 15-layer width-896 shape, `ra2bc8265713e` and `r1bf9c0ad2046` use orders 1–8 and 1–16,
+respectively, in the [even-power cosine control's recipe](results/pretraining/other/even_powers/README.md#restoring-odd-powers-with-cosine-scores).
+The [acceptance adapter](cosine_all_power_acceptance.py) checks each recipe against that control, checks
+the attention kernel's output and gradients against a reference on the allocated GPU, and checks the
+cosine range and generated coefficients in the training pilot. Degree eight uses Mosaic. Degree sixteen
+uses the fused query-polynomial backend. Each run uses one GPU on Kennel.
+
+```bash
+for run in ra2bc8265713e r1bf9c0ad2046; do
+  sbatch --parsable --partition=long --time=23:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+    --exclude=collie,dogo,doodle,mastiff,samoyed,terrier --job-name="$run" \
+    --output="experiments/transformer_pp/runs/$run/training.log" \
+    --error="experiments/transformer_pp/runs/$run/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.cosine_all_power_acceptance \
+    "experiments/transformer_pp/runs/$run/config.yaml" "$(git rev-parse HEAD)" 1 B200,B300
 done
 ```

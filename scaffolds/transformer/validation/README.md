@@ -404,6 +404,7 @@ sbatch --partition=long --nodelist=<node> --gres=gpu:2 --cpus-per-task=12 --mem=
   --sequences 4 --probe --fp64-model --direct-check 0
 python3 scaffolds/transformer/validation/record_head_rms_backward.py 9142 9109 --checkpoints <hashes.json> \
   --order r6a76e7fbde45,r841f35a24241,re3515eed3576,r0f5e38b0d934,rd5e3ec5a4f02,r5a25f500bfa8,rcace22b32f93,r1f935f18fe21,r6f84b1db6de6,r535bc84a7772,r7820049184ef
+```
 
 ### Degree-sixteen gated even powers plus a gated exponential
 
