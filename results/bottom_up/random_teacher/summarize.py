@@ -24,10 +24,8 @@ def write(name, rows):
         writer.writerows(rows)
 
 
-def summarize(pin=False, extension=False, *, selection_name=None):
-    name = selection_name or ("extension" if extension else "selection")
-    prefix = "" if name == "selection" else name + "_"
-    path = HERE / (name + ".yaml")
+def _load_selection(selection_name, pin=False):
+    path = HERE / (selection_name + ".yaml")
     selection = yaml.safe_load(path.read_text())
     entries = selection["runs"]
     study = Path(selection["study"]).name
@@ -94,6 +92,14 @@ def summarize(pin=False, extension=False, *, selection_name=None):
                                  kl_nats=meas["kl_nats"]))
     if pin:
         path.write_text(yaml.safe_dump(selection,sort_keys=False))
+    return selection, outcomes, curves, teachers
+
+
+def summarize(pin=False, extension=False, *, selection_name=None):
+    name = selection_name or ("extension" if extension else "selection")
+    prefix = "" if name == "selection" else name + "_"
+    selection, outcomes, curves, teachers = _load_selection(name, pin=pin)
+    entries = selection["runs"]
     write(prefix + "learning_curves.csv",outcomes)
     pairs=[]
     figure,axes=plt.subplots(1,2,figsize=(8,3.7),sharey=True,layout="constrained")
@@ -135,6 +141,42 @@ def summarize(pin=False, extension=False, *, selection_name=None):
     write(prefix + "paired_terminal.csv",pairs)
 
 
+def summarize_fixed_poly_combined():
+    lin_sel, _, lin_curves, _ = _load_selection("narrow_l2_linear")
+    cnc_sel, _, cnc_curves, _ = _load_selection("narrow_l2_concave")
+    if lin_sel["steps"] != cnc_sel["steps"]:
+        raise ValueError("Linear and concave selections use different step grids")
+    exp_ids = lambda sel: {(e["teacher_seed"], e["student"]): e["run_id"]
+                           for e in sel["runs"] if e["teacher"] == "exp"}
+    if exp_ids(lin_sel) != exp_ids(cnc_sel):
+        raise ValueError("Linear and concave selections use different exponential control runs")
+    steps = lin_sel["steps"]
+    xs = np.array(steps) * 32 * 64 / 1e6
+    panels = (
+        (r"Fixed linear $p(s) = s$", lin_sel, lin_curves, "poly"),
+        (r"Fixed concave $p(s) = 1 + s - s^2$", cnc_sel, cnc_curves, "poly"),
+        (r"Exponential control $e^s$", lin_sel, lin_curves, "exp"),
+    )
+    figure, axes = plt.subplots(1, 3, figsize=(10.8, 3.6), sharey=True, layout="constrained")
+    for axis, (title, sel, curves, family) in zip(axes, panels, strict=True):
+        seeds = sorted({e["teacher_seed"] for e in sel["runs"] if e["teacher"] == family})
+        for student, color in [("exp", "#146d8a"), ("poly", "#a04b21")]:
+            paths = [list(curves[family, s, student].values()) for s in seeds if curves[family, s, student]]
+            if paths:
+                for ys in paths:
+                    axis.plot(xs, ys, lw=.8, alpha=.3, color=color)
+                axis.plot(xs, np.mean(paths, axis=0), color=color, marker="o", ms=4,
+                          label="Exponential student" if student == "exp" else "Polynomial student")
+        axis.set_title(title)
+        axis.set_xlabel("Training tokens (millions)")
+        axis.grid(axis="y", alpha=.22)
+        axis.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylabel("Teacher-to-student KL (nats per token)")
+    axes[0].legend(frameon=False, fontsize=8.5)
+    figure.savefig(HERE / "narrow_l2_fixed_poly_teacher_kl.png", dpi=160, metadata={"Software": "Matplotlib"})
+    plt.close(figure)
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--pin-kl",action="store_true")
@@ -144,5 +186,9 @@ if __name__=="__main__":
     group.add_argument("--two-layer-degree-8", action="store_const", const="two_layer_degree_8", dest="selection_name")
     group.add_argument("--narrow-l2-linear", action="store_const", const="narrow_l2_linear", dest="selection_name")
     group.add_argument("--narrow-l2-concave", action="store_const", const="narrow_l2_concave", dest="selection_name")
+    group.add_argument("--narrow-l2-fixed-poly", action="store_true")
     args = p.parse_args()
-    summarize(args.pin_kl, selection_name=args.selection_name)
+    if args.narrow_l2_fixed_poly:
+        summarize_fixed_poly_combined()
+    else:
+        summarize(args.pin_kl, selection_name=args.selection_name)

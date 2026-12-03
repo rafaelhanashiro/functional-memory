@@ -21,11 +21,9 @@ The static polynomial student beat the exponential student on **all three seeds 
 - **Fixed concave signed `p(s) = 1 + s - s^2` (34.9% negative weights, teacher perplexity 9.36):** the polynomial student won on all three seeds with **0.2088 nats lower mean KL** (`0.5747` vs `0.7834`; per-seed advantages `0.2607`, `0.0893`, and `0.2764` nats). On seeds 11 and 37 both layers flipped their quadratic coefficient negative (`c_2` from `+0.50` to `-0.64..-0.89`) while suppressing `c_3, c_4`; on seed 23 layer 0 flipped negative (`-0.87`) while layer 1 remained positive (`+0.44`), corresponding to that seed's smaller margin. [Per-seed results](narrow_l2_concave_paired_terminal.csv) · [Per-run curves](narrow_l2_concave_learning_curves.csv) · [Run selection](narrow_l2_concave.yaml)
 - **Paired exponential control (teacher perplexity 10.28):** both students closed 99.0% of the uniform gap (`0.0189` poly vs `0.0187` exp, with exp ahead by `0.00039` and `0.00003` nats on seeds 11 and 37 and poly ahead by `0.00002` nats on seed 23), and the polynomial students stayed near Taylor initialization.
 
-![Held-out KL for narrow two-layer fixed linear p(s) = s and exponential teachers](narrow_l2_linear_teacher_kl.png)
+![Held-out KL for narrow two-layer fixed linear p(s) = s, fixed concave p(s) = 1 + s - s^2, and paired exponential teachers](narrow_l2_fixed_poly_teacher_kl.png)
 
-![Held-out KL for narrow two-layer fixed concave p(s) = 1 + s - s^2 and exponential teachers](narrow_l2_concave_teacher_kl.png)
-
-Regenerate with `python -m results.bottom_up.random_teacher.summarize --narrow-l2-linear` and `--narrow-l2-concave` (add `--pin-kl` after refreshing selections).
+Regenerate with `python -m results.bottom_up.random_teacher.summarize --narrow-l2-linear`, `--narrow-l2-concave`, and `--narrow-l2-fixed-poly` (add `--pin-kl` after refreshing selections).
 
 ## Two layers and degree eight at temperature 0.1
 
