@@ -1,0 +1,29 @@
+from flax import nnx
+import jax
+import numpy as np
+
+from experiments.bottom_up.random_teacher import relative_entropy
+from scaffolds.transformer.data.corpora.random_teacher_v1.build import decoder, teacher
+
+
+def test_common_backbone_and_cached_decoder():
+    uniforms = np.random.default_rng(8139).random((64, 2), dtype=np.float32)
+    backbone = []
+    for family in ("poly", "exp"):
+        graph, params, identity = teacher(family, 11)
+        backbone.append(identity["backbone_sha256"])
+        sequence, step_logits = decoder(graph, family)(params, np.array([3, 17], np.int32), uniforms)
+        full = np.asarray(jax.jit(lambda p, x: nnx.merge(graph, p)(x))(params, sequence[:, :-1]))
+        np.testing.assert_allclose(step_logits, full, atol=2e-4, rtol=0)
+        if family == "poly":
+            coeff = np.asarray(identity["coefficients"])
+            assert coeff.shape == (3, 4, 5) and coeff.min() < 0 < coeff.max()
+            assert np.all(np.abs(coeff) <= 1) and len(np.unique(coeff.reshape(12,5),axis=0)) == 12
+    assert backbone[0] == backbone[1]
+
+
+def test_kl_direction_and_full_vocabulary():
+    p, q = np.array([.125,.25,.625]), np.array([.5,.3,.2])
+    assert np.isclose(relative_entropy(np.log(p),np.log(q)),np.sum(p*np.log(p/q)))
+    assert np.isclose(relative_entropy(np.log(p),np.log(p)),0)
+    assert not np.isclose(relative_entropy(np.log(q),np.log(p)),np.sum(p*np.log(p/q)))

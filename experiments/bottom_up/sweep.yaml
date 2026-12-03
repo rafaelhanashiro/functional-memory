@@ -1,13 +1,15 @@
 schema_version: 1
 experiment: bottom_up
-question: When does the structure of a synthetic next-token task favor a particular attention weighting function?
+question: When does the structure of a synthetic next-token task favor a particular
+  attention weighting function?
 home_cluster: kennel
 artifact_root: /data/cl/u/rafah/home/projects/functional-memory
 scaffold: scaffolds/transformer
 dependency_lock_sha256: de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0
 tasks:
   pair_lookup:
-    question: Does reversing a lookup pair induce opposite scores within the pair or against the same stored value?
+    question: Does reversing a lookup pair induce opposite scores within the pair
+      or against the same stored value?
     data_identity:
       ordered:
         train_manifest_sha256: 1e0473bbef601a6e644c8727e37ea9223e4c961cba83b993343ba8eaaea78a26
@@ -28,7 +30,8 @@ tasks:
       - softmax
       - learned_normalized_degree_4_sos
   tag_evidence:
-    question: Can the model learn when a second matching tag supplies redundant or independent evidence?
+    question: Can the model learn when a second matching tag supplies redundant or
+      independent evidence?
     data_identity:
       redundant:
         train_manifest_sha256: f5f1322913e85335abe04e6bcd47539610f13e0da9a2285db2ddb0300e9543b0
@@ -78,6 +81,24 @@ tasks:
     - 1
     - 2
     selection: minimum exact population KL on scheduled evaluations; latest on a tie
+  random_teacher:
+    question: Does a static signed polynomial student fit random polynomial teachers
+      better than exponential students at matched size?
+    teacher_seeds:
+    - 11
+    - 23
+    - 37
+    student_seed_offset: 1000
+    degree: 4
+    coefficient_distribution: independent U(-1,1) in ordinary powers for every layer
+      and head
+    evaluation_steps:
+    - 0
+    - 128
+    - 512
+    - 1024
+    - 2048
+    corpus: random_teacher_v1
 run_ids:
 - ra683546c9613
 - re4380ce5fbcd
@@ -99,3 +120,15 @@ run_ids:
 - r7a5050025f57
 - rfe3aa5ea35f3
 - r3261de075aec
+- r4c30fac19d49
+- rc7244a260b8c
+- rf6b540326b76
+- r3e6e9becb4e8
+- re64829d8bff0
+- r028e76610ad1
+- r2bc0ebfd1bfd
+- r985641ee8000
+- r71544cde5757
+- r0a532e43b37a
+- r020d2aba6ddd
+- rd2773140b9f7

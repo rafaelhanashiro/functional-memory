@@ -58,3 +58,20 @@ sbatch --partition="$partition" --job-name="${run##*/}" --output="$run/training.
 ```
 
 The launcher checks the frozen execution set and runs the head-specific tests on the allocated GPU. The generated stream is verified against its recipe. A requeue can replay this short fit from its seed. The retained evaluation checkpoint has the lowest exact population KL among the scheduled evaluations, including initialization.
+
+## Random Transformer teachers
+
+Can a student with a static signed polynomial fit tokens from a polynomial teacher better than an exponential student can? Three independent seeds (11, 23 and 37) each give a frozen polynomial teacher and a paired exponential teacher. The paired teachers have identical embeddings, projections, normalization gains, feed-forward weights and vocabulary readout, verified by a parameter hash. Each polynomial head independently draws all five ordinary-power coefficients of its quartic from the uniform distribution on [-1, 1]. These coefficients are input-independent. Signed attention outputs are scaled by per-head RMSNorm. Next tokens are sampled from the usual vocabulary softmax at temperature one.
+
+Both student families use 3 layers of width 128, 4 heads with 32 Q/K and value channels, SwiGLU width 384, RoPE, QK RMSNorm, context 64 and 128 token IDs, matching the teachers. The static student learns direct coefficients from Taylor initialization. Both students learn their own embeddings, Q/K/V, MLPs and readout. Their initialization seed is the teacher seed plus 1,000. Each student sees the same stream as its partner, training on 65,536 fresh sequences and 4,194,304 predicted tokens. Each sequence starts with a uniformly drawn token and includes 64 subsequent teacher draws. The optimizer receives the sampled tokens only. Validation and test use separate streams of 512 sequences each. The best retained checkpoint uses validation next-token NLL. The [results collection](../../results/bottom_up/random_teacher/README.md) evaluates exact conditional KL on held-out test prefixes.
+
+Use the locked Transformer CUDA environment in the study worktree. The corpus job writes its generated splits outside the repository. For the selected teacher families and seeds, submit the builder with the commit containing the corpus source. Then allocate fresh student IDs from the selected student configs, commit the recipes and the study membership, and submit each job separately on Kennel.
+
+```bash
+dataset_root=/data/cl/u/rafah/home/datasets/random_teacher_v1
+sbatch -p "$partition" experiments/bottom_up/random_teacher.sbatch build "$(git rev-parse HEAD)" "$dataset_root" "$family" "$seed"
+sbatch -p "$partition" --job-name="$run_id" --output="experiments/bottom_up/runs/$run_id/training.log" \
+  experiments/bottom_up/random_teacher.sbatch train "$(git rev-parse HEAD)" "experiments/bottom_up/runs/$run_id"
+```
+
+The run record pins the train, validation and test manifests; a fresh run must record those hashes before launch. The corpus builder checks its cached decoder against a native full-sequence forward pass at every position on each split. The student uses the shared next-token trainer and checkpoints. Its first training segment checks live parameters and optimizer moments against a checkpoint roundtrip. The teacher is rebuilt with the recorded parameter hash for evaluation.

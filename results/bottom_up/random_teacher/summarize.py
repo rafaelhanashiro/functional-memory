@@ -1,0 +1,104 @@
+"""Rebuild per-seed held-out KL, paired comparisons and learning curves."""
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import yaml
+
+from scaffolds.records.selections import verify_pinned_runs
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+
+
+def write(name, rows):
+    with (HERE/name).open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(rows[0]), lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def summarize(pin=False):
+    path = HERE/"selection.yaml"
+    selection = yaml.safe_load(path.read_text())
+    entries = selection["runs"]
+    study = Path(selection["study"]).name
+    verify_pinned_runs(ROOT, [dict(e,study=study) for e in entries])
+    outcomes, curves, teachers = [], {}, {}
+    for e in entries:
+        run = ROOT/selection["study"]/"runs"/e["run_id"]
+        record = json.loads((run/"record.json").read_text())
+        coord = (e["teacher"],e["teacher_seed"],e["student"])
+        base = {k:e[k] for k in ("teacher","teacher_seed","student","student_seed","run_id")}
+        if coord in curves:
+            raise ValueError(f"Duplicated coordinate {coord}")
+        curves[coord] = {}
+        if record["status"] != "complete":
+            outcomes.append(dict(**base,status=record["status"],step=None,training_tokens=None,kl_nats=None))
+            continue
+        raw=(run/"teacher_kl.json").read_bytes()
+        digest=hashlib.sha256(raw).hexdigest()
+        if pin:
+            e["kl_sha256"]=digest
+        elif e.get("kl_sha256") != digest:
+            raise ValueError(f"Unpinned KL measurements in {run}")
+        probe=json.loads(raw)
+        ref=probe["reference"]
+        if (ref["teacher"],ref["teacher_seed"]) != coord[:2]:
+            raise ValueError(f"Teacher mismatch in {run}")
+        if coord[:2] in teachers and teachers[coord[:2]] != ref:
+            raise ValueError("Student pair evaluated on different teacher or prefixes")
+        teachers[coord[:2]]=ref
+        if sorted(map(int,probe["evaluations"]))!=selection["steps"]:
+            raise ValueError("Missing checkpoint measures")
+        for step in selection["steps"]:
+            meas=probe["evaluations"][str(step)]
+            if not np.isclose(np.mean(meas["kl_by_position"]),meas["kl_nats"],atol=1e-10):
+                raise ValueError("Position-wise mean KL mismatch")
+            curves[coord][step]=meas["kl_nats"]
+            outcomes.append(dict(**base,status="complete",step=step,training_tokens=meas["train_tokens"],
+                                 kl_nats=meas["kl_nats"]))
+    if pin:
+        path.write_text(yaml.safe_dump(selection,sort_keys=False))
+    write("learning_curves.csv",outcomes)
+    pairs=[]
+    figure,axes=plt.subplots(1,2,figsize=(8,3.7),sharey=True,layout="constrained")
+    for axis,family in zip(axes,("poly","exp"),strict=True):
+        seeds=sorted({e["teacher_seed"] for e in entries if e["teacher"]==family})
+        for seed in seeds:
+            poly,exp=(curves[family,seed,s].get(selection["steps"][-1]) for s in ("poly","exp"))
+            ref=teachers.get((family,seed),{})
+            neg=ref.get("negative_fractions_by_layer_head")
+            pairs.append(dict(teacher=family,seed=seed,poly_terminal_kl=poly,exp_terminal_kl=exp,
+                              exp_minus_poly_kl=exp-poly if poly is not None and exp is not None else None,
+                              uniform_kl=ref.get("teacher_to_uniform_kl"),swapped_kernel_kl=ref.get("swapped_attention_kl"),
+                              negative_weight_fraction=float(np.mean(neg)) if neg is not None else None))
+        for student,color in [("exp","#146d8a"),("poly","#a04b21")]:
+            paths=[list(curves[family,s,student].values()) for s in seeds if curves[family,s,student]]
+            if paths:
+                xs=np.array(selection["steps"])*32*64/1e6
+                for ys in paths:
+                    axis.plot(xs,ys,lw=.8,alpha=.3,color=color)
+                axis.plot(xs,np.mean(paths,axis=0),color=color,marker="o",ms=4,
+                          label="Exponential student" if student=="exp" else "Polynomial student")
+        axis.set_title(("Signed polynomial" if family=="poly" else "Exponential")+" teachers")
+        axis.set_xlabel("Training tokens (millions)")
+        axis.grid(axis="y",alpha=.22)
+        axis.spines[["top","right"]].set_visible(False)
+    axes[0].set_ylabel("Teacher-to-student KL (nats per token)")
+    axes[0].legend(frameon=False,fontsize=8)
+    figure.savefig(HERE/"teacher_kl.png",dpi=160,metadata={"Software":"Matplotlib"})
+    plt.close(figure)
+    write("paired_terminal.csv",pairs)
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--pin-kl",action="store_true")
+    summarize(p.parse_args().pin_kl)
