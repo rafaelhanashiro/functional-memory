@@ -95,6 +95,10 @@ def summarize(pin=False, extension=False, *, selection_name=None):
             if selection.get("temperature", 1) != 1:
                 cold_diagnostics = {k: ref.get(k) for k in ("temperature", "teacher_entropy_nats",
                                     "teacher_top1_probability", "teacher_to_unigram_kl")}
+                for baseline, key in (("uniform", "teacher_to_uniform_kl"), ("unigram", "teacher_to_unigram_kl")):
+                    for model, kl in (("poly", poly), ("exp", exp)):
+                        gap = ref.get(key)
+                        cold_diagnostics[f"{model}_{baseline}_gap_closed"] = 1 - kl / gap if kl is not None and gap else None
             pairs.append(dict(**cold_diagnostics, teacher=family,seed=seed,poly_terminal_kl=poly,exp_terminal_kl=exp,
                               exp_minus_poly_kl=exp-poly if poly is not None and exp is not None else None,
                               uniform_kl=ref.get("teacher_to_uniform_kl"),swapped_kernel_kl=ref.get("swapped_attention_kl"),

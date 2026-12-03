@@ -2,6 +2,27 @@
 
 Opened 2026-12-02. Each of three random backbones is evaluated with two frozen kernels, a random static signed degree-four polynomial per head and an exponential. An independently initialized student from each family learns by next-token prediction on the same sampled corpus for a given teacher. [Study method and launch commands](../../../experiments/bottom_up/README.md#random-transformer-teachers)
 
+## Sampling the teacher at temperature 0.1
+
+Twelve fresh students trained on 16,777,216 sampled next tokens each. Temperature applies only to the teacher's final vocabulary logits during sampling and evaluation. Students learn from token IDs by ordinary next-token prediction. Teacher weights, student initialization seeds, random sampling streams, model sizes, token budget and learning-rate schedules match the temperature-1 comparison. Each student pair uses identical training sequences and 32,768 held-out next-token distributions for its teacher.
+
+Lowering the temperature reduced the polynomial teachers' conditional perplexity from 124.8 to 17.8 effective next-token choices; for exponential teachers it fell from 124.8 to 18.4. At temperature 0.1 the teachers assigned their most likely token 29.2% and 28.4% probability on average, respectively. Perplexity is the exponential of mean teacher entropy over the held-out prefixes and three seeds.
+
+| Teacher | Student | T=0.1 KL at 4.19M | T=0.1 KL at 16.78M | Uniform gap closed at T=0.1 | Uniform gap closed at T=1 |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Signed polynomial | Static polynomial | 1.2268 | 1.1605 | 41.2% | 14.4% |
+| Signed polynomial | Exponential | 1.2267 | 1.1625 | 41.1% | 12.1% |
+| Exponential | Static polynomial | 0.3919 | 0.3348 | 82.7% | 45.3% |
+| Exponential | Exponential | 0.3868 | 0.3296 | 83.0% | 46.5% |
+
+KL is measured in nats per target token. For comparison across temperatures, the fraction closed is one minus mean student KL divided by mean uniform-predictor KL, at the same budget of 16.78M tokens. Uniform KL at temperature 0.1 was 1.973 for polynomial teachers and 1.938 for exponential teachers. A predictor using only training-set token frequencies had KL of 1.829 and 1.736, respectively. On polynomial teachers the learned students closed 36.6% (poly) and 36.4% (exp) of the gap from this frequency-only predictor to the teacher.
+
+Both architectures recovered more of the teachers' departure from uniform at the lower temperature. On signed polynomial teachers the polynomial student's 0.17% lower mean terminal KL came from seed 37; exp won on seeds 11 and 23. On exponential teachers exp won on all three seeds. With similar teacher entropies, the larger difference was between the two teacher families: both students fit the exponential teachers much more closely. All twelve terminal KLs improved over the preceding checkpoint. This comparison covers three teacher seeds and one finite training budget. [Per-seed results](temperature_01_paired_terminal.csv) · [Per-run curves](temperature_01_learning_curves.csv) · [Run selection](temperature_01.yaml)
+
+![Student KL for polynomial and exponential teachers at temperature 0.1](temperature_01_teacher_kl.png)
+
+Regenerate with `python -m results.bottom_up.random_teacher.summarize --temperature-01`. When selecting new runs, refresh the selection and add `--pin-kl` to pin their conditional KL measurements.
+
 ## Findings
 
 After 4,194,304 sampled training tokens per student, the static polynomial student had slightly lower mean KL on both teacher families. Each column averages the same three teacher seeds. A uniform predictor supplies a scale for how predictable the random teacher is from its prefix.
