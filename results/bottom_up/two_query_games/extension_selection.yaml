@@ -1,0 +1,23 @@
+study: experiments/bottom_up
+question: Do the two mixed-query models reaching the initial budget pass the same sustained fit test with more training?
+convergence:
+  decay_steps: 8000
+  low_lr_step: 12000
+  final_lr: 1.0e-05
+  min_stop_step: 9000
+  patience_evals: 5
+  answer_kl_tolerance: 0.001
+  max_probability_error: 0.01
+  late_lr_step: 48000
+  late_lr: 2.0e-06
+runs:
+- run_id: rce98fe9a9e94
+  model: poly4
+  seed: 1
+  label: two-query-poly4-s1-extended
+  original_run_id: rd9e857555210
+- run_id: rb73fa6dae9ce
+  model: exp
+  seed: 2
+  label: two-query-exp-s2-extended
+  original_run_id: r304e7ef615d0

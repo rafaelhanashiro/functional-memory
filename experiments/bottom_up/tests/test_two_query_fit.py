@@ -1,12 +1,15 @@
 import json
 from pathlib import Path
 
+import jax
 import numpy as np
 import pytest
 
 from experiments.bottom_up.one_head_fit import fit, reached_target
 from experiments.bottom_up.two_query_fit import ANSWER_IDS, GAME, PREFIXES, evaluate_logits, evaluation_counts
 from scaffolds.transformer.configs import load_config
+from scaffolds.transformer.training.checkpointing import restore_state
+from scaffolds.transformer.training.state import create_state
 from scaffolds.transformer.data.corpora.two_query_games.build import (
     DRAW_TOKENS, RULES, population_rows, training_rows, write_split,
 )
@@ -51,33 +54,44 @@ def test_joint_stop_requires_both_rules_for_each_check():
     assert not reached_target(rows, settings)
 
 
-@pytest.mark.parametrize("source,coefficient_count", [("r91a7eda822db", 0), ("r336a937c56d6", 5)])
-def test_real_joint_training_checkpoint_resumption_and_head_replay(tmp_path, source, coefficient_count):
+@pytest.mark.parametrize("source,coefficient_count,extended", [
+    ("r91a7eda822db", 0, False), ("r336a937c56d6", 5, False), ("r91a7eda822db", 0, True),
+])
+def test_real_joint_training_checkpoint_resumption_and_head_replay(tmp_path, source, coefficient_count, extended):
     study = Path(__file__).resolve().parents[1]
     cfg = load_config(study / "runs" / source / "config.yaml")
     cfg.model.vocab_size = cfg.data.synthetic_vocab_size = 5
-    cfg.data.dataset_config = "two_query_games"
-    cfg.optim.total_steps = 6
+    condition = cfg.data.dataset_config = "two_query_extended" if extended else "two_query_games"
+    cfg.optim.total_steps = 10 if extended else 6
     cfg.optim.warmup_steps = 1
     cfg.train.eval_every = 2
     cfg.data.batch_size = cfg.train.micro_batch_size = 4
-    cfg.data.train_manifest = str(write_split(tmp_path / "train", training_rows(0, 24), "train", 0))
+    cfg.data.train_manifest = str(write_split(tmp_path / "train", training_rows(0, cfg.optim.total_steps * cfg.data.batch_size), "train", 0))
     cfg.data.eval_manifest = str(write_split(tmp_path / "eval", population_rows(), "eval", None))
     settings = dict(decay_steps=2, low_lr_step=4, final_lr=1e-5, min_stop_step=6,
                     patience_evals=1, answer_kl_tolerance=0, max_probability_error=0)
+    if extended:
+        settings.update(late_lr_step=6, late_lr=2e-6)
     run = tmp_path / "trial"
 
     def interrupt(row):
-        if row["step"] == 4:
+        if row["step"] == (8 if extended else 4):
             raise InterruptedError
 
     with pytest.raises(InterruptedError):
-        fit(cfg, "two_query_games", game=GAME, run_dir=run, convergence=settings, on_eval=interrupt)
-    result = fit(cfg, "two_query_games", game=GAME, run_dir=run, convergence=settings)
-    assert result["terminal"]["step"] == 6 and result["stop_reason"] == "budget_reached"
+        fit(cfg, condition, game=GAME, run_dir=run, convergence=settings, on_eval=interrupt)
+    result = fit(cfg, condition, game=GAME, run_dir=run, convergence=settings)
+    assert result["terminal"]["step"] == cfg.optim.total_steps and result["stop_reason"] == "budget_reached"
     rows = [json.loads(line) for line in (run / "metrics.jsonl").read_text().splitlines()]
-    assert [row["step"] for row in rows] == [0, 2, 4, 6]
-    assert rows[-1]["learning_rate"] == settings["final_lr"]
+    assert [row["step"] for row in rows] == list(range(0, cfg.optim.total_steps + 1, 2))
+    assert rows[3]["learning_rate"] == settings["final_lr"]
+    if extended:
+        assert [row["learning_rate"] for row in rows[4:]] == [settings["late_lr"]] * 2
+        restored = restore_state(run / "checkpoints" / str(cfg.optim.total_steps),
+                                 create_state(cfg, jax.random.PRNGKey(cfg.train.seed)))
+        counters = [int(x) for x in jax.tree.leaves(restored.opt_state)
+                    if x.shape == () and np.issubdtype(x.dtype, np.integer)]
+        assert counters and all(c == cfg.optim.total_steps for c in counters)
     assert (run / "checkpoints" / str(result["best"]["step"]) / "default").is_dir()
     for role, probe in json.loads((run / "head_probe.json").read_text()).items():
         assert probe["step"] == result[role]["step"]

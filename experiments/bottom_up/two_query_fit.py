@@ -13,7 +13,7 @@ ANSWER_IDS = np.column_stack((ORDERS, np.full(len(ORDERS), DRAW_TOKENS["redundan
 
 
 def evaluation_counts(rows, condition):
-    if condition != "two_query_games":
+    if condition not in ("two_query_games", "two_query_extended"):
         raise ValueError(f"Expected the joint two-query task, got {condition}")
     counts = np.stack([one_head_fit.evaluation_counts(rows[rows[:, 3] == DRAW_TOKENS[rule]], rule)
                        for rule in RULES])

@@ -1,6 +1,7 @@
 import csv
 from hashlib import sha256
 import json
+from shutil import copytree
 
 import numpy as np
 import pytest
@@ -29,7 +30,7 @@ def observation(step=3, blind=False):
         kl = np.mean(np.sum(target[:3] * np.log(target[:3] / probs[:, :3]), axis=1))
         by_rule[rule] = dict(answer_kl=kl, max_probability_error=np.abs(probs - target).max(),
                              mean_answer_probs=probs.mean(axis=0).tolist())
-    metric = dict(step=step, validation_nll=.8, by_rule=by_rule,
+    metric = dict(step=step, examples=step * 64, learning_rate=.001, validation_nll=.8, by_rule=by_rule,
                   answer_kl=np.mean([v["answer_kl"] for v in by_rule.values()]),
                   max_probability_error=max(v["max_probability_error"] for v in by_rule.values()))
     # Opposite order for the two markers guards against pairing by index.
@@ -75,7 +76,7 @@ def test_regeneration_pins_and_preserves_incomplete_cells(tmp_path):
             run.mkdir(parents=True)
             config = dict(train=dict(seed=seed), model=dict(attention_degree=4 if model == "poly4" else None))
             (run/"config.yaml").write_text(yaml.safe_dump(config))
-            status = "numerical_failure" if seed == 2 and model == "exp" else "complete"
+            status = "numerical_failure" if seed == 2 and model == "poly4" else "complete"
             (run/"record.json").write_text(json.dumps(dict(status=status, selected_checkpoint=dict(step=2))))
             if status != "complete":
                 continue
@@ -86,6 +87,15 @@ def test_regeneration_pins_and_preserves_incomplete_cells(tmp_path):
             (run/"completion.json").write_text(json.dumps(dict(step=4, stop_reason="budget_reached")))
             (run/"head_probe.json").write_text(json.dumps(dict(best=first_probe, terminal=second_probe)))
     (directory/"selection.yaml").write_text(yaml.safe_dump(selection))
+    repeats = dict(study=study, runs=[])
+    for e in selection["runs"]:
+        if (e["model"], e["seed"]) not in {("poly4", 1), ("exp", 2)}:
+            continue
+        source = tmp_path/study/"runs"/e["run_id"]
+        rid = f"longer-{source.name}"
+        copytree(source, source.with_name(rid))
+        repeats["runs"].append(dict(e, run_id=rid))
+    (directory/"extension_selection.yaml").write_text(yaml.safe_dump(repeats))
     refresh_selection(directory)
     with pytest.raises(ValueError, match="probe pin"):
         summary.summarize(directory)
@@ -97,6 +107,11 @@ def test_regeneration_pins_and_preserves_incomplete_cells(tmp_path):
     assert [r["step"] for r in rows if r["checkpoint"] == "terminal"] == ["4"]*5
     assert any(not r["answer_kl"] and r["status"] == "numerical_failure" for r in rows)
     output = [directory/file for file in ("summary.csv", "by_rule.csv", "cue_switch.csv", "cue_switch.png")]
+    with (directory/"extension_prefixes.csv").open() as stream:
+        checked = list(csv.DictReader(stream))
+    assert len(checked) == 2 and all(r["prefix_exact"] == "True" for r in checked)
+    output.extend(directory/f for f in ("extended_summary.csv", "extended_by_rule.csv", "extended_cue_switch.csv",
+                                         "extension_prefixes.csv"))
     initial = [sha256(p.read_bytes()).digest() for p in output]
     summary.summarize(directory)
     assert initial == [sha256(p.read_bytes()).digest() for p in output]
@@ -104,3 +119,17 @@ def test_regeneration_pins_and_preserves_incomplete_cells(tmp_path):
     raw.write_text(raw.read_text() + "\n")
     with pytest.raises(ValueError, match="stale head probe"):
         summary.summarize(directory)
+
+
+def test_repeat_compares_only_overlapping_history_and_rejects_changed_schedules():
+    full = [observation(step=s)[0] for s in (0, 2, 4)]
+    shorter = [full[0], observation(step=2, blind=True)[0]]
+    comparison = summary.compare_prefixes(full, shorter)
+    assert comparison["initial_eval_exact"] and not comparison["prefix_exact"]
+    assert comparison["first_different_step"] == comparison["shared_last_step"] == 2
+    assert comparison["max_mean_probability_difference"] > .1
+    identical = summary.compare_prefixes(full[:2], full)
+    assert identical["prefix_exact"] and identical["shared_evaluations"] == 2
+    shorter[-1]["learning_rate"] *= .1
+    with pytest.raises(ValueError, match="learning rates differ"):
+        summary.compare_prefixes(full, shorter)

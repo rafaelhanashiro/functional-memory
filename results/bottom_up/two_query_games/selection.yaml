@@ -1,5 +1,6 @@
 study: experiments/bottom_up
-question: Can a single Transformer++ head and layer switch between drawing rules using the query token?
+question: Can a single Transformer++ head and layer switch between drawing rules using
+  the query token?
 convergence:
   decay_steps: 8000
   low_lr_step: 12000
@@ -13,23 +14,125 @@ runs:
   model: exp
   seed: 0
   label: two-query-exp-s0
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rf93103b99550/config.yaml
+      sha256: 1c0ed91d4d13023f7d1b9ad99e590b589a046656e8a008465c06c9c777a76f01
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rf93103b99550/metrics.jsonl
+      sha256: c12b116c939a4872cce8500281a4addd4fc2121789f8c1651a37789e4d7c2422
+    completion.json:
+      path: experiments/bottom_up/runs/rf93103b99550/completion.json
+      sha256: 9fd8f8dde39bd63ea9566d6ea003425e4d7db4eb455cb4c7de89298238350393
+    metadata.json:
+      path: experiments/bottom_up/runs/rf93103b99550/metadata.json
+      sha256: 5387a782e99aca59ad0c1698ad311d2c078f0e52ee1de2e26f6cf29629a048a3
+    best_validation.json:
+      path: experiments/bottom_up/runs/rf93103b99550/best_validation.json
+      sha256: ce557bc084051edc71544180df994dcf8f6d7dde3876723cc26fb4edd5117184
+  probe_sha256: 7f0f539a7aa6da2115d04d6642aaa099990788c039b70a0a332cd747e9342c41
 - run_id: r176b63d0532e
   model: poly4
   seed: 0
   label: two-query-poly4-s0
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r176b63d0532e/config.yaml
+      sha256: 9e0f55af012c79959c7c4d60d9f4a3fc954f924fccf242b4c4f6d26b996bbabc
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r176b63d0532e/metrics.jsonl
+      sha256: 8a478b8bd1eb0e17153f7dc4c17584bffe76c3a5dc080cee0eee7f181a26beba
+    completion.json:
+      path: experiments/bottom_up/runs/r176b63d0532e/completion.json
+      sha256: 0e48d17ad7e9f0112a19bbaa43b5ca8920cabdb3fa86830e7b33ca299569f7bb
+    metadata.json:
+      path: experiments/bottom_up/runs/r176b63d0532e/metadata.json
+      sha256: 5fae1280b01bbaa77e577e356056448c6191ef22bb463aa2b4d01dbc1df4c77a
+    best_validation.json:
+      path: experiments/bottom_up/runs/r176b63d0532e/best_validation.json
+      sha256: c95f123b36ddcd59188bc62659894f6f30e4ac913b78c11543c8ffbcad1f37a1
+  probe_sha256: 671f4dac1d1a73ed0b1cb3cf568119112c2a0d39217d23c1e380e6c93265da13
 - run_id: r3e636071aff8
   model: exp
   seed: 1
   label: two-query-exp-s1
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r3e636071aff8/config.yaml
+      sha256: c1bc132c26b634c8f8d2645677c5b3d81e34117fc00561a1cd1875a1d56a302e
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r3e636071aff8/metrics.jsonl
+      sha256: 7634f745ea82fff573b8863667231c72d5f2e7c928643c348bf19e539024dc8e
+    completion.json:
+      path: experiments/bottom_up/runs/r3e636071aff8/completion.json
+      sha256: c501111145e2b95bc4325e7ca02f1ac0aaae56c30984649ea9e17328d385fab3
+    metadata.json:
+      path: experiments/bottom_up/runs/r3e636071aff8/metadata.json
+      sha256: 0b7ea352340c4c3b4a552d2dd476c10e48e02366f802dce115498ca5b403a8a6
+    best_validation.json:
+      path: experiments/bottom_up/runs/r3e636071aff8/best_validation.json
+      sha256: 04a5ffeb5dadd3456ab180c962a4ce4e843876ad58567715a8a0e9461c45229e
+  probe_sha256: 8294b9e3939d621212cf62573f113fdd20f725df9076c02b64db813a1a687298
 - run_id: rd9e857555210
   model: poly4
   seed: 1
   label: two-query-poly4-s1
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rd9e857555210/config.yaml
+      sha256: ecf542b9abc52a2c66fe594debf9e764b8dc3ad70b4ac0457840f68c1a53aab2
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rd9e857555210/metrics.jsonl
+      sha256: 06c4860ad8c167abcc59e4c2ccbbd242df0e692b9ac5812ba7b2ff3fd06179f9
+    completion.json:
+      path: experiments/bottom_up/runs/rd9e857555210/completion.json
+      sha256: 4a9dd2fe39ab0550fe4428cd2cf9eeb48dd3316364af3709737af7dcf4d916b7
+    metadata.json:
+      path: experiments/bottom_up/runs/rd9e857555210/metadata.json
+      sha256: 4a6db0089a598cf15e07d410e54c6c4d708cdade788652665bf8e1d8b305f89a
+    best_validation.json:
+      path: experiments/bottom_up/runs/rd9e857555210/best_validation.json
+      sha256: 1df91523e2c8e8b18158f9dcd83af46ac22d1bdc400bbcb6ebf955633b3ae831
+  probe_sha256: 3ca760a7d703bda0098f39157d4fb46415312e4ec78dd942632c7abf2537aa2b
 - run_id: r304e7ef615d0
   model: exp
   seed: 2
   label: two-query-exp-s2
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r304e7ef615d0/config.yaml
+      sha256: eb5ee5ab6cffc1c93ff32ec0616e8438156d7a9eccc04fd4e532f52acf5a8fd6
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r304e7ef615d0/metrics.jsonl
+      sha256: 7295d2a405180133c7aafca404fa3dd591e7e483df9aef18f0ccbd909be00f87
+    completion.json:
+      path: experiments/bottom_up/runs/r304e7ef615d0/completion.json
+      sha256: 16de67b5f90210b5f86576f727d5445e4b2800d854d0d124a3903850983d1685
+    metadata.json:
+      path: experiments/bottom_up/runs/r304e7ef615d0/metadata.json
+      sha256: c4d94d688dd1a73ce2e5b569fe2c1ccbb96be34f6f1d6b5b4ae38c023d0fa398
+    best_validation.json:
+      path: experiments/bottom_up/runs/r304e7ef615d0/best_validation.json
+      sha256: e74afa66590efa9be5f0a7e0a54c94ba958c577ad832f6da61939946a09157f9
+  probe_sha256: f0ecd1ead07e568d2c3ca2fa35b33f370fb2ea63872270d35471120f006635ec
 - run_id: r2018143e6a28
   model: poly4
   seed: 2
   label: two-query-poly4-s2
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r2018143e6a28/config.yaml
+      sha256: 63efccb774510072d1ff6c03058b9ae6769ed4476d826b6e17c4c5e57cae277d
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r2018143e6a28/metrics.jsonl
+      sha256: c414210ffc2333cd52082af50593bbb1a9e57a24ba54241c4d3052280015dddf
+    completion.json:
+      path: experiments/bottom_up/runs/r2018143e6a28/completion.json
+      sha256: 96a3683717fe3dd054e1379fda0d04b2c50f819608fd8ed5c212253c58385fc9
+    metadata.json:
+      path: experiments/bottom_up/runs/r2018143e6a28/metadata.json
+      sha256: c8ffc56f79901b372fc3428960e9407f590dfc9c5141e622722b666bb27a6168
+    best_validation.json:
+      path: experiments/bottom_up/runs/r2018143e6a28/best_validation.json
+      sha256: 529e233c1712327dda784ede84aaff1f18c4d461fd865e7d19f90385dd6b4835
+  probe_sha256: a5a3cbb9aa50b399bf2e96ad6e1fb9732597c8b90c8587ebcde95b6551cec2b8

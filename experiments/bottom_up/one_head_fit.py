@@ -190,12 +190,24 @@ def fit(config, rule, *, run_dir, convergence, on_eval=None, game=SINGLE_RULE):
     primary.optim.total_steps = convergence["decay_steps"]
     state = create_state(primary, seed)
     learning_rate = make_learning_rate_schedule(primary)
-    # Keep the same optimizer-state structure and clocks at the last LR change (including the
-    # schedule counter). A constant Optax schedule would remove that counter from the pytree.
-    lower = deepcopy(primary)
-    lower.optim.warmup_steps = 1
-    lower.optim.learning_rate = lower.optim.min_learning_rate = convergence["final_lr"]
-    low_tx = make_optimizer(lower)
+    # All phases must retain the same AdamW state tree, including the Optax schedule counter.
+    floors = [(convergence["low_lr_step"], convergence["final_lr"])]
+    if "late_lr_step" in convergence or "late_lr" in convergence:
+        late_step, late_lr = convergence["late_lr_step"], convergence["late_lr"]
+        if (not convergence["low_lr_step"] < late_step < max_steps or late_step % cadence
+                or not 0 < late_lr < convergence["final_lr"]):
+            raise ValueError("Invalid late learning-rate change")
+        floors.append((late_step, late_lr))
+    phases = [(0, None, state.tx)]
+    for step, rate in floors:
+        lower = deepcopy(primary)
+        lower.optim.warmup_steps = 1
+        lower.optim.learning_rate = lower.optim.min_learning_rate = rate
+        phases.append((step, rate, make_optimizer(lower)))
+
+    def phase_at(step):
+        return next((rate, optimizer) for start, rate, optimizer in reversed(phases) if start <= step)
+
     parameter_count = sum(x.size for x in jax.tree.leaves(state.params))
     graph = state.graphdef
     eval_forward = jax.jit(lambda params: forward(graph, params, game.prefixes))
@@ -229,8 +241,9 @@ def fit(config, rule, *, run_dir, convergence, on_eval=None, game=SINGLE_RULE):
     while True:
         if not rows or rows[-1]["step"] != current:
             info, _ = game.evaluate(eval_forward(state.params), counts)
-            lr = (float(learning_rate(max(0, current - 1))) if current <= convergence["low_lr_step"]
-                  else convergence["final_lr"])
+            previous_step = max(0, current - 1)
+            fixed_rate, _ = phase_at(previous_step)
+            lr = float(learning_rate(previous_step)) if fixed_rate is None else fixed_rate
             row = dict(step=current, examples=current * batch_size, train_nll=interval_loss, learning_rate=lr, **info)
             _save_checkpoint(root, state, row)
             rows.append(row)
@@ -246,8 +259,9 @@ def fit(config, rule, *, run_dir, convergence, on_eval=None, game=SINGLE_RULE):
         if reached_target(rows, convergence) or current == max_steps:
             break
         end = min(current + cadence, max_steps)
-        if current >= convergence["low_lr_step"] and state.tx is not low_tx:
-            state = state.replace(tx=low_tx)
+        _, optimizer = phase_at(current)
+        if state.tx is not optimizer:
+            state = state.replace(tx=optimizer)
         batch = data[current * batch_size:end * batch_size].reshape(-1, batch_size, 5)
         state, losses = train_interval(state, jnp.asarray(batch))
         losses = np.asarray(losses)

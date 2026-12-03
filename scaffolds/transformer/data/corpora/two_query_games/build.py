@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from scaffolds.transformer.data.corpora.fineweb_12b.ofm.data.packed import PackedSequenceWriter
+from scaffolds.transformer.data.corpora.one_head_games.build import verify_prefix
 
 
 CORPUS = "two_query_games_v1"
@@ -19,6 +20,7 @@ DRAW_TOKENS = {"redundant": 3, "independent": 4}
 WEIGHTS = {"redundant": (1, 9, 9), "independent": (1, 3, 9)}
 ORDERS = np.asarray(list(permutations(range(3))), dtype=np.uint16)
 TRAIN_ROWS = 48_000 * 64
+EXTENDED_ROWS = 96_000 * 64
 POPULATION_PER_PROMPT = lcm(*(sum(weights) for weights in WEIGHTS.values()))
 
 
@@ -81,14 +83,18 @@ def write_split(stage, rows, split, seed=None):
 def construct(root):
     source = Path(__file__).parent
     record = json.loads((source / "construction.json").read_bytes())
-    splits = [("eval", None), *((f"seed_{seed}/train", seed) for seed in range(3))]
-    for relative, seed in splits:
+    splits = [("eval", None, None), *((f"seed_{seed}/train", seed, TRAIN_ROWS) for seed in range(3)),
+              *((f"seed_{seed}/train_96000", seed, EXTENDED_ROWS) for seed in (1, 2))]
+    for relative, seed, size in splits:
         destination = root / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=destination.parent) as tmp:
             stage = Path(tmp) / "data"
-            rows = population_rows() if seed is None else training_rows(seed, TRAIN_ROWS)
-            manifest = write_split(stage, rows, destination.name, seed)
+            rows = population_rows() if seed is None else training_rows(seed, size)
+            if size == EXTENDED_ROWS:
+                original = Path(f"seed_{seed}/train")
+                verify_prefix(root / original, source / original / "manifest.json", rows)
+            manifest = write_split(stage, rows, "eval" if seed is None else "train", seed)
             shard, = json.loads(manifest.read_bytes())["shards"]
             if (manifest.read_bytes() != (source / relative / "manifest.json").read_bytes()
                     or shard["sha256"] != record["shard_sha256"][f"{relative}/{shard['path']}"]):

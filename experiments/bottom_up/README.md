@@ -113,7 +113,9 @@ Each model learns both games from sampled five-token sequences. Three colors app
 
 One run uses one A6000 on Kennel. Batch size is 64 and the budget is 48,000 updates. AdamW uses 240 warmup updates, cosine decay to 0.0001 by update 8,000, and 0.00001 after update 12,000. Every 200 updates the model is evaluated on all twelve prompts. To stop, each rule must have mean answer KL at most 0.001 nats and every predicted token probability must be within 0.01 of its target for five consecutive lower-rate evaluations. The validation-best checkpoint minimizes mean answer KL across the two rules, choosing the latest on a tie. The terminal probabilities are stored independently.
 
-From the worktree root, rebuild or verify the four shards, then submit each registered recipe from its frozen commit. Allocate fresh IDs for new executions. [Corpus manifests and construction](../../scaffolds/transformer/data/corpora/two_query_games/README.md)
+Two original runs reached the 48,000-update budget. The exponential seed-2 and polynomial seed-1 follow-ups restart from their original seeds. They use byte-identical training examples and the original learning rate through 48,000 updates, then fresh samples at 0.000002 if needed. The follow-up budget is 96,000 updates and the stopping criterion is unchanged. The study records their trajectories separately.
+
+From the worktree root, rebuild or verify the corpus shards, then submit each registered recipe from its frozen commit. Allocate fresh IDs for new executions. [Corpus manifests and construction](../../scaffolds/transformer/data/corpora/two_query_games/README.md)
 
 ```bash
 py=scaffolds/transformer/.venv/bin/python

@@ -4,6 +4,8 @@ Each five-token sequence contains the three color tokens in uniformly random ord
 
 Each of the three training streams holds 3,072,000 rows, or 48,000 batches of 64. Separate NumPy PCG64 streams sample the ordering, query and answer. The answer draw is a uniform integer from 0 through 246, mapped to positions using the query's exact probabilities. The evaluation split enumerates every ordering and query with 247 rows each, using exact answer frequencies. All twelve prompts have equal probability in the resulting 2,964-row evaluation population.
 
+Two longer streams, `seed_1/train_96000` and `seed_2/train_96000`, each contain 6,144,000 rows. The builder verifies each full 3,072,000-row prefix against the corresponding original training shard.
+
 From the repository root in its locked Transformer environment, run
 
 ```bash

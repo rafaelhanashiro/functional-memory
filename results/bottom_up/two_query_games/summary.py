@@ -117,16 +117,17 @@ def plot_switch(rows, path):
     plt.close(fig)
 
 
-def summarize(directory=DIRECTORY, pin_probes=False):
-    path = directory / "selection.yaml"
+def read_phase(directory, filename, expected, pin_probes):
+    path = directory / filename
     selection = yaml.safe_load(path.read_bytes())
     entries = selection["runs"]
-    if (selection["study"] != "experiments/bottom_up" or len(entries) != 6 or len({e["run_id"] for e in entries}) != 6
-            or {(e["model"], e["seed"]) for e in entries} != {(m, s) for m in MODELS for s in range(3)}):
+    if (selection["study"] != "experiments/bottom_up" or len(entries) != len(expected)
+            or len({e["run_id"] for e in entries}) != len(expected)
+            or {(e["model"], e["seed"]) for e in entries} != expected):
         raise ValueError("Expected one selected run per model and seed from the bottom-up study")
     root = directory.parents[2]
     verify_pinned_runs(root, [dict(e, study="bottom_up") for e in entries])
-    summary, rules, switches = [], [], []
+    summary, rules, switches, traces = [], [], [], {}
     for e in entries:
         run = root / selection["study"] / "runs" / e["run_id"]
         identity = {field: e[field] for field in ("model", "seed", "run_id")}
@@ -144,6 +145,7 @@ def summarize(directory=DIRECTORY, pin_probes=False):
             raise ValueError("Missing or unordered evaluations")
         best = min(metrics, key=lambda r: (r["answer_kl"], -r["step"]))
         terminal = metrics[-1]
+        traces[e["model"], e["seed"]] = (e["run_id"], metrics)
         best_record = json.loads((run / "best_validation.json").read_bytes())
         completion = json.loads((run / "completion.json").read_bytes())
         if (best["step"] != best_record["step"] or best["step"] != record["selected_checkpoint"]["step"]
@@ -165,10 +167,53 @@ def summarize(directory=DIRECTORY, pin_probes=False):
             switches.extend(pairs)
     if pin_probes:
         path.write_text(yaml.safe_dump(selection, sort_keys=False, allow_unicode=True))
-    write_csv(directory / "summary.csv", (*BASE, *AGGREGATE), summary)
-    write_csv(directory / "by_rule.csv", (*IDENTITY, *BY_RULE), rules)
-    write_csv(directory / "cue_switch.csv", (*IDENTITY, *SWITCH), switches)
-    plot_switch(switches, directory / "cue_switch.png")
+    return summary, rules, switches, traces
+
+
+def compare_prefixes(original, repeat):
+    count = min(len(original), len(repeat))
+    before, after = original[:count], repeat[:count]
+    # The records contain only ordinary JSON scalars, lists and per-rule dicts.
+    for a, b in zip(before, after, strict=True):
+        if any(a[field] != b[field] for field in ("step", "examples", "learning_rate")):
+            raise ValueError("Repeated steps, example counts or learning rates differ in the original prefix")
+    first_change = next((a["step"] for a, b in zip(before, after) if a != b), None)
+    kl_diff = max(abs(a["by_rule"][rule]["answer_kl"] - b["by_rule"][rule]["answer_kl"])
+                  for a, b in zip(before, after) for rule in RULES)
+    prob_diff = max(np.max(np.abs(np.array(a["by_rule"][rule]["mean_answer_probs"])
+                                  - b["by_rule"][rule]["mean_answer_probs"]))
+                    for a, b in zip(before, after) for rule in RULES)
+    return dict(shared_evaluations=count, shared_last_step=before[-1]["step"], initial_eval_exact=before[0] == after[0],
+                prefix_exact=first_change is None, first_different_step=first_change,
+                max_per_rule_answer_kl_difference=kl_diff, max_mean_probability_difference=prob_diff)
+
+
+def write_phase(directory, result, prefix):
+    summary, rules, switches, _ = result
+    write_csv(directory / f"{prefix}summary.csv", (*BASE, *AGGREGATE), summary)
+    write_csv(directory / f"{prefix}by_rule.csv", (*IDENTITY, *BY_RULE), rules)
+    write_csv(directory / f"{prefix}cue_switch.csv", (*IDENTITY, *SWITCH), switches)
+
+
+def summarize(directory=DIRECTORY, pin_probes=False):
+    expected = {(m, s) for m in MODELS for s in range(3)}
+    base = read_phase(directory, "selection.yaml", expected, pin_probes)
+    write_phase(directory, base, "")
+    plot_switch(base[2], directory / "cue_switch.png")
+    if (directory / "extension_selection.yaml").is_file():
+        repeat = read_phase(directory, "extension_selection.yaml", {("exp", 2), ("poly4", 1)}, pin_probes)
+        write_phase(directory, repeat, "extended_")
+        pairs = []
+        for coordinate, (rid, repeat_metrics) in repeat[3].items():
+            original_id, original_metrics = base[3][coordinate]
+            if rid == original_id:
+                raise ValueError("Matched repeat must have a fresh run ID")
+            pairs.append(dict(model=coordinate[0], seed=coordinate[1], original_run_id=original_id, run_id=rid,
+                              **compare_prefixes(original_metrics, repeat_metrics)))
+        fields = ("model", "seed", "original_run_id", "run_id", "shared_evaluations", "shared_last_step",
+                  "initial_eval_exact", "prefix_exact", "first_different_step", "max_per_rule_answer_kl_difference",
+                  "max_mean_probability_difference")
+        write_csv(directory / "extension_prefixes.csv", fields, pairs)
 
 
 if __name__ == "__main__":
