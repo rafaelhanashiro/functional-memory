@@ -19,3 +19,15 @@ def test_appended_training_requires_exact_checksummed_prefix():
         bad["shards"][0][field] = value
         with pytest.raises(ValueError):
             verify_appended_shards(parent, bad)
+
+
+def test_saved_config_without_append_option_remains_resumable():
+    from scaffolds.transformer.configs import Config, config_to_dict
+    from scaffolds.transformer.configs.loader import config_dicts_equal
+
+    current = config_to_dict(Config())
+    old = deepcopy(current)
+    del old["continuation"]["allow_appended_train_shards"]
+    assert config_dicts_equal(old, current)
+    current["continuation"]["allow_appended_train_shards"] = True
+    assert not config_dicts_equal(old, current)

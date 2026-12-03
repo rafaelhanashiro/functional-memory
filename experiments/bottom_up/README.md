@@ -93,3 +93,16 @@ py=scaffolds/transformer/.venv/bin/python
 sbatch -p "$partition" --job-name="$run_id" --output="experiments/bottom_up/runs/$run_id/training.log" \
   experiments/bottom_up/one_head_games.sbatch "experiments/bottom_up/runs/$run_id" "$(git rev-parse HEAD)"
 ```
+
+### Continuing the random teacher fits
+
+All twelve students continue from their individual update-2,048 checkpoints. The child recipe pins its parent config, data identity and checkpoint. The shared trainer verifies that the extended training corpus starts with the original checksummed shards and that validation uses the parent's manifest. It restores the parameters, Adam moments, optimizer count and data position. Each pair reads its shared teacher's fresh shard exactly once, starting at sequence 65,536. The learning rate stays at the parent's terminal value of 0.0001 through update 8,192. The continuation records held-out KL at cumulative updates 2,048, 4,096, 6,144 and 8,192. At the first point it verifies that the per-position KL matches the parent's terminal result.
+
+Generate the new training shard for each teacher. The old training, validation and test files remain the inputs to the original study.
+
+```bash
+sbatch -p "$partition" experiments/bottom_up/random_teacher.sbatch build "$(git rev-parse HEAD)" \
+  "$dataset_root" "$family" "$seed" --extend
+```
+
+Use the same student launch command above with the child run ID. On Kennel, `RANDOM_TEACHER_PYTHON` can select this worktree's locked node-local environment. [Continuation selection](../../results/bottom_up/random_teacher/extension.yaml)

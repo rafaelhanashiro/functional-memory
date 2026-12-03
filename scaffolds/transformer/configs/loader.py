@@ -107,6 +107,7 @@ def config_dicts_equal(left: dict, right: dict) -> bool:
         value["model"].setdefault("qk_norm_token_scale_kernel_weight_decay", False)
         value["continuation"].setdefault("new_parameter_learning_rate", None)
         value["continuation"].setdefault("preserve_all_parameters", False)
+        value["continuation"].setdefault("allow_appended_train_shards", False)
         value["continuation"].setdefault("optimizer", "parent")
         value["continuation"].setdefault("data_start_sequence", None)
         value["model"].setdefault("attention_coefficients", "fixed")
