@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 from cells import bold_lowest, number, text
+from parametrizations import FEATURE, indexed
 from polynomial import RESULTS, ROOT, best, rows
 from scaling import change
 
@@ -31,14 +32,15 @@ BASELINES = (
     ("Softmax", ("reaca8ac9420c", "r6f65dc73550a", "r328466965c2b", "r9040f12f3d80")),
 )
 # learning_rate: per key width, (attention, {multiple of the recipe's peak learning rate: run}), exp first.
+EXP_DK4 = {0.5: "r03217591054b", 1: "r2739c80cc032", 2: "rcc51ed9dbca8", 3: "r57fa34df51d2", 4: "r1ff405fe0926",
+           5: "r73c86839450f", 6: "r9bb10a10547d"}
+SOS16_DK4 = {0.5: "r1934bca84bd4", 1: "r2e7f5617fdf2", 2: "rd5cc0aec9712", 3: "r533793a0833f", 4: "rdc43b5c9d2d0",
+             5: "r24629147e7fe", 6: "r60b2eb520c6b", 8: "rda43ee639e0a"}
 LEARNING_RATE = (
-    (4, (("Exp", {0.5: "r03217591054b", 1: "r2739c80cc032", 2: "rcc51ed9dbca8", 3: "r57fa34df51d2",
-                  4: "r1ff405fe0926", 5: "r73c86839450f", 6: "r9bb10a10547d"}),
+    (4, (("Exp", EXP_DK4),
          (f"{SOS}, <var>m</var> = 8", {1: "rabfbab32a594", 2: "rfc577a90377d", 4: "r9814496cc661",
                                        8: "r7cbb2c7ca07d"}),
-         (f"{SOS}, <var>m</var> = 16", {0.5: "r1934bca84bd4", 1: "r2e7f5617fdf2", 2: "rd5cc0aec9712",
-                                        3: "r533793a0833f", 4: "rdc43b5c9d2d0", 5: "r24629147e7fe",
-                                        6: "r60b2eb520c6b", 8: "rda43ee639e0a"}))),
+         (f"{SOS}, <var>m</var> = 16", SOS16_DK4))),
     (8, (("Exp", {1: "r2a45c9e3d452", 2: "r6cea37aad81e", 4: "rfd92f4be46ec", 6: "re276eca43961"}),
          (f"{QUERY}, <var>m</var> = 8", {1: "r16b23893884d", 2: "r9d99690af357", 4: "rbc9944155b5b"}),
          (f"{SOS}, <var>m</var> = 8", {1: "r8d6683db38a8", 2: "r1cd3b7e43ef2", 4: "r2b15a152d0d6",
@@ -49,6 +51,43 @@ LEARNING_RATE = (
           (f"{SOS}, <var>m</var> = 8", {0.5: "rd1baa331563c", 1: "r841f35a24241", 2: "r752878a0a030",
                                         4: "r7924001c42f1"}))),
 )
+# The sections at key width 4 (pure tanh adds its runs at 64). narrow_keys: the SoS kernel's parts, per variant its
+# runs at core degree 8 and 16 (None: not run).
+SOS_PARTS = (
+    ("SoS, <var>h</var>(<var>s</var>)", ("reea3d6436271", None)),
+    ("SoS + softplus, <var>h</var>(<var>z</var>)", ("r8dca728e7c99", None)),
+    ("SoS + softplus prefactor, <var>z</var> <var>h</var>(<var>z</var>)", ("rabfbab32a594", "r2e7f5617fdf2")),
+)
+# narrow_softplus_prefactor_sos and narrow_exp_prefactors: runs at 1×, 2× and 4× the recipe's rate.
+PREFACTORS = (
+    ("softplus(<var>s</var>) <var>h</var>(<var>s</var>)", ("r382ea631f6f4", "r0df2e1783a49", "rbb13b7964401")),
+    ("<var>z</var> <var>h</var>(<var>z</var>)", ("rabfbab32a594", "rfc577a90377d", "r9814496cc661")),
+    ("softplus(<var>s</var>) <var>e</var><sup><var>s</var></sup>", ("r8aead78ffa55", None, None)),
+    ("sigmoid(<var>s</var>) <var>e</var><sup><var>s</var></sup>", ("r7530874e8610", None, None)),
+)
+PREFACTOR_RATES = (1, 2, 4)
+# pure_tanh_prefactors: per key width, exp, then per attention its runs at degree 8 and 16.
+P_T = "<var>p</var><sub><var>t</var></sub>(<var>s</var>)"
+PURE_TANH = (
+    (4, "r2739c80cc032", ((f"Query {P_T}, pure tanh", ("rfd18b16513a0", "rfd16ec25202a")),
+                          (f"Query {P_T}, affine", ("rd5e3ec5a4f02", "raec1c513a51b")),
+                          (f"<var>e</var><sup><var>s</var></sup> {P_T}, pure tanh", ("r6621b4589a3b", "rf51ad9acc005")),
+                          (f"softplus(<var>s</var>) {P_T}, pure tanh", ("rfa8c0b2f748f", "r1a0e7b80c588")),
+                          (f"{SOS}, pure tanh", (None, "r70e98e1944d5")),
+                          (f"{SOS}, affine", ("rabfbab32a594", "r2e7f5617fdf2")),
+                          ("Fixed Taylor", ("r1eaa4a4c3c77", "rca649583af62")))),
+    (64, "r6a76e7fbde45", ((f"Query {P_T}, pure tanh", ("re0af7abe427b", "rcb74ec29ab5f")),
+                           (f"Query {P_T}, affine", ("r25fffc16c2f3", "rbb09d696a5b0")))),
+)
+# narrow_key_budget: per budget, exp and the SoS kernel at each multiple of the recipe's rate tried; 1× is the
+# learning-rate sweep's.
+BUDGET = (
+    ("1×", (("Exp", EXP_DK4), (f"{SOS}, <var>m</var> = 16", SOS16_DK4))),
+    ("2×", (("Exp", {1: "r0303c5fcd9b6", 2: "r41562d2eac42"}),
+            (f"{SOS}, <var>m</var> = 16", {2: "r0ee4e14367df", 4: "rc81683587538"}))),
+)
+RATE_HEAD = ["Recipe's rate", "Best rate", "Multiple"]
+EDGE = "* The smallest or largest multiple tried. —: not run."
 
 
 def perplexity(run_id: str | None) -> dict:
@@ -108,32 +147,99 @@ def multiple(value: float, tried: dict, key: str) -> dict:
                 f'Rates tried: {", ".join(map(rate, sorted(tried)))}</div>')
 
 
-def learning_rate() -> dict:
-    """Per width, bold marks each column's lowest perplexity; the alternate widths are shaded."""
+def by_rate(groups: tuple, key: str) -> list[dict]:
+    """Per group, each attention at the recipe's rate and at its best multiple of it, against exp (the group's first)
+    at the same rate and at its best; bold marks each column's lowest in the group, and alternate groups are shaded."""
     body = []
-    for index, (width, attentions) in enumerate(LEARNING_RATE):
+    for index, (label, attentions) in enumerate(groups):
         group = []
-        for position, (label, runs) in enumerate(attentions):
+        for position, (attention, runs) in enumerate(attentions):
             top = min(runs, key=lambda value: best(runs[value]))
-            group.append([text(label), perplexity(runs.get(1)), perplexity(runs[top]),
-                          multiple(top, runs, f"rates-tried-{width}-{position}")])
+            group.append([text(attention), perplexity(runs.get(1)), perplexity(runs[top]),
+                          multiple(top, runs, f"{key}-{index}-{position}")])
         for column in (1, 2):
             bold_lowest([row[column] for row in group])
         for row in group[1:]:
             for column in (1, 2):
                 versus(row[column], group[0][column]["value"])
+        group[0].insert(0, {**text(label), "rowspan": len(group), "label": True})
+        body += [{"cells": row, "className": "shade" if index % 2 else ""} for row in group]
+    return body
+
+
+def learning_rate() -> dict:
+    groups = tuple((str(width), attentions) for width, attentions in LEARNING_RATE)
+    return {"key": "learning-rate", "title": f"Learning rate across {DK}",
+            "tables": [{"head": [DK, "Attention", *RATE_HEAD], "grouped": True, "rows": by_rate(groups, "rates-tried"),
+                        "caption": "PPL (% vs exp at the same width and learning rate; under Best rate, vs exp at its "
+                                   "best). Multiple: the best rate over the recipe's (peak 10<sup>−3</sup>). " + EDGE}]}
+
+
+def sos_parts() -> dict:
+    """Bold marks the lowest perplexity; every value but exp's shows its change from exp."""
+    body = [[text(label), *(perplexity(run_id) for run_id in runs)] for label, runs in SOS_PARTS]
+    exp = [text("Exp (baseline)"), {**perplexity(EXP_DK4[1]), "colspan": 2}]
+    bold_lowest([cell for row in body + [exp] for cell in row[1:]])
+    for row in body:
+        for cell in row[1:]:
+            versus(cell, exp[1]["value"])
+    return {"key": "sos-parts", "title": f"Parts of SoS + softplus prefactor · {DK} = 4",
+            "tables": [{"head": ["Variant", "<var>m</var> = 8", "<var>m</var> = 16"],
+                        "rows": body + [{"cells": exp, "className": "divider"}],
+                        "caption": "PPL (% vs exp) at core degree <var>m</var>. <var>h</var>: query SoS polynomial; "
+                                   "<var>z</var> = softplus(<var>s</var>). —: not run."}]}
+
+
+def prefactors() -> dict:
+    """Per rate, bold marks the lowest perplexity; every value but exp's shows its change from exp at that rate."""
+    body = [[text(label), *(perplexity(run_id) for run_id in runs)] for label, runs in PREFACTORS]
+    exp = [text("Exp (baseline)"), *(perplexity(EXP_DK4[value]) for value in PREFACTOR_RATES)]
+    for column in range(1, len(PREFACTOR_RATES) + 1):
+        bold_lowest([row[column] for row in body + [exp]])
+        for row in body:
+            versus(row[column], exp[column]["value"])
+    top = min(EXP_DK4, key=lambda value: best(EXP_DK4[value]))
+    return {"key": "prefactors", "title": f"Prefactors · {DK} = 4",
+            "tables": [{"head": ["Attention", *(rate(value) for value in PREFACTOR_RATES)],
+                        "rows": body + [{"cells": exp, "className": "divider"}],
+                        "caption": "PPL (% vs exp at the same rate) at multiples of the recipe's learning rate. "
+                                   "<var>h</var>: query SoS core of degree 8; <var>z</var> = softplus(<var>s</var>). "
+                                   f"Exp's best is {best(EXP_DK4[top]):.4f}, at {rate(top)}. —: not run."}]}
+
+
+def pure_tanh() -> dict:
+    """Per width, bold marks the lowest perplexity; every value but exp's shows its change from exp."""
+    body = []
+    for index, (width, exp_run, attentions) in enumerate(PURE_TANH):
+        group = [[text("Exp"), {**perplexity(exp_run), "colspan": 2}]]
+        group += [[text(label), *(perplexity(run_id) for run_id in runs)] for label, runs in attentions]
+        bold_lowest([cell for row in group for cell in row[1:]])
+        for row in group[1:]:
+            for cell in row[1:]:
+                versus(cell, group[0][1]["value"])
         group[0].insert(0, {**text(str(width)), "rowspan": len(group), "label": True})
         body += [{"cells": row, "className": "shade" if index % 2 else ""} for row in group]
-    return {"key": "learning-rate", "title": f"Learning rate across {DK}",
-            "tables": [{"head": [DK, "Attention", "Recipe's rate", "Best rate", "Multiple"], "grouped": True,
+    hat = "<var>x&#770;</var><sub><var>t</var></sub>"
+    return {"key": "pure-tanh", "title": "Pure tanh coefficients",
+            "tables": [{"head": [DK, "Attention", "<var>m</var> = 8", "<var>m</var> = 16"], "grouped": True,
                         "rows": body,
-                        "caption": "PPL (% vs exp at the same width and learning rate; under Best rate, vs exp at its "
-                                   "best). Multiple: the best rate over the recipe's (peak 10<sup>−3</sup>). * The "
-                                   "smallest or largest multiple tried. —: not run."}]}
+                        "caption": f"PPL (% vs exp at the same width) at degree <var>m</var> (SoS: core degree). Pure "
+                                   f"tanh: {indexed('c', 'r')} = tanh({indexed('w', 'r')}<sup>⊤</sup>{hat} + "
+                                   f"{indexed('β', 'r')}) / <var>r</var>!, with {hat} the layer's raw input at unit L2 "
+                                   f"norm; affine: ({indexed('b', 'r')} + {indexed('a', 'r')} tanh({FEATURE})) / "
+                                   "<var>r</var>!. —: not run."}]}
+
+
+def budget() -> dict:
+    return {"key": "budget", "title": f"Twice the tokens · {DK} = 4",
+            "tables": [{"head": ["Tokens", "Attention", *RATE_HEAD], "grouped": True, "rows": by_rate(BUDGET, "budget"),
+                        "caption": "PPL (% vs exp at the same budget and learning rate; under Best rate, vs exp at its "
+                                   "best). Tokens: multiple of 1× Chinchilla (7,570 updates). " + EDGE}]}
 
 
 def main() -> None:
-    data = {"dk_scaling": [width_degree(), kernels(), learning_rate()]}
+    data = {"dk_scaling": [width_degree(), kernels(), learning_rate(), sos_parts(), prefactors(), pure_tanh(),
+                           budget()]}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote {output.relative_to(ROOT)}")

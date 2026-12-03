@@ -148,7 +148,7 @@ Whether `exp(s) h_t(z)` beats exp at `d_K` 8: its runs at one, two and four time
 fused kernel, since the Mosaic kernel's unshifted `e^s` overflows FP32 at this width.
 
 Whether exp's best rate also moves above double at twice the Chinchilla budget, where `z h_t(z)` leads exp at double
-by 0.66% ([narrow_key_budget](../../../../../staging/narrow_key_budget/README.md)); exp was not run at three times there.
+by 0.66% ([narrow_key_budget](../narrow_key_budget/README.md)); exp was not run at three times there.
 
 Refresh the selection after the runs' scientific files change:
 

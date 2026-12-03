@@ -3335,7 +3335,7 @@ The [adapter](shifted_polynomial_acceptance.py) derives both recipes and require
 the shifted kernel's GPU cases for each coefficient source on the allocated GPU. Home cluster Kennel. At about 3.6 s
 per update on B200, as the degree-sixteen SoS run, a run takes about 8 h; a 14-hour limit leaves acceptance's
 two-hour reserve and room for a slower B300. dogo stays excluded while no placeholder holds its faulty H100
-([results](staging/pure_tanh_prefactors/README.md)):
+([results](results/pretraining/polynomial/dk_scaling/pure_tanh_prefactors/README.md)):
 
 ```sh
 for run in raec1c513a51b rca649583af62; do
@@ -3361,7 +3361,7 @@ and every `beta_r` at atanh(1/2), so each coefficient starts at 0.5/r!, half the
 where tanh' = 3/4. Each recipe is the degree-eight tanh query run at `d_K` 4 (`rd5e3ec5a4f02`) with these settings, the
 degree and the prefactor (`pure_tanh_prefactor_acceptance.CHANGES`); the base learning rate applies at every order
 (the 1/r! gives the degree scaling), weight decay 0.1 to `w_r` and none to `beta_r`, and seed 42, data order and
-schedule are the partner's. [Results](staging/pure_tanh_prefactors/README.md).
+schedule are the partner's. [Results](results/pretraining/polynomial/dk_scaling/pure_tanh_prefactors/README.md).
 
 | Run | Label | Weight | `m` |
 | --- | --- | --- | ---: |
@@ -3418,7 +3418,7 @@ Three runs at the reference shape and 1x budget (7,570 updates), requested 2026-
 coefficients of the Q/K width 4 runs above at `d_K` 64, degrees 8 and 16, and the degree-sixteen tanh query polynomial
 `b + a tanh(w^T x_t)`, their affine counterpart, which `d_K` 64 did not have. Each is the degree-eight tanh query + W decay
 run at `d_K` 64 (`r25fffc16c2f3`, the pure tanh m = 8 run's control) at its degree.
-[Results](staging/pure_tanh_prefactors/README.md#runs-at-d_k-64).
+[Results](results/pretraining/polynomial/dk_scaling/pure_tanh_prefactors/README.md#runs-at-d_k-64).
 
 | Run | Label | Coefficients | `m` |
 | --- | --- | --- | ---: |
@@ -3808,7 +3808,7 @@ Four runs at the reference shape and 2x Chinchilla (15,140 updates), requested 2
 1x, each kernel's best learning rate leaves `z h_t(z)` with a degree-sixteen SoS core 2.5% ahead of the exponential
 (18.203 at four times the schedule's rate against 18.667 at twice it): does more data widen or narrow that lead? A
 longer schedule usually prefers a lower rate, so each kernel also trains at half its best rate.
-[Results](staging/narrow_key_budget/README.md).
+[Results](results/pretraining/polynomial/dk_scaling/narrow_key_budget/README.md).
 
 | Run | Label | Kernel | Peak, floor rate | Partner |
 | --- | --- | --- | --- | --- |
@@ -3898,7 +3898,7 @@ the schedule's learning rate. At `d_K` 64 the prefactor helped as much on the ra
 `z = softplus(s)` (`r841f35a24241` `z h_t(z)`, 14.095), and on its own the input made no difference at `d_K` 4 (`h_t(s)`
 19.762, `h_t(z)` 19.753). At `d_K` 4 only `z h_t(z)` has run with a prefactor (`rabfbab32a594`, 19.463; four times
 18.569): does the raw score serve as well there?
-[Results](staging/narrow_softplus_prefactor_sos/README.md).
+[Results](results/pretraining/polynomial/dk_scaling/narrow_softplus_prefactor_sos/README.md).
 
 | Run | Label | Peak, floor rate | Partner |
 | --- | --- | --- | --- |
@@ -3943,7 +3943,7 @@ in place of `f_j (1 + b_j + a_j tanh(W_j^T x_t)) / 2`. `x_hat_t` is the raw atte
 starts at half its Taylor factor and tanh' at 3/4, so each query's `z h_t(z)` starts at a quarter of `z T_16(z)`,
 a scale head RMSNorm removes wherever a head's output is well above its epsilon. Weight decay 0.1 applies to `w_j`
 and none to `beta_j`; seed 42, data order, schedule and every other setting are the partner's.
-[Results](staging/pure_tanh_prefactors/README.md).
+[Results](results/pretraining/polynomial/dk_scaling/pure_tanh_prefactors/README.md).
 
 | Run | Label | Weight | Core degree |
 | --- | --- | --- | ---: |
