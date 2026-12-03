@@ -61,8 +61,11 @@ def teacher(family, seed):
     return graph, jax.device_put(params, jax.devices()[0]), identity
 
 
-def decoder(graph, family):
+def decoder(graph, family, temperature=1):
     """Cache K/V for one-token sampling. Each build verifies every position against the shared full forward."""
+    if not np.isfinite(temperature) or temperature <= 0:
+        raise ValueError("Temperature must be positive and finite")
+
     @jax.jit
     def generate(params, start, uniforms):
         model = nnx.merge(graph, params)
@@ -103,7 +106,7 @@ def decoder(graph, family):
                 x = x + att.o_proj(y.reshape(batch, 1, cfg.hidden_size))
                 x = x + block.feed_forward(block.ffn_norm(x))
             logits = model.lm_head(model.final_norm(x))[:, 0]
-            cdf = jnp.cumsum(jax.nn.softmax(logits), axis=-1)
+            cdf = jnp.cumsum(jax.nn.softmax(logits / temperature), axis=-1)
             token = jnp.minimum((uniform[:, None] >= cdf).sum(axis=-1), VOCAB-1).astype(jnp.int32)
             return (keys, vals, token), (token, logits)
         _, (samples, logits) = jax.lax.scan(step, (cache, cache, start), (jnp.arange(CONTEXT), uniforms))
@@ -111,13 +114,13 @@ def decoder(graph, family):
     return generate
 
 
-def build(destination, family, seed, *, splits=None, stream_offset=0):
+def build(destination, family, seed, *, splits=None, stream_offset=0, temperature=1):
     splits = SPLITS if splits is None else splits
     graph, params, identity = teacher(family, seed)
     _, _, paired = teacher("exp" if family == "poly" else "poly", seed)
     if identity["backbone_sha256"] != paired["backbone_sha256"]:
         raise ValueError("Paired teachers have different non-kernel parameters")
-    generate = decoder(graph, family)
+    generate = decoder(graph, family, temperature)
     full = jax.jit(lambda p, x: nnx.merge(graph, p)(x, deterministic=True))
     destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=destination.parent) as tmp:
@@ -128,7 +131,7 @@ def build(destination, family, seed, *, splits=None, stream_offset=0):
             writer = ResumablePackedSequenceWriter(stage/split, sequence_length=CONTEXT+1,
                       num_sequences=size, shard_sequences=size, metadata=dict(corpus="random_teacher_v1",
                       teacher=identity, split=split, split_key=[8609, seed, split_index], batch=BATCH,
-                      temperature=1, initial_token="uniform_0_to_127"))
+                      temperature=temperature, initial_token="uniform_0_to_127"))
             for offset in range(0, size, BATCH):
                 start = rng.integers(VOCAB, size=BATCH, dtype=np.int32)
                 uniforms = rng.random((CONTEXT, BATCH), dtype=np.float32)
@@ -159,7 +162,8 @@ def extend_training(directory, family, seed):
     destination = directory / "train_4x"
     with TemporaryDirectory(dir=directory) as tmp:
         stage = Path(tmp)
-        build(stage / "suffix", family, seed, splits={"train": 3 * SPLITS["train"]}, stream_offset=3)
+        build(stage / "suffix", family, seed, splits={"train": 3 * SPLITS["train"]}, stream_offset=3,
+              temperature=parent["metadata"]["temperature"])
         suffix_dir = stage / "suffix" / "train"
         _, suffix = load_packed_manifest(suffix_dir / "manifest.json")
         if suffix["metadata"]["teacher"] != parent["metadata"]["teacher"]:
@@ -190,7 +194,15 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     parser.add_argument("family", choices=("exp","poly"))
     parser.add_argument("seed", type=int)
-    parser.add_argument("--extend", action="store_true", help="Append fresh training sequences to reach four times the original budget")
+    parser.add_argument("--temperature", type=float, default=None, help="Sampling temperature for a new corpus")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--full-budget", action="store_true", help="Build the original splits and append three training budgets")
+    mode.add_argument("--extend", action="store_true", help="Append fresh training sequences to reach four times the original budget")
     args=parser.parse_args()
-    generate_corpus = extend_training if args.extend else build
-    generate_corpus(args.root/f"{args.family}_{args.seed}", args.family, args.seed)
+    destination = args.root / f"{args.family}_{args.seed}"
+    if args.extend and args.temperature is not None:
+        parser.error("--extend inherits the original corpus temperature")
+    if not args.extend:
+        build(destination, args.family, args.seed, temperature=1 if args.temperature is None else args.temperature)
+    if args.extend or args.full_budget:
+        extend_training(destination, args.family, args.seed)
