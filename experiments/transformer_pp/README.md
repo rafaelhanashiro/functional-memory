@@ -3467,6 +3467,7 @@ seed 42 and 7,570 updates. The control encodes its extra `z` as an input power.
 The exponential variant multiplies the core by the exponential of the raw score. The fused kernel
 evaluates the product in units of a common scale per causal row before head RMSNorm.
 The three peak/floor pairs are 0.001/0.0001, 0.002/0.0002 and 0.004/0.0004.
+[Results](staging/dk4_exp_prefactor_sos/README.md).
 
 | Learning rate | Exponential prefactor | Softplus-prefactor control |
 | ---: | --- | --- |
@@ -4013,6 +4014,7 @@ square-factor SoS core of degree sixteen at `d_K` 4 ([above](#pure-tanh-square-f
 (`rdc43b5c9d2d0`, 18.203), under the softplus input prefactor (`z h_t(z)`) or exp of the raw score (`e^s h_t(z)`,
 codex's affine `r8609e3605f85`), each with its partner's raw-input L2 coefficient normalization or with the affine
 runs' plain input, the gain-applied pre-attention RMSNorm activation.
+[Results](staging/dk4_pure_tanh_sos_rates/README.md).
 
 | Run | Label | Weight | Coefficient input |
 | --- | --- | --- | --- |

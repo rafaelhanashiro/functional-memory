@@ -1,0 +1,70 @@
+schema_version: 1
+opened: '2026-11-22'
+question: At Q/K width 4, does z h(z), z = softplus(s), with a degree-eight SoS core
+  benefit from query-conditioned factors?
+study: transformer_pp
+settings:
+  metric: validation perplexity
+  report:
+  - validation-best
+  - terminal
+  qk_head_dim: 4
+  core_degree: 8
+runs:
+- study: transformer_pp
+  run_id: r6a0b400f4c68
+  role: static_softplus_prefactor
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r6a0b400f4c68/config.yaml
+      sha256: f23fe762f017e7661f3ae807da599e22c37ed650e1e91fb1442cb9ea13368786
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r6a0b400f4c68/metrics.jsonl
+      sha256: c38637e59d2ee8a732a2b41043a8ef9668b19854b8819bda8213de62b06dcdb1
+    completion.json:
+      path: experiments/transformer_pp/runs/r6a0b400f4c68/completion.json
+      sha256: 1fbc2f8cdbe46c9ed4d3df207b384bf566e4e1263f0fa6b1c3b5949d2e242621
+    metadata.json:
+      path: experiments/transformer_pp/runs/r6a0b400f4c68/metadata.json
+      sha256: d30ce0fd4973f883874e9cf3d8b821d941e5132a4145aa0a5ac2678d5892dc40
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r6a0b400f4c68/best_validation.json
+      sha256: 02da22e2ae60851b16d7b0eb1b4f94ed20d48c7262c17288c07f4eafac402318
+- study: transformer_pp
+  run_id: rabfbab32a594
+  role: query_softplus_prefactor
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/rabfbab32a594/config.yaml
+      sha256: 77f89f17c19a9f29d154807c3824586064d29491a6c9f814e7d973dbcadfd543
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/rabfbab32a594/metrics.jsonl
+      sha256: aa2f9150a4916849be0c2328597ea2ced62021c796d317c809cab868f16d93b8
+    completion.json:
+      path: experiments/transformer_pp/runs/rabfbab32a594/completion.json
+      sha256: bf95d19986d9e4622d33a981622b6381aa9f79a00b0e0ff9a525b1e531221819
+    metadata.json:
+      path: experiments/transformer_pp/runs/rabfbab32a594/metadata.json
+      sha256: 87ffc8e6d149a8c4187303423ce5b877fc1be3bffa96fa0efd82568b609ed295
+    best_validation.json:
+      path: experiments/transformer_pp/runs/rabfbab32a594/best_validation.json
+      sha256: db6eb4aa93f3972e7dbf4cd79155f819ee8bad440a2be48d46f9c93230c9610a
+- study: transformer_pp
+  run_id: r2739c80cc032
+  role: exp
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r2739c80cc032/config.yaml
+      sha256: 73ecd43b5132131762344ef4aba26c9b84d688f5d96dd8354f9b28646aefa4e1
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r2739c80cc032/metrics.jsonl
+      sha256: 1615cb6c970a61e92bdf5a7c78aeb8381dbac1c38bb8cbbd8f4b5087173bb04a
+    completion.json:
+      path: experiments/transformer_pp/runs/r2739c80cc032/completion.json
+      sha256: 5cf7b7395a74576c5878d1807bbab0e1d638f679b64af67fffbb9a74aad19056
+    metadata.json:
+      path: experiments/transformer_pp/runs/r2739c80cc032/metadata.json
+      sha256: df983c0b7e6e0c5c247ce7d76dab7496394d41ae97de65587f7e2f99e658065c
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r2739c80cc032/best_validation.json
+      sha256: b0137405bcddae27773119370478537282f40042f6428daccabe13c92d562ca8
