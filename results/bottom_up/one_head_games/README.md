@@ -35,7 +35,7 @@ Both longer independent-rule seed-1 runs passed the same five-check convergence 
 
 The repeats began from the same initialization, consumed a byte-identical prefix of 1,024,000 training examples and used the same learning rate at each update. The initial evaluation matched exactly, but both training trajectories diverged by the first check after training started. The original pair ran on Terrier and the repeats on Doodle, both with A6000 GPUs. The dotted lines show the entire repeated training trajectories. The two stopping steps describe these fresh fits.
 
-Using these converged seed-1 endpoints with the original seed-0 and seed-2 endpoints gives average probabilities of 7.72%, 23.03%, 69.25% for exp and 7.68%, 23.13%, 69.18% for the polynomial.
+Using these converged seed-1 endpoints with the original seed-0 and seed-2 endpoints gives average probabilities of 7.72%, 23.03%, 69.25% for exp and 7.68%, 23.14%, 69.18% for the polynomial.
 
 The repeat table compares every evaluation field in the repeated training prefix against the matching original, including both initialization and the original terminal step. The table records exact equality, maximum absolute difference, and agreement within relative tolerance `2^-7` and absolute tolerance `1e-5`. Steps, examples and learning rates must match exactly. [Matched repeats](extensions.csv) · [Extended head measurements](extension_head_weights.csv)
 
