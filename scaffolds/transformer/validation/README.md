@@ -406,6 +406,29 @@ python3 scaffolds/transformer/validation/record_head_rms_backward.py 9142 9109 -
   --order r6a76e7fbde45,r841f35a24241,re3515eed3576,r0f5e38b0d934,rd5e3ec5a4f02,r5a25f500bfa8,rcace22b32f93,r1f935f18fe21,r6f84b1db6de6,r535bc84a7772,r7820049184ef
 ```
 
+### Degree-eight query polynomial at key width four on B300
+
+On 2026-11-21 (Atlantic time), Kennel job `9516` on an akita B300 checked the
+Mosaic query kernel that the even-degree gates use. The kernel at source
+`ea2c1b5df0ba0b36749e7b0c23ff2d3b50cdee89` passed both BF16 and BF16x3
+weight-precision tests against an independent FP64 calculation and against the
+fused kernel. The checks cover outputs and gradients with respect to Q, K, V and
+the polynomial coefficients. Run the following from the repository root in a
+B300 allocation with the CUDA 13 environment to repeat them.
+
+```sh
+python -m pytest --import-mode=importlib -m gpu -q \
+  'scaffolds/transformer/tests/test_mosaic_query.py::test_outputs_and_vjp_match_fp64_and_triton[8-4-bf16]' \
+  'scaffolds/transformer/tests/test_mosaic_query.py::test_outputs_and_vjp_match_fp64_and_triton[8-4-bf16x3]'
+```
+
+The three even-gate variants then passed the complete FP64 comparison at
+`0eb077e305f1e748ee0d45f7e585de45fda9597a` on both akita B300 (job 9517,
+three passed) and shiba B200 (job 9518, three passed). The gate fixture also
+checks gradients into the projection, logit bias, and L2-normalized coefficient
+input. It includes a zero row and opposite keys. To repeat it, run
+`python -m pytest --import-mode=importlib -m gpu -q scaffolds/transformer/tests/test_mosaic_gated_even_coefficients.py`.
+
 ### Row-maximum-shifted exponential (2026-11-20)
 
 `model.attention_exp_shift: row_max` ([README](../README.md#unnormalized-output-scaling)) evaluates the
