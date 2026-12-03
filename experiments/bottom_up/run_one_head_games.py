@@ -14,7 +14,7 @@ import sys
 import jax
 import yaml
 
-from experiments.bottom_up.one_head_fit import fit
+from experiments.bottom_up.one_head_fit import SINGLE_RULE, fit
 from scaffolds.launch.frozen import changes, frozen_hash
 from scaffolds.records import capture_artifacts, load_run, update_record
 from scaffolds.transformer.attention.backends.selection import resolve_attention_backend
@@ -33,11 +33,11 @@ def utc_now():
     return datetime.now(timezone.utc).isoformat()
 
 
-def checked_recipe(run, commit, record):
+def checked_recipe(run, commit, record, qualification=TEST):
     modified = changes(ROOT, commit, "bottom_up", "transformer")
     if modified:
         raise ValueError(f"Frozen paths differ from launch commit: {modified}")
-    subprocess.run(["git", "diff", "--quiet", commit, "--", TEST], cwd=ROOT, check=True)
+    subprocess.run(["git", "diff", "--quiet", commit, "--", qualification], cwd=ROOT, check=True)
     path = run / "config.yaml"
     if hashlib.sha256(path.read_bytes()).hexdigest() != record["config"]["sha256"]:
         raise ValueError("Run configuration differs from its allocation")
@@ -65,6 +65,9 @@ def log_evaluation(tracker, row):
         payload["train/nll"] = row["train_nll"]
     for pos, value in enumerate(row["mean_answer_probs"]):
         payload[f"val/mean_answer_probability_{pos}"] = value
+    for rule, values in row.get("by_rule", {}).items():
+        for name in ("answer_kl", "answer_nll", "validation_nll", "max_probability_error"):
+            payload[f"val/{rule}/{name}"] = values[name]
     tracking._log(tracker, payload, step)
     print(f"step={step} answer_kl={row['answer_kl']:.6g} "
           f"worst_probability_error={row['max_probability_error']:.6g}", flush=True)
@@ -77,6 +80,9 @@ def mirror_summary(tracker, best, terminal, probe, kernel, reason):
     for role, row in (("best", best), ("terminal", terminal)):
         for key in ("step", "examples", "answer_kl", "max_probability_error", "validation_nll"):
             payload[f"{role}/{key}"] = row[key]
+        for rule, values in row.get("by_rule", {}).items():
+            for name in ("answer_kl", "max_probability_error", "validation_nll"):
+                payload[f"{role}/{rule}/{name}"] = values[name]
         permutations = probe[role]["permutations"]
         for field in ("scores", "weights"):
             for pos, values in enumerate(zip(*(sample[field] for sample in permutations), strict=True)):
@@ -94,18 +100,18 @@ def prune_terminal(run, best_step, terminal_step):
             shutil.rmtree(path)
 
 
-def execute(run, commit):
+def execute(run, commit, *, task="one_head_games", qualification=TEST, game=SINGLE_RULE):
     if run.parent != STUDY / "runs":
         raise ValueError("Expected a registered bottom_up run")
     rec = load_run(run)
-    config = checked_recipe(run, commit, rec)
+    config = checked_recipe(run, commit, rec, qualification)
     if rec["status"] == "complete":
         prune_terminal(run, rec["selected_checkpoint"]["step"], rec["terminal"]["step"])
         return
     if rec["status"] == "numerical_failure":
         raise RuntimeError("Run has a recorded numerical failure")
 
-    convergence = yaml.safe_load((STUDY / "sweep.yaml").read_text())["tasks"]["one_head_games"]["convergence"]
+    convergence = yaml.safe_load((STUDY / "sweep.yaml").read_text())["tasks"][task]["convergence"]
     attempt = dict(slurm_job_id=os.environ["SLURM_JOB_ID"], restart_count=int(os.environ.get("SLURM_RESTART_COUNT", 0)),
                    started_utc=utc_now(), partition=os.environ["SLURM_JOB_PARTITION"], node=socket.gethostname(),
                    launch_commit=commit)
@@ -117,7 +123,7 @@ def execute(run, commit):
     stage = "acceptance"
     try:
         # Run qualification in a child process so its XLA memory is released before the full fit.
-        subprocess.run([sys.executable, "-m", "pytest", "-q", TEST], cwd=ROOT, check=True)
+        subprocess.run([sys.executable, "-m", "pytest", "-q", qualification], cwd=ROOT, check=True)
         devices = jax.local_devices()
         if len(devices) != 1 or devices[0].platform != "gpu":
             raise RuntimeError(f"Expected one GPU, received {devices}")
@@ -138,17 +144,17 @@ def execute(run, commit):
             except Exception as error:
                 print(f"wandb_config_failed={type(error).__name__}", flush=True)
         update_record(run, dict(status="running", attempts=attempts, runtime=runtime, seed=config.train.seed,
-                                acceptance={"status": "passed", "gpu_pytest": TEST,
-                                            "test_sha256": hashlib.sha256((ROOT / TEST).read_bytes()).hexdigest()},
+                                acceptance={"status": "passed", "gpu_pytest": qualification,
+                                            "test_sha256": hashlib.sha256((ROOT / qualification).read_bytes()).hexdigest()},
                                 wandb_run_id=tracker_id))
         stage = "fit"
         output = fit(config, rule, run_dir=run, convergence=convergence,
-                     on_eval=lambda row: log_evaluation(tracker, row))
+                     on_eval=lambda row: log_evaluation(tracker, row), game=game)
         terminal, best = output["terminal"], output["best"]
         reason = output["stop_reason"]
         completion = dict(terminal, status="complete", stop_reason=reason,
                           validation_perplexity=math.exp(terminal["validation_nll"]))
-        write_json_atomic(run / "metadata.json", dict(condition=rule, model_id="one_head_games",
+        write_json_atomic(run / "metadata.json", dict(condition=rule, model_id=task,
                           parameter_count=output["parameter_count"], seed=config.train.seed, runtime=runtime,
                           source_commit=commit))
         mirror_summary(tracker, best, terminal, json.loads((run / "head_probe.json").read_bytes()), kernel, reason)

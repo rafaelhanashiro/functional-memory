@@ -1,5 +1,7 @@
 """Sampled full-sequence LM fitting with exact evaluation on the six color prompts."""
+from collections.abc import Callable
 from copy import deepcopy
+from dataclasses import dataclass
 import json
 from pathlib import Path
 import shutil
@@ -25,11 +27,11 @@ from scaffolds.transformer.training.state import create_state
 PREFIXES = np.column_stack((ORDERS, np.full(6, DRAW))).astype(np.int32)
 
 
-def read_split(path):
+def read_split(path, query_ids=(DRAW,)):
     validated = load_packed_manifest(path)
     count = validated[1]["num_sequences"]
     rows = next(PackedBatchIterator(path, sequence_length=5, batch_size=count, validated_manifest=validated))
-    if (not np.all(np.sort(rows[:, :3], axis=1) == [0, 1, 2]) or not np.all(rows[:, 3] == DRAW)
+    if (not np.all(np.sort(rows[:, :3], axis=1) == [0, 1, 2]) or not np.isin(rows[:, 3], query_ids).all()
             or np.any(rows[:, 4] < 0) or np.any(rows[:, 4] >= DRAW)):
         raise ValueError(f"Invalid color game in {path}")
     return rows, manifest_fingerprint(path)
@@ -50,18 +52,23 @@ def evaluation_counts(rows, rule):
 
 def evaluate_logits(logits, counts):
     """Full-vocabulary population losses and probabilities in prompt-relative order."""
+    return evaluate_prompts(logits, counts, PREFIXES, PREFIXES)
+
+
+def evaluate_prompts(logits, counts, prefixes, answer_ids):
+    """Average equally over these prompts, ordering the vocabulary by answer_ids."""
     logits = np.asarray(logits, dtype=np.float64)
-    if logits.shape != (6, 4, 4) or not np.isfinite(logits).all():
+    if logits.shape != (*prefixes.shape, answer_ids.shape[1]) or not np.isfinite(logits).all():
         raise FloatingPointError("Invalid evaluation logits")
     logits = logits - logits.max(axis=-1, keepdims=True)
     log_probs = logits - np.log(np.exp(logits).sum(axis=-1, keepdims=True))
-    prefix_logp = np.take_along_axis(log_probs[:, :3], PREFIXES[:, 1:, None], axis=-1)[:, :, 0]
-    answer_logp = np.take_along_axis(log_probs[:, -1], PREFIXES, axis=1)
+    prefix_logp = np.take_along_axis(log_probs[:, :3], prefixes[:, 1:, None], axis=-1)[:, :, 0]
+    answer_logp = np.take_along_axis(log_probs[:, -1], answer_ids, axis=1)
     truth = counts / counts.sum(axis=1, keepdims=True)
     answer_probs = np.exp(answer_logp)
     exact_nll = -(truth * answer_logp[:, :3]).sum(axis=1)
     kl = (truth * (np.log(truth) - answer_logp[:, :3])).sum(axis=1)
-    errors = np.abs(answer_probs - np.pad(truth, ((0, 0), (0, 1))))
+    errors = np.abs(answer_probs - np.pad(truth, ((0, 0), (0, answer_ids.shape[1] - 3))))
     return dict(answer_kl=float(kl.mean()), answer_nll=float(exact_nll.mean()),
                 max_probability_error=float(errors.max()), mean_answer_probs=answer_probs.mean(axis=0).tolist(),
                 validation_nll=float((exact_nll - prefix_logp.sum(axis=1)).mean() / 4)), answer_probs
@@ -89,40 +96,58 @@ class DrawTrace:
         return outputs
 
 
-def forward(graph, params):
-    return nnx.merge(graph, params)(jnp.asarray(PREFIXES), deterministic=True).astype(jnp.float32)
+def forward(graph, params, prefixes=PREFIXES):
+    return nnx.merge(graph, params)(jnp.asarray(prefixes), deterministic=True).astype(jnp.float32)
 
 
-def probe_forward(graph, params):
+def probe_forward(graph, params, prefixes=PREFIXES):
     trace = DrawTrace()
     handle = head_output_probe.set(trace)
     try:
-        logits = forward(graph, params)
+        logits = forward(graph, params, prefixes)
     finally:
         head_output_probe.reset(handle)
     return logits, trace.result
 
 
-def snapshot(state, counts, row, probe):
+@dataclass(frozen=True)
+class GameEvaluation:
+    prefixes: np.ndarray
+    counts: Callable
+    evaluate: Callable
+    query_rules: dict | None = None
+
+
+SINGLE_RULE = GameEvaluation(PREFIXES, evaluation_counts, evaluate_logits)
+
+
+def snapshot(state, counts, row, probe, game=SINGLE_RULE):
     logits, (scores, weights, coefficients, error) = jax.device_get(probe(state.params))
-    metrics, probs = evaluate_logits(logits, counts)
+    metrics, probs = game.evaluate(logits, counts)
     if not np.isclose(metrics["answer_kl"], row["answer_kl"], atol=2e-7, rtol=2e-5):
         raise ValueError("Instrumented checkpoint answer loss differs from its selected evaluation")
     # Native heads return their sum in V's dtype; the reference replay keeps the unrounded FP32 sum.
     if not np.isfinite(error) or error > .012 or not np.isfinite(weights).all():
         raise ValueError(f"Recovered DRAW weights fail native BF16 value-sum check ({error})")
+    permutations = []
+    for prefix, prob, score, weight in zip(game.prefixes, probs, scores, weights, strict=True):
+        sample = dict(colors=prefix[:3].tolist(), answer_probs=prob.tolist(), scores=score.tolist(),
+                      weights=weight.tolist())
+        if game.query_rules:
+            query = int(prefix[3])
+            sample.update(query_token=query, rule=game.query_rules[query])
+        permutations.append(sample)
     return dict(step=row["step"], head_replay_relative_error=float(error),
-                polynomial_coefficients=coefficients.tolist(),
-                permutations=[dict(colors=prefix[:3].tolist(), answer_probs=prob.tolist(),
-                                   scores=score.tolist(), weights=weight.tolist())
-                              for prefix, prob, score, weight in zip(PREFIXES, probs, scores, weights, strict=True)])
+                polynomial_coefficients=coefficients.tolist(), permutations=permutations)
 
 
 def reached_target(rows, settings):
     tail = rows[-settings["patience_evals"]:]
     return (len(tail) == settings["patience_evals"] and tail[-1]["step"] >= settings["min_stop_step"]
             and all(r["step"] > settings["decay_steps"] and r["answer_kl"] <= settings["answer_kl_tolerance"]
-                    and r["max_probability_error"] <= settings["max_probability_error"] for r in tail))
+                    and r["max_probability_error"] <= settings["max_probability_error"]
+                    and all(rule["answer_kl"] <= settings["answer_kl_tolerance"]
+                            for rule in r.get("by_rule", {}).values()) for r in tail))
 
 
 def _checkpoints(root):
@@ -140,7 +165,7 @@ def _save_checkpoint(root, state, row):
         staged.rename(root / str(row["step"]))
 
 
-def fit(config, rule, *, run_dir, convergence, on_eval=None):
+def fit(config, rule, *, run_dir, convergence, on_eval=None, game=SINGLE_RULE):
     """Return terminal and validation-best metrics. The launcher prunes the final latest after closeout."""
     run = Path(run_dir)
     root = run / "checkpoints"
@@ -150,11 +175,12 @@ def fit(config, rule, *, run_dir, convergence, on_eval=None):
     if (not 0 < convergence["decay_steps"] <= convergence["low_lr_step"] <= max_steps
             or convergence["low_lr_step"] % cadence or config.model.dropout != 0):
         raise ValueError("Invalid one-head convergence schedule or nonzero dropout")
-    data, train_hash = read_split(config.data.train_manifest)
-    evaluation, eval_hash = read_split(config.data.eval_manifest)
+    query_ids = np.unique(game.prefixes[:, 3])
+    data, train_hash = read_split(config.data.train_manifest, query_ids)
+    evaluation, eval_hash = read_split(config.data.eval_manifest, query_ids)
     if len(data) != batch_size * max_steps:
         raise ValueError("Packed training stream must cover exactly the maximum run length")
-    counts = evaluation_counts(evaluation, rule)
+    counts = game.counts(evaluation, rule)
     identity = dict(train_manifest_sha256=train_hash, eval_manifest_sha256=eval_hash, train_examples=len(data),
                     eval_examples=len(evaluation), eval_counts_by_permutation_and_answer_position=counts.tolist())
     write_json_atomic(run/"data_identity.json", identity)
@@ -172,8 +198,8 @@ def fit(config, rule, *, run_dir, convergence, on_eval=None):
     low_tx = make_optimizer(lower)
     parameter_count = sum(x.size for x in jax.tree.leaves(state.params))
     graph = state.graphdef
-    eval_forward = jax.jit(lambda params: forward(graph, params))
-    probe = jax.jit(lambda params: probe_forward(graph, params))
+    eval_forward = jax.jit(lambda params: forward(graph, params, game.prefixes))
+    probe = jax.jit(lambda params: probe_forward(graph, params, game.prefixes))
 
     @jax.jit
     def train_interval(current, batches):
@@ -202,7 +228,7 @@ def fit(config, rule, *, run_dir, convergence, on_eval=None):
     interval_loss = None
     while True:
         if not rows or rows[-1]["step"] != current:
-            info, _ = evaluate_logits(eval_forward(state.params), counts)
+            info, _ = game.evaluate(eval_forward(state.params), counts)
             lr = (float(learning_rate(max(0, current - 1))) if current <= convergence["low_lr_step"]
                   else convergence["final_lr"])
             row = dict(step=current, examples=current * batch_size, train_nll=interval_loss, learning_rate=lr, **info)
@@ -236,8 +262,8 @@ def fit(config, rule, *, run_dir, convergence, on_eval=None):
 
     terminal = rows[-1]
     best_state = state if current == best["step"] else restore_state(root / str(best["step"]), state)
-    terminal_probe = snapshot(state, counts, terminal, probe)
-    best_probe = terminal_probe if current == best["step"] else snapshot(best_state, counts, best, probe)
+    terminal_probe = snapshot(state, counts, terminal, probe, game)
+    best_probe = terminal_probe if current == best["step"] else snapshot(best_state, counts, best, probe, game)
     write_json_atomic(run / "head_probe.json", dict(terminal=terminal_probe, best=best_probe))
     return dict(terminal=terminal, best=best, parameter_count=parameter_count, fit_steps=current,
                 stop_reason="target_reached" if reached_target(rows, convergence) else "budget_reached")

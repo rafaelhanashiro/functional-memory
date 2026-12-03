@@ -1,0 +1,35 @@
+study: experiments/bottom_up
+question: Can a single Transformer++ head and layer switch between drawing rules using the query token?
+convergence:
+  decay_steps: 8000
+  low_lr_step: 12000
+  final_lr: 1.0e-05
+  min_stop_step: 9000
+  patience_evals: 5
+  answer_kl_tolerance: 0.001
+  max_probability_error: 0.01
+runs:
+- run_id: rf93103b99550
+  model: exp
+  seed: 0
+  label: two-query-exp-s0
+- run_id: r176b63d0532e
+  model: poly4
+  seed: 0
+  label: two-query-poly4-s0
+- run_id: r3e636071aff8
+  model: exp
+  seed: 1
+  label: two-query-exp-s1
+- run_id: rd9e857555210
+  model: poly4
+  seed: 1
+  label: two-query-poly4-s1
+- run_id: r304e7ef615d0
+  model: exp
+  seed: 2
+  label: two-query-exp-s2
+- run_id: r2018143e6a28
+  model: poly4
+  seed: 2
+  label: two-query-poly4-s2

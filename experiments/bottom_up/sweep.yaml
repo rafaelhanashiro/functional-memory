@@ -141,6 +141,43 @@ tasks:
       rule: independent
       seed: 1
       max_steps: 48000
+  two_query_games:
+    question: Can a single Transformer++ head and layer switch between drawing rules using the query token?
+    corpus: two_query_games_v1
+    seeds:
+    - 0
+    - 1
+    - 2
+    tokens:
+      colors:
+      - 0
+      - 1
+      - 2
+      DRAW_A: 3
+      DRAW_B: 4
+    weights_by_query:
+      DRAW_A:
+      - 1
+      - 9
+      - 9
+      DRAW_B:
+      - 1
+      - 3
+      - 9
+    query_probability:
+    - 0.5
+    - 0.5
+    max_steps: 48000
+    convergence:
+      decay_steps: 8000
+      low_lr_step: 12000
+      final_lr: 1.0e-05
+      min_stop_step: 9000
+      patience_evals: 5
+      answer_kl_tolerance: 0.001
+      max_probability_error: 0.01
+    validation: uniform average over both queries and six permutations; worst absolute error over all five tokens
+    selected_checkpoint: lowest exact answer KL averaged over both queries, latest on tie
 run_ids:
 - ra683546c9613
 - re4380ce5fbcd
@@ -200,3 +237,9 @@ run_ids:
 - r37d34bf53396
 - r5b90ac620304
 - rd32faf22a187
+- rf93103b99550
+- r176b63d0532e
+- r3e636071aff8
+- rd9e857555210
+- r304e7ef615d0
+- r2018143e6a28

@@ -176,3 +176,7 @@ Each five-token row contains a permutation of color IDs 0, 1 and 2, then DRAW (I
 scaffolds/transformer/.venv/bin/python -m scaffolds.transformer.data.corpora.one_head_games.build "$HOME/datasets/one_head_games_v1"
 scaffolds/transformer/.venv/bin/python -m scaffolds.transformer.data.corpora.one_head_games.build "$HOME/datasets/one_head_games_v1" --extended
 ```
+
+## two_query_games_v1
+
+The fourth token selects the answer distribution in a single shared vocabulary. Three sampled training streams pair the two attention mechanisms, and a separate split evaluates all twelve prompts with equal weight. [Construction and checksums](two_query_games/README.md)

@@ -106,3 +106,18 @@ sbatch -p "$partition" experiments/bottom_up/random_teacher.sbatch build "$(git 
 ```
 
 Use the same student launch command above with the child run ID. On Kennel, `RANDOM_TEACHER_PYTHON` can select this worktree's locked node-local environment. [Continuation selection](../../results/bottom_up/random_teacher/extension.yaml)
+
+## Switching the rule with a query token
+
+Each model learns both games from sampled five-token sequences. Three colors appear in a uniformly random order. An independently sampled fourth token chooses which law generates the fifth token. DRAW_A assigns the three positions weights (1, 9, 9) and DRAW_B assigns (1, 3, 9). Both queries are equally likely. The same Transformer++ shape and optimizer as in the single-query color experiment isolate the effect of the new query. Each exponential and polynomial pair sees the same stream within its seed. [Results and run selection](../../results/bottom_up/two_query_games/README.md)
+
+One run uses one A6000 on Kennel. Batch size is 64 and the budget is 48,000 updates. AdamW uses 240 warmup updates, cosine decay to 0.0001 by update 8,000, and 0.00001 after update 12,000. Every 200 updates the model is evaluated on all twelve prompts. To stop, each rule must have mean answer KL at most 0.001 nats and every predicted token probability must be within 0.01 of its target for five consecutive lower-rate evaluations. The validation-best checkpoint minimizes mean answer KL across the two rules, choosing the latest on a tie. The terminal probabilities are stored independently.
+
+From the worktree root, rebuild or verify the four shards, then submit each registered recipe from its frozen commit. Allocate fresh IDs for new executions. [Corpus manifests and construction](../../scaffolds/transformer/data/corpora/two_query_games/README.md)
+
+```bash
+py=scaffolds/transformer/.venv/bin/python
+"$py" -m scaffolds.transformer.data.corpora.two_query_games.build "$HOME/datasets/two_query_games_v1"
+sbatch -p "$partition" --job-name="$run_id" --output="experiments/bottom_up/runs/$run_id/training.log" \
+  experiments/bottom_up/two_query_games.sbatch "experiments/bottom_up/runs/$run_id" "$(git rev-parse HEAD)"
+```
