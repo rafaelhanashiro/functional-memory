@@ -145,7 +145,7 @@ def read_phase(directory, filename, expected, pin_probes):
             raise ValueError("Missing or unordered evaluations")
         best = min(metrics, key=lambda r: (r["answer_kl"], -r["step"]))
         terminal = metrics[-1]
-        traces[e["model"], e["seed"]] = (e["run_id"], metrics)
+        traces[e["model"], e["seed"]] = (e["run_id"], metrics, e.get("original_run_id"))
         best_record = json.loads((run / "best_validation.json").read_bytes())
         completion = json.loads((run / "completion.json").read_bytes())
         if (best["step"] != best_record["step"] or best["step"] != record["selected_checkpoint"]["step"]
@@ -204,10 +204,10 @@ def summarize(directory=DIRECTORY, pin_probes=False):
         repeat = read_phase(directory, "extension_selection.yaml", {("exp", 2), ("poly4", 1)}, pin_probes)
         write_phase(directory, repeat, "extended_")
         pairs = []
-        for coordinate, (rid, repeat_metrics) in repeat[3].items():
-            original_id, original_metrics = base[3][coordinate]
-            if rid == original_id:
-                raise ValueError("Matched repeat must have a fresh run ID")
+        for coordinate, (rid, repeat_metrics, selected_original) in repeat[3].items():
+            original_id, original_metrics, _ = base[3][coordinate]
+            if rid == original_id or selected_original != original_id:
+                raise ValueError("Matched repeat must reference its selected original and have a fresh run ID")
             pairs.append(dict(model=coordinate[0], seed=coordinate[1], original_run_id=original_id, run_id=rid,
                               **compare_prefixes(original_metrics, repeat_metrics)))
         fields = ("model", "seed", "original_run_id", "run_id", "shared_evaluations", "shared_last_step",

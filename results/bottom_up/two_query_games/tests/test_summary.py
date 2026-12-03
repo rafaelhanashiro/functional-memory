@@ -94,7 +94,7 @@ def test_regeneration_pins_and_preserves_incomplete_cells(tmp_path):
         source = tmp_path/study/"runs"/e["run_id"]
         rid = f"longer-{source.name}"
         copytree(source, source.with_name(rid))
-        repeats["runs"].append(dict(e, run_id=rid))
+        repeats["runs"].append(dict(e, run_id=rid, original_run_id=e["run_id"]))
     (directory/"extension_selection.yaml").write_text(yaml.safe_dump(repeats))
     refresh_selection(directory)
     with pytest.raises(ValueError, match="probe pin"):
