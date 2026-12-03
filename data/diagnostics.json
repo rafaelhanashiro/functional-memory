@@ -326,28 +326,59 @@
         {
           "head": [
             "Model",
-            "Calibration means (% vs native)"
+            "Replacement",
+            "Native PPL",
+            "Modified PPL",
+            "PPL change",
+            "Paired 95% CI"
           ],
-          "compact": true,
           "rows": [
             [
               {
                 "text": "Query"
               },
               {
-                "text": "15.736 <span class=\"change\">(+1.37%)</span>",
-                "value": 15.736311359729665,
-                "run_id": "r50200ac83292"
+                "text": "Calibration mean"
+              },
+              {
+                "text": "14.325",
+                "value": 14.324588981647816,
+                "run_id": "r71b746c5d3ee"
+              },
+              {
+                "text": "14.528",
+                "value": 14.528078171046133,
+                "run_id": "r71b746c5d3ee"
+              },
+              {
+                "text": "+1.42%"
+              },
+              {
+                "text": "+1.40% to +1.44%"
               }
             ],
             [
               {
-                "text": "SoS"
+                "text": "Raw SoS"
               },
               {
-                "text": "15.602 <span class=\"change\">(+1.25%)</span>",
-                "value": 15.601988377359552,
-                "run_id": "r850466844aff"
+                "text": "Calibration mean"
+              },
+              {
+                "text": "14.197",
+                "value": 14.197125837548407,
+                "run_id": "r96de0c150d1e"
+              },
+              {
+                "text": "14.382",
+                "value": 14.382018347689494,
+                "run_id": "r96de0c150d1e"
+              },
+              {
+                "text": "+1.30%"
+              },
+              {
+                "text": "+1.28% to +1.32%"
               }
             ],
             [
@@ -355,13 +386,51 @@
                 "text": "SoS + softplus input + prefactor"
               },
               {
-                "text": "15.463 <span class=\"change\">(+1.21%)</span>",
-                "value": 15.462857238162549,
-                "run_id": "r2384d21a3134"
+                "text": "Calibration mean"
+              },
+              {
+                "text": "14.097",
+                "value": 14.096750427525302,
+                "run_id": "ra87372cd08e7"
+              },
+              {
+                "text": "14.278",
+                "value": 14.278325611252304,
+                "run_id": "ra87372cd08e7"
+              },
+              {
+                "text": "+1.29%"
+              },
+              {
+                "text": "+1.27% to +1.31%"
+              }
+            ],
+            [
+              {
+                "text": "Static"
+              },
+              {
+                "text": "Taylor"
+              },
+              {
+                "text": "14.296",
+                "value": 14.29578344905049,
+                "run_id": "ra4d05272d53c"
+              },
+              {
+                "text": "15.533",
+                "value": 15.532573846034547,
+                "run_id": "ra4d05272d53c"
+              },
+              {
+                "text": "+8.65%"
+              },
+              {
+                "text": "+8.58% to +8.72%"
               }
             ]
           ],
-          "caption": "PPL on 256 validation sequences at update 7,500 of the degree-8 runs (prefactor: core degree 8); native: the unchanged model."
+          "caption": "Each model uses its validation-best checkpoint at step 7,500 and a degree-8 polynomial core. Intervals show uncertainty in the relative PPL change across the 4,800 paired sequences at each fixed checkpoint."
         }
       ]
     }
