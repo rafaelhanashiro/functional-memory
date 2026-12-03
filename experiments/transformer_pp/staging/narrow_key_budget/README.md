@@ -2,7 +2,7 @@
 
 Opened 2026-11-24. With twice the training tokens, does `z h_t(z)`, `z = softplus(s)`, with a degree-sixteen SoS core
 keep its lead over exp at `d_K` 4? At 1x budget each kernel's best rate leaves it 2.5% ahead: 18.203 at four times
-the recipe's rate against exp's 18.667 at double ([learning_rate](../learning_rate/README.md)). Each kernel trains
+the recipe's rate against exp's 18.667 at double ([learning_rate](../../results/pretraining/polynomial/dk_scaling/learning_rate/README.md)). Each kernel trains
 at that rate and at half of it for 15,140 updates (2x Chinchilla at the 15-layer width-896 shape): its 1x recipe
 with the horizon and warmup doubled (910 updates) and the batch, seed 42 and every model setting kept
 ([methods and launch](../../README.md#twice-the-chinchilla-budget-at-key-width-four)). Home cluster: Kennel.

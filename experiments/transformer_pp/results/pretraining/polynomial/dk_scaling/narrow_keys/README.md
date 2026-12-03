@@ -1,7 +1,7 @@
 # Narrow keys for exp, softmax, softplus–SoS and a degree-eight ladder
 
 Opened 2026-11-20. Does the key-width penalty of the query grid
-([query_width_degree](../../results/pretraining/polynomial/query_width_degree/README.md)) hold for the exponential, for softmax and for the best
+([query_width_degree](../query_width_degree/README.md)) hold for the exponential, for softmax and for the best
 sum-of-squares kernel, and which ingredient matters at narrow keys: the polynomial form, learned coefficients or
 their input dependence? Every run changes only `qk_head_dim` (value width 64) of a partner: exp `r6a76e7fbde45`;
 softmax `r9040f12f3d80`; `r841f35a24241`, `z h_t(z)` with `z = softplus(s)` and a query sum-of-squares core of
@@ -60,7 +60,7 @@ or the softplus input? Two runs drop them in turn from `rabfbab32a594`. Each is 
 
 At `d_K` 64 they rank `z h_t(z)` (14.095) ahead of `h_t(s)` and `h_t(z)`. `h_t(z)` trains on the Mosaic
 transformed kernels and `h_t(s)` on the query-coefficient kernel, which takes the expanded squares' coefficients;
-both on B200 or H100 ([launch](../../README.md#parts-of-the-softplus-sos-kernel-at-key-width-four)).
+both on B200 or H100 ([launch](../../../../../README.md#parts-of-the-softplus-sos-kernel-at-key-width-four)).
 
 Both completed 7,570 updates without numerical failure. Validation-best PPL (terminal in each run's
 `completion.json`):
@@ -81,7 +81,7 @@ Both completed 7,570 updates without numerical failure. Validation-best PPL (ter
 `r2e7f5617fdf2` keeps `z h_t(z)` and doubles its core's degree to sixteen (total seventeen). Its only other change
 is the evaluation: in units of each row's largest power (`attention_polynomial_shift: row_power`), on its fused
 kernel, because the Mosaic kernels stop at degree twelve and `z^17` overflows FP32 at the scores width 4 reaches
-([kernel](../../../../scaffolds/transformer/validation/README.md#row-power-shifted-query-polynomials-2026-11-21)).
+([kernel](../../../../../../../scaffolds/transformer/validation/README.md#row-power-shifted-query-polynomials-2026-11-21)).
 It completed 7,570 updates without numerical failure:
 
 | Kernel at `d_K` 4 | Best PPL | Against `z h_t(z)` | Against exp |
@@ -99,7 +99,7 @@ It completed 7,570 updates without numerical failure:
 The tanh query polynomial at degree sixteen (`raec1c513a51b`) reaches 19.777, 0.7% below its degree-eight run
 (19.925), and fixed Taylor `T_16` (`rca649583af62`) 19.829, 2.7% below `T_8` (20.378); exp stays ahead at 19.190.
 Both train on the row-power shifted kernel and are pinned, with the pure tanh polynomials at the same degrees, in
-[pure_tanh_prefactors](../pure_tanh_prefactors/README.md).
+[pure_tanh_prefactors](../../../../../staging/pure_tanh_prefactors/README.md).
 
 ## Numerics at narrow keys
 
@@ -112,7 +112,7 @@ cells named above use exact evaluations of the same function:
   out. Without it, exp at `d_K` 4 overflowed at update 3,954; with it, exp's perplexity is 20% and 4.5% lower at
   `d_K` 8 and 16.
 - Plain head RMSNorm's FP32 backward is inexact from an output RMS of about `2e14` and loses its radial term from
-  `9e14` ([measurements](../../../../scaffolds/transformer/validation/README.md#head-rmsnorm-backward-at-run-checkpoints-2026-11-20)).
+  `9e14` ([measurements](../../../../../../../scaffolds/transformer/validation/README.md#head-rmsnorm-backward-at-run-checkpoints-2026-11-20)).
   `attention_head_rms_prescale: max_abs` divides each head's output by its largest magnitude first; it lowers the
   perplexity of `T_8(s)` and static `p(s)` at `d_K` 4 by 1.0% and 2.2%.
 - Narrower keys remove 18–23 M Q/K parameters and run QK RMSNorm over 4–16 channels; every other initial array is
@@ -120,14 +120,14 @@ cells named above use exact evaluations of the same function:
   query-coefficient kernel (`d_K` 4 on B200 or H100, 8 and 16 on B300 or H100), exp on the fused kernel and softmax
   on cuDNN, which zero-pads Q and K to width 64 (both B300 or H100); the exp runs add gradient-event capture to
   their October control (methods and launch:
-  [`z h_t(z)` at `d_K` 8 and 16](../../README.md#score-prefactors-swish-and-narrow-keys),
-  [shifted exp and softmax](../../README.md#shifted-exp-and-softmax-at-narrow-keys),
-  [the ladder and shifted exp at `d_K` 8 and 16](../../README.md#degree-eight-ladder-and-shifted-exp-at-narrow-keys),
-  [max-abs runs](../../README.md#max-abs-head-rmsnorm-at-qk-widths-4-and-8)).
+  [`z h_t(z)` at `d_K` 8 and 16](../../../../../README.md#score-prefactors-swish-and-narrow-keys),
+  [shifted exp and softmax](../../../../../README.md#shifted-exp-and-softmax-at-narrow-keys),
+  [the ladder and shifted exp at `d_K` 8 and 16](../../../../../README.md#degree-eight-ladder-and-shifted-exp-at-narrow-keys),
+  [max-abs runs](../../../../../README.md#max-abs-head-rmsnorm-at-qk-widths-4-and-8)).
 - `plot.py` reads the `query_decay_*` roles only, so the heatmap and `summary.csv` above keep to the grid.
 
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/staging/narrow_keys
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/polynomial/dk_scaling/narrow_keys
 ```

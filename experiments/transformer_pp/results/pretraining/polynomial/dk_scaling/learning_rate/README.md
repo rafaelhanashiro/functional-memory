@@ -10,9 +10,9 @@ beat exp's best? At `d_K` 64, does it stay the best one for the tanh query polyn
 `z h_t(z)` and the degree-eight SoS core under a prefactor of the raw score, on the raw score or on `z`? Each run is
 its partner's recipe with the whole schedule's peak and floor scaled together (1e-3 and 1e-4 at the recipe's rate);
 the 455-update warmup, horizon, clipping at 1.0, weight decay, seed 42 and every model setting stay. The study methods
-define the recipes and launch commands: Kennel's [runs](../../README.md#learning-rate-at-key-width-four) and
-[runs at `d_K` 8](../../README.md#learning-rate-at-key-width-eight), and ORCD's
-[runs at `d_K` 64](../../README.md#two-and-four-times-the-learning-rate-at-key-width-64) at double and four times for
+define the recipes and launch commands: Kennel's [runs](../../../../../README.md#learning-rate-at-key-width-four) and
+[runs at `d_K` 8](../../../../../README.md#learning-rate-at-key-width-eight), and ORCD's
+[runs at `d_K` 64](../../../../../README.md#two-and-four-times-the-learning-rate-at-key-width-64) at double and four times for
 the query polynomial, exp, `softplus(s) exp(s)` and the SoS core on `z`. Home clusters: Kennel and ORCD.
 
 ## Runs at `d_K` 4
@@ -148,10 +148,10 @@ Whether `exp(s) h_t(z)` beats exp at `d_K` 8: its runs at one, two and four time
 fused kernel, since the Mosaic kernel's unshifted `e^s` overflows FP32 at this width.
 
 Whether exp's best rate also moves above double at twice the Chinchilla budget, where `z h_t(z)` leads exp at double
-by 0.66% ([narrow_key_budget](../narrow_key_budget/README.md)); exp was not run at three times there.
+by 0.66% ([narrow_key_budget](../../../../../staging/narrow_key_budget/README.md)); exp was not run at three times there.
 
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/staging/learning_rate
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/polynomial/dk_scaling/learning_rate
 ```

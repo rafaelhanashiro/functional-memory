@@ -42,16 +42,6 @@ function queryKey(data, host) {
   ]), {compact: true}));
 }
 
-function widthDegree(data, host) {
-  const values = data.rows.flatMap((row) => row.cells.filter(Boolean).map((cell) => cell.perplexity));
-  const best = Math.min(...values).toFixed(4);
-  section(host, data.title).append(table(
-    ["Key width <var>d</var><sub><var>K</var></sub>", ...data.degrees.map(degreeLabel)],
-    data.rows.map((row) => [{text: String(row.width)}, ...row.cells.map((cell) => cell
-      ? {text: cell.perplexity.toFixed(4), best: cell.perplexity.toFixed(4) === best} : {text: "—"})]),
-  ));
-}
-
 function degreeTable(data) {
   const lookup = data.families.map((family) => new Map(family.points.map((point) => [point.degree, point.perplexity])));
   const best = data.degrees.map((degree) => Math.min(...lookup.filter((values) => values.has(degree)).map((values) => values.get(degree))));
@@ -155,7 +145,6 @@ function degreeChart(data) {
     if (!response.ok) throw new Error(response.statusText);
     const data = await response.json();
     baselines(data.baselines, document.querySelector('[data-result="baselines"]'));
-    widthDegree(data.width_degree, document.querySelector('[data-result="width-degree"]'));
     section(document.querySelector('[data-result="degree-scaling"]'), data.degree_scaling.title)
       .append(degreeTable(data.degree_scaling), degreeChart(data.degree_scaling));
     initializations(data.initializations, document.querySelector('[data-result="initializations"]'));

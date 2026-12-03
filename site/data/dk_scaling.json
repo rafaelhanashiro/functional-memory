@@ -1,0 +1,546 @@
+{
+  "dk_scaling": [
+    {
+      "key": "width-degree",
+      "title": "Scaling Query Attention",
+      "tables": [
+        {
+          "head": [
+            "Key width <var>d</var><sub><var>K</var></sub>",
+            "<var>m</var> = 2",
+            "<var>m</var> = 4",
+            "<var>m</var> = 8",
+            "<var>m</var> = 12"
+          ],
+          "rows": [
+            [
+              {
+                "text": "8"
+              },
+              {
+                "text": "19.3957",
+                "value": 19.395732419112115,
+                "run_id": "r7bede0f75198"
+              },
+              {
+                "text": "17.4303",
+                "value": 17.43033089529024,
+                "run_id": "r1c80ab3a466b"
+              },
+              {
+                "text": "16.8541",
+                "value": 16.85410046939811,
+                "run_id": "r16b23893884d"
+              },
+              {
+                "text": "16.6809",
+                "value": 16.680902146755237,
+                "run_id": "r1b1123bf96e0"
+              }
+            ],
+            [
+              {
+                "text": "16"
+              },
+              {
+                "text": "17.2053",
+                "value": 17.20532381414788,
+                "run_id": "rc90fb11d4772"
+              },
+              {
+                "text": "15.7679",
+                "value": 15.767880112028275,
+                "run_id": "rb5fe0aef572a"
+              },
+              {
+                "text": "15.4125",
+                "value": 15.412547331160157,
+                "run_id": "rd10c2ebe1181"
+              },
+              {
+                "text": "15.4495",
+                "value": 15.449460166675681,
+                "run_id": "rcdfee1e67fd4"
+              }
+            ],
+            [
+              {
+                "text": "32"
+              },
+              {
+                "text": "16.1458",
+                "value": 16.145791828708198,
+                "run_id": "r18d67098c780"
+              },
+              {
+                "text": "15.2248",
+                "value": 15.224819449223952,
+                "run_id": "rcb1f56f31981"
+              },
+              {
+                "text": "15.0460",
+                "value": 15.046023060444565,
+                "run_id": "rf5b51bd384bc"
+              },
+              {
+                "text": "14.8027",
+                "value": 14.80274483867279,
+                "run_id": "r4f3aa6be7108"
+              }
+            ],
+            [
+              {
+                "text": "64"
+              },
+              {
+                "text": "15.8268",
+                "value": 15.82676032374304,
+                "run_id": "rd6b4d16d81bb"
+              },
+              {
+                "text": "14.7085",
+                "value": 14.708538612353673,
+                "run_id": "rca97cc9db8f2"
+              },
+              {
+                "text": "14.3228",
+                "value": 14.322804520454994,
+                "run_id": "r25fffc16c2f3"
+              },
+              {
+                "text": "14.2256",
+                "value": 14.22564113077577,
+                "run_id": "r0fceea0627c8",
+                "best": true
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "kernels",
+      "title": "Kernels across <var>d</var><sub><var>K</var></sub>",
+      "tables": [
+        {
+          "head": [
+            "Attention",
+            "<var>d</var><sub><var>K</var></sub> = 4",
+            "<var>d</var><sub><var>K</var></sub> = 8",
+            "<var>d</var><sub><var>K</var></sub> = 16",
+            "<var>d</var><sub><var>K</var></sub> = 64"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Fixed Taylor"
+              },
+              {
+                "text": "20.3781 <span class=\"change\">(+6.19%)</span>",
+                "value": 20.37806358175451,
+                "run_id": "r1eaa4a4c3c77"
+              },
+              {
+                "text": "16.8340 <span class=\"change\">(+2.66%)</span>",
+                "value": 16.83401248243385,
+                "run_id": "r5e540d8620b1"
+              },
+              {
+                "text": "15.3133 <span class=\"change\">(+1.22%)</span>",
+                "value": 15.31326998373241,
+                "run_id": "rcc9e0b03e692"
+              },
+              {
+                "text": "14.2183 <span class=\"change\">(−0.27%)</span>",
+                "value": 14.218310424844908,
+                "run_id": "ra7ee8a4b2544"
+              }
+            ],
+            [
+              {
+                "text": "Static"
+              },
+              {
+                "text": "19.9939 <span class=\"change\">(+4.19%)</span>",
+                "value": 19.993922209847984,
+                "run_id": "r99b1eebb5254"
+              },
+              {
+                "text": "16.8497 <span class=\"change\">(+2.76%)</span>",
+                "value": 16.849664353594704,
+                "run_id": "r161f07127f20"
+              },
+              {
+                "text": "15.3850 <span class=\"change\">(+1.69%)</span>",
+                "value": 15.385024300946348,
+                "run_id": "r576bb8758634"
+              },
+              {
+                "text": "14.2942 <span class=\"change\">(+0.26%)</span>",
+                "value": 14.294211762019286,
+                "run_id": "r9c69dd7cfc8d"
+              }
+            ],
+            [
+              {
+                "text": "Query + <var>W</var> decay"
+              },
+              {
+                "text": "19.9255 <span class=\"change\">(+3.83%)</span>",
+                "value": 19.925464390217197,
+                "run_id": "rd5e3ec5a4f02"
+              },
+              {
+                "text": "16.8541 <span class=\"change\">(+2.79%)</span>",
+                "value": 16.85410046939811,
+                "run_id": "r16b23893884d"
+              },
+              {
+                "text": "15.4125 <span class=\"change\">(+1.88%)</span>",
+                "value": 15.412547331160157,
+                "run_id": "rd10c2ebe1181"
+              },
+              {
+                "text": "14.3228 <span class=\"change\">(+0.46%)</span>",
+                "value": 14.322804520454994,
+                "run_id": "r25fffc16c2f3"
+              }
+            ],
+            [
+              {
+                "text": "SoS + softplus prefactor"
+              },
+              {
+                "text": "19.4630 <span class=\"change\">(+1.42%)</span>",
+                "value": 19.463042179906424,
+                "run_id": "rabfbab32a594"
+              },
+              {
+                "text": "16.3092 <span class=\"change\">(−0.54%)</span>",
+                "value": 16.309228813837084,
+                "run_id": "r8d6683db38a8",
+                "best": true
+              },
+              {
+                "text": "15.0543 <span class=\"change\">(−0.49%)</span>",
+                "value": 15.054309780190495,
+                "run_id": "r79abb4d7292c",
+                "best": true
+              },
+              {
+                "text": "14.0953 <span class=\"change\">(−1.14%)</span>",
+                "value": 14.09530748722832,
+                "run_id": "r841f35a24241",
+                "best": true
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "Exp (baseline)"
+                },
+                {
+                  "text": "19.1903",
+                  "value": 19.190301355377084,
+                  "run_id": "r2739c80cc032",
+                  "best": true
+                },
+                {
+                  "text": "16.3971",
+                  "value": 16.397140143704892,
+                  "run_id": "r2a45c9e3d452"
+                },
+                {
+                  "text": "15.1286",
+                  "value": 15.128597437480423,
+                  "run_id": "rfdc104924c7c"
+                },
+                {
+                  "text": "14.2572",
+                  "value": 14.257176394334465,
+                  "run_id": "r6a76e7fbde45"
+                }
+              ],
+              "className": "divider"
+            },
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "19.3302 <span class=\"change\">(+0.73%)</span>",
+                "value": 19.33023014989631,
+                "run_id": "reaca8ac9420c"
+              },
+              {
+                "text": "16.7536 <span class=\"change\">(+2.17%)</span>",
+                "value": 16.753556115330948,
+                "run_id": "r6f65dc73550a"
+              },
+              {
+                "text": "15.6584 <span class=\"change\">(+3.50%)</span>",
+                "value": 15.658434931220254,
+                "run_id": "r328466965c2b"
+              },
+              {
+                "text": "14.5428 <span class=\"change\">(+2.00%)</span>",
+                "value": 14.542792482957227,
+                "run_id": "r9040f12f3d80"
+              }
+            ]
+          ],
+          "caption": "PPL (% vs exp). Fixed Taylor, static and query: degree <var>m</var> = 8 in the score <var>s</var>. SoS + softplus prefactor: <var>z</var> <var>h</var>(<var>z</var>), <var>z</var> = softplus(<var>s</var>), with a degree-8 query SoS core <var>h</var>. Only the query and key width changes; values stay 64 wide."
+        }
+      ]
+    },
+    {
+      "key": "learning-rate",
+      "title": "Learning rate across <var>d</var><sub><var>K</var></sub>",
+      "tables": [
+        {
+          "head": [
+            "<var>d</var><sub><var>K</var></sub>",
+            "Attention",
+            "Recipe's rate",
+            "Best rate",
+            "Multiple"
+          ],
+          "grouped": true,
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "4",
+                  "rowspan": 3,
+                  "label": true
+                },
+                {
+                  "text": "Exp"
+                },
+                {
+                  "text": "19.1903",
+                  "value": 19.190301355377084,
+                  "run_id": "r2739c80cc032",
+                  "best": true
+                },
+                {
+                  "text": "18.5532",
+                  "value": 18.553181901377844,
+                  "run_id": "r57fa34df51d2"
+                },
+                {
+                  "text": "3×"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "SoS + softplus prefactor, <var>m</var> = 8"
+                },
+                {
+                  "text": "19.4630 <span class=\"change\">(+1.42%)</span>",
+                  "value": 19.463042179906424,
+                  "run_id": "rabfbab32a594"
+                },
+                {
+                  "text": "18.5688 <span class=\"change\">(+0.08%)</span>",
+                  "value": 18.568842303496485,
+                  "run_id": "r9814496cc661"
+                },
+                {
+                  "text": "4×"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "SoS + softplus prefactor, <var>m</var> = 16"
+                },
+                {
+                  "text": "19.1922 <span class=\"change\">(+0.01%)</span>",
+                  "value": 19.19219299907578,
+                  "run_id": "r2e7f5617fdf2"
+                },
+                {
+                  "text": "18.2027 <span class=\"change\">(−1.89%)</span>",
+                  "value": 18.202707143828597,
+                  "run_id": "rdc43b5c9d2d0",
+                  "best": true
+                },
+                {
+                  "text": "4×"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "8",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Exp"
+                },
+                {
+                  "text": "16.3971",
+                  "value": 16.397140143704892,
+                  "run_id": "r2a45c9e3d452"
+                },
+                {
+                  "text": "15.9487",
+                  "value": 15.948704749860418,
+                  "run_id": "re276eca43961",
+                  "best": true
+                },
+                {
+                  "text": "6×*"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query + <var>W</var> decay, <var>m</var> = 8"
+                },
+                {
+                  "text": "16.8541 <span class=\"change\">(+2.79%)</span>",
+                  "value": 16.85410046939811,
+                  "run_id": "r16b23893884d"
+                },
+                {
+                  "text": "16.6815 <span class=\"change\">(+4.59%)</span>",
+                  "value": 16.681474588256403,
+                  "run_id": "rbc9944155b5b"
+                },
+                {
+                  "text": "4×*"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "SoS + softplus prefactor, <var>m</var> = 8"
+                },
+                {
+                  "text": "16.3092 <span class=\"change\">(−0.54%)</span>",
+                  "value": 16.309228813837084,
+                  "run_id": "r8d6683db38a8",
+                  "best": true
+                },
+                {
+                  "text": "16.0037 <span class=\"change\">(+0.34%)</span>",
+                  "value": 16.00365119116927,
+                  "run_id": "r5f604687cef1"
+                },
+                {
+                  "text": "6×*"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "SoS + softplus prefactor, <var>m</var> = 16"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "15.9912 <span class=\"change\">(+0.27%)</span>",
+                  "value": 15.991187800538817,
+                  "run_id": "r4456122bbec0"
+                },
+                {
+                  "text": "6×*"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "64",
+                  "rowspan": 3,
+                  "label": true
+                },
+                {
+                  "text": "Exp"
+                },
+                {
+                  "text": "14.2572",
+                  "value": 14.257176394334465,
+                  "run_id": "r6a76e7fbde45"
+                },
+                {
+                  "text": "14.2117",
+                  "value": 14.211678499227345,
+                  "run_id": "r19dfa87cb7ed"
+                },
+                {
+                  "text": "2×"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query + <var>W</var> decay, <var>m</var> = 8"
+                },
+                {
+                  "text": "14.3228 <span class=\"change\">(+0.46%)</span>",
+                  "value": 14.322804520454994,
+                  "run_id": "r25fffc16c2f3"
+                },
+                {
+                  "text": "14.3228 <span class=\"change\">(+0.78%)</span>",
+                  "value": 14.322804520454994,
+                  "run_id": "r25fffc16c2f3"
+                },
+                {
+                  "text": "1×*"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "SoS + softplus prefactor, <var>m</var> = 8"
+                },
+                {
+                  "text": "14.0953 <span class=\"change\">(−1.14%)</span>",
+                  "value": 14.09530748722832,
+                  "run_id": "r841f35a24241",
+                  "best": true
+                },
+                {
+                  "text": "14.0953 <span class=\"change\">(−0.82%)</span>",
+                  "value": 14.09530748722832,
+                  "run_id": "r841f35a24241",
+                  "best": true
+                },
+                {
+                  "text": "1×"
+                }
+              ],
+              "className": ""
+            }
+          ],
+          "caption": "PPL (% vs exp at the same width) at the recipe's learning rate (peak 10<sup>−3</sup>), and at each attention's best multiple of it against exp at its best. * The smallest or largest multiple tried, so a rate beyond it may do better. —: not run."
+        }
+      ]
+    }
+  ]
+}

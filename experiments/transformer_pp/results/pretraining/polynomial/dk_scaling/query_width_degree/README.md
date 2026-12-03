@@ -6,8 +6,8 @@ How do the key width `d_K` and the polynomial degree `m` shape validation perple
 tanh query-conditioned coefficients with a decayed projection `W`, the best query
 parameterization at `d_K = 64`, `m = 4` (`query-m4-w-decay`, `rca97cc9db8f2`, 14.71)? This is
 the Transformer++ counterpart of the key-width-by-degree heatmap in
-[attention_scaling](../../../../../../results/attention_scaling/README.md), restricted to this one
-mechanism. The runs live in the [Transformer++ study](../../../../README.md).
+[attention_scaling](../../../../../../../results/attention_scaling/README.md), restricted to this one
+mechanism. The runs live in the [Transformer++ study](../../../../../README.md).
 
 ## Runs
 
@@ -30,7 +30,7 @@ warmup 455, weight decay 0.1. The `d_K = 64`, `m = 4` cell reuses `rca97cc9db8f2
 is identical up to run names. The `m = 12` column uses the largest degree the Mosaic query
 kernels are qualified for.
 
-Launch commands are in the [study README](../../../../README.md#query-coefficients-across-key-width-and-degree).
+Launch commands are in the [study README](../../../../../README.md#query-coefficients-across-key-width-and-degree).
 
 ## Findings and open question
 
@@ -67,5 +67,5 @@ topic.
 Regenerate the heatmap and `summary.csv` from the pinned selection:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.pretraining.polynomial.query_width_degree.plot
+scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.pretraining.polynomial.dk_scaling.query_width_degree.plot
 ```

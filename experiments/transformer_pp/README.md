@@ -290,7 +290,7 @@ done
 
 ## Query coefficients across key width and degree
 
-The [query_width_degree topic](results/pretraining/polynomial/query_width_degree/README.md) trains
+The [query_width_degree topic](results/pretraining/polynomial/dk_scaling/query_width_degree/README.md) trains
 `query-m4-w-decay`'s recipe at `d_K = 8, 16, 32, 64` and `m = 2, 4, 8`, reusing
 `rca97cc9db8f2` for `d_K = 64`, `m = 4`; the `m = 12` column (`r1b1123bf96e0`, `rcdfee1e67fd4`, `r4f3aa6be7108`, `r0fceea0627c8`) uses
 the same command. Each new run takes one B300 or H100 on `standard,long`:
@@ -3001,7 +3001,7 @@ decay are the partner's.
 - **B, key width.** `qk_head_dim` 8 or 16 (`value_head_dim` stays 64) for `z h_t(z)` (`r841f35a24241`, the
   Mosaic `query_softplus` kernel at degree nine). Narrower keys drop 18-21 M Q/K parameters and run QK RMSNorm over
   8 or 16 channels; every other initial array is the partner's, bit for bit. Results:
-  [staging/narrow_keys](staging/narrow_keys/README.md), beside the query
+  [dk_scaling/narrow_keys](results/pretraining/polynomial/dk_scaling/narrow_keys/README.md), beside the query
   polynomial at `d_K` 8 and 16 (`r16b23893884d`, 16.854; `rd10c2ebe1181`, 15.413).
 - **C, direct coefficients of z.** Static `p(z)` keeps a learnable constant (`r9c69dd7cfc8d`'s Taylor start
   `c_r = 1/r!` including `c_0 = 1`, so `p` starts at `T_8(z)`, about `1 + e^s`; a zero-start static control would
@@ -3109,7 +3109,7 @@ data order, QK RMSNorm with per-head scale, reference initialization and RoPE ar
 - **S, softmax.** Normalized softmax (`r9040f12f3d80`, best 14.543) at the narrow widths, with no output scaling,
   like its partner. Narrower keys drop 18.1-22.6 M Q/K parameters (175,859,146, 177,364,546 and 180,375,346 against
   198,440,146); every other initial array is the partner's, bit for bit. Results:
-  [staging/narrow_keys](staging/narrow_keys/README.md), beside E1, B2 and B3.
+  [dk_scaling/narrow_keys](results/pretraining/polynomial/dk_scaling/narrow_keys/README.md), beside E1, B2 and B3.
 - **Kernels and GPUs.** E1 trains on the fused Pallas-Triton kernel's shifted variant, qualified on B300 (job 8461)
   and H100 (job 8464, `dogo`) by the same 80 cases
   ([validation](../../scaffolds/transformer/validation/README.md#row-maximum-shifted-exponential-2026-11-20)).
@@ -3158,7 +3158,7 @@ initialization, RoPE, head RMSNorm and the backend are the partner's. `scaffolds
   start (`r9c69dd7cfc8d`, 14.294); and tanh query coefficients `p_t(s)` with W decay, the
   [key-width grid](#query-coefficients-across-key-width-and-degree)'s degree-eight column (`r16b23893884d` at
   `d_K` 8, 16.854), which Q4 extends to `d_K` 4. The partners use the current canonical settings for their
-  mechanism. Results: [staging/narrow_keys](staging/narrow_keys/README.md).
+  mechanism. Results: [dk_scaling/narrow_keys](results/pretraining/polynomial/dk_scaling/narrow_keys/README.md).
 - **X, shifted exp.** X8 and X16 are E1 at widths 8 and 16, so the shifted exp control spans `d_K` 4-16. Without
   the shift, exp's scores at these widths reach 67 and 54, past the row maxima (about 34) beyond which FP32 head
   RMSNorm's backward departs from FP64 in the Q/K gradients
@@ -3287,7 +3287,7 @@ and `reea3d6436271` (`h_t(s)`, without the softplus too). Each is its `d_K` 64 p
 `reeefbcc19abf`, at width 4 with the max-abs prescale; the raw-score partner also takes the study's gradient-event
 capture. The [key-width adapter](key_width_acceptance.py) checks them and runs `h_t(z)`'s width-4 cases in
 `test_mosaic_softplus_sos.py`; both kernels are qualified at width 4 on B200 and H100
-([comparison](staging/narrow_keys/README.md#the-parts-of-z-h_tz-at-d_k-4)).
+([comparison](results/pretraining/polynomial/dk_scaling/narrow_keys/README.md#the-parts-of-z-h_tz-at-d_k-4)).
 Home cluster Kennel. The `d_K` 4 SoS runs trained at 1.3 to 1.6 s per update on B200, so a 6-hour limit leaves
 acceptance's two-hour reserve; dogo stays excluded while no placeholder holds its faulty H100. Submit from this
 worktree after committing the frozen execution set:
@@ -3308,7 +3308,7 @@ done
 `r2e7f5617fdf2` is `z h_t(z)` at `d_K` 4 (`rabfbab32a594`) with a degree-sixteen core (total seventeen), evaluated
 in units of each row's largest power (`attention_polynomial_shift: row_power`) on its fused kernel: the Mosaic
 kernels stop at degree twelve, and `z^17` overflows FP32 at the scores width 4 reaches
-([comparison](staging/narrow_keys/README.md#the-parts-of-z-h_tz-at-d_k-4),
+([comparison](results/pretraining/polynomial/dk_scaling/narrow_keys/README.md#the-parts-of-z-h_tz-at-d_k-4),
 [kernel](../../scaffolds/transformer/validation/README.md#row-power-shifted-query-polynomials-2026-11-21)).
 The [adapter](shifted_sos_acceptance.py) derives the recipe and requires the fused backend. Home cluster Kennel.
 At about 3.6 s per update on B200 the run takes about 8 h, so a 12-hour limit leaves acceptance's two-hour reserve;
@@ -3475,7 +3475,7 @@ times: its softplus-input counterparts were slightly better at the recipe's rate
 14.067; `r841f35a24241` `z h_t(z)`, 14.095), the sigmoid one worse (`r5d578a29f080`, 14.271); does that carry over?
 At `d_K` 64 the exponential (`r6a76e7fbde45`, 14.257) and `z h_t(z)` with a degree-eight core (`r841f35a24241`) also
 train at half the rate, below the recipe's, where 3e-4 was 6.5-8.5% worse at degree four (diagnostic notes).
-[Results](staging/learning_rate/README.md).
+[Results](results/pretraining/polynomial/dk_scaling/learning_rate/README.md).
 
 | Run | Label | Kernel | Peak, floor rate | Partner |
 | --- | --- | --- | --- | --- |
@@ -3579,7 +3579,7 @@ kernel's best rate is above the recipe's (exp three times, `z h_t(z)` four times
 [above](#learning-rate-at-key-width-four)), and at `d_K` 64 the recipe's rate is about right: where does `d_K` 8
 fall? Exp (`r2a45c9e3d452`, 16.397) and `z h_t(z)` with a degree-eight core (`r8d6683db38a8`, 16.309) train at
 double, four and six times their schedule's rate, and the tanh query polynomial of degree eight (`r16b23893884d`,
-16.854) at double and four times. [Results](staging/learning_rate/README.md#runs-at-d_k-8).
+16.854) at double and four times. [Results](results/pretraining/polynomial/dk_scaling/learning_rate/README.md#runs-at-d_k-8).
 
 | Run | Label | Kernel | Peak, floor rate | Partner |
 | --- | --- | --- | --- | --- |
@@ -3626,7 +3626,7 @@ for run in r1cd3b7e43ef2 r2b15a152d0d6 r5f604687cef1; do submit 12:00:00 B200,H1
 
 Two runs, requested 2026-11-30 on Kennel. At `d_K` 4 the degree-sixteen SoS core leads exp's best by 1.9% where the
 degree-eight core ties it, and at `d_K` 8 no degree-eight polynomial beats exp's best (15.949 at six times;
-[results](staging/learning_rate/README.md)): does the degree-sixteen core? It is `z h_t(z)`'s width-8 recipe
+[results](results/pretraining/polynomial/dk_scaling/learning_rate/README.md)): does the degree-sixteen core? It is `z h_t(z)`'s width-8 recipe
 (`r8d6683db38a8`) at total degree seventeen on the row-power shifted fused kernel, as `r2e7f5617fdf2`'s is at width 4,
 at four and six times the rate.
 
@@ -3642,7 +3642,7 @@ at four and six times the rate.
   against the blocked one) to shared acceptance's.
 - **GPUs and time.** The kernel trains on a B200 or B300; at width 4 degree seventeen took 4.0 s per update on a B200
   and 5.5 s on a B300, so 20 hours leave acceptance's reserve.
-- [Results](staging/learning_rate/README.md#runs-at-d_k-8).
+- [Results](results/pretraining/polynomial/dk_scaling/learning_rate/README.md#runs-at-d_k-8).
 
 Submit as the [sweep](#learning-rate-at-key-width-eight) does:
 
@@ -3692,7 +3692,7 @@ done
 Twelve runs at the reference shape and 1x budget (7,570 updates), requested on ORCD: the tanh query polynomial,
 the exponential and `z h_t(z)` on 2026-11-23, and the exp and sigmoid prefactors on the same SoS core of `z`, and
 `softplus(s) exp(s)`, on 2026-11-24. At `d_K` 4, doubling the schedule improved the exponential by 2.7% and
-`z h_t(z)` with a degree-sixteen core by 2.9% ([results](staging/learning_rate/README.md)): is the
+`z h_t(z)` with a degree-sixteen core by 2.9% ([results](results/pretraining/polynomial/dk_scaling/learning_rate/README.md)): is the
 recipe's 1e-3 peak too low at `d_K` 64 as well? Six `d_K` 64 partners train again at two and four times their
 schedule: the best score prefactor `f(s)` on each kernel family, `f(s) h_t(z)` with `z = softplus(s)` (softplus,
 exp and sigmoid) and `softplus(s) exp(s)`, beside the query polynomial and the exponential. Kennel trains the

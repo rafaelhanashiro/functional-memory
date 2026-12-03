@@ -15,7 +15,9 @@ README says otherwise.
 | Folder | Question and findings |
 | --- | --- |
 | [degree_scaling](pretraining/polynomial/degree_scaling/README.md) | Validation perplexity against degree `m = 1-8` and 12 for fixed Taylor, fixed Hermite, learned static, and query coefficients with projection weight decay (Taylor and query only at 12), with softmax as the reference level. |
-| [query_width_degree](pretraining/polynomial/query_width_degree/README.md) | How do key width `d_K` (8–64) and degree `m` shape decayed-W tanh query coefficients? Width keeps paying at high degree, and the best cell, `d_K` 64 at `m` = 12 (14.226), is slightly below exp (14.257). |
+| `d_K` scaling: [query_width_degree](pretraining/polynomial/dk_scaling/query_width_degree/README.md) | How do key width `d_K` (8–64) and degree `m` shape decayed-W tanh query coefficients? Width keeps paying at high degree, and the best cell, `d_K` 64 at `m` = 12 (14.226), is slightly below exp (14.257). |
+| `d_K` scaling: [narrow_keys](pretraining/polynomial/dk_scaling/narrow_keys/README.md) | How do exp, softmax, `z h_t(z)` and a degree-eight ladder compare as the Q/K width narrows to 16, 8 and 4? exp is best at `d_K` 4 and 0.5% behind `z h_t(z)` at 8 and 16; the raw-score polynomials trail exp by 1.2–6.2%. With a degree-16 core, `z h_t(z)` ties exp at `d_K` 4 (19.192). |
+| `d_K` scaling: [learning_rate](pretraining/polynomial/dk_scaling/learning_rate/README.md) | Is the recipe's learning rate the best one at `d_K` 4, 8 and 64? At `d_K` 4 a larger rate helps, the SoS cores most: exp is best at three times (18.553, −3.3%), `z h_t(z)` reaches 18.203 at four times, 1.9% below exp's best. At `d_K` 8 exp improves through six times (15.949, −2.7%) and `z h_t(z)`, 0.54% ahead at the recipe's rate, trails it at every larger one (16.004 at six times, +0.34%), and a degree-sixteen core does no better (15.991 at six times, +0.27%). At `d_K` 64 the recipe's rate is about right: across nine kernels double gains at most 0.5% (best `exp(s) h_t(z)`, 14.001), four times costs the other eight kernels 0.6–1.6%, and the query polynomial loses about 3% at both rates, with gradient spikes. |
 
 ### Scalings
 
