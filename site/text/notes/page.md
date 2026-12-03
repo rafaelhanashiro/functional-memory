@@ -15,7 +15,12 @@ Prefactors:
 Learning dynamics:
 - For static, the model began by increasing odd degree coeff and decreasing even degree coeff. It seems like it is learning to give small weights to negative scores (maybe Taylor just doesn't give enough of a decay).
     - Adding exp(score) to query improved PPL by 0.121.
-- SoS had weight cancellation but did not see gradient spikes
+
+
+**Squared poly**
+- Single squaring provides most of the gains
+- The main benefit comes from $dw^2/dc_j = 2wdw/dc_j = 2ws^j$ which can be small when $w$ is small. Note that exp is even more stable because it doesn't have the $s^j$ term.
+
 
 **Static and query instabilities:** in the first query of some sequence, $p(s)\approx 0$, so the pre-RMSNorm attention output $z = p(s)\approx 0$. When RMS is really small, the denominator becomes $\approx\epsilon$, so the post-RMS output essentially becomes linear in $z$. In other words, we can get large gradients solely due to scaling.
 - When the score is small, this is less significant.
