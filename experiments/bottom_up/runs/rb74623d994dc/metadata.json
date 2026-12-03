@@ -1,0 +1,447 @@
+{
+  "attention_backend": "blocked",
+  "attention_backend_requested": "blocked",
+  "attention_backend_resume_requested": "blocked",
+  "attention_blocked_implementation": "strips",
+  "attention_coefficient_count": 10,
+  "attention_coefficient_initialization": "taylor",
+  "attention_coefficient_parameterization": "direct",
+  "attention_coefficient_sharing": "per_head",
+  "attention_coefficients": "learned",
+  "attention_degree": 4,
+  "attention_diagnostics": {
+    "attention_backend": "blocked",
+    "attention_backend_requested": "blocked",
+    "attention_backend_resume_requested": "blocked",
+    "attention_blocked_implementation": "strips",
+    "attention_coefficient_count": 10,
+    "attention_coefficient_initialization": "taylor",
+    "attention_coefficient_parameterization": "direct",
+    "attention_coefficient_sharing": "per_head",
+    "attention_coefficients": "learned",
+    "attention_degree": 4,
+    "attention_formula": "causal_p_4(QK^T / sqrt(d_k)) V, p(x) = sum_(r<=4) c_r x^r, learned c (per_head) initialized at 1/r!, then per-head RMSNorm over value channels with a learned gain; head RMSNorm evaluated on each token and head's output divided by its largest magnitude, a constant to differentiation, with its epsilon divided by that magnitude's square (an output too small for that keeps its plain evaluation): the same function, with an FP32 gradient that is exact to rounding wherever FP32 holds the gradient itself (its elements are of size cotangent / output RMS, and FP32's normal range ends at 1.2e-38)",
+    "attention_head_rms_prescale": "max_abs",
+    "attention_implementation": "blocked_causal_strips",
+    "attention_kernel": "learned_polynomial_unnormalized",
+    "attention_normalization": false,
+    "attention_output_normalization": "head_rms_norm",
+    "attention_output_scaling": "head_rms_norm",
+    "attention_score_formula": "exp(gamma_h) * <RoPE(g_Q * q / sqrt(mean(q^2) + eps)), RoPE(g_K * k / sqrt(mean(k^2) + eps))> / sqrt(d_K); independent Q/K channel gains per layer, shared across heads; gamma_h learned independently per layer/head, initially zero",
+    "attention_score_scale": "1/sqrt(d_k)",
+    "attention_signed": true,
+    "attention_strip_size": 512,
+    "coefficient_penalty": 0.0,
+    "coefficients": {
+      "effective": [
+        [
+          [
+            0.9610407948493958,
+            1.0316592454910278,
+            -0.6478738188743591,
+            -0.055696040391922,
+            -0.013771578669548035
+          ]
+        ],
+        [
+          [
+            0.8159662485122681,
+            1.077458381652832,
+            -0.8940287828445435,
+            -0.01300964504480362,
+            -0.013246390037238598
+          ]
+        ]
+      ],
+      "effective_coefficient_names": [
+        "constant",
+        "linear",
+        "quadratic",
+        "cubic",
+        "quartic"
+      ],
+      "finite": true,
+      "raw": [
+        [
+          [
+            0.9610407948493958,
+            1.0316592454910278,
+            -0.6478738188743591,
+            -0.055696040391922,
+            -0.013771578669548035
+          ]
+        ],
+        [
+          [
+            0.8159662485122681,
+            1.077458381652832,
+            -0.8940287828445435,
+            -0.01300964504480362,
+            -0.013246390037238598
+          ]
+        ]
+      ],
+      "raw_parameter_names": [
+        "c0",
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "diagnostic_backend": "blocked",
+    "diagnostic_query_block_size": 128,
+    "format": "shared-transformer-attention-diagnostics",
+    "issues": [],
+    "kernel_values": "unshifted_learned_polynomial",
+    "layers": [
+      {
+        "cancellation_ratio_max": 399.9441833496094,
+        "cancellation_ratio_mean": 16.96259307861328,
+        "causal_entry_count": 2080,
+        "invalid_kernel_count": 0,
+        "invalid_output_count": 0,
+        "invalid_score_count": 0,
+        "invalid_weight_sum_count": 0,
+        "kernel_max": 1.3435077667236328,
+        "kernel_min": -4.852713584899902,
+        "layer": 0,
+        "min_abs_weight_sum": 0.15728771686553955,
+        "negative_kernel_count": 754,
+        "negative_kernel_fraction": 0.36250001192092896,
+        "negative_weight_count": 754,
+        "negative_weight_fraction": 0.36250001192092896,
+        "row_count": 64,
+        "score_max": 2.3808302879333496,
+        "score_min": -2.379380226135254,
+        "weight_sum_max": 38.7307243347168,
+        "weight_sum_min": -42.68003845214844
+      },
+      {
+        "cancellation_ratio_max": 410.6762390136719,
+        "cancellation_ratio_mean": 12.933311462402344,
+        "causal_entry_count": 2080,
+        "invalid_kernel_count": 0,
+        "invalid_output_count": 0,
+        "invalid_score_count": 0,
+        "invalid_weight_sum_count": 0,
+        "kernel_max": 1.1361788511276245,
+        "kernel_min": -4.378116607666016,
+        "layer": 1,
+        "min_abs_weight_sum": 0.11002206802368164,
+        "negative_kernel_count": 728,
+        "negative_kernel_fraction": 0.3499999940395355,
+        "negative_weight_count": 728,
+        "negative_weight_fraction": 0.3499999940395355,
+        "row_count": 64,
+        "score_max": 1.8103142976760864,
+        "score_min": -1.864810824394226,
+        "weight_sum_max": 21.348722457885742,
+        "weight_sum_min": -31.671165466308594
+      }
+    ],
+    "m0_qk_parameter_note": null,
+    "qk_norm": true,
+    "qk_norm_eps": 1e-06,
+    "qk_norm_gain_shape": [
+      2,
+      4
+    ],
+    "qk_norm_gain_shared_across_heads": true,
+    "qk_norm_gains": {
+      "axes": [
+        "layer",
+        "channel",
+        "query_or_key"
+      ],
+      "effective": [
+        [
+          [
+            0.9849703907966614,
+            1.1439040899276733
+          ],
+          [
+            1.0000858306884766,
+            1.1049567461013794
+          ],
+          [
+            0.9949151277542114,
+            0.7385169267654419
+          ],
+          [
+            1.0464165210723877,
+            0.9376025199890137
+          ]
+        ],
+        [
+          [
+            1.009856104850769,
+            1.065865159034729
+          ],
+          [
+            0.99847012758255,
+            0.9862827658653259
+          ],
+          [
+            0.9823774695396423,
+            1.0284873247146606
+          ],
+          [
+            0.9997908473014832,
+            0.9848355054855347
+          ]
+        ]
+      ],
+      "effective_coefficient_names": [
+        "g_Q",
+        "g_K"
+      ],
+      "finite": true,
+      "raw": [
+        [
+          [
+            0.9849703907966614,
+            1.1439040899276733
+          ],
+          [
+            1.0000858306884766,
+            1.1049567461013794
+          ],
+          [
+            0.9949151277542114,
+            0.7385169267654419
+          ],
+          [
+            1.0464165210723877,
+            0.9376025199890137
+          ]
+        ],
+        [
+          [
+            1.009856104850769,
+            1.065865159034729
+          ],
+          [
+            0.99847012758255,
+            0.9862827658653259
+          ],
+          [
+            0.9823774695396423,
+            1.0284873247146606
+          ],
+          [
+            0.9997908473014832,
+            0.9848355054855347
+          ]
+        ]
+      ],
+      "raw_parameter_names": [
+        "g_Q",
+        "g_K"
+      ]
+    },
+    "qk_norm_head_scale": true,
+    "qk_norm_head_scale_initial": 1.0,
+    "qk_norm_head_scale_shape": [
+      2,
+      1,
+      1
+    ],
+    "qk_norm_head_scale_sharing": "per_head",
+    "qk_norm_head_scales": {
+      "axes": [
+        "layer",
+        "head",
+        "scalar"
+      ],
+      "effective": [
+        [
+          [
+            1.107998462243856
+          ]
+        ],
+        [
+          [
+            0.8975852073439938
+          ]
+        ]
+      ],
+      "effective_coefficient_names": [
+        "alpha_h"
+      ],
+      "finite": true,
+      "raw": [
+        [
+          [
+            0.10255520045757294
+          ]
+        ],
+        [
+          [
+            -0.10804722458124161
+          ]
+        ]
+      ],
+      "raw_parameter_names": [
+        "gamma_h"
+      ]
+    },
+    "qk_norm_initial_gain": 1.0,
+    "qk_norm_parameter_count": 18,
+    "qk_norm_sharing": "per_layer",
+    "qk_norm_stats_dtype": "float32",
+    "qk_norm_type": "rms_norm",
+    "query_block_size": null,
+    "sample": {
+      "diagnostic_pass_contributes_to_validation_loss": false,
+      "eval_manifest": "/data/cl/u/rafah/home/datasets/random_teacher_narrow_l2_concave_t005/poly_11/eval/manifest.json",
+      "eval_manifest_sha256": "48e9aa512cc579bd918dc866ab44228eb80158ed46e4d576eb78df310a30cab1",
+      "num_sequences": 1,
+      "prediction_tokens": 64,
+      "record_sha256": "7f4ec1595785468b7ccdda7592559bbe03ada417c6f1ceba33963a8079d4ca95",
+      "selection": "first_heldout_sequence",
+      "sequence_index": 0,
+      "source": "packed"
+    },
+    "step": 8192,
+    "valid": true,
+    "version": 1
+  },
+  "attention_formula": "causal_p_4(QK^T / sqrt(d_k)) V, p(x) = sum_(r<=4) c_r x^r, learned c (per_head) initialized at 1/r!, then per-head RMSNorm over value channels with a learned gain; head RMSNorm evaluated on each token and head's output divided by its largest magnitude, a constant to differentiation, with its epsilon divided by that magnitude's square (an output too small for that keeps its plain evaluation): the same function, with an FP32 gradient that is exact to rounding wherever FP32 holds the gradient itself (its elements are of size cotangent / output RMS, and FP32's normal range ends at 1.2e-38)",
+  "attention_head_rms_prescale": "max_abs",
+  "attention_implementation": "blocked_causal_strips",
+  "attention_kernel": "learned_polynomial_unnormalized",
+  "attention_normalization": false,
+  "attention_output_normalization": "head_rms_norm",
+  "attention_output_scaling": "head_rms_norm",
+  "attention_score_formula": "exp(gamma_h) * <RoPE(g_Q * q / sqrt(mean(q^2) + eps)), RoPE(g_K * k / sqrt(mean(k^2) + eps))> / sqrt(d_K); independent Q/K channel gains per layer, shared across heads; gamma_h learned independently per layer/head, initially zero",
+  "attention_score_scale": "1/sqrt(d_k)",
+  "attention_signed": true,
+  "attention_strip_size": 512,
+  "checkpoint_retention": {
+    "best_checkpoint_step": 8192,
+    "completion_sha256": "b25ebeb8a46adebe949e3856c34bccddea3da560c8c6df569bf0c95a66538a13",
+    "format": "shared-transformer-checkpoint-retention",
+    "seed": 1011,
+    "selection_rule": "lowest_validation_nll_latest_on_tie",
+    "source_commit": "09029617d19cb9b2ac7a747cdb987bfdd600c3ac",
+    "terminal_metrics_preserved": true,
+    "terminal_step": 8192,
+    "validation_nll": 2.8531941920518875,
+    "version": 1
+  },
+  "coefficient_penalty": 0.0,
+  "data_identity": {
+    "batch_size": 32,
+    "eval_manifest_sha256": "48e9aa512cc579bd918dc866ab44228eb80158ed46e4d576eb78df310a30cab1",
+    "format": "ofm-packed-run-data",
+    "sequence_length": 65,
+    "train_manifest_sha256": "40a1915bead764a8cf794a13a71209ca1ec4616cfa18c040097bba98b64525e8",
+    "version": 2
+  },
+  "devices": [
+    "cuda:0"
+  ],
+  "diagnostic_backend": "blocked",
+  "diagnostic_query_block_size": 128,
+  "diagnostic_sample": {
+    "diagnostic_pass_contributes_to_validation_loss": false,
+    "eval_manifest": "/data/cl/u/rafah/home/datasets/random_teacher_narrow_l2_concave_t005/poly_11/eval/manifest.json",
+    "eval_manifest_sha256": "48e9aa512cc579bd918dc866ab44228eb80158ed46e4d576eb78df310a30cab1",
+    "num_sequences": 1,
+    "prediction_tokens": 64,
+    "record_sha256": "7f4ec1595785468b7ccdda7592559bbe03ada417c6f1ceba33963a8079d4ca95",
+    "selection": "first_heldout_sequence",
+    "sequence_index": 0,
+    "source": "packed"
+  },
+  "error": null,
+  "execution_runtime": {
+    "batch_transfer": "host_to_shard",
+    "devices": [
+      {
+        "id": 0,
+        "kind": "NVIDIA RTX A6000",
+        "platform": "gpu"
+      }
+    ],
+    "environment": {
+      "NCCL_P2P_DISABLE": "1",
+      "TRANSFORMER_HOST_STAGING": "1",
+      "XLA_FLAGS": null,
+      "XLA_PYTHON_CLIENT_MEM_FRACTION": "0.90",
+      "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+    },
+    "state_transfer": "host_staged_verified"
+  },
+  "m0_qk_parameter_note": null,
+  "next_train_sequence": 262144,
+  "numerical_failure_path": null,
+  "parameter_count": 27388,
+  "qk_head_dim": 4,
+  "qk_norm": true,
+  "qk_norm_eps": 1e-06,
+  "qk_norm_gain_shape": [
+    2,
+    4
+  ],
+  "qk_norm_gain_shared_across_heads": true,
+  "qk_norm_head_scale": true,
+  "qk_norm_head_scale_initial": 1.0,
+  "qk_norm_head_scale_shape": [
+    2,
+    1,
+    1
+  ],
+  "qk_norm_head_scale_sharing": "per_head",
+  "qk_norm_initial_gain": 1.0,
+  "qk_norm_parameter_count": 18,
+  "qk_norm_sharing": "per_layer",
+  "qk_norm_stats_dtype": "float32",
+  "qk_norm_type": "rms_norm",
+  "query_block_size": null,
+  "retained_best_checkpoint_step": 8192,
+  "retained_terminal_checkpoint_step": 8192,
+  "rng_state": {
+    "completed_updates": 8192,
+    "seed": 1011
+  },
+  "runtime_history": [
+    {
+      "runtime": {
+        "batch_transfer": "host_to_shard",
+        "devices": [
+          {
+            "id": 0,
+            "kind": "NVIDIA RTX A6000",
+            "platform": "gpu"
+          }
+        ],
+        "environment": {
+          "NCCL_P2P_DISABLE": "1",
+          "TRANSFORMER_HOST_STAGING": "1",
+          "XLA_FLAGS": null,
+          "XLA_PYTHON_CLIENT_MEM_FRACTION": "0.90",
+          "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+        },
+        "state_transfer": "host_staged_verified"
+      },
+      "slurm_job_id": "24659",
+      "timestamp_utc": "2026-12-03T04:25:13.290165+00:00"
+    }
+  ],
+  "scaffold_ofm_source_commit": "8977f529e83efc688daf96cdcfd365ebbce2afa8",
+  "seed": 1011,
+  "slurm_job_id": "24659",
+  "slurm_restart_count": 0,
+  "source_commit": "09029617d19cb9b2ac7a747cdb987bfdd600c3ac",
+  "status": "complete",
+  "step": 8192,
+  "target_steps": 8192,
+  "target_tokens": 16777216,
+  "training_tokens": 16777216,
+  "updated_utc": "2026-12-03T04:27:58.122316+00:00",
+  "validation_nll": 2.8531941920518875,
+  "validation_perplexity": 17.34309062232744,
+  "value_head_dim": 32
+}
