@@ -1,5 +1,6 @@
 study: experiments/bottom_up
-question: Can one learned Transformer++ head and layer fit both position-based next-color laws?
+question: Can one learned Transformer++ head and layer fit both position-based next-color
+  laws?
 convergence:
   decay_steps: 8000
   low_lr_step: 12000
@@ -14,58 +15,262 @@ runs:
   model: exp
   seed: 0
   label: one-head-redundant-exp-s0
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rf8cf453d8d5e/config.yaml
+      sha256: 70890444dcc356c332bf70ce2c72eb49049eb1ccdfd53e4267fdc71eb4e4306c
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rf8cf453d8d5e/metrics.jsonl
+      sha256: e2e591eab75beec111e3f6fa082eb0e8715b810da4404068098bd42d7d7bae47
+    completion.json:
+      path: experiments/bottom_up/runs/rf8cf453d8d5e/completion.json
+      sha256: dfa8f41bae6908c97926f1e4a77df2c1b16525c5b4d9f7f4d0ecebb0cbfda466
+    metadata.json:
+      path: experiments/bottom_up/runs/rf8cf453d8d5e/metadata.json
+      sha256: ae49f5669977c83f49a9bf7e81219ad958dae303bfac0e0331c7cc8848519e78
+    best_validation.json:
+      path: experiments/bottom_up/runs/rf8cf453d8d5e/best_validation.json
+      sha256: efda669dfd9bda6e5da08e99319f417243e14c9477dac92caaab1d0700819253
+  probe_sha256: 102aef8a804b3ffbdcdf978639169a35829c21067ab614dd88c8baf1ece40c89
 - run_id: r8f0bea67ca6c
   rule: redundant
   model: poly4
   seed: 0
   label: one-head-redundant-poly4-s0
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r8f0bea67ca6c/config.yaml
+      sha256: 56a01e7df489fff940a582596160b6046b54df27dcb5cb57ed9e897678216147
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r8f0bea67ca6c/metrics.jsonl
+      sha256: 90c3fbcadc27a801967cae9100a3e32c7dd05e167bf7896bfd539a76d7e3e522
+    completion.json:
+      path: experiments/bottom_up/runs/r8f0bea67ca6c/completion.json
+      sha256: 0acd89a3849dc04a8ccb9ff3150732a1467ee9b8dab2168a50b0c43c03e3f49a
+    metadata.json:
+      path: experiments/bottom_up/runs/r8f0bea67ca6c/metadata.json
+      sha256: 1e57b5382ccb8d86ffbb798c08c0f9da64a5f0d4993da299a72e1ea875611d6f
+    best_validation.json:
+      path: experiments/bottom_up/runs/r8f0bea67ca6c/best_validation.json
+      sha256: 2533c013f277e8d946ba66d58b6bbfca6ea4902f5e627670b2bfe920ecf676c1
+  probe_sha256: 342ea5e93218f783de961752abcf87d1f7af296aa6fb8c1506322bc09b386382
 - run_id: re39d6f21b9b4
   rule: redundant
   model: exp
   seed: 1
   label: one-head-redundant-exp-s1
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/re39d6f21b9b4/config.yaml
+      sha256: 6da5196064077a019a179e6171871a2c148c65c41507dc3b985c786945d13db7
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/re39d6f21b9b4/metrics.jsonl
+      sha256: 268ec07811b788a2238ee2b7d3f904fef3b32d36535d44c50f844391dddba19d
+    completion.json:
+      path: experiments/bottom_up/runs/re39d6f21b9b4/completion.json
+      sha256: 32072ac7634814d0d1da23fa9466e3cbb3509140dc918ae4432f1cc2e283f5aa
+    metadata.json:
+      path: experiments/bottom_up/runs/re39d6f21b9b4/metadata.json
+      sha256: 30d12739e64ba4601a979cc1416ce76be1c029f46372378541a8e201f1bb0aa0
+    best_validation.json:
+      path: experiments/bottom_up/runs/re39d6f21b9b4/best_validation.json
+      sha256: ddbdf66c8a844146037074f73c8abb4e724d1f5be763e009ea228744e183d360
+  probe_sha256: 2d400c3c0fbe521bea3284cd413bb7e72146a11499350a91fefb19f7156d73cc
 - run_id: r7f6200c8f05e
   rule: redundant
   model: poly4
   seed: 1
   label: one-head-redundant-poly4-s1
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r7f6200c8f05e/config.yaml
+      sha256: 308ac6dcb9ac532916624b86075d2e0a09ff794e1ed817b96c4825abf21c95bb
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r7f6200c8f05e/metrics.jsonl
+      sha256: 7124421041edff566e1eb5194e76e7e55a35d6314401c50a1d99b3910f10116c
+    completion.json:
+      path: experiments/bottom_up/runs/r7f6200c8f05e/completion.json
+      sha256: a88af1ff0e3033f56c6a98cabc597d005eec98fe1d2851308381aaa0e8cab8a0
+    metadata.json:
+      path: experiments/bottom_up/runs/r7f6200c8f05e/metadata.json
+      sha256: 0ecdf94e3b28152018d2c0071ed77ae63e920ab2f2190d6cfd21212d377d3619
+    best_validation.json:
+      path: experiments/bottom_up/runs/r7f6200c8f05e/best_validation.json
+      sha256: 68985d06f9926cfa46336b7361e6595babffcf79b0e60b3ee34746472720959e
+  probe_sha256: 4cc03b1d510ccd3286ab8be827fff9b14cad37e909f5e05c12fa2cf53bb88e33
 - run_id: r1d3374c15429
   rule: redundant
   model: exp
   seed: 2
   label: one-head-redundant-exp-s2
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r1d3374c15429/config.yaml
+      sha256: 5d546d0788a2877fd750611ecc68e45a83d327124382170937ac6140cfbea3ea
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r1d3374c15429/metrics.jsonl
+      sha256: 5d19641646c027465d86dbfb8ffbf4ee9db7b00a2387c6366ae2cf19e2880fdc
+    completion.json:
+      path: experiments/bottom_up/runs/r1d3374c15429/completion.json
+      sha256: ade473fe99bb899bb4d9108aa2fe9fe8c85bd652dbbfca55f5a779670c952511
+    metadata.json:
+      path: experiments/bottom_up/runs/r1d3374c15429/metadata.json
+      sha256: 941940688ed00ba72be5d44b5a1ccbe9d463f44c2b71b1693925d8a89b1a3f73
+    best_validation.json:
+      path: experiments/bottom_up/runs/r1d3374c15429/best_validation.json
+      sha256: 880fd4be082e89342beb2a5a778bbfe6daaebf609e2c3298c6a85699d43e5a62
+  probe_sha256: d9ffd18ce13b9356bb42ff62cd123d4a59357664fdcc85395fcfc3f9476d5652
 - run_id: rd5849d7497aa
   rule: redundant
   model: poly4
   seed: 2
   label: one-head-redundant-poly4-s2
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rd5849d7497aa/config.yaml
+      sha256: 6382c507fffb90e3c9bf388739f28a87b573e0ddc655cecd21bbdd55ac302b76
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rd5849d7497aa/metrics.jsonl
+      sha256: 4a221de06579fa1e9df45aae9c401951568700ce53b9d1349e2ccca37a7b41b7
+    completion.json:
+      path: experiments/bottom_up/runs/rd5849d7497aa/completion.json
+      sha256: 602252114d7a2f3d610fd88828172d40195ecf84e9ea82247626663af4496b74
+    metadata.json:
+      path: experiments/bottom_up/runs/rd5849d7497aa/metadata.json
+      sha256: 33aa9a7a817c81615c3df22598423f48c4bd0a9b194d0ec04add29501db8499f
+    best_validation.json:
+      path: experiments/bottom_up/runs/rd5849d7497aa/best_validation.json
+      sha256: da8aa367885549e93afd9a963d0aa898f33e3151e375c994378e9423a9899113
+  probe_sha256: 6dc448a8d6e2313738b880be952a90da109964e641cd81be9180e4b2e4a3d29f
 - run_id: ra18de49156e3
   rule: independent
   model: exp
   seed: 0
   label: one-head-independent-exp-s0
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/ra18de49156e3/config.yaml
+      sha256: 2988b10900078497b39277c51539409ce8332a234986d189af86ab61f724fe95
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/ra18de49156e3/metrics.jsonl
+      sha256: 0dfd9991e0d40a090318445088a2cbefd25e868856fc0af2fbe7d9a50afd9c7d
+    completion.json:
+      path: experiments/bottom_up/runs/ra18de49156e3/completion.json
+      sha256: 1a85e7bac5fabd03dbbc23f821dd28567d8e4d082985ffa974ccb633e9c0d937
+    metadata.json:
+      path: experiments/bottom_up/runs/ra18de49156e3/metadata.json
+      sha256: 7273f33aa1a8f7d67e135efefcea8801af7a18b4f850fc00e618e89c3573a056
+    best_validation.json:
+      path: experiments/bottom_up/runs/ra18de49156e3/best_validation.json
+      sha256: 4e068beb59ee7d02102ba8c2a62959449d90d9da06b005d53c6196da044982d3
+  probe_sha256: 1bbaa5dce77de27c2e559b507bb817c1a0c3c84b1895eef9183a76dc1a0c692f
 - run_id: r3ff17b440270
   rule: independent
   model: poly4
   seed: 0
   label: one-head-independent-poly4-s0
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r3ff17b440270/config.yaml
+      sha256: c1fa24fc3948459dc100615763a3e5025d43119e6337f405c57986469fcf334f
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r3ff17b440270/metrics.jsonl
+      sha256: 8d05baa4976076e12d93102f7f52e60e0071cf2497eb7c1902c7b8f34e4ff5f3
+    completion.json:
+      path: experiments/bottom_up/runs/r3ff17b440270/completion.json
+      sha256: c816c0c4843a09354b24f2a8e0643c493e9d8d2e880f33d391e49036d28de362
+    metadata.json:
+      path: experiments/bottom_up/runs/r3ff17b440270/metadata.json
+      sha256: d0d864d8817c73163baa9a199c3351f4a88ac02523ae0d5a8f86c3de3370d1b1
+    best_validation.json:
+      path: experiments/bottom_up/runs/r3ff17b440270/best_validation.json
+      sha256: 613224bca4dea78669ce038e9a1935fff4c230a11ec244100051cbab94e6bb11
+  probe_sha256: 6c482004c4b808b02ff5c4e735d6bc51481ce22395e9307d27a9897dfc37eecd
 - run_id: rf66fc9dd8d4d
   rule: independent
   model: exp
   seed: 1
   label: one-head-independent-exp-s1
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rf66fc9dd8d4d/config.yaml
+      sha256: 9f8715575dd9c0178a16ee72efae5ec1e64d6e64e2079a71894d0bc43a2d1938
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rf66fc9dd8d4d/metrics.jsonl
+      sha256: 93fe060e4a9ddb99c103c070de2b0803130ec1768a8aaf190b5ab33b2b9d1c94
+    completion.json:
+      path: experiments/bottom_up/runs/rf66fc9dd8d4d/completion.json
+      sha256: c4c0beefa846bb6443df7273684667b26aaf41a2d9ae8b50a62030e11e112c26
+    metadata.json:
+      path: experiments/bottom_up/runs/rf66fc9dd8d4d/metadata.json
+      sha256: 6ab1192fd62da807fbc472d45128303ddc5291f42cb83e34b89e2dc58e91d9df
+    best_validation.json:
+      path: experiments/bottom_up/runs/rf66fc9dd8d4d/best_validation.json
+      sha256: d6a4c07ce6e2a2dee76dee153fc7840bd7c52dab2d76ff3e97b3438bd4d04827
+  probe_sha256: 39b953edd734c16709d72b7a3514b314f3fe59d96fe53247d6bd457a87f55acf
 - run_id: r9e8502a6bc4c
   rule: independent
   model: poly4
   seed: 1
   label: one-head-independent-poly4-s1
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r9e8502a6bc4c/config.yaml
+      sha256: 047824876f9e084864d1a777edcb225d57894216692a5907daaf9a9a269c570f
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r9e8502a6bc4c/metrics.jsonl
+      sha256: 432160e31718dec3a6f86e7ecc14b3499fb8471d3406342378d30d1e77ae4e38
+    completion.json:
+      path: experiments/bottom_up/runs/r9e8502a6bc4c/completion.json
+      sha256: 04d2b2cb23be14fbe818d51a860cb5f4fddf2052bb422071fd6c4c6f5cc39b49
+    metadata.json:
+      path: experiments/bottom_up/runs/r9e8502a6bc4c/metadata.json
+      sha256: 82d23a8c497d94cfa6bc9ac67203fe265f8a7874e8fee4ffcff5e6818285e17f
+    best_validation.json:
+      path: experiments/bottom_up/runs/r9e8502a6bc4c/best_validation.json
+      sha256: 48ad935ef453a24cb2300c3146902c72bcd630a79b93f78fd4402f836b3d7cd1
+  probe_sha256: d3b178a5110872fc6e6d524bd355a7e0ffb10892b298f193a57fca6858eb75f0
 - run_id: rfc43745de685
   rule: independent
   model: exp
   seed: 2
   label: one-head-independent-exp-s2
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rfc43745de685/config.yaml
+      sha256: 4aa6217e0021b4a761c7a2a2ab17a374d66631c2d77f8ad2120e4238ef2c3129
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rfc43745de685/metrics.jsonl
+      sha256: 1e4cf7a9c857ac746390878da4019cf61fffa6dbbb0a060b30e93de1c0b4bc20
+    completion.json:
+      path: experiments/bottom_up/runs/rfc43745de685/completion.json
+      sha256: 3d6c1f5e6020fa8534150771c9fad42e3200a89f8c615703ebc82471a2c6f6f4
+    metadata.json:
+      path: experiments/bottom_up/runs/rfc43745de685/metadata.json
+      sha256: 4eacee2bce38cd9ebde89e06cf04ecc3fc2082e1111551fe8de93414d7bebafe
+    best_validation.json:
+      path: experiments/bottom_up/runs/rfc43745de685/best_validation.json
+      sha256: ad9137e9b92da19d2d3fc6857507f49187e5045f81ec0d044fcb2cc9294da668
+  probe_sha256: e930d13e81d68d866f0504fc30ed5aafc78c7287091267bcf33e2d2417dc2e6b
 - run_id: r014a8f03c453
   rule: independent
   model: poly4
   seed: 2
   label: one-head-independent-poly4-s2
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r014a8f03c453/config.yaml
+      sha256: daf648a6365aee2c4ea20ba2e89d12ff870622cb5b60face8ea49e4d65429ad0
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r014a8f03c453/metrics.jsonl
+      sha256: 46f09077e08fb02ed84d7b543911d8eebf0fad0f938b71744d54b28d41eeb04e
+    completion.json:
+      path: experiments/bottom_up/runs/r014a8f03c453/completion.json
+      sha256: d005f3ace21e06d5bd976647a2cd8fc986787800960cd42a7ad80cdeeee6ab2c
+    metadata.json:
+      path: experiments/bottom_up/runs/r014a8f03c453/metadata.json
+      sha256: eed1351d456722a65b89fe5202d05a78f162a107b31697a24e76deb4097ae5dd
+    best_validation.json:
+      path: experiments/bottom_up/runs/r014a8f03c453/best_validation.json
+      sha256: 428c72bfbddcda86385c67f1f5df8030ccf8e8497bd1bc934b73b720a456827e
+  probe_sha256: 10f4890e3e6859516baadf9d92c8351310bec2897daaeae2192d3d6c60bdc708

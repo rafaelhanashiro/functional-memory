@@ -1,0 +1,22 @@
+study: experiments/bottom_up
+question: Do the two independent-rule seed-1 fits pass the same sustained calibration
+  checks on a longer stream?
+convergence:
+  decay_steps: 8000
+  low_lr_step: 12000
+  final_lr: 1.0e-05
+  min_stop_step: 9000
+  patience_evals: 5
+  answer_kl_tolerance: 0.001
+  max_probability_error: 0.01
+runs:
+- run_id: r91a7eda822db
+  rule: independent
+  model: exp
+  seed: 1
+  label: one-head-independent-exp-s1-extended
+- run_id: r336a937c56d6
+  rule: independent
+  model: poly4
+  seed: 1
+  label: one-head-independent-poly4-s1-extended

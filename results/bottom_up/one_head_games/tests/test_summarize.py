@@ -2,6 +2,7 @@ import csv
 from hashlib import sha256
 from itertools import permutations
 import json
+from shutil import copytree
 
 import numpy as np
 import pytest
@@ -68,6 +69,25 @@ def test_pins_incomplete_cells_and_repeatability(tmp_path):
                 (run / "metrics.jsonl").write_text(json.dumps(dict(metric, step=0, examples=0)) + "\n"
                                                    + json.dumps(metric) + "\n")
                 (run / "head_probe.json").write_text(json.dumps(dict(terminal=probe, best=probe)))
+    extra = {"study": study, "runs": []}
+    for e in selection["runs"]:
+        if e["rule"] != "independent" or e["seed"] != 1:
+            continue
+        rid = "long-" + e["run_id"]
+        extra["runs"].append(dict(e, run_id=rid))
+        original_run = tmp_path / study / "runs" / e["run_id"]
+        run = original_run.with_name(rid)
+        copytree(original_run, run)
+        metric, probe = population("independent")
+        metric.update(step=4, examples=256)
+        with (run / "metrics.jsonl").open("a") as stream:
+            stream.write(json.dumps(metric) + "\n")
+        probe["step"] = 4
+        (run / "head_probe.json").write_text(json.dumps(dict(terminal=probe, best=probe)))
+        (run / "record.json").write_text(json.dumps(dict(status="complete", selected_checkpoint=dict(step=4))))
+        (run / "best_validation.json").write_text(json.dumps(dict(step=4)))
+        (run / "completion.json").write_text(json.dumps(dict(step=4, stop_reason="test")))
+    (directory / "extension_selection.yaml").write_text(yaml.safe_dump(extra))
     (directory / "selection.yaml").write_text(yaml.safe_dump(selection))
     refresh_selection(directory)
     with pytest.raises(ValueError, match="probe pin"):
@@ -78,7 +98,13 @@ def test_pins_incomplete_cells_and_repeatability(tmp_path):
     assert len(rows) == 12
     assert len([r for r in rows if r["status"] == "complete" and r["terminal_step"] == "2"]) == 10
     assert all(r["best_answer_kl"] == "" for r in rows if r["status"] == "numerical_failure")
-    outputs = [directory / name for name in ("summary.csv", "by_model.csv", "head_weights.csv", "answer_error.png")]
+    with (directory / "extensions.csv").open() as stream:
+        extended = list(csv.DictReader(stream))
+    assert len(extended) == 2
+    assert all(r["prefix_exact"] == "True" and r["prefix_last_step"] == "2" and r["terminal_step"] == "4"
+               for r in extended)
+    outputs = [directory / name for name in ("summary.csv", "by_model.csv", "head_weights.csv", "answer_error.png",
+                                               "extensions.csv", "extension_head_weights.csv")]
     original = [sha256(p.read_bytes()).digest() for p in outputs]
     results.summarize(directory)
     assert [sha256(p.read_bytes()).digest() for p in outputs] == original
@@ -86,3 +112,20 @@ def test_pins_incomplete_cells_and_repeatability(tmp_path):
     first.write_text(first.read_text() + "\n")
     with pytest.raises(ValueError, match="probe pin"):
         results.summarize(directory)
+
+
+def test_extended_metrics_prefix_is_checked_at_every_step():
+    original = [dict(step=s, examples=64*s, learning_rate=1e-3, train_nll=0.1, mean_answer_probs=[.1, .4, .5])
+                for s in (0, 2, 4)]
+    repeat = [*original, dict(original[-1], step=6)]
+    exact = results.compare_prefix(original, repeat)
+    assert exact["prefix_exact"] and exact["prefix_close"]
+    assert exact["prefix_evaluations"] == 3 and exact["prefix_max_abs_difference"] == 0
+    repeat[1] = dict(repeat[1], mean_answer_probs=[.10001, .39999, .5])
+    close = results.compare_prefix(original, repeat)
+    assert close["prefix_close"] and not close["prefix_exact"]
+    repeat[1] = dict(repeat[1], train_nll=.12)
+    assert not results.compare_prefix(original, repeat)["prefix_close"]
+    repeat[1] = dict(repeat[1], learning_rate=.02)
+    with pytest.raises(ValueError, match="learning_rate"):
+        results.compare_prefix(original, repeat)

@@ -64,8 +64,8 @@ def summarize_head(snapshot, metric, rule, identity):
             for i, name in enumerate(POSITIONS)]
 
 
-def summarize(directory=DIRECTORY, pin_probes=False):
-    selection_path = directory / "selection.yaml"
+def read_selection(directory, filename, expected, pin_probes):
+    selection_path = directory / filename
     selection = yaml.safe_load(selection_path.read_bytes())
     root = directory.parents[2]
     study = Path(selection["study"])
@@ -73,7 +73,6 @@ def summarize(directory=DIRECTORY, pin_probes=False):
         raise ValueError("Expected the bottom-up study")
     entries = selection["runs"]
     verify_pinned_runs(root, [dict(entry, study=study.name) for entry in entries])
-    expected = {(rule, model, seed) for rule in WEIGHTS for model in MODELS for seed in range(3)}
     coords = [(e["rule"], e["model"], e["seed"]) for e in entries]
     if len(coords) != len(expected) or set(coords) != expected or len({e["run_id"] for e in entries}) != len(coords):
         raise ValueError("Expected one selected run per rule, model and seed")
@@ -122,13 +121,48 @@ def summarize(directory=DIRECTORY, pin_probes=False):
         traces[rule, model, seed] = metrics
     if pin_probes:
         selection_path.write_text(yaml.safe_dump(selection, sort_keys=False, allow_unicode=True))
+    return selection, outcomes, heads, traces
+
+
+def compare_prefix(original, repeat):
+    """Compare every logged measurement, guarding schedule and categorical fields exactly."""
+    if len(repeat) <= len(original):
+        raise ValueError("Completed repeat has no measurements beyond the original run")
+    identical = True
+    within_tolerance = True
+    max_difference = 0.
+    for before, after in zip(original, repeat[:len(original)], strict=True):
+        if before.keys() != after.keys():
+            raise ValueError("Metric fields disagree between original and repeated prefix")
+        for name, value in before.items():
+            observed = after[name]
+            if name in {"step", "examples", "learning_rate"} or value is None or observed is None:
+                if value != observed:
+                    raise ValueError(f"Repeated prefix changed {name} at step {before['step']}")
+                continue
+            a, b = np.asarray(value), np.asarray(observed)
+            if a.shape != b.shape or not np.isfinite(a).all() or not np.isfinite(b).all():
+                raise ValueError(f"Invalid {name} at repeated step {before['step']}")
+            max_difference = max(max_difference, np.max(np.abs(a - b)))
+            identical &= np.array_equal(a, b)
+            within_tolerance &= np.allclose(a, b, rtol=2**-7, atol=1e-5)
+    return dict(prefix_evaluations=len(original), prefix_last_step=original[-1]["step"],
+                prefix_exact=bool(identical), prefix_close=bool(within_tolerance),
+                prefix_max_abs_difference=max_difference)
+
+
+def summarize(directory=DIRECTORY, pin_probes=False):
+    expected = {(rule, model, seed) for rule in WEIGHTS for model in MODELS for seed in range(3)}
+    selection, outcomes, heads, traces = read_selection(directory, "selection.yaml", expected, pin_probes)
     ids = ("rule", "model", "seed", "run_id")
     metric_fields = [f"{which}_{key}" for which in ("terminal", "best")
                      for key in ("step", "answer_kl", "max_probability_error", "validation_nll",
                                  *(f"{p}_prob" for p in POSITIONS))]
-    write_csv(directory / "summary.csv", outcomes, [*ids, "status", "stop_reason", "terminal_examples", *metric_fields])
-    write_csv(directory / "head_weights.csv", heads, [*ids, "checkpoint", "step", "position", "target", "mean_prediction",
-              "min_prediction", "max_prediction", "mean_qk_score", "mean_kernel_weight", "mean_kernel_share"])
+    summary_fields = [*ids, "status", "stop_reason", "terminal_examples", *metric_fields]
+    head_fields = [*ids, "checkpoint", "step", "position", "target", "mean_prediction", "min_prediction",
+                   "max_prediction", "mean_qk_score", "mean_kernel_weight", "mean_kernel_share"]
+    write_csv(directory / "summary.csv", outcomes, summary_fields)
+    write_csv(directory / "head_weights.csv", heads, head_fields)
     grouped = []
     for rule in WEIGHTS:
         for model in MODELS:
@@ -142,10 +176,28 @@ def summarize(directory=DIRECTORY, pin_probes=False):
                     group[f"{measure}_{statistic}"] = function(values) if values else None
             grouped.append(group)
     write_csv(directory / "by_model.csv", grouped, grouped[0].keys())
-    plot(traces, directory / "answer_error.png", selection["convergence"]["max_probability_error"])
+    extension_lines = {}
+    if (directory / "extension_selection.yaml").exists():
+        expected = {("independent", model, 1) for model in MODELS}
+        _, extra, extra_heads, repeats = read_selection(directory, "extension_selection.yaml", expected, pin_probes)
+        parents = {(r["rule"], r["model"], r["seed"]): r for r in outcomes}
+        for row in extra:
+            key = row["rule"], row["model"], row["seed"]
+            row["original_run_id"] = parents[key]["run_id"]
+            if row["run_id"] == row["original_run_id"]:
+                raise ValueError("A matched repeat must have its own run ID")
+            if row["status"] != "complete":
+                continue
+            row.update(compare_prefix(traces[key], repeats[key]))
+            extension_lines[key] = (repeats[key][len(traces[key]) - 1:] if row["prefix_close"] else repeats[key])
+        verification = ("original_run_id", "prefix_evaluations", "prefix_last_step", "prefix_exact", "prefix_close",
+                        "prefix_max_abs_difference")
+        write_csv(directory / "extensions.csv", extra, [*summary_fields, *verification])
+        write_csv(directory / "extension_head_weights.csv", extra_heads, head_fields)
+    plot(traces, extension_lines, directory / "answer_error.png", selection["convergence"]["max_probability_error"])
 
 
-def plot(traces, path, tolerance):
+def plot(traces, extension_lines, path, tolerance):
     fig, axes = plt.subplots(1, 2, figsize=(8.4, 3.8), sharex=True, sharey=True, layout="constrained")
     for axis, (rule, weights) in zip(axes, WEIGHTS.items(), strict=True):
         axis.axhline(100 * tolerance, color="#454545", lw=1.15, ls="--")
@@ -155,6 +207,10 @@ def plot(traces, path, tolerance):
                 if values:
                     axis.plot([p["examples"] for p in values], [100 * p["max_probability_error"] for p in values],
                               color=color, alpha=.78, lw=1.05, label=label if seed == 0 else None)
+            extension = extension_lines.get((rule, model, 1))
+            if extension:
+                axis.plot([p["examples"] for p in extension], [100 * p["max_probability_error"] for p in extension],
+                          color=color, ls=":", lw=1.6, marker="o", markevery=[-1], markersize=3)
         axis.set_title("Target weights " + " : ".join(map(str, weights)), fontsize=11)
         axis.set_yscale("symlog", linthresh=.1)
         axis.set_yticks([0, .1, 1, 10, 100], labels=["0", "0.1", "1", "10", "100"])
@@ -166,7 +222,9 @@ def plot(traces, path, tolerance):
     fig.supxlabel("Sampled next colors seen in training", fontsize=10)
     handles = [plt.Line2D([], [], color=color, lw=2, label=label) for label, color in MODELS.values()]
     handles.append(plt.Line2D([], [], color="#454545", ls="--", label="Error tolerance"))
-    fig.legend(handles=handles, loc="outside upper center", ncols=3, frameon=False)
+    if extension_lines:
+        handles.append(plt.Line2D([], [], color="#454545", ls=":", label="Extended seed 1"))
+    fig.legend(handles=handles, loc="outside upper center", ncols=len(handles), frameon=False)
     fig.savefig(path, dpi=180, metadata={"Software": "Matplotlib"})
     plt.close(fig)
 

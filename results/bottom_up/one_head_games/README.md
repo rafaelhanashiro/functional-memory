@@ -12,6 +12,10 @@ Each curve follows an individual seed through its final evaluation. The dashed l
 
 Scores can vary by position and color; comparing them with kernel weights and output probabilities can reveal how attention and prediction differ. Learned values, the attention output projection, the residual stream and the vocabulary readout all contribute to the final prediction. A residual gap after training measures performance under the selected optimizer and stopping rule. An architectural limitation would require a separate argument.
 
+## Matched repeats
+
+The independent-rule seed-1 repeats use a longer stream. Their separate table compares every evaluation field in the repeated training prefix against the matching original, including both initialization and the original terminal step. The table records exact equality, maximum absolute difference, and agreement within relative tolerance `2^-7` and absolute tolerance `1e-5`. Steps, examples and learning rates must match exactly. Dotted curves with endpoint markers show the extra evaluations when the prefixes agree within tolerance. [Matched repeats](extensions.csv) · [Extended head measurements](extension_head_weights.csv)
+
 ## Regeneration
 
 From the repository root, using the locked Transformer environment:

@@ -48,6 +48,10 @@ def checked_recipe(run, commit, record):
     for split, manifest in (("train", config.data.train_manifest), ("eval", config.data.eval_manifest)):
         if manifest_fingerprint(manifest) != record["dataset_manifest_sha256"][split]:
             raise ValueError(f"{split} manifest differs from its allocation")
+        shard, = json.loads(Path(manifest).read_bytes())["shards"]
+        with (Path(manifest).parent / shard["path"]).open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != record["dataset_shard_sha256"][split]:
+                raise ValueError(f"{split} shard differs from the construction record")
     config.train.source_commit = commit
     return config
 
