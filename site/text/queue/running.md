@@ -1,18 +1,10 @@
-*Updated 2026-12-02 at 11:53 EST.*
+*Updated 2026-12-02 at 19:37 EST.*
 
-Every run on Kennel since the yellow box's runs, Claude's and Codex's (Codex's are marked), without the stability reruns. The gradient-dynamics runs are in the green box below.
+Every run on Kennel since the yellow box's runs, Claude's and Codex's (Codex's are marked), without the stability reruns. The gradient-dynamics runs and Codex's bottom-up experiments are in the green box below.
 
 #### In progress
 
 Nothing is training on Kennel. Codex's **fixed Taylor $e^s\,T_8(z)$**, $z = \mathrm{softplus}(s)$, learning rate ×2, $d_K = 64$, failed at start-up on 11-26 and has not been resubmitted.
-
-#### Bottom-up experiments · Codex
-
-Three comparisons finished on Kennel on November 30. [Bottom-up results](https://github.com/rafaelhanashiro/functional-memory/tree/main/results/bottom_up)
-
-- **Single head with fixed scores (12 runs).** Given scores 0, 1 and 2, can one head learn how much weight to give each score from sampled colors? Both heads learned the 1, 3, 9 rule. For the 1, 9, 9 rule, the degree-four polynomial learned average relative weights of **1, 9.05, 8.95** across three seeds. The exponential learned **1, 1.97, 3.89**.
-- **Tag matching in a language model (4 runs).** Each model had to learn which tags matched the query as well as how to weight them. Exp with per-head RMSNorm had lower overall error on both rules. On the rule where each match triples the weight, switching the query from A to B barely changed the models’ preference between the two single-tag colors on average. [Tag-matching results](https://github.com/rafaelhanashiro/functional-memory/tree/main/results/bottom_up/tag_evidence)
-- **Token-pair lookup (4 runs).** Does reversing a query pair reverse the attention scores used to retrieve its value? All four models guessed the same value on every held-out lookup (12.35% accuracy), leaving the question open. [Pair-lookup results](https://github.com/rafaelhanashiro/functional-memory/tree/main/results/bottom_up/pair_lookup)
 
 #### Finished
 
