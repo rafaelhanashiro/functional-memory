@@ -1,6 +1,8 @@
 """Initialize a fresh continuation from a pinned parent checkpoint.
 
-A continuation on its parent's optimizer retains the pretrained Adam history and data time.
+A continuation on its parent's optimizer retains the pretrained Adam history and data time. One
+that preserves every parameter may keep the parent's own schedule, continuing the parent's run from
+the pinned state, and may leave out the parent's next batches (``continuation.skipped_sequences``).
 A fork (``continuation.optimizer: fresh``) takes the parent's weights only: its AdamW, update
 clock and schedule start at zero, and it reads the parent's packed stream from the sequence
 after the parent's last update.
@@ -85,6 +87,12 @@ def _parent_config(config):
     for key in ("seed", "dtype"):
         if getattr(parent.train, key) != getattr(config.train, key):
             raise ValueError(f"Continuation changes parent train.{key}")
+    if continuation.optimizer == "parent" and (
+            config.optim.warmup_steps != 0 or config.optim.min_learning_rate != config.optim.learning_rate):
+        # validate_config admits a schedule only for a continuation preserving every parameter: the
+        # parent's own, so the child is the parent's run continued from the pinned state.
+        if asdict(config.optim) != asdict(parent.optim):
+            raise ValueError("A continuation on its parent's schedule keeps the parent's whole optim recipe")
     if continuation.parent_step > parent.optim.total_steps:
         raise ValueError("Continuation parent step exceeds its training budget")
     if continuation.optimizer == "fresh" and continuation.data_start_sequence != (
@@ -245,7 +253,7 @@ def initialize_continuation_state(config, state=None):
             "backbone_optimizer_sha256": state_sha256(backbone_adam),
             "backbone_optimizer_count": int(backbone_adam[0].count),
             "new_coefficient_optimizer_count": new_coefficient_count,
-            "data_start_sequence": int(parent.step) * config.data.batch_size,
+            "data_start_sequence": packed_data_offset(continuation) + int(parent.step) * config.data.batch_size,
             "seed": config.train.seed,
         })
         if audit["parent_optimizer_sha256"] != audit["backbone_optimizer_sha256"]:

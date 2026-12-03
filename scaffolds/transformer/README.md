@@ -43,7 +43,8 @@ An optional `continuation` recipe section pins `parent_config`, its
 `parent_step`. Packed data additionally pins `parent_data_identity_sha256`, the
 SHA256 of `data_identity.json` beside the parent recipe. Empty defaults preserve
 ordinary training. Continuations use zero warmup and equal peak/minimum learning
-rates; `optim.total_steps` is the absolute ending step, including the parent steps.
+rates, except a run continued on its own schedule (below); `optim.total_steps` is
+the absolute ending step, including the parent steps.
 
 To extend an already learned static or query model without changing its attention,
 set `continuation.preserve_all_parameters: true` and leave
@@ -99,6 +100,24 @@ starts fresh:
   update 0, so two forks of one parent can be compared at the fork.
 - **Acceptance.** The pilot starts at update 0, and the resume check includes the
   offset. The CPU stage adds `tests/test_continuation_fork.py`.
+
+### Continuing a run on its own schedule
+
+A continuation on its parent's optimizer with `preserve_all_parameters: true` may
+keep the parent's warmup-and-cosine schedule. Its whole `optim` recipe must then be
+the parent's: the child is the parent's run continued from the pinned state (for
+example a gradient-event capture) to the parent's `total_steps`, on the parent's
+update clock, RNG and data cursor. Because it introduces no coefficients, it also
+continues models with a score transform, a polynomial prefactor or a
+constant-coefficient start, which other continuations refuse.
+
+`continuation.skipped_sequences` (default 0, a multiple of `data.batch_size`) leaves
+out the parent's next batches: with `k x batch_size`, update `parent_step + j` reads
+from `skipped_sequences + (parent_step + j - 1) x batch_size`, so the parent's
+batches `parent_step + 1` to `parent_step + k` are never seen and the run reads `k`
+batches past the parent's last. It requires packed data, the parent's optimizer and
+`preserve_all_parameters`. `continuation.json` records the shifted
+`data_start_sequence`, and checkpoint resumptions keep the shifted cursor.
 
 `train.retain_terminal_checkpoint: true` makes `scaffolds.transformer.retention`
 keep the terminal step, the full resumable state, beside the validation best.

@@ -5035,3 +5035,28 @@ JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m pytest -q \
   -c scaffolds/transformer/pyproject.toml \
   scaffolds/transformer/tests/test_static_sos.py -k m4
 ```
+
+## Continuing a run on its own schedule (2026-12-03)
+
+A continuation that preserves every parameter on its parent's optimizer may keep the parent's warmup-and-cosine
+schedule (its whole `optim` recipe must be the parent's) and may leave out the parent's next batches
+(`continuation.skipped_sequences`); it also continues models with a score transform or a polynomial prefactor, since it
+introduces no coefficients. Other continuations and every recorded recipe validate as before.
+
+- **CPU.** `tests/test_continuation_own_schedule.py` (8 cases): a child of a pinned mid-run state reproduces its
+  parent's terminal state bit for bit; with one skipped batch its first update reads the parent's next-but-one batch
+  and its two updates match updates by hand on the parent's clock; a resumption keeps the shifted cursor; and the
+  schedule, skip and transformed-score rules. The continuation, fork, gradient-event, config and records modules
+  (183 cases) and the terminal-fork adapter's tests pass.
+- **Receipts.** `scaffolds.records receipts experiments/transformer_pp` reports every recorded run as main does (17
+  differing and 9 missing receipts on both, none changed).
+- **State.** On the CPU, the spike-batch arms restore `raeaa47865867`'s capture before update 6,376 with the state
+  hash its capture recorded (`2f35e43a...`).
+
+Each allocation still runs its full acceptance (GPU cases, pilot from the restored state, fresh-process resume).
+
+```bash
+JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m pytest -q \
+  scaffolds/transformer/tests/test_continuation_own_schedule.py \
+  experiments/transformer_pp/tests/test_spike_batch_skip_acceptance.py
+```

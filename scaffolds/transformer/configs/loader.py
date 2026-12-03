@@ -110,6 +110,7 @@ def config_dicts_equal(left: dict, right: dict) -> bool:
         value["continuation"].setdefault("allow_appended_train_shards", False)
         value["continuation"].setdefault("optimizer", "parent")
         value["continuation"].setdefault("data_start_sequence", None)
+        value["continuation"].setdefault("skipped_sequences", 0)
         value["model"].setdefault("attention_coefficients", "fixed")
         fixed_coefficients = value["model"].setdefault("attention_fixed_coefficients", None)
         if isinstance(fixed_coefficients, (tuple, list)):

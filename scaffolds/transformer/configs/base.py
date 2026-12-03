@@ -1590,10 +1590,12 @@ class ContinuationConfig:
     """A new run initialized from a pinned pretrained state.
 
     With ``optimizer: parent`` the child keeps the parent's Adam history and update clock, so its
-    schedule, RNG and data cursor continue at the parent's step. With ``optimizer: fresh`` it is a
-    fork: it takes the parent's weights only and trains with a fresh AdamW whose update clock (and
-    so its learning-rate schedule and RNG) starts at zero, reading the parent's packed training
-    stream from ``data_start_sequence``, the parent's own next sequence.
+    schedule, RNG and data cursor continue at the parent's step. One that preserves every parameter
+    may keep the parent's own warmup-and-cosine schedule: it is the parent's run, continued from the
+    pinned state, and may leave out the parent's next batches (``skipped_sequences``). With
+    ``optimizer: fresh`` it is a fork: it takes the parent's weights only and trains with a fresh
+    AdamW whose update clock (and so its learning-rate schedule and RNG) starts at zero, reading the
+    parent's packed training stream from ``data_start_sequence``, the parent's own next sequence.
     """
     parent_config: str = ""
     parent_config_sha256: str = ""
@@ -1614,6 +1616,10 @@ class ContinuationConfig:
     # A fork's first packed training sequence: parent_step x data.batch_size, the sequence after
     # the parent's last update. Null for every other run.
     data_start_sequence: int | None = None
+    # Packed training sequences that a continuation preserving every parameter on its parent's
+    # optimizer leaves out after the parent's last update: k x data.batch_size skips the parent's
+    # next k batches, so update k reads from skipped_sequences + (k - 1) x data.batch_size.
+    skipped_sequences: int = 0
 
 
 def _continuation_value(continuation, name: str, default):
@@ -1638,11 +1644,12 @@ def continuation_start_step(continuation) -> int:
 
 
 def packed_data_offset(continuation) -> int:
-    """Packed training sequences before the run's first update: a fork's data_start_sequence.
-    Every other run reads update k from sequence (k - 1) x batch_size; a continuation that keeps
-    its parent's clock reaches the parent's next sequence through its step."""
+    """Packed training sequences before the run's first update: a fork's data_start_sequence, or the
+    sequences a continuation on its parent's clock skips. Every other run reads update k from sequence
+    (k - 1) x batch_size; a continuation that keeps its parent's clock reaches the parent's next
+    sequence through its step."""
     if not continuation_is_fork(continuation):
-        return 0
+        return int(_continuation_value(continuation, "skipped_sequences", 0) or 0)
     return int(_continuation_value(continuation, "data_start_sequence", 0) or 0)
 
 
@@ -1728,13 +1735,16 @@ def validate_config(config: Config) -> None:
             or config.model.attention_score_prefactor != "none" and config.model.attention_degree is not None):
         # Each changes the function or start of the coefficients that these schedules and continuations assume
         # start at Taylor and read s^r (a polynomial prefactor multiplies every weight): none is qualified with them.
+        # A continuation preserving every parameter on its parent's optimizer introduces none: it continues the
+        # parent's run unchanged.
         if getattr(optim, "coefficient_release_schedule", None) is not None:
             raise ValueError("A coefficient release schedule is not qualified with a score transform, a polynomial "
                              "prefactor or a constant-coefficient start")
         if optim.query_coefficient_learning_rate_scale != 1.0:
             raise ValueError("optim.query_coefficient_learning_rate_scale is not qualified with a score transform, "
                              "a polynomial prefactor or a constant-coefficient start")
-        if continuation.parent_checkpoint:
+        if continuation.parent_checkpoint and not (continuation.preserve_all_parameters
+                                                   and continuation.optimizer == "parent"):
             raise ValueError("Checkpoint continuations are not qualified with a score transform, a polynomial "
                              "prefactor or a constant-coefficient start")
     model = config.model
@@ -1809,8 +1819,18 @@ def validate_config(config: Config) -> None:
                                  "a continuation on its parent's clock continues at parent_step x batch_size")
             if type(continuation.parent_step) is not int or not 0 < continuation.parent_step < optim.total_steps:
                 raise ValueError("Continuation requires 0 < parent_step < optim.total_steps")
-            if optim.warmup_steps != 0 or optim.min_learning_rate != optim.learning_rate:
+            # Introduced parameters train at a constant rate. A continuation that preserves every parameter may
+            # instead keep its parent's schedule, whose whole optim recipe training/continuation.py checks.
+            if not continuation.preserve_all_parameters and (
+                    optim.warmup_steps != 0 or optim.min_learning_rate != optim.learning_rate):
                 raise ValueError("Continuation currently requires a constant learning rate with zero warmup")
+        skipped = continuation.skipped_sequences
+        if isinstance(skipped, bool) or not isinstance(skipped, int) or skipped < 0 or skipped % data.batch_size:
+            raise ValueError("continuation.skipped_sequences must be a non-negative multiple of data.batch_size")
+        if skipped and (continuation.optimizer != "parent" or not continuation.preserve_all_parameters
+                        or data.source != "packed"):
+            raise ValueError("Only a packed continuation preserving every parameter on its parent's optimizer skips "
+                             "parent batches; a fork starts at data_start_sequence")
         if continuation.preserve_all_parameters and rate is not None:
             raise ValueError("Preserving all parameters introduces no new parameter learning rate")
         if rate is not None and (not isinstance(rate, (int, float)) or isinstance(rate, bool)
@@ -1846,7 +1866,7 @@ def validate_config(config: Config) -> None:
               continuation.parent_checkpoint_sha256, continuation.parent_data_identity_sha256,
               continuation.parent_step, continuation.new_parameter_learning_rate is not None,
               continuation.preserve_all_parameters, continuation.optimizer != "parent",
-              continuation.data_start_sequence is not None)):
+              continuation.data_start_sequence is not None, continuation.skipped_sequences != 0)):
         raise ValueError("Incomplete continuation specification")
     if optim.weight_decay_policy != "exclude_embeddings_norms_biases_v1":
         raise ValueError("optim.weight_decay_policy must be exclude_embeddings_norms_biases_v1")

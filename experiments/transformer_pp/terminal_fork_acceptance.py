@@ -86,7 +86,8 @@ def expected_continuation(name) -> dict:
             "parent_checkpoint": PARENT_CHECKPOINT, "parent_checkpoint_sha256": PARENT_CHECKPOINT_SHA256,
             "parent_data_identity_sha256": PARENT_DATA_IDENTITY_SHA256, "parent_step": PARENT_STEP,
             "new_parameter_learning_rate": None, "preserve_all_parameters": PARTNERS[name][2],
-            "optimizer": "fresh", "data_start_sequence": DATA_START_SEQUENCE}
+            "allow_appended_train_shards": False, "optimizer": "fresh", "data_start_sequence": DATA_START_SEQUENCE,
+            "skipped_sequences": 0}
 
 
 def fork_recipe(name):
