@@ -404,6 +404,21 @@ sbatch --partition=long --nodelist=<node> --gres=gpu:2 --cpus-per-task=12 --mem=
   --sequences 4 --probe --fp64-model --direct-check 0
 python3 scaffolds/transformer/validation/record_head_rms_backward.py 9142 9109 --checkpoints <hashes.json> \
   --order r6a76e7fbde45,r841f35a24241,re3515eed3576,r0f5e38b0d934,rd5e3ec5a4f02,r5a25f500bfa8,rcace22b32f93,r1f935f18fe21,r6f84b1db6de6,r535bc84a7772,r7820049184ef
+
+### Degree-sixteen gated even powers plus a gated exponential
+
+Kennel job `9651` on 2026-11-21 passed six GPU checks on an akita B300. The tested kernel and tests
+match commit `3994e868b3598d54589b2d39a1952a7c4e870351`. FP64 comparisons cover the forward pass,
+Q/K/V and gate gradients, large signed scores and a saturated-off exponential gate. The full-head
+comparison uses key width 4, value width 64, BF16 projections, and FP32 attention accumulation through
+head RMSNorm. Across outputs and the separately checked gate and raw-input gradients, the maximum
+relative L2 errors against FP64 were 0.225%, 0.717% and 0.230% for cosine half, QK half and QK Taylor.
+With the BF16 output projection boundaries reproduced in the reference, each maximum was below 0.018%.
+Every production allocation repeats its selected device checks before the training pilot.
+
+```sh
+JAX_PLATFORMS=cuda,cpu python -m pytest -q -m gpu -c scaffolds/transformer/pyproject.toml \
+  scaffolds/transformer/tests/test_even_gate_exp_attention.py scaffolds/transformer/tests/test_even_gate_exp_head.py
 ```
 
 ### Degree-eight query polynomial at key width four on B300
