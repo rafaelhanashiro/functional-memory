@@ -167,7 +167,7 @@ run), terminal is update 7,570:
 `r9353f554b917` (`query-m8-forget-gate-no-rope-wdecay`, added 2026-11-03) asks whether the
 no-RoPE gate with projection decay still helps at degree eight. It copies
 `query-m8-dk64-w-decay` (`r25fffc16c2f3`, from the
-[query width-by-degree topic](../../polynomial/query_width_degree/README.md)) and changes only
+[query width-by-degree topic](../../polynomial/dk_scaling/query_width_degree/README.md)) and changes only
 `attention_forget_gate: true`, `positional_encoding: none`, and the blocked backend the gate
 requires; that run is its control. Home cluster ORCD: it trained on H100s in three
 allocations, the last resuming from update 3,500.
