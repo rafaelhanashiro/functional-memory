@@ -92,6 +92,20 @@ def load_packed_manifest(path: str | Path) -> LoadedPackedManifest:
     return manifest_path, manifest
 
 
+def verify_appended_shards(parent: dict, extended: dict) -> None:
+    """Check that the validated child manifest keeps the entire parent's packed rows in order."""
+    if (any(parent[field] != extended[field] for field in ("dtype", "sequence_length", "format", "version"))
+            or extended["num_sequences"] <= parent["num_sequences"]):
+        raise ValueError("Expected a longer train manifest with the same packed format")
+    prefix = extended["shards"][:len(parent["shards"])]
+    if len(prefix) != len(parent["shards"]):
+        raise ValueError("Extended train manifest omits parent shards")
+    for old, new in zip(parent["shards"], prefix, strict=True):
+        if (not old.get("sha256") or any(old[key] != new.get(key) for key in
+                ("sha256", "sequence_start", "num_sequences"))):
+            raise ValueError("Extended train manifest changed a parent shard")
+
+
 def resolve_packed_manifest(
     path: str | Path,
     validated_manifest: LoadedPackedManifest | None = None,

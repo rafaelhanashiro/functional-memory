@@ -4,20 +4,24 @@ from pathlib import Path
 
 import numpy as np
 import yaml
+import pytest
 
 from results.bottom_up.random_teacher import summarize
 
 
-def test_paired_table_and_plot_regenerate(tmp_path, monkeypatch):
+@pytest.mark.parametrize("extension", [False, True])
+def test_paired_table_and_plot_regenerate(tmp_path, monkeypatch, extension):
+    selection_file = "extension.yaml" if extension else "selection.yaml"
+    prefix = "extension_" if extension else ""
     source = summarize.HERE
-    (tmp_path / "selection.yaml").write_bytes((source / "selection.yaml").read_bytes())
+    (tmp_path / selection_file).write_bytes((source / selection_file).read_bytes())
     monkeypatch.setattr(summarize, "HERE", tmp_path)
-    summarize.summarize()
+    summarize.summarize(extension=extension)
     for name in ("paired_terminal.csv", "learning_curves.csv", "teacher_kl.png"):
-        assert (tmp_path / name).read_bytes() == (source / name).read_bytes()
+        assert (tmp_path / (prefix + name)).read_bytes() == (source / (prefix + name)).read_bytes()
 
-    selection = yaml.safe_load((source / "selection.yaml").read_text())
-    with (tmp_path / "paired_terminal.csv").open() as stream:
+    selection = yaml.safe_load((source / selection_file).read_text())
+    with (tmp_path / (prefix + "paired_terminal.csv")).open() as stream:
         pairs = list(csv.DictReader(stream))
     assert len(pairs) == 6
     for pair in pairs:

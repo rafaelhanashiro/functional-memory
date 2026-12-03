@@ -27,6 +27,7 @@ from scaffolds.transformer.training.state import create_state
 
 ROOT = Path(__file__).resolve().parents[2]
 STEPS = (0, 128, 512, 1024, 2048)
+EXTENDED_STEPS = (2048, 4096, 6144, 8192)
 
 
 def forward(graph):
@@ -111,8 +112,9 @@ def execute(run, commit):
         raise RuntimeError("Frozen config mismatch")
     source = Path(cfg.data.train_manifest).parent.parent
     expected = rec["dataset_manifest_sha256"]
+    manifests = dict(train=cfg.data.train_manifest, eval=cfg.data.eval_manifest, test=source/"test"/"manifest.json")
     for split, digest in expected.items():
-        if manifest_fingerprint(source/split/"manifest.json") != digest:
+        if manifest_fingerprint(manifests[split]) != digest:
             raise ValueError(f"{split} manifest differs from allocation")
     runtime = dict(slurm_job_id=os.environ["SLURM_JOB_ID"], partition=os.environ["SLURM_JOB_PARTITION"],
         node=socket.gethostname(), gpu_type=jax.devices()[0].device_kind, gpu_count=1,
@@ -123,16 +125,23 @@ def execute(run, commit):
     batches, truth, description = make_reference(cfg, source)
     path = run/"teacher_kl.json"
     report = json.loads(path.read_text()) if path.exists() else dict(reference=description, evaluations={})
-    if report["reference"] != description:
-        raise ValueError("Teacher diagnostics changed on resume")
-    for step in STEPS:
+    for field in ("parameters_sha256", "test_manifest_sha256", "predictions"):
+        if report["reference"][field] != description[field]:
+            raise ValueError(f"Teacher reference changed on resume: {field}")
+    continued = bool(cfg.continuation.parent_checkpoint)
+    steps = EXTENDED_STEPS if continued else STEPS
+    if cfg.optim.total_steps != steps[-1]:
+        raise ValueError("Evaluation grid differs from the training budget")
+    for step in steps:
         if str(step) in report["evaluations"]:
             continue
-        if step:
-            result = run_training(cfg, stop_after_step=step, audit_checkpoint=step == STEPS[1])
+        if continued and step == cfg.continuation.parent_step:
+            graph, params = restore_parent(cfg, Path(cfg.continuation.parent_checkpoint))
+        elif step:
+            result = run_training(cfg, stop_after_step=step, audit_checkpoint=step == steps[1])
             if result.get("final_step") != step:
                 raise ValueError(f"Expected checkpoint {step}: {result.get('final_step')}")
-            if step == STEPS[1] and "checkpoint_audit" in result:
+            if step == steps[1] and "checkpoint_audit" in result:
                 audit = result["checkpoint_audit"]
                 if audit["final_state_sha256"] != audit["checkpoint_state_sha256"]:
                     raise ValueError("Checkpoint roundtrip failed")
@@ -142,6 +151,14 @@ def execute(run, commit):
             state = create_state(cfg, jax.random.PRNGKey(cfg.train.seed))
             graph, params = state.graphdef, state.params
         measurement = probe(graph, params, batches, truth)
+        if continued and step == cfg.continuation.parent_step:
+            parent_probe = Path(cfg.continuation.parent_config).with_name("teacher_kl.json")
+            original = json.loads(parent_probe.read_text())
+            for field in ("parameters_sha256", "test_manifest_sha256"):
+                if description[field] != original["reference"][field]:
+                    raise ValueError("Teacher or test prefixes differ from the parent")
+            np.testing.assert_allclose(measurement["kl_by_position"],
+                                       original["evaluations"][str(step)]["kl_by_position"], rtol=0, atol=1e-6)
         report["evaluations"][str(step)] = dict(step=step, train_tokens=step*cfg.data.batch_size*cfg.model.max_seq_len,
                                                 **measurement)
         write_json_atomic(path, report)
@@ -150,7 +167,7 @@ def execute(run, commit):
     assets = capture_artifacts(run, run/"checkpoints"/str(chosen))
     assets["selected_checkpoint"].update(step=chosen)
     runtime["end_utc"] = datetime.now(timezone.utc).isoformat()
-    update_record(run, {**assets, "attempts":attempts, "status":"complete", "teacher_kl_terminal":report["evaluations"][str(STEPS[-1])]["kl_nats"]})
+    update_record(run, {**assets, "attempts":attempts, "status":"complete", "teacher_kl_terminal":report["evaluations"][str(steps[-1])]["kl_nats"]})
 
 
 if __name__ == "__main__":

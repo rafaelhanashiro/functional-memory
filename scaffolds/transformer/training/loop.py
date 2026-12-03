@@ -29,6 +29,7 @@ from scaffolds.transformer.data.packed import (
     load_packed_manifest,
     manifest_fingerprint,
     resolve_packed_manifest,
+    verify_appended_shards,
 )
 from scaffolds.transformer.training.checkpointing import (
     VALIDATION_NLL_METRIC,
@@ -396,7 +397,15 @@ def resolve_packed_data_cursor(
             parent_identity_bytes = parent_identity_path.read_bytes()
             if hashlib.sha256(parent_identity_bytes).hexdigest() != config.continuation.parent_data_identity_sha256:
                 raise ValueError("Continuation parent data identity hash changed")
-            if json.loads(parent_identity_bytes) != identity:
+            parent_identity = json.loads(parent_identity_bytes)
+            if config.continuation.allow_appended_train_shards:
+                parent_cfg = load_config(config.continuation.parent_config)
+                parent_path, parent_manifest = load_packed_manifest(parent_cfg.data.train_manifest)
+                if manifest_fingerprint(parent_path) != parent_identity["train_manifest_sha256"]:
+                    raise ValueError("Parent training manifest differs from its data identity")
+                verify_appended_shards(parent_manifest, train_manifest)
+                parent_identity["train_manifest_sha256"] = identity["train_manifest_sha256"]
+            if parent_identity != identity:
                 raise ValueError("Continuation dataset differs from its parent")
         elif start_step != 0:
             raise ValueError(

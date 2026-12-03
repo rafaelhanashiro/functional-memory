@@ -1567,6 +1567,8 @@ class ContinuationConfig:
     # Continue the identical architecture, retaining every parameter (and, with the parent's
     # optimizer, every Adam moment).
     preserve_all_parameters: bool = False
+    # Allow a different train manifest only when it appends shards after the entire parent stream.
+    allow_appended_train_shards: bool = False
     # "parent": keep the parent's AdamW state and update clock. "fresh": a fork, as above.
     optimizer: Literal["parent", "fresh"] = "parent"
     # A fork's first packed training sequence: parent_step x data.batch_size, the sequence after
@@ -1726,6 +1728,10 @@ def validate_config(config: Config) -> None:
                 raise ValueError(f"train.{name} must be a positive integer")
         if train.gradient_event_min_history > train.gradient_event_history:
             raise ValueError("train.gradient_event_min_history cannot exceed train.gradient_event_history")
+    if not isinstance(continuation.allow_appended_train_shards, bool):
+        raise ValueError("continuation.allow_appended_train_shards must be a boolean")
+    if continuation.allow_appended_train_shards and (not continuation.parent_checkpoint or data.source != "packed"):
+        raise ValueError("Appending training shards requires a packed continuation")
     if not isinstance(continuation.preserve_all_parameters, bool):
         raise ValueError("continuation.preserve_all_parameters must be a boolean")
     if not isinstance(train.retain_terminal_checkpoint, bool):

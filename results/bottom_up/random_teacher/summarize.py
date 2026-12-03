@@ -24,8 +24,9 @@ def write(name, rows):
         writer.writerows(rows)
 
 
-def summarize(pin=False):
-    path = HERE/"selection.yaml"
+def summarize(pin=False, extension=False):
+    prefix = "extension_" if extension else ""
+    path = HERE / ("extension.yaml" if extension else "selection.yaml")
     selection = yaml.safe_load(path.read_text())
     entries = selection["runs"]
     study = Path(selection["study"]).name
@@ -74,7 +75,7 @@ def summarize(pin=False):
                                  kl_nats=meas["kl_nats"]))
     if pin:
         path.write_text(yaml.safe_dump(selection,sort_keys=False))
-    write("learning_curves.csv",outcomes)
+    write(prefix + "learning_curves.csv",outcomes)
     pairs=[]
     figure,axes=plt.subplots(1,2,figsize=(8,3.7),sharey=True,layout="constrained")
     for axis,family in zip(axes,("poly","exp"),strict=True):
@@ -101,12 +102,14 @@ def summarize(pin=False):
         axis.spines[["top","right"]].set_visible(False)
     axes[0].set_ylabel("Teacher-to-student KL (nats per token)")
     axes[0].legend(frameon=False,fontsize=8)
-    figure.savefig(HERE/"teacher_kl.png",dpi=160,metadata={"Software":"Matplotlib"})
+    figure.savefig(HERE/(prefix + "teacher_kl.png"),dpi=160,metadata={"Software":"Matplotlib"})
     plt.close(figure)
-    write("paired_terminal.csv",pairs)
+    write(prefix + "paired_terminal.csv",pairs)
 
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--pin-kl",action="store_true")
-    summarize(p.parse_args().pin_kl)
+    p.add_argument("--extension", action="store_true", help="Summarize the checkpoint continuations")
+    args = p.parse_args()
+    summarize(args.pin_kl, args.extension)

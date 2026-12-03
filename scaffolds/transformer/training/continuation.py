@@ -71,7 +71,11 @@ def _parent_config(config):
     for key, value in asdict(parent.model).items():
         if key not in allowed_model_changes and getattr(config.model, key) != value:
             raise ValueError(f"Continuation changes parent model.{key}")
-    if asdict(parent.data) != asdict(config.data):
+    expected_data = asdict(parent.data)
+    if continuation.allow_appended_train_shards:
+        # resolve_packed_data_cursor verifies the checksummed parent prefix at entry.
+        expected_data["train_manifest"] = config.data.train_manifest
+    if expected_data != asdict(config.data):
         raise ValueError("Continuation must preserve the parent data recipe and batch size")
     for key in ("beta1", "beta2", "weight_decay", "weight_decay_policy", "grad_clip_norm",
                 "coefficient_penalty", "coefficient_penalty_denominator",
