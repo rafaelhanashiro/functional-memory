@@ -25,13 +25,33 @@ CONTEXT = 64
 VOCAB = 128
 BATCH = 128
 SPLITS = {"train": 65536, "eval": 512, "test": 512}
+DEFAULT_ARCHITECTURE = dict(
+    num_layers=3, degree=4, hidden_size=128, num_heads=4,
+    qk_head_dim=32, value_head_dim=32, intermediate_size=384, vocab_size=VOCAB,
+)
 
 
-def shape(family, *, num_layers=3, degree=4):
+def _architecture_metadata(*, num_layers=3, degree=4, hidden_size=128, num_heads=4,
+                           qk_head_dim=32, value_head_dim=32, intermediate_size=384, vocab_size=VOCAB):
+    arch = dict(
+        num_layers=num_layers, degree=degree, hidden_size=hidden_size, num_heads=num_heads,
+        qk_head_dim=qk_head_dim, value_head_dim=value_head_dim, intermediate_size=intermediate_size,
+        vocab_size=vocab_size,
+    )
+    if arch == DEFAULT_ARCHITECTURE:
+        return None
+    if all(arch[k] == DEFAULT_ARCHITECTURE[k] for k in arch if k not in ("num_layers", "degree")):
+        return dict(num_layers=num_layers, degree=degree)
+    return arch
+
+
+def shape(family, *, num_layers=3, degree=4, hidden_size=128, num_heads=4,
+          qk_head_dim=32, value_head_dim=32, intermediate_size=384, vocab_size=VOCAB):
     if family not in ("poly", "exp"):
         raise ValueError(family)
-    return ModelConfig(vocab_size=VOCAB, max_seq_len=CONTEXT, num_layers=num_layers, hidden_size=128,
-                       num_heads=4, num_kv_heads=4, qk_head_dim=32, value_head_dim=32, intermediate_size=384,
+    return ModelConfig(vocab_size=vocab_size, max_seq_len=CONTEXT, num_layers=num_layers, hidden_size=hidden_size,
+                       num_heads=num_heads, num_kv_heads=num_heads, qk_head_dim=qk_head_dim,
+                       value_head_dim=value_head_dim, intermediate_size=intermediate_size,
                        attention_backend="blocked", attention_blocked_implementation="strips",
                        attention_degree=degree if family == "poly" else None, attention_normalization=False,
                        attention_output_scaling="head_rms_norm", attention_head_rms_prescale="max_abs",
@@ -43,15 +63,28 @@ def shape(family, *, num_layers=3, degree=4):
                        qk_norm_initial_scale=None, qk_norm_head_scale=True, initialization="transformer_reference")
 
 
-def teacher(family, seed, *, num_layers=3, degree=4):
+def teacher(family, seed, *, num_layers=3, degree=4, hidden_size=128, num_heads=4,
+            qk_head_dim=32, value_head_dim=32, intermediate_size=384, vocab_size=VOCAB,
+            fixed_coefficients=None):
     # Construct all common weights on the CPU to give each paired teacher the identical backbone.
+    arch_kwargs = dict(
+        num_layers=num_layers, degree=degree, hidden_size=hidden_size, num_heads=num_heads,
+        qk_head_dim=qk_head_dim, value_head_dim=value_head_dim, intermediate_size=intermediate_size,
+        vocab_size=vocab_size,
+    )
     with jax.default_device(jax.devices("cpu")[0]):
-        cfg = shape(family, num_layers=num_layers, degree=degree)
+        cfg = shape(family, **arch_kwargs)
         model = build_model(cfg, jax.random.PRNGKey(seed))
         coefficients = None
         if family == "poly":
-            rng = np.random.default_rng(np.random.SeedSequence([2391, seed]))
-            coefficients = rng.uniform(-1, 1, (cfg.num_layers, cfg.num_heads, cfg.attention_degree + 1)).astype(np.float32)
+            if fixed_coefficients is not None:
+                fixed = np.asarray(fixed_coefficients, dtype=np.float32)
+                if fixed.shape != (cfg.attention_degree + 1,):
+                    raise ValueError(f"Expected {cfg.attention_degree + 1} fixed coefficients, got {fixed.shape}")
+                coefficients = np.broadcast_to(fixed, (cfg.num_layers, cfg.num_heads, cfg.attention_degree + 1)).copy()
+            else:
+                rng = np.random.default_rng(np.random.SeedSequence([2391, seed]))
+                coefficients = rng.uniform(-1, 1, (cfg.num_layers, cfg.num_heads, cfg.attention_degree + 1)).astype(np.float32)
             model.polynomial_coefficients[...] = jnp.asarray(coefficients)
         graph, params = nnx.split(model, nnx.Param)
         backbone = nnx.from_flat_state([(k,v) for k,v in nnx.to_flat_state(params)
@@ -59,8 +92,11 @@ def teacher(family, seed, *, num_layers=3, degree=4):
         identity = dict(family=family, seed=seed, backbone_sha256=state_sha256(backbone),
                         parameters_sha256=state_sha256(params),
                         coefficients=coefficients.tolist() if coefficients is not None else None)
-    if (num_layers, degree) != (3, 4):
-        identity["architecture"] = dict(num_layers=num_layers, degree=degree)
+    arch_meta = _architecture_metadata(**arch_kwargs)
+    if arch_meta is not None:
+        identity["architecture"] = arch_meta
+    if family == "poly" and fixed_coefficients is not None:
+        identity["fixed_coefficients"] = [float(x) for x in fixed_coefficients]
     return graph, jax.device_put(params, jax.devices()[0]), identity
 
 
@@ -73,9 +109,10 @@ def decoder(graph, family, temperature=1):
     def generate(params, start, uniforms):
         model = nnx.merge(graph, params)
         cfg = model.config
-        width, heads = cfg.qk_head_dim, cfg.num_heads
+        qk_dim, v_dim, heads = cfg.qk_head_dim, cfg.value_head_dim, cfg.num_heads
         batch = start.shape[0]
-        cache = jnp.zeros((cfg.num_layers, batch, CONTEXT, heads, width), dtype=jnp.float32)
+        k_cache = jnp.zeros((cfg.num_layers, batch, CONTEXT, heads, qk_dim), dtype=jnp.float32)
+        v_cache = jnp.zeros((cfg.num_layers, batch, CONTEXT, heads, v_dim), dtype=jnp.float32)
 
         def step(carry, inputs):
             keys, vals, token = carry
@@ -86,14 +123,15 @@ def decoder(graph, family, temperature=1):
                 att = block.attention
                 p = parameters_for_layer(model, model.attention_parameter_specs, layer)
                 hidden = block.attention_norm(x)
-                q, k, v = (project(hidden).reshape(batch, 1, heads, width)
-                           for project in (att.q_proj, att.k_proj, att.v_proj))
+                q = att.q_proj(hidden).reshape(batch, 1, heads, qk_dim)
+                k = att.k_proj(hidden).reshape(batch, 1, heads, qk_dim)
+                v = att.v_proj(hidden).reshape(batch, 1, heads, v_dim)
                 q, k = rms_score_operands(q, k, p["qk_norm_q_gain"], p["qk_norm_k_gain"], eps=cfg.qk_norm_eps)
                 q = apply_rope(scale_rms_queries(q, p["qk_norm_head_log_scale"]), index[None])
                 k = apply_rope(k, index[None])
                 keys = keys.at[layer, :, index].set(k[:, 0])
                 vals = vals.at[layer, :, index].set(v[:, 0])
-                scores = jnp.einsum("bqhd,bkhd->bhqk", q, keys[layer]) * width**-.5
+                scores = jnp.einsum("bqhd,bkhd->bhqk", q, keys[layer]) * qk_dim**-.5
                 mask = jnp.arange(CONTEXT) <= index
                 shift = None
                 if family == "exp":
@@ -110,17 +148,23 @@ def decoder(graph, family, temperature=1):
                 x = x + block.feed_forward(block.ffn_norm(x))
             logits = model.lm_head(model.final_norm(x))[:, 0]
             cdf = jnp.cumsum(jax.nn.softmax(logits / temperature), axis=-1)
-            token = jnp.minimum((uniform[:, None] >= cdf).sum(axis=-1), VOCAB-1).astype(jnp.int32)
+            token = jnp.minimum((uniform[:, None] >= cdf).sum(axis=-1), cfg.vocab_size - 1).astype(jnp.int32)
             return (keys, vals, token), (token, logits)
-        _, (samples, logits) = jax.lax.scan(step, (cache, cache, start), (jnp.arange(CONTEXT), uniforms))
+        _, (samples, logits) = jax.lax.scan(step, (k_cache, v_cache, start), (jnp.arange(CONTEXT), uniforms))
         return jnp.concatenate([start[:, None], samples.T], axis=1), logits.transpose(1,0,2)
     return generate
 
 
-def build(destination, family, seed, *, splits=None, stream_offset=0, temperature=1, num_layers=3, degree=4):
+def build(destination, family, seed, *, splits=None, stream_offset=0, temperature=1,
+          num_layers=3, degree=4, hidden_size=128, num_heads=4, qk_head_dim=32,
+          value_head_dim=32, intermediate_size=384, vocab_size=VOCAB, fixed_coefficients=None):
     splits = SPLITS if splits is None else splits
-    architecture = dict(num_layers=num_layers, degree=degree)
-    graph, params, identity = teacher(family, seed, **architecture)
+    architecture = dict(
+        num_layers=num_layers, degree=degree, hidden_size=hidden_size, num_heads=num_heads,
+        qk_head_dim=qk_head_dim, value_head_dim=value_head_dim, intermediate_size=intermediate_size,
+        vocab_size=vocab_size,
+    )
+    graph, params, identity = teacher(family, seed, **architecture, fixed_coefficients=fixed_coefficients)
     _, _, paired = teacher("exp" if family == "poly" else "poly", seed, **architecture)
     if identity["backbone_sha256"] != paired["backbone_sha256"]:
         raise ValueError("Paired teachers have different non-kernel parameters")
@@ -135,9 +179,9 @@ def build(destination, family, seed, *, splits=None, stream_offset=0, temperatur
             writer = ResumablePackedSequenceWriter(stage/split, sequence_length=CONTEXT+1,
                       num_sequences=size, shard_sequences=size, metadata=dict(corpus="random_teacher_v1",
                       teacher=identity, split=split, split_key=[8609, seed, split_index], batch=BATCH,
-                      temperature=temperature, initial_token="uniform_0_to_127"))
+                      temperature=temperature, initial_token=f"uniform_0_to_{vocab_size - 1}"))
             for offset in range(0, size, BATCH):
-                start = rng.integers(VOCAB, size=BATCH, dtype=np.int32)
+                start = rng.integers(vocab_size, size=BATCH, dtype=np.int32)
                 uniforms = rng.random((CONTEXT, BATCH), dtype=np.float32)
                 tokens, logits = generate(params, start, uniforms)
                 if offset == 0:
@@ -166,8 +210,11 @@ def extend_training(directory, family, seed):
     destination = directory / "train_4x"
     with TemporaryDirectory(dir=directory) as tmp:
         stage = Path(tmp)
+        teacher_meta = parent["metadata"]["teacher"]
         build(stage / "suffix", family, seed, splits={"train": 3 * SPLITS["train"]}, stream_offset=3,
-              temperature=parent["metadata"]["temperature"], **parent["metadata"]["teacher"].get("architecture", {}))
+              temperature=parent["metadata"]["temperature"],
+              fixed_coefficients=teacher_meta.get("fixed_coefficients"),
+              **teacher_meta.get("architecture", {}))
         suffix_dir = stage / "suffix" / "train"
         _, suffix = load_packed_manifest(suffix_dir / "manifest.json")
         if suffix["metadata"]["teacher"] != parent["metadata"]["teacher"]:
@@ -193,6 +240,12 @@ def extend_training(directory, family, seed):
             out.rename(destination)
 
 
+def _parse_coefficients(raw: str | None):
+    if raw is None:
+        return None
+    return [float(part.strip()) for part in raw.split(",") if part.strip()]
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
@@ -201,15 +254,27 @@ if __name__ == "__main__":
     parser.add_argument("--temperature", type=float, default=None, help="Sampling temperature for a new corpus")
     parser.add_argument("--num-layers", type=int, help="Teacher depth (default 3)")
     parser.add_argument("--degree", type=int, help="Degree of the polynomial teacher in the pair (default 4)")
+    parser.add_argument("--hidden-size", type=int, help="Teacher hidden size (default 128)")
+    parser.add_argument("--num-heads", type=int, help="Teacher attention head count (default 4)")
+    parser.add_argument("--qk-head-dim", type=int, help="Teacher Q/K head width (default 32)")
+    parser.add_argument("--value-head-dim", type=int, help="Teacher value head width (default 32)")
+    parser.add_argument("--intermediate-size", type=int, help="Teacher SwiGLU intermediate width (default 384)")
+    parser.add_argument("--vocab-size", type=int, help="Teacher vocabulary size (default 128)")
+    parser.add_argument("--fixed-coefficients", type=str, default=None,
+                        help="Comma-separated ordinary-power coefficients shared across all layers and heads")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--full-budget", action="store_true", help="Build the original splits and append three training budgets")
     mode.add_argument("--extend", action="store_true", help="Append fresh training sequences to reach four times the original budget")
     args=parser.parse_args()
     destination = args.root / f"{args.family}_{args.seed}"
-    if args.extend and any(value is not None for value in (args.temperature, args.num_layers, args.degree)):
+    overrides = (args.temperature, args.num_layers, args.degree, args.hidden_size, args.num_heads,
+                 args.qk_head_dim, args.value_head_dim, args.intermediate_size, args.vocab_size,
+                 args.fixed_coefficients)
+    if args.extend and any(value is not None for value in overrides):
         parser.error("--extend inherits the original corpus temperature and architecture")
     if not args.extend:
+        arch = {k: (getattr(args, k) if getattr(args, k) is not None else v) for k, v in DEFAULT_ARCHITECTURE.items()}
         build(destination, args.family, args.seed, temperature=1 if args.temperature is None else args.temperature,
-              num_layers=3 if args.num_layers is None else args.num_layers, degree=4 if args.degree is None else args.degree)
+              fixed_coefficients=_parse_coefficients(args.fixed_coefficients), **arch)
     if args.extend or args.full_budget:
         extend_training(destination, args.family, args.seed)
