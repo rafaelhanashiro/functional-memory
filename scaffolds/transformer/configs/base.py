@@ -1503,6 +1503,8 @@ class OptimConfig:
     beta2: float = 0.95
     grad_clip_norm: float = 1.0
     warmup_steps: int = 1
+    # Optional cosine endpoint, after which training holds min_learning_rate.
+    cosine_decay_steps: int | None = None
     total_steps: int = 10
 
 
@@ -1880,6 +1882,9 @@ def validate_config(config: Config) -> None:
             raise ValueError("Fused GLA and Gated DeltaNet require prediction sequence length divisible by 64")
     if train.wandb_mode not in ("online", "offline", "disabled"):
         raise ValueError("Invalid train.wandb_mode")
+    if optim.cosine_decay_steps is not None and (type(optim.cosine_decay_steps) is not int
+            or not optim.warmup_steps < optim.cosine_decay_steps <= optim.total_steps):
+        raise ValueError("cosine_decay_steps must be an integer after warmup and within total_steps")
     if not 0 <= optim.warmup_steps <= optim.total_steps:
         raise ValueError("warmup_steps must be between zero and total_steps")
     if not 0 <= optim.min_learning_rate <= optim.learning_rate or optim.learning_rate <= 0:

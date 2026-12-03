@@ -9,14 +9,14 @@ import pytest
 from results.bottom_up.random_teacher import summarize
 
 
-@pytest.mark.parametrize("extension", [False, True])
-def test_paired_table_and_plot_regenerate(tmp_path, monkeypatch, extension):
-    selection_file = "extension.yaml" if extension else "selection.yaml"
-    prefix = "extension_" if extension else ""
+@pytest.mark.parametrize("name", ["selection", "extension", "temperature_01"])
+def test_paired_table_and_plot_regenerate(tmp_path, monkeypatch, name):
+    selection_file = name + ".yaml"
+    prefix = "" if name == "selection" else name + "_"
     source = summarize.HERE
     (tmp_path / selection_file).write_bytes((source / selection_file).read_bytes())
     monkeypatch.setattr(summarize, "HERE", tmp_path)
-    summarize.summarize(extension=extension)
+    summarize.summarize(selection_name=name)
     for name in ("paired_terminal.csv", "learning_curves.csv", "teacher_kl.png"):
         assert (tmp_path / (prefix + name)).read_bytes() == (source / (prefix + name)).read_bytes()
 

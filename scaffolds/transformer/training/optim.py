@@ -16,7 +16,7 @@ def make_learning_rate_schedule(config: Config):
         init_value=0.0,
         peak_value=config.optim.learning_rate,
         warmup_steps=config.optim.warmup_steps,
-        decay_steps=max(1, config.optim.total_steps),
+        decay_steps=max(1, config.optim.cosine_decay_steps or config.optim.total_steps),
         end_value=config.optim.min_learning_rate,
     )
 

@@ -1,0 +1,84 @@
+study: experiments/bottom_up
+steps:
+- 0
+- 128
+- 512
+- 1024
+- 2048
+- 4096
+- 6144
+- 8192
+temperature: 0.1
+runs:
+- teacher: poly
+  teacher_seed: 11
+  student: poly
+  student_seed: 1011
+  run_id: r9d8b54a1508a
+  label: random-poly-teacher-11-poly-student-temp01
+- teacher: poly
+  teacher_seed: 11
+  student: exp
+  student_seed: 1011
+  run_id: rded3aaa0cf14
+  label: random-poly-teacher-11-exp-student-temp01
+- teacher: exp
+  teacher_seed: 11
+  student: poly
+  student_seed: 1011
+  run_id: r1d9e72a2ac39
+  label: random-exp-teacher-11-poly-student-temp01
+- teacher: exp
+  teacher_seed: 11
+  student: exp
+  student_seed: 1011
+  run_id: r347504db8811
+  label: random-exp-teacher-11-exp-student-temp01
+- teacher: poly
+  teacher_seed: 23
+  student: poly
+  student_seed: 1023
+  run_id: r49e74989381a
+  label: random-poly-teacher-23-poly-student-temp01
+- teacher: poly
+  teacher_seed: 23
+  student: exp
+  student_seed: 1023
+  run_id: rdd84760d6652
+  label: random-poly-teacher-23-exp-student-temp01
+- teacher: exp
+  teacher_seed: 23
+  student: poly
+  student_seed: 1023
+  run_id: rebf314c414dc
+  label: random-exp-teacher-23-poly-student-temp01
+- teacher: exp
+  teacher_seed: 23
+  student: exp
+  student_seed: 1023
+  run_id: rd939a790c6cc
+  label: random-exp-teacher-23-exp-student-temp01
+- teacher: poly
+  teacher_seed: 37
+  student: poly
+  student_seed: 1037
+  run_id: r6685cc220f83
+  label: random-poly-teacher-37-poly-student-temp01
+- teacher: poly
+  teacher_seed: 37
+  student: exp
+  student_seed: 1037
+  run_id: rc8760d5b14c8
+  label: random-poly-teacher-37-exp-student-temp01
+- teacher: exp
+  teacher_seed: 37
+  student: poly
+  student_seed: 1037
+  run_id: r0e778880e646
+  label: random-exp-teacher-37-poly-student-temp01
+- teacher: exp
+  teacher_seed: 37
+  student: exp
+  student_seed: 1037
+  run_id: rc8100e7972ef
+  label: random-exp-teacher-37-exp-student-temp01

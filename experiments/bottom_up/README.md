@@ -106,3 +106,14 @@ sbatch -p "$partition" experiments/bottom_up/random_teacher.sbatch build "$(git 
 ```
 
 Use the same student launch command above with the child run ID. On Kennel, `RANDOM_TEACHER_PYTHON` can select this worktree's locked node-local environment. [Continuation selection](../../results/bottom_up/random_teacher/extension.yaml)
+
+### Sampling at temperature 0.1
+
+The same six frozen teachers sample fresh sequences using softmax of their final vocabulary logits divided by 0.1. For each teacher, two freshly initialized students learn by ordinary next-token prediction, with the same architecture, student seeds, batch size, learning rates and cumulative checkpoints as the temperature-1 comparison. The cosine schedule ends at update 2,048 and holds 0.0001 through update 8,192. The common training corpus contains 16,777,216 target tokens per student. Evaluation uses the temperature-0.1 teacher distribution and the student's ordinary predictive distribution over the same 32,768 held-out prefixes for each pair. The context-independent baseline uses token counts from training targets with one added count per vocabulary item.
+
+```bash
+sbatch -p "$partition" experiments/bottom_up/random_teacher.sbatch build "$(git rev-parse HEAD)" \
+  "$cold_dataset_root" "$family" "$seed" --temperature 0.1 --full-budget
+```
+
+Use the student launch command above with the selected run IDs. [Temperature-0.1 selection](../../results/bottom_up/random_teacher/temperature_01.yaml)

@@ -24,9 +24,10 @@ def write(name, rows):
         writer.writerows(rows)
 
 
-def summarize(pin=False, extension=False):
-    prefix = "extension_" if extension else ""
-    path = HERE / ("extension.yaml" if extension else "selection.yaml")
+def summarize(pin=False, extension=False, *, selection_name=None):
+    name = selection_name or ("extension" if extension else "selection")
+    prefix = "" if name == "selection" else name + "_"
+    path = HERE / (name + ".yaml")
     selection = yaml.safe_load(path.read_text())
     entries = selection["runs"]
     study = Path(selection["study"]).name
@@ -58,8 +59,14 @@ def summarize(pin=False, extension=False):
                       "test_sequences", "predictions"):
             if previous[field] != ref[field]:
                 raise ValueError(f"Student pair evaluated on different {field}")
-        for field in ("teacher_to_uniform_kl", "swapped_attention_kl"):
-            np.testing.assert_allclose(previous[field], ref[field], rtol=0, atol=1e-8)
+        temperature = selection.get("temperature", 1)
+        if ref.get("temperature", 1) != temperature:
+            raise ValueError("Run uses a different target temperature")
+        scalar_checks = ["teacher_to_uniform_kl", "swapped_attention_kl"]
+        if temperature != 1:
+            scalar_checks.extend(("teacher_entropy_nats", "teacher_top1_probability", "teacher_to_unigram_kl"))
+        for field in scalar_checks:
+            np.testing.assert_allclose(previous[field], ref[field], rtol=0, atol=1e-8 / temperature**2)
         if e["teacher"] == "poly":
             # One score near a root can round to either sign on different GPU executions.
             np.testing.assert_allclose(previous["negative_fractions_by_layer_head"],
@@ -84,7 +91,11 @@ def summarize(pin=False, extension=False):
             poly,exp=(curves[family,seed,s].get(selection["steps"][-1]) for s in ("poly","exp"))
             ref=teachers.get((family,seed),{})
             neg=ref.get("negative_fractions_by_layer_head")
-            pairs.append(dict(teacher=family,seed=seed,poly_terminal_kl=poly,exp_terminal_kl=exp,
+            cold_diagnostics = {}
+            if selection.get("temperature", 1) != 1:
+                cold_diagnostics = {k: ref.get(k) for k in ("temperature", "teacher_entropy_nats",
+                                    "teacher_top1_probability", "teacher_to_unigram_kl")}
+            pairs.append(dict(**cold_diagnostics, teacher=family,seed=seed,poly_terminal_kl=poly,exp_terminal_kl=exp,
                               exp_minus_poly_kl=exp-poly if poly is not None and exp is not None else None,
                               uniform_kl=ref.get("teacher_to_uniform_kl"),swapped_kernel_kl=ref.get("swapped_attention_kl"),
                               negative_weight_fraction=float(np.mean(neg)) if neg is not None else None))
@@ -110,6 +121,8 @@ def summarize(pin=False, extension=False):
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--pin-kl",action="store_true")
-    p.add_argument("--extension", action="store_true", help="Summarize the checkpoint continuations")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--extension", action="store_const", const="extension", dest="selection_name")
+    group.add_argument("--temperature-01", action="store_const", const="temperature_01", dest="selection_name")
     args = p.parse_args()
-    summarize(args.pin_kl, args.extension)
+    summarize(args.pin_kl, selection_name=args.selection_name)
