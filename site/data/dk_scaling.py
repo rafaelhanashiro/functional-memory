@@ -175,6 +175,33 @@ def learning_rate() -> dict:
                                    "best). Multiple: the best rate over the recipe's (peak 10<sup>−3</sup>). " + EDGE}]}
 
 
+def best_polynomial_dk4() -> tuple[str, dict]:
+    """The polynomial at d_K = 4 and 1× tokens, on this page or in the learning-rate sweeps, with the lowest perplexity
+    at any rate tried: (attention, {multiple of the recipe's rate: run})."""
+    degree = lambda label, m: f"{label}, <var>m</var> = {m}"
+    candidates = list(LEARNING_RATE[0][1][1:])
+    candidates += [(degree(label, 8), {1: runs[0]}) for label, runs in NARROW_KEYS]
+    candidates += [(degree(label, m), {1: run_id}) for label, runs in SOS_PARTS + PURE_TANH[0][2]
+                   for m, run_id in zip((8, 16), runs) if run_id]
+    candidates += [(degree(label, 8), dict(zip(PREFACTOR_RATES, runs))) for label, runs in PREFACTORS[:2]]
+    return min(candidates, key=lambda candidate: min(best(run_id) for run_id in candidate[1].values()))
+
+
+def reference() -> dict:
+    """The best polynomial at d_K = 4 against exp, each at its best rate."""
+    rows = []
+    for label, runs, key in (*best_polynomial_dk4(), "best-polynomial"), ("Exp (baseline)", EXP_DK4, "best-exp"):
+        top = min(runs, key=lambda value: best(runs[value]))
+        rows.append([text(label), multiple(top, runs, key), perplexity(runs[top])])
+    bold_lowest([row[2] for row in rows])
+    versus(rows[0][2], rows[1][2]["value"])
+    return {"key": "best", "title": "Best polynomial and exp",
+            "tables": [{"head": ["Attention", "Learning rate", "PPL"], "compact": True, "rows": rows,
+                        "caption": f"PPL (% vs exp) of the best polynomial and exp runs at {DK} = 4 and 1× tokens, "
+                                   f"on this page and {DK} scaling. Learning rate: multiple of the recipe's (peak "
+                                   "10<sup>−3</sup>)."}]}
+
+
 def sos_parts() -> dict:
     """Bold marks the lowest perplexity; every value but exp's shows its change from exp."""
     body = [[text(label), *(perplexity(run_id) for run_id in runs)] for label, runs in SOS_PARTS]
@@ -239,7 +266,7 @@ def budget() -> dict:
 
 def main() -> None:
     data = {"dk_scaling": [width_degree(), kernels(), learning_rate()],
-            "dk4": [sos_parts(), prefactors(), pure_tanh(), budget()]}
+            "dk4": [reference(), sos_parts(), prefactors(), pure_tanh(), budget()]}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote {output.relative_to(ROOT)}")
