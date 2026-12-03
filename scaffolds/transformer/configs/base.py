@@ -1494,6 +1494,10 @@ class OptimConfig:
     # Multiply only the diagonal tanh query generator's stored a and b updates.
     # The projection W and all other parameters retain the base LR schedule.
     query_coefficient_learning_rate_scale: float = 1.0
+    # "two_over_order" gives each sigmoid query gate of coefficient order r the learning rate 2/r times the
+    # schedule's and "order_over_two" r/2 times it, its Adam step and decoupled weight decay alike
+    # (training/optim.py ORDER_LEARNING_RATES); "constant" keeps one rate.
+    coefficient_order_learning_rate: str = "constant"
     # Coefficient release (training/coefficient_release.py), for learned direct static or diagonal
     # tanh query coefficients storing every order 0..m: each stored entry of order r (static c_r;
     # query b_r, a_r, and column r of W) stays at its initial value for optimizer updates with
@@ -1850,6 +1854,22 @@ def validate_config(config: Config) -> None:
                              "checkpoint continuations; their introduced parameters use "
                              "continuation.new_parameter_learning_rate, and a fork trains every "
                              "parameter on optim's schedule")
+    order_rate = optim.coefficient_order_learning_rate
+    if order_rate not in ("constant", "two_over_order", "order_over_two"):
+        raise ValueError("optim.coefficient_order_learning_rate must be constant, two_over_order or order_over_two")
+    if order_rate != "constant":
+        model = config.model
+        orders = model.attention_coefficient_orders
+        if (model.attention_mechanism != "dot_product" or model.attention_coefficients != "learned"
+                or model.attention_coefficient_conditioning != "query"
+                or model.attention_coefficient_activation != "sigmoid"
+                or model.attention_coefficient_readout != "diagonal" or not orders or min(orders) < 1):
+            raise ValueError(f"optim.coefficient_order_learning_rate {order_rate} scales diagonal sigmoid query "
+                             "gates of explicit coefficient orders, each at least one")
+        if (query_scale != 1.0 or optim.coefficient_release_schedule is not None
+                or optim.coefficient_release_step is not None or continuation.parent_checkpoint):
+            raise ValueError(f"optim.coefficient_order_learning_rate {order_rate} does not combine with a query "
+                             "coefficient LR scale, coefficient release or a checkpoint continuation")
     if data.source not in ("synthetic", "packed"):
         raise ValueError("data.source must be synthetic or packed")
     for name, value in (
