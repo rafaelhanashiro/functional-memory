@@ -167,3 +167,11 @@ Verified on Kennel on 2026-11-19: Slurm job 7262 (`mastiff`, 16 CPUs and 64 GB, 
 RSS 30.0 GiB) ran `rebuild.sh` in the build's environment, equal to the freeze, and reproduced
 `fineweb_12b` byte for byte: all 91 shards, both manifests (`9de775ed`, `0e861553`), `corpus.json`
 (`540b7448`) and the five tokenizer files.
+
+## one_head_games_v1
+
+Each five-token row contains a permutation of color IDs 0, 1 and 2, then DRAW (ID 3) and a sampled answer color. The two rules weight the three positions by (1, 3, 9) or (1, 9, 9). Each rule and seed has its own one-shard training manifest with 1,024,000 examples. Each rule's evaluation split enumerates all six permutations and repeats every possible answer according to its integer weight, for 78 and 114 rows respectively. The seeds 0, 1 and 2 pair models on identical data. Training uses the PCG64 generators and permutation order of the three-score experiment. Eight [committed manifests and the builder](one_head_games/) identify the data. Regenerate or verify them with the locked environment.
+
+```bash
+scaffolds/transformer/.venv/bin/python -m scaffolds.transformer.data.corpora.one_head_games.build "$HOME/datasets/one_head_games_v1"
+```

@@ -75,3 +75,18 @@ sbatch -p "$partition" --job-name="$run_id" --output="experiments/bottom_up/runs
 ```
 
 The run record pins the train, validation and test manifests; a fresh run must record those hashes before launch. The corpus builder checks its cached decoder against a native full-sequence forward pass at every position on each split. The student uses the shared next-token trainer and checkpoints. Its first training segment checks live parameters and optimizer moments against a checkpoint roundtrip. The teacher is rebuilt with the recorded parameter hash for evaluation.
+
+## Position-based color games with a one-layer Transformer++
+
+Three color tokens, in a random permutation, are followed by DRAW and one sampled answer color. The probabilities of selecting the first, second and third colors are proportional to (1, 9, 9) or (1, 3, 9). The model receives the four token IDs, with no supplied attention scores. A causal Transformer++ block learns Q, K, V, embeddings, residual projections, the SwiGLU network and the vocabulary readout using all four next-token losses. The shape is one layer, width 64, one head with 64 Q/K and value channels, and SwiGLU width 192. Both heads use RoPE, QK RMSNorm with a learned score scale, unnormalized weights and per-head RMSNorm output scaling. The two attention operations are exponential and static degree-four sum-of-squares polynomial initialized to the Taylor curve. Transformer++ precision, weight initialization and AdamW settings are used with the color task's schedule and data. See the [controlled comparison](../../results/bottom_up/one_head_games/README.md).
+
+The two mechanisms share each seed's shuffled color orders and answer draws. Each potential run has 1,024,000 packed training rows, sufficient for 16,000 updates of 64 examples. Every 200 updates we evaluate the population across all six orders, including the probability of predicting DRAW as the answer. The preregistered stopping test requires KL at most 0.001 nats averaged over orders and absolute error at most 0.01 for every token on every order, for five consecutive lower-rate checks. After 240 warmup steps, the learning rate decays from 0.001 to 0.0001 by step 8,000. It stays at 0.0001 until step 12,000, then drops to 0.00001 if needed. Earliest stop is step 9,000. The retained checkpoint minimizes exact answer KL, latest on a tie. Exact full-sequence NLL is recorded independently. Kernels, pre-RMS weights and output probabilities are measured at the terminal and validation-best steps.
+
+Use the worktree environment described above. The corpus builder writes the packed shards outside Git and verifies an existing build. For a new run, allocate a fresh ID from the selected config, record its train/eval manifest fingerprints, and commit the frozen set before submitting. Choose the Kennel partition under the live GPU allowances.
+
+```bash
+py=scaffolds/transformer/.venv/bin/python
+"$py" -m scaffolds.transformer.data.corpora.one_head_games.build "$HOME/datasets/one_head_games_v1"
+sbatch -p "$partition" --job-name="$run_id" --output="experiments/bottom_up/runs/$run_id/training.log" \
+  experiments/bottom_up/one_head_games.sbatch "experiments/bottom_up/runs/$run_id" "$(git rev-parse HEAD)"
+```

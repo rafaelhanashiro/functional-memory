@@ -99,6 +99,34 @@ tasks:
     - 1024
     - 2048
     corpus: random_teacher_v1
+  one_head_games:
+    question: Can one learned Transformer++ head and layer fit both position-based
+      next-color laws?
+    corpus: one_head_games_v1
+    scores: three color positions followed by DRAW
+    seeds:
+    - 0
+    - 1
+    - 2
+    weights_by_rule:
+      independent:
+      - 1
+      - 3
+      - 9
+      redundant:
+      - 1
+      - 9
+      - 9
+    convergence:
+      decay_steps: 8000
+      low_lr_step: 12000
+      final_lr: 1.0e-05
+      min_stop_step: 9000
+      patience_evals: 5
+      answer_kl_tolerance: 0.001
+      max_probability_error: 0.01
+    validation: exact over the six input orders and all four predicted tokens
+    selected_checkpoint: lowest exact answer KL, latest on tie
 run_ids:
 - ra683546c9613
 - re4380ce5fbcd
@@ -132,3 +160,15 @@ run_ids:
 - r0a532e43b37a
 - r020d2aba6ddd
 - rd2773140b9f7
+- rf8cf453d8d5e
+- r8f0bea67ca6c
+- re39d6f21b9b4
+- r7f6200c8f05e
+- r1d3374c15429
+- rd5849d7497aa
+- ra18de49156e3
+- r3ff17b440270
+- rf66fc9dd8d4d
+- r9e8502a6bc4c
+- rfc43745de685
+- r014a8f03c453

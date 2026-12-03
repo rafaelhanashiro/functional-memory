@@ -1,0 +1,243 @@
+"""Sampled full-sequence LM fitting with exact evaluation on the six color prompts."""
+from copy import deepcopy
+import json
+from pathlib import Path
+import shutil
+import tempfile
+
+from flax import nnx
+import jax
+import jax.numpy as jnp
+import numpy as np
+
+from scaffolds.transformer.data.corpora.one_head_games.build import DRAW, ORDERS, WEIGHTS
+from scaffolds.transformer.attention.backends.reference import _exact_upcast
+from scaffolds.transformer.attention.multihead import head_output_probe
+from scaffolds.transformer.attention.nonnegative_polynomial import static_square_coefficients
+from scaffolds.transformer.data.packed import PackedBatchIterator, load_packed_manifest, manifest_fingerprint
+from scaffolds.transformer.training.checkpointing import restore_state, save_state_now
+from scaffolds.transformer.training.loop import train_step
+from scaffolds.transformer.training.metrics import _write_text_atomic, write_json_atomic
+from scaffolds.transformer.training.optim import make_learning_rate_schedule, make_optimizer
+from scaffolds.transformer.training.state import create_state
+
+
+PREFIXES = np.column_stack((ORDERS, np.full(6, DRAW))).astype(np.int32)
+
+
+def read_split(path):
+    validated = load_packed_manifest(path)
+    count = validated[1]["num_sequences"]
+    rows = next(PackedBatchIterator(path, sequence_length=5, batch_size=count, validated_manifest=validated))
+    if (not np.all(np.sort(rows[:, :3], axis=1) == [0, 1, 2]) or not np.all(rows[:, 3] == DRAW)
+            or np.any(rows[:, 4] < 0) or np.any(rows[:, 4] >= DRAW)):
+        raise ValueError(f"Invalid color game in {path}")
+    return rows, manifest_fingerprint(path)
+
+
+def evaluation_counts(rows, rule):
+    """Counts indexed by permutation then answer's position; verify the exact population law."""
+    index = np.zeros((3, 3, 3), dtype=int)
+    index[tuple(ORDERS.T)] = np.arange(6)
+    perm = index[tuple(rows[:, :3].T)]
+    pos = np.argmax(rows[:, :3] == rows[:, 4, None], axis=1)
+    counts = np.bincount(3 * perm + pos, minlength=18).reshape(6, 3)
+    law = np.asarray(WEIGHTS[rule])[None, :]
+    if not np.array_equal(counts * (6 * law.sum()), np.broadcast_to(len(rows) * law, (6, 3))):
+        raise ValueError("Evaluation corpus does not realize the exact target distribution on all six prompts")
+    return counts
+
+
+def evaluate_logits(logits, counts):
+    """Full-vocabulary population losses and probabilities in prompt-relative order."""
+    logits = np.asarray(logits, dtype=np.float64)
+    if logits.shape != (6, 4, 4) or not np.isfinite(logits).all():
+        raise FloatingPointError("Invalid evaluation logits")
+    logits = logits - logits.max(axis=-1, keepdims=True)
+    log_probs = logits - np.log(np.exp(logits).sum(axis=-1, keepdims=True))
+    prefix_logp = np.take_along_axis(log_probs[:, :3], PREFIXES[:, 1:, None], axis=-1)[:, :, 0]
+    answer_logp = np.take_along_axis(log_probs[:, -1], PREFIXES, axis=1)
+    truth = counts / counts.sum(axis=1, keepdims=True)
+    answer_probs = np.exp(answer_logp)
+    exact_nll = -(truth * answer_logp[:, :3]).sum(axis=1)
+    kl = (truth * (np.log(truth) - answer_logp[:, :3])).sum(axis=1)
+    errors = np.abs(answer_probs - np.pad(truth, ((0, 0), (0, 1))))
+    return dict(answer_kl=float(kl.mean()), answer_nll=float(exact_nll.mean()),
+                max_probability_error=float(errors.max()), mean_answer_probs=answer_probs.mean(axis=0).tolist(),
+                validation_nll=float((exact_nll - prefix_logp.sum(axis=1)).mean() / 4)), answer_probs
+
+
+class DrawTrace:
+    def before_norm(self, q, k, v, native, parameters, output_norm_scale, x):
+        # The reference strips convert projected BF16 operands to FP32 for score and value products.
+        q, k, v = (_exact_upcast(item, jnp.float32) for item in (q, k, v))
+        scores = jnp.einsum("bd,btd->bt", q[:, -1, 0], k[:, :, 0]) / np.sqrt(q.shape[-1])
+        if parameters.get("exp_shift") == "row_max":
+            weights = jnp.exp(scores - scores.max(axis=1, keepdims=True))
+            coefficients = jnp.empty(0)
+        else:
+            coefficients = static_square_coefficients(parameters["polynomial_square_factors"], 4).reshape(5)
+            weights = jnp.polyval(coefficients[::-1], scores, unroll=5)
+        replay = jnp.einsum("bt,btd->bd", weights, v[:, :, 0])
+        head = native[:, -1, 0].astype(jnp.float32)
+        error = jnp.max(jnp.max(jnp.abs(replay - head), axis=-1)
+                        / jnp.maximum(jnp.max(jnp.abs(head), axis=-1), 1e-7))
+        self.result = scores, weights, coefficients, error
+        return native
+
+    def after_norm(self, outputs):
+        return outputs
+
+
+def forward(graph, params):
+    return nnx.merge(graph, params)(jnp.asarray(PREFIXES), deterministic=True).astype(jnp.float32)
+
+
+def probe_forward(graph, params):
+    trace = DrawTrace()
+    handle = head_output_probe.set(trace)
+    try:
+        logits = forward(graph, params)
+    finally:
+        head_output_probe.reset(handle)
+    return logits, trace.result
+
+
+def snapshot(state, counts, row, probe):
+    logits, (scores, weights, coefficients, error) = jax.device_get(probe(state.params))
+    metrics, probs = evaluate_logits(logits, counts)
+    if not np.isclose(metrics["answer_kl"], row["answer_kl"], atol=2e-7, rtol=2e-5):
+        raise ValueError("Instrumented checkpoint answer loss differs from its selected evaluation")
+    # Native heads return their sum in V's dtype; the reference replay keeps the unrounded FP32 sum.
+    if not np.isfinite(error) or error > .012 or not np.isfinite(weights).all():
+        raise ValueError(f"Recovered DRAW weights fail native BF16 value-sum check ({error})")
+    return dict(step=row["step"], head_replay_relative_error=float(error),
+                polynomial_coefficients=coefficients.tolist(),
+                permutations=[dict(colors=prefix[:3].tolist(), answer_probs=prob.tolist(),
+                                   scores=score.tolist(), weights=weight.tolist())
+                              for prefix, prob, score, weight in zip(PREFIXES, probs, scores, weights, strict=True)])
+
+
+def reached_target(rows, settings):
+    tail = rows[-settings["patience_evals"]:]
+    return (len(tail) == settings["patience_evals"] and tail[-1]["step"] >= settings["min_stop_step"]
+            and all(r["step"] > settings["decay_steps"] and r["answer_kl"] <= settings["answer_kl_tolerance"]
+                    and r["max_probability_error"] <= settings["max_probability_error"] for r in tail))
+
+
+def _checkpoints(root):
+    return sorted(int(p.name) for p in root.iterdir() if p.is_dir() and p.name.isdigit())
+
+
+def _save_checkpoint(root, state, row):
+    # Publish parameters, AdamW state, RNG/data cursor (the step), and its evaluation atomically.
+    scratch = root.parent / ".runtime"
+    scratch.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=scratch, prefix="one-head-state-") as tmp:
+        staged = Path(tmp) / "bundle"
+        save_state_now(staged, state)
+        write_json_atomic(staged/"evaluation.json", row)
+        staged.rename(root / str(row["step"]))
+
+
+def fit(config, rule, *, run_dir, convergence, on_eval=None):
+    """Return terminal and validation-best metrics. The launcher prunes the final latest after closeout."""
+    run = Path(run_dir)
+    root = run / "checkpoints"
+    root.mkdir(parents=True, exist_ok=True)
+    max_steps, batch_size = config.optim.total_steps, config.data.batch_size
+    cadence = config.train.eval_every
+    if (not 0 < convergence["decay_steps"] <= convergence["low_lr_step"] <= max_steps
+            or convergence["low_lr_step"] % cadence or config.model.dropout != 0):
+        raise ValueError("Invalid one-head convergence schedule or nonzero dropout")
+    data, train_hash = read_split(config.data.train_manifest)
+    evaluation, eval_hash = read_split(config.data.eval_manifest)
+    if len(data) != batch_size * max_steps:
+        raise ValueError("Packed training stream must cover exactly the maximum run length")
+    counts = evaluation_counts(evaluation, rule)
+    identity = dict(train_manifest_sha256=train_hash, eval_manifest_sha256=eval_hash, train_examples=len(data),
+                    eval_examples=len(evaluation), eval_counts_by_permutation_and_answer_position=counts.tolist())
+    write_json_atomic(run/"data_identity.json", identity)
+    seed = jax.random.PRNGKey(config.train.seed)
+    # Optax clamps the warmup/cosine schedule to its floor beyond decay_steps.
+    primary = deepcopy(config)
+    primary.optim.total_steps = convergence["decay_steps"]
+    state = create_state(primary, seed)
+    learning_rate = make_learning_rate_schedule(primary)
+    # Keep the same optimizer-state structure and clocks at the last LR change (including the
+    # schedule counter). A constant Optax schedule would remove that counter from the pytree.
+    lower = deepcopy(primary)
+    lower.optim.warmup_steps = 1
+    lower.optim.learning_rate = lower.optim.min_learning_rate = convergence["final_lr"]
+    low_tx = make_optimizer(lower)
+    parameter_count = sum(x.size for x in jax.tree.leaves(state.params))
+    graph = state.graphdef
+    eval_forward = jax.jit(lambda params: forward(graph, params))
+    probe = jax.jit(lambda params: probe_forward(graph, params))
+
+    @jax.jit
+    def train_interval(current, batches):
+        def one_update(carry, batch):
+            return train_step(carry, batch, jax.random.fold_in(seed, carry.step))
+        return jax.lax.scan(one_update, current, batches)
+
+    metrics_file = run / "metrics.jsonl"
+    saved = _checkpoints(root)
+    rows = []
+    if saved:
+        latest = saved[-1]
+        state = restore_state(root / str(latest), state)
+        rows = [json.loads(line) for line in metrics_file.read_text().splitlines()] if metrics_file.exists() else []
+        rows = [r for r in rows if r["step"] < latest]
+        rows.append(json.loads((root / str(latest) / "evaluation.json").read_text()))
+        if [r["step"] for r in rows] != [*range(0, latest, cadence), latest]:
+            raise ValueError("Canonical evaluation history is missing before the latest checkpoint")
+    current = int(state.step)
+    if rows and current != rows[-1]["step"]:
+        raise ValueError("Restored step differs from saved metrics")
+    best = min(rows, key=lambda r: (r["answer_kl"], -r["step"])) if rows else None
+    if best and not (root / str(best["step"])).is_dir():
+        raise ValueError("Missing validation-best checkpoint")
+
+    interval_loss = None
+    while True:
+        if not rows or rows[-1]["step"] != current:
+            info, _ = evaluate_logits(eval_forward(state.params), counts)
+            lr = (float(learning_rate(max(0, current - 1))) if current <= convergence["low_lr_step"]
+                  else convergence["final_lr"])
+            row = dict(step=current, examples=current * batch_size, train_nll=interval_loss, learning_rate=lr, **info)
+            _save_checkpoint(root, state, row)
+            rows.append(row)
+            if best is None or row["answer_kl"] <= best["answer_kl"]:
+                best = row
+            if on_eval:
+                on_eval(row)
+        _write_text_atomic(metrics_file, "".join(json.dumps(r, sort_keys=True, allow_nan=False) + "\n" for r in rows))
+        write_json_atomic(run/"best_validation.json", dict(**best, selection_rule="lowest_answer_kl_latest_on_tie"))
+        for step in _checkpoints(root):
+            if step not in {current, best["step"]}:
+                shutil.rmtree(root / str(step))
+        if reached_target(rows, convergence) or current == max_steps:
+            break
+        end = min(current + cadence, max_steps)
+        if current >= convergence["low_lr_step"] and state.tx is not low_tx:
+            state = state.replace(tx=low_tx)
+        batch = data[current * batch_size:end * batch_size].reshape(-1, batch_size, 5)
+        state, losses = train_interval(state, jnp.asarray(batch))
+        losses = np.asarray(losses)
+        failed = np.flatnonzero(~np.isfinite(losses))
+        if failed.size:
+            failure_step = current + 1 + int(failed[0])
+            error = FloatingPointError(f"Nonfinite training loss or update at step {failure_step}")
+            error.step = failure_step
+            raise error
+        interval_loss = float(losses.mean(dtype=np.float64))
+        current = end
+
+    terminal = rows[-1]
+    best_state = state if current == best["step"] else restore_state(root / str(best["step"]), state)
+    terminal_probe = snapshot(state, counts, terminal, probe)
+    best_probe = terminal_probe if current == best["step"] else snapshot(best_state, counts, best, probe)
+    write_json_atomic(run / "head_probe.json", dict(terminal=terminal_probe, best=best_probe))
+    return dict(terminal=terminal, best=best, parameter_count=parameter_count, fit_steps=current,
+                stop_reason="target_reached" if reached_target(rows, convergence) else "budget_reached")
