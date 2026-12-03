@@ -2,11 +2,11 @@
 
 Opened 2026-11-26. Do the softplus and sigmoid prefactors help the exponential at `d_K` 4, as they do at `d_K` 64
 (softplus(s) exp(s) 14.132 and sigmoid(s) exp(s) 14.186 against exp's 14.257, in
-[pointwise_attention](../../../alternative_attention/fixed_kernels/pointwise_attention/README.md))?
+[pointwise_attention](../../../../alternative_attention/fixed_kernels/pointwise_attention/README.md))?
 Each run is the shifted exponential's recipe at that width (`r2739c80cc032`) with the prefactor, on the blocked
 causal strips (the one implementation that shifts a score function by its row maximum; at this width the scores pass
 exp's FP32 range) and head RMSNorm's max-abs prescale
-([methods and launch](../../../../../README.md#exponential-prefactors-at-key-width-four)).
+([methods and launch](../../../../../../README.md#exponential-prefactors-at-key-width-four)).
 
 | Run | Weight | Best (terminal) | vs exp | Gradient spikes |
 | --- | --- | ---: | ---: | ---: |
@@ -24,5 +24,5 @@ exp's FP32 range) and head RMSNorm's max-abs prescale
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/polynomial/dk_scaling/narrow_exp_prefactors
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/polynomial/dk_scaling/dk4/narrow_exp_prefactors
 ```

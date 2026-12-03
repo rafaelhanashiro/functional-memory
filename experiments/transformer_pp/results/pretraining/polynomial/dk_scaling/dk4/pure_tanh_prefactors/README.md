@@ -9,19 +9,19 @@ Opened 2026-11-22.
 `P_t(s) = sum_r tanh(w_r^T x_hat_t + beta_r) / r! s^r`,
 
 every power 0..m, `x_hat_t` the raw attention-block input at unit L2 norm, `w_r` starting at zero and `beta_r` at
-atanh(1/2). The [study methods](../../../../../README.md#pure-tanh-coefficients-with-softplus-and-exp-prefactors-at-key-width-four)
+atanh(1/2). The [study methods](../../../../../../README.md#pure-tanh-coefficients-with-softplus-and-exp-prefactors-at-key-width-four)
 define the recipe and launch commands. Home cluster: Kennel.
 
 A seventh run gives the same generator to the SoS kernel that ties exp, `z h_t(z)` with `z = softplus(s)` and a
 degree-sixteen core: each square factor is `f_j tanh(w_j^T x_hat_t + beta_j)`, a fraction of its Taylor factor
 `f_j`, in place of the affine `f_j (1 + b_j + a_j tanh(W_j^T x_t)) / 2`
-([methods](../../../../../README.md#pure-tanh-square-factors-for-z-h_tz-at-key-width-four)).
+([methods](../../../../../../README.md#pure-tanh-square-factors-for-z-h_tz-at-key-width-four)).
 
 At `d_K` 64, three runs ask whether the pure tanh generator still beats the affine one: `P_t(s)` at degrees 8 and
 16, and the affine degree-sixteen query polynomial `p_t(s)`, `(b_r + a_r tanh(w_r^T x_t)) / r!`, as its control,
 which `d_K` 64 did not have. The degree-eight control is the affine run `r25fffc16c2f3`. All three take the affine
 partner's recipe, with weight decay 0.1 on `W`
-([methods](../../../../../README.md#pure-tanh-coefficients-at-key-width-64)). Home cluster: ORCD.
+([methods](../../../../../../README.md#pure-tanh-coefficients-at-key-width-64)). Home cluster: ORCD.
 
 All runs use the 15-layer width-896 shape, RoPE, QK RMSNorm with head scales, per-head output RMSNorm with the
 max-abs prescale, seed 42, 7,570 updates and the recipe's learning rate (peak 1e-3), on the row-power shifted fused
@@ -58,7 +58,7 @@ Validation perplexity, best with terminal in parentheses; exp `r6a76e7fbde45` re
 the gap to exp at the same update. Spikes counts gradient spikes over the whole run; the control's trainer predates
 the counter (–). The last column is the largest share of updates clipped in one validation window after update 500,
 with the largest pre-clip gradient norm. `rbb09d696a5b0` also fills the degree-sixteen query-coefficients cell of the
-placed [sum of squares table](../../../parametrizations/sos/sum_of_squares/README.md#findings).
+placed [sum of squares table](../../../../parametrizations/sos/sum_of_squares/README.md#findings).
 
 | Run | Weight | `m` | Best (terminal) | vs exp | vs exp at update 1,000 | at 3,000 | Spikes | Clipped, largest norm |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

@@ -1,5 +1,5 @@
-"""Write dk_scaling.json, the tables of the d_K scaling page (under Reference Polynomial), from the
-query_width_degree summary and the runs' records.
+"""Write dk_scaling.json, the tables of the d_K scaling page (under Reference Polynomial) and its d_K = 4 page,
+from the query_width_degree summary and the runs' records.
 
     python3 site/data/dk_scaling.py
 
@@ -51,7 +51,7 @@ LEARNING_RATE = (
           (f"{SOS}, <var>m</var> = 8", {0.5: "rd1baa331563c", 1: "r841f35a24241", 2: "r752878a0a030",
                                         4: "r7924001c42f1"}))),
 )
-# The sections at key width 4 (pure tanh adds its runs at 64). narrow_keys: the SoS kernel's parts, per variant its
+# The d_K = 4 page (pure tanh adds its runs at 64). narrow_keys: the SoS kernel's parts, per variant its
 # runs at core degree 8 and 16 (None: not run).
 SOS_PARTS = (
     ("SoS, <var>h</var>(<var>s</var>)", ("reea3d6436271", None)),
@@ -183,7 +183,7 @@ def sos_parts() -> dict:
     for row in body:
         for cell in row[1:]:
             versus(cell, exp[1]["value"])
-    return {"key": "sos-parts", "title": f"Parts of SoS + softplus prefactor · {DK} = 4",
+    return {"key": "sos-parts", "title": "Parts of SoS + softplus prefactor",
             "tables": [{"head": ["Variant", "<var>m</var> = 8", "<var>m</var> = 16"],
                         "rows": body + [{"cells": exp, "className": "divider"}],
                         "caption": "PPL (% vs exp) at core degree <var>m</var>. <var>h</var>: query SoS polynomial; "
@@ -199,7 +199,7 @@ def prefactors() -> dict:
         for row in body:
             versus(row[column], exp[column]["value"])
     top = min(EXP_DK4, key=lambda value: best(EXP_DK4[value]))
-    return {"key": "prefactors", "title": f"Prefactors · {DK} = 4",
+    return {"key": "prefactors", "title": "Prefactors",
             "tables": [{"head": ["Attention", *(rate(value) for value in PREFACTOR_RATES)],
                         "rows": body + [{"cells": exp, "className": "divider"}],
                         "caption": "PPL (% vs exp at the same rate) at multiples of the recipe's learning rate. "
@@ -231,15 +231,15 @@ def pure_tanh() -> dict:
 
 
 def budget() -> dict:
-    return {"key": "budget", "title": f"Twice the tokens · {DK} = 4",
+    return {"key": "budget", "title": "Twice the tokens",
             "tables": [{"head": ["Tokens", "Attention", *RATE_HEAD], "grouped": True, "rows": by_rate(BUDGET, "budget"),
                         "caption": "PPL (% vs exp at the same budget and learning rate; under Best rate, vs exp at its "
                                    "best). Tokens: multiple of 1× Chinchilla (7,570 updates). " + EDGE}]}
 
 
 def main() -> None:
-    data = {"dk_scaling": [width_degree(), kernels(), learning_rate(), sos_parts(), prefactors(), pure_tanh(),
-                           budget()]}
+    data = {"dk_scaling": [width_degree(), kernels(), learning_rate()],
+            "dk4": [sos_parts(), prefactors(), pure_tanh(), budget()]}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote {output.relative_to(ROOT)}")

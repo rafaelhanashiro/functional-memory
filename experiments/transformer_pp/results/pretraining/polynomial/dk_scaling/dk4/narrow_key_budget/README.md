@@ -2,11 +2,11 @@
 
 Opened 2026-11-24. With twice the training tokens, does `z h_t(z)`, `z = softplus(s)`, with a degree-sixteen SoS core
 keep its lead over exp at `d_K` 4? At 1x budget each kernel's best rate leaves it 1.9% ahead: 18.203 at four times
-the recipe's rate against exp's 18.553 at three times ([learning_rate](../learning_rate/README.md)). Each kernel trains
+the recipe's rate against exp's 18.553 at three times ([learning_rate](../../learning_rate/README.md)). Each kernel trains
 at two rates for 15,140 updates (`z h_t(z)` at double and four times the recipe's rate, exp at the recipe's
 rate and double) (2x Chinchilla at the 15-layer width-896 shape): its 1x recipe
 with the horizon and warmup doubled (910 updates) and the batch, seed 42 and every model setting kept
-([methods and launch](../../../../../README.md#twice-the-chinchilla-budget-at-key-width-four)). Home cluster: Kennel.
+([methods and launch](../../../../../../README.md#twice-the-chinchilla-budget-at-key-width-four)). Home cluster: Kennel.
 
 ## Runs
 
@@ -42,5 +42,5 @@ Validation perplexity, best. Every 2x run's best is its last update, 15,140.
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/polynomial/dk_scaling/narrow_key_budget
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/polynomial/dk_scaling/dk4/narrow_key_budget
 ```
