@@ -9,7 +9,8 @@ from experiments.transformer_pp import spike_batch_skip_acceptance as adapter
 from scaffolds.transformer.configs import config_to_dict, load_config
 
 STUDY = adapter.RUNS.parent
-ARM_RUNS = {"r88cd0e8185c9": ("es", "replay"), "rb6e0384dadb8": ("es", "skip")}
+ARM_RUNS = {"r88cd0e8185c9": ("es", "replay"), "rb6e0384dadb8": ("es", "skip"),
+            "r9ab3d70a20b7": ("exp", "replay"), "r0c649f9fdd1e": ("exp", "skip")}
 RERUN = "rfca621384a93"
 
 
@@ -45,7 +46,7 @@ def test_an_arm_refuses_any_other_continuation_or_recipe(run):
         changed = replace(config, continuation=replace(config.continuation, **continuation))
         with pytest.raises(ValueError, match=message):
             adapter.check_recipe(changed)
-    for section, change in (("model", {"attention_degree": 12}), ("optim", {"total_steps": 7600}),
+    for section, change in (("model", {"rope_theta": 500000.0}), ("optim", {"total_steps": 7600}),
                             ("optim", {"learning_rate": 2e-3}), ("train", {"seed": 0})):
         changed = replace(config, **{section: replace(getattr(config, section), **change)})
         with pytest.raises(ValueError):
@@ -71,11 +72,12 @@ def test_the_rerun_is_the_baselines_recipe_with_its_capture_rule_and_current_exe
         adapter.check_recipe(replace(config, model=replace(config.model, attention_head_rms_prescale="none")))
 
 
-def test_the_exp_arms_wait_for_the_reruns_capture():
-    if adapter.PARENTS["exp"] is not None:
-        pytest.skip("The exp rerun's capture is pinned")
-    with pytest.raises(ValueError, match="not pinned yet"):
-        adapter.arm_recipe("exp", "replay")
+def test_the_exp_arms_continue_the_reruns_capture():
+    for run, (key, _) in ARM_RUNS.items():
+        if key == "exp":
+            continuation = recipe(run).continuation
+            assert continuation.parent_config == f"experiments/transformer_pp/runs/{RERUN}/config.yaml"
+            assert continuation.parent_checkpoint.endswith(f"runs/{RERUN}/checkpoints/gradient_events/6376/6375")
 
 
 @pytest.mark.parametrize("run", tuple(ARM_RUNS))
@@ -96,17 +98,19 @@ def test_an_arms_pilot_starts_at_the_spike_update_on_its_own_batch(run):
     assert adapter.check_pilot(recipe(RERUN), {}, None) == {}
 
 
-def test_the_e_s_arms_qualify_on_one_h100_and_the_exp_runs_on_one_b300_or_h100():
-    arm, rerun = (str(STUDY / "runs" / run / "config.yaml") for run in ("r88cd0e8185c9", RERUN))
-    adapter.require_gpu_type([arm, "--gpu-type", "H100"])
-    for gpu in ("B300", "B200"):
-        with pytest.raises(ValueError, match="H100 only"):
-            adapter.require_gpu_type([arm, "--gpu-type", gpu])
-    for gpu in ("B300", "H100"):
-        adapter.require_gpu_type([rerun, "--gpu-type", gpu])
-    with pytest.raises(ValueError, match="B300 or H100 only"):
-        adapter.require_gpu_type([rerun, "--gpu-type", "B200"])
-    for config in (arm, rerun):
+def test_the_e_s_arms_qualify_on_one_h100_or_b200_and_the_exp_runs_on_one_b300_or_h100():
+    arm, exp_arm, rerun = (str(STUDY / "runs" / run / "config.yaml")
+                           for run in ("r88cd0e8185c9", "r0c649f9fdd1e", RERUN))
+    for gpu in ("H100", "B200"):
+        adapter.require_gpu_type([arm, "--gpu-type", gpu])
+    with pytest.raises(ValueError, match="H100 or B200 only"):
+        adapter.require_gpu_type([arm, "--gpu-type", "B300"])
+    for config in (exp_arm, rerun):
+        for gpu in ("B300", "H100"):
+            adapter.require_gpu_type([config, "--gpu-type", gpu])
+        with pytest.raises(ValueError, match="B300 or H100 only"):
+            adapter.require_gpu_type([config, "--gpu-type", "B200"])
+    for config in (arm, exp_arm, rerun):
         with pytest.raises(ValueError, match="one GPU"):
             adapter.require_gpu_type([config, "--gpu-type", "H100", "--gpu-count", "2"])
 
@@ -119,4 +123,7 @@ def test_each_run_selects_the_continuation_tests_and_the_exp_kernels_tests():
         assert "experiments/transformer_pp/tests/test_spike_batch_skip_acceptance.py" in spec.cpu_tests
         assert spec.required_backend == config.model.attention_backend
         exp_tests = set(adapter.key_width_acceptance.GPU_TESTS["exponential"])
-        assert exp_tests <= set(spec.gpu_tests) if run == RERUN else not exp_tests & set(spec.gpu_tests)
+        if adapter.parent_key(config) == "exp":
+            assert exp_tests <= set(spec.gpu_tests)
+        else:
+            assert not exp_tests & set(spec.gpu_tests)

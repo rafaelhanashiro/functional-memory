@@ -5,18 +5,18 @@ The parents, at the recipe's rate:
 
 - e^s h(z): raeaa47865867, the query sum of squares with the exp prefactor on z = softplus(s) and a degree-eight
   core (best 14.067). Its gradient-event capture holds its state before update 6,376.
-- exp: the baseline r6a76e7fbde45 (14.257) predates gradient-event capture, so a rerun repeats its recipe, with
-  the current execution settings (the exp row-maximum shift and head RMSNorm's max-abs prescale, both the same
-  function) and a capture threshold lowered to max(0.5, 5 x median) keeping up to 16 states, so update 6,376 is
-  kept.
+- exp: the baseline r6a76e7fbde45 (14.257) predates gradient-event capture, so a rerun, rfca621384a93 (14.235),
+  repeats its recipe with the current execution settings (the exp row-maximum shift and head RMSNorm's max-abs
+  prescale, both the same function) and a capture threshold lowered to max(0.5, 5 x median) keeping up to 16
+  states. It captured update 6,376 at 14.5 times its running median.
 
 Each arm is its parent's recipe with a continuation on the parent's own schedule (training/continuation.py): every
 parameter and Adam moment of the capture, the parent's update clock and RNG, to the parent's 7,570 updates. The
 replay reads the parent's stream from update 6,376 on. The skip leaves out that batch
 (continuation.skipped_sequences = 256): its update k reads the parent's batch k + 1, and its last update reads batch
-7,571, which no run has seen. The e^s arms train on one H100, their parent's GPU and one of the two its Mosaic kernel
-is qualified on; the exp runs on one B300 or H100, where the fused exponential is qualified (the baseline trained on a
-B300). The pinned first-update hashes are the one-device layout.
+7,571, which no run has seen. The e^s arms train on one H100 or B200, the GPUs their Mosaic kernel is qualified on
+(their parent trained on an H100); the exp runs on one B300 or H100, where the fused exponential is qualified (the
+baseline and the rerun trained on a B300). The pinned first-update hashes are the one-device layout.
 """
 import argparse
 from dataclasses import replace
@@ -44,8 +44,7 @@ EXP_CAPTURE = {"gradient_event_capture": True, "gradient_event_factor": 5.0, "gr
                "gradient_event_history": 100, "gradient_event_min_history": 20, "gradient_event_max_states": 16}
 EXP_EXECUTION = {"attention_exp_shift": "row_max", "attention_head_rms_prescale": "max_abs"}
 # Each parent: its run, recipe SHA256, the captured state before update 6,376 (the step directory) and that
-# directory's tree SHA256, and the SHA256 of the parent's data_identity.json. The exp rerun's is pinned once it
-# completes.
+# directory's tree SHA256, and the SHA256 of the parent's data_identity.json.
 PARENTS = {
     "es": {"run": "raeaa47865867",
            "config_sha256": "6225bc0496c3da72aa51b4be41540cd0f88219f1622364dad16b972058102a9c",
@@ -53,14 +52,19 @@ PARENTS = {
                           "raeaa47865867/checkpoints/gradient_events/6376/6375"),
            "checkpoint_sha256": "6ed8caa36426427feecfdefb8274691a0939562084b67f5d07022d492c7a7b34",
            "data_identity_sha256": "6aad8549d983f9bc8dfb2e3bd7ff15954d112c6aeb15656635a91019c0b2c1ba"},
-    "exp": None,
+    "exp": {"run": "rfca621384a93",
+            "config_sha256": "c2f10539e64522f23a9f087158b578d118742a80019d3ba0f6daee40e5b820df",
+            "checkpoint": ("/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/"
+                           "rfca621384a93/checkpoints/gradient_events/6376/6375"),
+            "checkpoint_sha256": "611da8ee8db3d32cc117f856cb408a662a51685a428505bbd8acada6da720535",
+            "data_identity_sha256": "6aad8549d983f9bc8dfb2e3bd7ff15954d112c6aeb15656635a91019c0b2c1ba"},
 }
 # Update 6,376's and 6,377's packed rows (sequences 1,632,000-1,632,255 and 1,632,256-1,632,511 of the train
 # manifest) as the trainer's checkpoint audit hashes them on one device: 16 accumulation steps of 16 sequences, int32.
 # A replay's first update reads the first, a skip's the second.
 FIRST_UPDATE_BATCH_SHA256 = {0: "c3b56d8bd9266b83c4468209c43959863c2a1022e9235b427c5b6b2b1a9d9d61",
                              BATCH_SIZE: "579a1c8f7bf519e54eac19620942f2a16e7eca005eb2bb56a27854eff901e1e8"}
-GPU_TYPES = {"es": ("H100",), "exp": ("B300", "H100")}
+GPU_TYPES = {"es": ("H100", "B200"), "exp": ("B300", "H100")}
 EXECUTION_KEYS = ("workdir", "checkpoint_dir", "source_commit", "wandb_run_name", "wandb_group", "wandb_dir",
                   "wandb_mode")
 
@@ -92,7 +96,7 @@ def parent_key(config) -> str:
             raise ValueError("The only run of this test without a continuation is the exp rerun")
         return "exp"
     for key, parent in PARENTS.items():
-        if parent is not None and config.continuation.parent_config == f"experiments/transformer_pp/runs/{parent['run']}/config.yaml":
+        if config.continuation.parent_config == f"experiments/transformer_pp/runs/{parent['run']}/config.yaml":
             return key
     raise ValueError(f"No pinned parent has the recipe {config.continuation.parent_config}")
 
@@ -110,8 +114,6 @@ def arm(config) -> str:
 
 def parent_config(key):
     parent = PARENTS[key]
-    if parent is None:
-        raise ValueError(f"The {key} parent's capture is not pinned yet")
     return _pinned(RUNS / parent["run"] / "config.yaml", parent["config_sha256"])
 
 

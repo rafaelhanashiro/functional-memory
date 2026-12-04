@@ -4462,46 +4462,51 @@ sbatch --parsable --partition=standard,long --time=8:00:00 --gres=gpu:1 --cpus-p
 
 Kennel runs, requested 2026-12-03. Update 6,376's batch (sequences 1,632,000-1,632,255) spikes the gradient of every
 Transformer++ model: its pre-clip norm reaches 11-41 times the running median for exp at Q/K widths 4-16, and 10 times
-for `e^s h_t(z)` at width 64. Does leaving it out change the final perplexity? Each parent continues from its state
-before that update to update 7,570 twice, on its own schedule: once with the batch (replay) and once without it (skip).
+for `e^s h_t(z)` and 14.5 times for exp at width 64. Does leaving it out change the final perplexity? Each parent
+continues from its state before that update to update 7,570 twice, on its own schedule: once with the batch (replay)
+and once without it (skip).
 
 | Run | Label | Role | Parent |
 | --- | --- | --- | --- |
 | `r88cd0e8185c9` | `spike-replay-query-sos-m8-exp-prefactor` | replay: first update reads batch 6,376 | `raeaa47865867` |
 | `rb6e0384dadb8` | `spike-skip-query-sos-m8-exp-prefactor` | skip: first update reads batch 6,377 | `raeaa47865867` |
 | `rfca621384a93` | `exp-head-scale-capture-rerun` | exp parent: the baseline's recipe, capturing its state | none |
+| `r9ab3d70a20b7` | `spike-replay-exp-head-scale` | replay | `rfca621384a93` |
+| `r0c649f9fdd1e` | `spike-skip-exp-head-scale` | skip | `rfca621384a93` |
 
 - **Parents.** `raeaa47865867`, the query SoS with the exp prefactor on `z = softplus(s)` and a degree-eight core
   (best 14.067), captured its state before update 6,376. The exp baseline `r6a76e7fbde45` (14.257) predates
   gradient-event capture, so `rfca621384a93` repeats its recipe with the exp row-maximum shift and head RMSNorm's
   max-abs prescale (the same function), keeping the states of updates whose pre-clip norm exceeds
-  max(0.5, 5 x the median of the previous 100), up to 16. Its replay and skip follow once it completes.
+  max(0.5, 5 x the median of the previous 100), up to 16. It reached 14.235 (best, update 7,500) on a B300 and kept
+  updates 6,376 and 7,176 (5.6 times its median).
 - **Arms.** Each arm is its parent's recipe with a [continuation on the parent's own
   schedule](../../scaffolds/transformer/README.md#continuing-a-run-on-its-own-schedule): the captured parameters and
   Adam moments, the parent's update clock, RNG and learning rate, to update 7,570. The skip sets
   `continuation.skipped_sequences: 256`, so its update k reads the parent's batch k + 1 and its last update reads batch
-  7,571, which no run has seen. The e^s arms keep their parent's plain head RMSNorm evaluation.
+  7,571, which no run has seen. Each arm keeps its parent's head RMSNorm evaluation.
 - **Acceptance.** The [adapter](spike_batch_skip_acceptance.py) pins each parent's recipe and capture, checks the
-  restored state against the hash the capture recorded, and pins each arm's first-update batch. The e^s parent trained
-  at 2.6-2.9 s per update on an H100, so an arm's 1,195 updates take about an hour; the exp baseline took 5.8 hours on
-  a B300.
+  restored state against the hash the capture recorded, and pins each arm's first-update batch. An arm's 1,195 updates
+  take about an hour: the e^s parent trained at 2.6-2.9 s per update on an H100 and the exp rerun at 2.3 s on a B300.
 
 Submit from the study's worktree after committing the frozen execution set and checking the live allowances,
-`squeue -u lucastor`, node `AllocTRES` and dogo's faulty GPU 4 (exclude dogo unless a job holds it). The e^s arms
-train on an H100, the exp rerun on a B300 or H100, both behind codex's runs (`--nice=1000`):
+`squeue -u lucastor`, node `AllocTRES` and whether jobs on dogo and mastiff can read Slurm's configuration (exclude
+them otherwise, and dogo unless a job holds its faulty GPU 4), behind codex's runs (`--nice=1000`). The e^s arms train
+on one H100 or B200 (both on one GPU type), the exp arms on the rerun's B300:
 
 ```sh
 for run in r88cd0e8185c9 rb6e0384dadb8; do
   d="experiments/transformer_pp/runs/$run"
-  sbatch --parsable --partition=standard,long --time=6:00:00 --gres=gpu:h100:1 --cpus-per-task=16 --mem=128G \
-    --exclude=mastiff --nice=1000 --job-name="$run" --output="$d/training.log" --error="$d/training.log" \
+  sbatch --parsable --partition=standard,long --time=6:00:00 --gres=gpu:b200:1 --cpus-per-task=16 --mem=128G \
+    --nice=1000 --job-name="$run" --output="$d/training.log" --error="$d/training.log" \
     scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.spike_batch_skip_acceptance \
-    "$d/config.yaml" "$(git rev-parse HEAD)" 1 H100
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 H100,B200
 done
-d="experiments/transformer_pp/runs/rfca621384a93"
-sbatch --parsable --partition=standard,long --time=16:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
-  --exclude=shiba,dogo,mastiff,collie,samoyed,doodle,terrier --nice=1000 --job-name=rfca621384a93 \
-  --output="$d/training.log" --error="$d/training.log" \
-  scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.spike_batch_skip_acceptance \
-  "$d/config.yaml" "$(git rev-parse HEAD)" 1 B300,H100
+for run in r9ab3d70a20b7 r0c649f9fdd1e; do
+  d="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition=standard,long --time=6:00:00 --gres=gpu:b300:1 --cpus-per-task=16 --mem=128G \
+    --nice=1000 --job-name="$run" --output="$d/training.log" --error="$d/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.spike_batch_skip_acceptance \
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 B300
+done
 ```
