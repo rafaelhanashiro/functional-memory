@@ -5053,7 +5053,9 @@ introduces no coefficients. Other continuations and every recorded recipe valida
 - **State.** On the CPU, the spike-batch arms restore `raeaa47865867`'s capture before update 6,376 with the state
   hash its capture recorded (`2f35e43a...`).
 
-Each allocation still runs its full acceptance (GPU cases, pilot from the restored state, fresh-process resume).
+Each allocation still runs its full acceptance (GPU cases, pilot from the restored state, fresh-process resume). It
+passed for the exp rerun and its arms on a B300 (jobs 25243, 25495, 25496) and for the `e^s h_t(z)` arms on a B200
+(jobs 27211, 27212); each replay reproduces its parent's validation NLL within 1.3 x 10^-5.
 
 ```bash
 JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m pytest -q \

@@ -4487,18 +4487,22 @@ and once without it (skip).
   7,571, which no run has seen. Each arm keeps its parent's head RMSNorm evaluation.
 - **Acceptance.** The [adapter](spike_batch_skip_acceptance.py) pins each parent's recipe and capture, checks the
   restored state against the hash the capture recorded, and pins each arm's first-update batch. An arm's 1,195 updates
-  take about an hour: the e^s parent trained at 2.6-2.9 s per update on an H100 and the exp rerun at 2.3 s on a B300.
+  take about an hour: 2.8 s per update on a B200, 2.3 s on a B300.
+- [Results](staging/spike_batch_skip/README.md).
 
 Submit from the study's worktree after committing the frozen execution set and checking the live allowances,
 `squeue -u lucastor`, node `AllocTRES` and whether jobs on dogo and mastiff can read Slurm's configuration (exclude
 them otherwise, and dogo unless a job holds its faulty GPU 4), behind codex's runs (`--nice=1000`). The e^s arms train
-on one H100 or B200 (both on one GPU type), the exp arms on the rerun's B300:
+on one H100 or B200 (both on one GPU type), the exp arms on the rerun's B300. The launcher excludes shiba, the B200
+node, unless `--exclude` replaces its list; there the launch's silent setup outlasted the 20-minute stall limit, so the
+e^s arms ran on `long` (no preemption) with a 60-minute limit:
 
 ```sh
 for run in r88cd0e8185c9 rb6e0384dadb8; do
   d="experiments/transformer_pp/runs/$run"
-  sbatch --parsable --partition=standard,long --time=6:00:00 --gres=gpu:b200:1 --cpus-per-task=16 --mem=128G \
-    --nice=1000 --job-name="$run" --output="$d/training.log" --error="$d/training.log" \
+  sbatch --parsable --partition=long --time=6:00:00 --gres=gpu:b200:1 --cpus-per-task=16 --mem=128G \
+    --exclude=collie,samoyed,doodle,terrier,dogo,mastiff,akita --nice=1000 --export=ALL,TRANSFORMER_STALL_MINUTES=60 \
+    --job-name="$run" --output="$d/training.log" --error="$d/training.log" \
     scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.spike_batch_skip_acceptance \
     "$d/config.yaml" "$(git rev-parse HEAD)" 1 H100,B200
 done
