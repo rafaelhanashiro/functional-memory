@@ -57,8 +57,7 @@ CONSTRUCTED = ("coefficient_gate_acceptance",)
 # Adapters whose mechanism needs the prescale (the row-power shift is divided out through it), each with a run; of
 # the learning-rate adapter's partners that is z h_t(z), and its own tests hold its exponential to the shared rule.
 # The terminal forks keep their partners' evaluation, which is the prescale.
-# The width-4 even-gate and unscaled-cosine adapters pin their recipes, the prescale included. The spike-batch
-# exp rerun takes the current evaluation, and its arms keep it.
+# The width-4 even-gate and unscaled-cosine adapters pin their recipes, the prescale included.
 PRESCALED_ONLY = {"shifted_sos_acceptance": ("r2e7f5617fdf2",),
                   "terminal_fork_acceptance": ("rda011906861b", "r68f1cbfed2ef"),
                   "shifted_polynomial_acceptance": ("raec1c513a51b", "rca649583af62"),
@@ -73,12 +72,9 @@ PRESCALED_ONLY = {"shifted_sos_acceptance": ("r2e7f5617fdf2",),
                   "even_gate_acceptance": ("rf1185ae8a89c", "r4546c6fbc1a8"),
                   "cosine_all_power_acceptance": ("ra2bc8265713e",),
                   "affine_query_cosine_acceptance": ("r46c9b99d3338", "r1571399b4f27"),
-                  "exp_cosine_acceptance": ("r15f803273258",),
-                  "spike_batch_skip_acceptance": ("rfca621384a93", "r9ab3d70a20b7")}
-# Diagnostic reruns reproduce a recorded run exactly, its evaluation included: they take its plain evaluation alone,
-# as do the spike-batch arms that continue a recorded run.
-EXACT_RERUNS = {"query_dynamics_acceptance": ("r1422e8000207",),
-                "spike_batch_skip_acceptance": ("r88cd0e8185c9", "rb6e0384dadb8")}
+                  "exp_cosine_acceptance": ("r15f803273258",)}
+# Diagnostic reruns reproduce a recorded run exactly, its evaluation included: they take its plain evaluation alone.
+EXACT_RERUNS = {"query_dynamics_acceptance": ("r1422e8000207",)}
 CASES = (*((name, run) for name, runs in RUNS.items() for run in runs), *((name, None) for name in CONSTRUCTED))
 
 

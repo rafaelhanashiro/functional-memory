@@ -90,6 +90,13 @@ text's hash to the 1% eval split, the shuffle and the tokenizer call belong to t
 exact behavior to its environment's library versions, and the row counts (5,859,375 train, 4,888
 eval) to its launcher's flags.
 
+### The batch of update 6,376
+
+Train rows 1,632,000–1,632,255, read by update 6,376 at batch size 256 (`u = 6,375` below), raise the pre-clip
+gradient norm of every Transformer++ model checked to 10–41 times its running median. Continuing a run from its state
+before that update without the batch (each later update reading the next) changed the final validation perplexity of
+exp and of `e^s h_t(z)` at `d_K` 64 by under 0.02% (2026-12-05).
+
 ## Derived corpora
 
 Built from `fineweb_12b` with this scaffold's tools. Each manifest's metadata
