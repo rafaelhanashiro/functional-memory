@@ -1,4 +1,4 @@
-*Updated 2026-12-06 at 01:41 EST.*
+*Updated 2026-12-06 at 06:44 EST.*
 
 Every run on ORCD not yet on the site.
 
@@ -6,7 +6,7 @@ Every run on ORCD not yet on the site.
 
 - **Plain scaled dot-product attention** (no QK norm, no learned score scale), $d_K = 64$, at $\times 1$ and $\times 2$
   the learning rate
-  - Exp (queued)
+  - Exp: $\times 1$ training, $\times 2$ queued
   - Static, $m = 8$ (queued)
   - Query, $m = 8$ (queued)
   - $e^s\,h_t(z)$ (exp prefactor), core 8 (queued)
