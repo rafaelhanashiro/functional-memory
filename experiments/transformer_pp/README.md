@@ -527,9 +527,9 @@ requeue and selects the locked CUDA environment for its GPU.
 ## Learned weight captures
 
 [Learned polynomials](results/diagnostics/learning_dynamics/learned_polynomials/README.md)
-reads `r64581228969d`, a forward-only capture (`diagnose_learned_weights.py`) of every
+reads `r9eb63734056c`, a forward-only capture (`diagnose_learned_weights.py`) of every
 layer's queries, keys and weight coefficients on the first fitting sequence. It covers
-seven trained runs at their validation-best checkpoints and the static (`rceea84f19f6b`)
+nine trained runs at their validation-best checkpoints and the static (`rceea84f19f6b`)
 and free (`rda6029c3286f`) fits, each replayed on its frozen parent. A wrapper around the
 attention core records the weight `w(s) = f(s) sum_r c_r phi(s)^r` that each call applies.
 Every model passes two checks:

@@ -5,7 +5,7 @@ layer and head by head? The site's Learned polynomials page draws any layer and 
 
 ## Runs and method
 
-Capture `r64581228969d` ([study README](../../../../README.md#learned-weight-captures)) records
+Capture `r9eb63734056c` ([study README](../../../../README.md#learned-weight-captures)) records
 every layer's queries, keys and weight coefficients on the first fitting sequence (2,048
 tokens). The [selection](selection.yaml) pins it and these models:
 
@@ -15,11 +15,15 @@ tokens). The [selection](selection.yaml) pins it and these models:
 | Free fit, degree 4 | `rda6029c3286f` on frozen fixed Taylor `r816ab0fbe119` | |
 | Fixed Taylor, degree 4 | `r816ab0fbe119` | 14.722 |
 | Query, degree 4 | `r2b22f2ff6461` | 14.774 |
+| Query SoS, degree 4, W decay | `r016b914d927a` | 14.642 |
+| e^s h(z), query SoS core 4, W decay | `r3729a38fe9bf` | 14.060 |
 | Static, degree 8 | `r9c69dd7cfc8d` | 14.294 |
 | Query, degree 8, W decay | `r25fffc16c2f3` | 14.323 |
 | Query SoS, degree 8, W decay | `reeefbcc19abf` | 14.196 |
+| e^s h(z), query SoS core 8, W decay | `raeaa47865867` | 14.067 |
 | Exp | `r6a76e7fbde45` | 14.257 |
-| e^s h(z), z = softplus(s), query SoS core 8, W decay | `raeaa47865867` | 14.067 |
+
+z = softplus(s) throughout.
 
 - Scores are s = q.k / sqrt(d_K) over every causal pair.
 - Each model's function is drawn over its own 5–95% score range.
@@ -32,45 +36,52 @@ tokens). The [selection](selection.yaml) pins it and these models:
 
 Medians over the 210 layer-head pairs. "Dips" counts pairs whose mean weight goes below zero
 in range; "Increasing" counts pairs whose mean weight rises over the whole range; "Band" is
-the mean 10–90% width, in RMS units.
+the mean 10–90% width, in RMS units. "Rate" is β of the exponential C e^(βs) closest to the
+mean weight, and "Moved" the share of attention weight over the in-range scores that this
+exponential would move (total variation).
 
-| Model | Score range | Dips | Lowest mean weight | Increasing | Band |
-| --- | --- | ---: | ---: | ---: | ---: |
-| Static fit | −4.70 to 3.90 | 98% | −0.60 | 14% | |
-| Free fit | −5.66 to 7.39 | 32% | 0.00 | 2% | 1.09 |
-| Fixed Taylor | −5.26 to 7.92 | 0% | 0.01 | 1% | |
-| Query, degree 4 | −4.22 to 3.25 | 96% | −0.29 | 19% | 0.32 |
-| Static, degree 8 | −3.87 to 4.97 | 79% | −0.05 | 82% | |
-| Query, degree 8 | −3.69 to 4.44 | 50% | −0.00 | 48% | 0.25 |
-| SoS, degree 8 | −3.24 to 3.99 | 0% | 0.04 | 12% | 0.32 |
-| Exp | −3.15 to 5.82 | 0% | 0.00 | 100% | |
-| e^s h(z) | −1.87 to 3.11 | 0% | 0.00 | 100% | 0.16 |
+| Model | Score range | Dips | Lowest mean weight | Increasing | Band | Rate | Moved |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Static fit | −4.70 to 3.90 | 98% | −0.60 | 14% | | 0.82 | 9.9% |
+| Free fit | −5.66 to 7.39 | 32% | 0.00 | 2% | 1.09 | 0.54 | 8.0% |
+| Fixed Taylor | −5.26 to 7.92 | 0% | 0.01 | 1% | | 0.57 | 8.3% |
+| Query, degree 4 | −4.22 to 3.25 | 96% | −0.29 | 19% | 0.32 | 0.92 | 6.5% |
+| SoS, degree 4 | −3.23 to 2.54 | 0% | 0.07 | 4% | 0.29 | 0.85 | 13.9% |
+| e^s h(z), degree 4 | −2.07 to 3.73 | 0% | 0.00 | 100% | 0.14 | 1.64 | 0.8% |
+| Static, degree 8 | −3.87 to 4.97 | 79% | −0.05 | 82% | | 0.99 | 1.4% |
+| Query, degree 8 | −3.69 to 4.44 | 50% | −0.00 | 48% | 0.25 | 0.98 | 3.0% |
+| SoS, degree 8 | −3.24 to 3.99 | 0% | 0.04 | 12% | 0.32 | 0.92 | 2.8% |
+| e^s h(z), degree 8 | −1.87 to 3.11 | 0% | 0.00 | 100% | 0.16 | 1.75 | 1.2% |
+| Exp | −3.15 to 5.82 | 0% | 0.00 | 100% | | 1.00 | 0.0% |
 
-- **The learned degree-4 polynomials go negative at low scores.** The static fit's mean dips
-  in 98% of pairs and the query model's in 96%. At degree 8 the dips nearly vanish, and SoS
-  is nonnegative by construction.
-- **Only the exponential weights rise everywhere.** Static degree 8 mostly rises (82%); SoS
-  rarely does (12%): its weight has a minimum inside the score range.
-- **The best model, e^s h(z), has the narrowest scores and the least query dependence.** Its
-  range is about 5 wide, against 9 for exp and 7–9 for the other degree-8 models. Its band is
-  0.16, against 0.25–0.32 for the query models.
+- **The degree-8 polynomials learn e^s.** Their closest exponentials have rate 0.92–0.99 and
+  move 1.4–3.0% of the weight. Below about s = −1 they level off into a floor instead of
+  decaying.
+- **At degree 4 the learned polynomials are less exponential.** Static fit and query go
+  negative at low scores (98% and 96% of pairs). SoS cannot, but its floor makes it the least
+  exponential model: 13.9% of the weight would move.
+- **e^s h(z) is exponential at both degrees, with a steeper rate.** It rises everywhere,
+  moves 0.8–1.2% of the weight, and has rate 1.6–1.8 over scores about 5–6 wide, against 9
+  for exp. It also varies least across queries (band 0.14–0.16), and its core degree does not
+  change its perplexity (14.060 at 4, 14.067 at 8).
 
 ## Limits
 
 - One sequence: ranges, bands and histograms describe its scores only.
 - Nothing is drawn beyond each model's 95% score quantile, where the exponential weights
-  put much of their mass.
-- The fits are coefficient tables on frozen models. The trained models are separate runs,
-  so their scores differ.
-- e^s h(z) is the run at the recipe's learning rate. Its 2× rate sibling `r39d0469cc122`
-  (14.001) lives on ORCD.
+  put much of their mass, nor fitted there.
+- The fits are coefficient tables on frozen models; the free fit memorizes its batch
+  (fitting PPL 1.003). The trained models are separate runs, so their scores differ.
+- The e^s h(z) runs use the recipe's learning rate. The degree-8 core's 2× rate sibling
+  `r39d0469cc122` (14.001) lives on ORCD. `r3729a38fe9bf` trained on a B200 and replays on the
+  capture's H100 within 4.6e-6 NLL.
 
 ## Regeneration
 
 From the repository root, on Kennel, where the capture's archives are:
 
 ```bash
-PYTHONPATH=. scaffolds/transformer/.venv/bin/python experiments/transformer_pp/results/diagnostics/learning_dynamics/learned_polynomials/learned_polynomials.py measure --run experiments/transformer_pp/runs/r64581228969d
+PYTHONPATH=. scaffolds/transformer/.venv/bin/python experiments/transformer_pp/results/diagnostics/learning_dynamics/learned_polynomials/learned_polynomials.py measure --run experiments/transformer_pp/runs/r9eb63734056c
 python3 site/data/learned_polynomials.py
 ```
 
