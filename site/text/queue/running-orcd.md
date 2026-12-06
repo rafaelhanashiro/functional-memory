@@ -1,4 +1,4 @@
-*Updated 2026-12-06 at 14:40 EST.*
+*Updated 2026-12-06 at 16:10 EST.*
 
 Every run on ORCD not yet on the site.
 
@@ -8,7 +8,7 @@ Every run on ORCD not yet on the site.
   the learning rate
   - Exp: $\times 1$ training, $\times 2$ finished
   - Static, $m = 8$: $\times 1$ and $\times 2$ finished
-  - Query, $m = 8$: $\times 1$ finished, $\times 2$ training
+  - Query, $m = 8$: $\times 1$ and $\times 2$ finished
   - $e^s\,h_t(z)$ (exp prefactor), core 8: numerical failures (FP32 overflow) at update 273 ($\times 1$) and 265 ($\times 2$)
 
 #### Finished
