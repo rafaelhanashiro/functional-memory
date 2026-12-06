@@ -6,12 +6,14 @@ pinned fitting batch and every layer, the queries and keys the core receives and
 s: w(s) = f(s) sum_r c_r phi(s)^r, with phi the score transform (the identity or softplus) and f the prefactor
 (1 or e^s). Fixed Taylor coefficients are c_r = 1/r!, and the exponential is f = e^s with c = [1]. The core's
 output, recomputed in FP32 from these operands, must match the kernel's own row by row, and a trained run's
-recorded validation NLL or a fit's recorded per-sequence NLL must replay. Parameters and checkpoints are
-read-only; no optimizer exists.
+recorded validation NLL or a fit's recorded per-sequence NLL must replay. A recipe may name another attention
+backend, the blocked reference, for a GPU that cannot run the models' own kernels: every model then runs on it, and
+the checks hold against its output. Parameters and checkpoints are read-only; no optimizer exists.
 """
 from __future__ import annotations
 
 import argparse
+from dataclasses import replace
 from datetime import UTC, datetime
 import fcntl
 import functools
@@ -190,6 +192,8 @@ def run_diagnostic(run: Path) -> None:
                        "restore": selected, "checkpoints": [selected]})
     backends = {}
     for model in models:
+        if backend := recipe.get("attention_backend"):
+            model["config"] = replace(model["config"], model=replace(model["config"].model, attention_backend=backend))
         config = model["config"]
         if (Path(config.data.eval_manifest).resolve() != Path(data["manifest"]).resolve()
                 or config.data.sequence_length != data["sequence_length"]):

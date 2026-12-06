@@ -1,10 +1,10 @@
 schema_version: 1
 experiment_kind: learned_weight_diagnostic
 condition: diagnostics/learning_dynamics/learned_polynomials
-output_directory: experiments/transformer_pp/runs/rc6f7fea75d31
+output_directory: experiments/transformer_pp/runs/r0a61af7a5cbf
 diagnostic:
   kind: learned_weight_operands
-  gpu: H100
+  gpu: A6000
   captured_sequence: 0
   replay_sequences: 8
   replay_nll_tolerance: 0.002
@@ -26,3 +26,4 @@ diagnostic:
     checkpoint_step: 7500
     checkpoint_sha256: e2b6079d8008d18405dd2a1ff2c313754ee712dacac652873f6b5d349293cc7c
     validation_nll: 2.692375774446287
+  attention_backend: blocked
