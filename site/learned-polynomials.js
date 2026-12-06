@@ -6,11 +6,12 @@ import {html} from "./tables.js";
 const SVG = "http://www.w3.org/2000/svg";
 const STATIC = "#2563a6";
 const FREE = "#d55e00";
+const TAYLOR = "#38434f";
+// The free fit is its mean and 10-90% band together; the histograms show the scores of the fits shown.
 const CURVES = [
   {key: "static", label: "Static fit", color: STATIC, kind: "line"},
-  {key: "free_mean", label: "Free mean", color: FREE, kind: "line"},
-  {key: "free_band", label: "Free 10–90%", color: FREE, kind: "band"},
-  {key: "taylor", label: "Fixed Taylor", color: "#38434f", kind: "dashed"},
+  {key: "free", label: "Free mean and 10–90%", color: FREE, kind: "line-band"},
+  {key: "taylor", label: "Fixed Taylor", color: TAYLOR, kind: "dashed"},
   {key: "scores", label: "Score histograms", color: STATIC, kind: "histogram"},
 ];
 const POINTS = 401;
@@ -37,8 +38,9 @@ function ticks(low, high, count) {
 
 function swatch(curve) {
   const icon = svg("svg", {width: 26, height: 14, viewBox: "0 0 26 14", "aria-hidden": "true"});
-  if (curve.kind === "band") {
-    icon.append(svg("rect", {x: 1, y: 3, width: 24, height: 8, fill: curve.color, "fill-opacity": 0.22}));
+  if (curve.kind === "line-band") {
+    icon.append(svg("rect", {x: 1, y: 2, width: 24, height: 10, fill: curve.color, "fill-opacity": 0.22}),
+                svg("line", {x1: 1, x2: 25, y1: 7, y2: 7, stroke: curve.color, "stroke-width": 2.6}));
   } else if (curve.kind === "histogram") {
     icon.append(svg("path", {d: "M1 13V8H7V3H13V6H19V10H25V13Z", fill: STATIC, "fill-opacity": 0.25}),
                 svg("path", {d: "M1 13V10H7V6H13V4H19V9H25V13Z", fill: FREE, "fill-opacity": 0.25}));
@@ -53,7 +55,8 @@ function chart(data, head, shown) {
   const width = 960;
   const height = 560;
   const margin = {left: 82, right: 28, top: 44, bottom: 58};
-  const histogram = shown.has("scores") ? 92 : 0;
+  const fits = [["static", STATIC], ["free", FREE]].filter(([fit]) => shown.has(fit));
+  const histogram = shown.has("scores") && fits.length ? 92 : 0;
   const gap = histogram ? 16 : 0;
   const plotWidth = width - margin.left - margin.right;
   const plotHeight = height - margin.top - margin.bottom - histogram - gap;
@@ -63,7 +66,8 @@ function chart(data, head, shown) {
   const grid = along(POINTS);
   const band = along(head.free_band[0].length);
   const lines = Object.fromEntries(["static", "free_mean", "taylor"].map((key) => [key, grid.map((z) => polynomial(head[key], z))]));
-  const series = {...lines, free_band: [...head.free_band[0], ...head.free_band[1]]};
+  const series = {static: lines.static, free: [...lines.free_mean, ...head.free_band[0], ...head.free_band[1]],
+                  taylor: lines.taylor};
   // The vertical range fits the curves shown, or every curve while none is.
   const keys = Object.keys(series).filter((key) => shown.has(key));
   const values = (keys.length ? keys : Object.keys(series)).flatMap((key) => series[key]);
@@ -85,30 +89,31 @@ function chart(data, head, shown) {
   defs.append(clip);
   plot.append(defs);
   const curves = svg("g", {"clip-path": "url(#poly-plot)"});
-  if (shown.has("free_band")) {
+  if (shown.has("free")) {
     const [lower, upper] = head.free_band;
     const edge = (points, values) => points.map((z, index) => `${x(z).toFixed(1)},${y(values[index]).toFixed(1)}`);
     curves.append(svg("polygon", {points: [...edge(band, upper), ...edge(band, lower).reverse()].join(" "),
       fill: FREE, "fill-opacity": 0.2}));
   }
-  for (const curve of CURVES.filter((curve) => curve.kind === "line" || curve.kind === "dashed")) {
-    if (!shown.has(curve.key)) continue;
-    const path = grid.map((z, index) => `${index ? "L" : "M"}${x(z).toFixed(1)} ${y(lines[curve.key][index]).toFixed(1)}`).join("");
-    curves.append(svg("path", {d: path, stroke: curve.color, class: curve.kind === "dashed" ? "curve dashed" : "curve"}));
+  for (const [toggle, line, color, style] of [["static", "static", STATIC, "curve"], ["free", "free_mean", FREE, "curve"],
+                                               ["taylor", "taylor", TAYLOR, "curve dashed"]]) {
+    if (!shown.has(toggle)) continue;
+    const path = grid.map((z, index) => `${index ? "L" : "M"}${x(z).toFixed(1)} ${y(lines[line][index]).toFixed(1)}`).join("");
+    curves.append(svg("path", {d: path, stroke: color, class: style}));
   }
   plot.append(curves);
   plot.append(svg("path", {d: `M${margin.left} ${margin.top}V${margin.top + plotHeight}H${margin.left + plotWidth}`, class: "axis"}));
 
-  // Each fit's score density under the polynomials, on the same horizontal axis.
+  // The score density of each fit shown, under the polynomials and on the same horizontal axis.
   const axisTop = margin.top + plotHeight + gap + histogram;
   if (histogram) {
     const stripTop = margin.top + plotHeight + gap;
     const counts = head.score_counts;
     const binWidth = (high - low) / counts.static.length;
-    const density = Object.fromEntries(Object.entries(counts).map(([fit, values]) =>
-      [fit, values.map((count) => count / (data.causal_pairs * binWidth))]));
+    const density = Object.fromEntries(fits.map(([fit]) =>
+      [fit, counts[fit].map((count) => count / (data.causal_pairs * binWidth))]));
     const peak = Math.max(...Object.values(density).flat());
-    for (const [fit, color] of [["static", STATIC], ["free", FREE]]) {
+    for (const [fit, color] of fits) {
       let path = `M${x(low).toFixed(1)} ${axisTop}`;
       density[fit].forEach((value, index) => {
         const level = (axisTop - value / peak * histogram).toFixed(1);
@@ -176,7 +181,8 @@ function mount(host, data) {
   const caption = html("p", "table-caption",
     `Layer ${data.layer} of ${data.layers}, one sequence of ${data.positions.toLocaleString("en-US")} tokens. ` +
     "Each polynomial is divided by its RMS over both models' pooled scores. The free fit's coefficients vary with the " +
-    "query position: its mean and 10–90% band. Score histograms: the static fit's scores in blue, the free fit's in orange.");
+    "query position: its mean and 10–90% band. Score histograms: the scores of the fits shown, the static fit's in blue " +
+    "and the free fit's in orange.");
   function draw() {
     buttons.forEach((button, index) => button.setAttribute("aria-pressed", String(data.heads[index].head === state.head)));
     wrap.replaceChildren(chart(data, data.heads.find((head) => head.head === state.head), state.shown));
