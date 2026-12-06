@@ -527,9 +527,9 @@ requeue and selects the locked CUDA environment for its GPU.
 ## Learned weight captures
 
 [Learned polynomials](results/diagnostics/learning_dynamics/learned_polynomials/README.md)
-reads `r64581228969d`, a forward-only capture (`diagnose_learned_weights.py`) of every
+reads `r9eb63734056c`, a forward-only capture (`diagnose_learned_weights.py`) of every
 layer's queries, keys and weight coefficients on the first fitting sequence. It covers
-seven trained runs at their validation-best checkpoints and the static (`rceea84f19f6b`)
+nine trained runs at their validation-best checkpoints and the static (`rceea84f19f6b`)
 and free (`rda6029c3286f`) fits, each replayed on its frozen parent. A wrapper around the
 attention core records the weight `w(s) = f(s) sum_r c_r phi(s)^r` that each call applies.
 Every model passes two checks:
@@ -3097,6 +3097,25 @@ for run in r41662adb22fa r6525664e6696 raeaa47865867 r8f56a5b7e525 r5d578a29f080
     r50c893fe159c; do                                                                             # D1-D7
   submit long 13:00:00 softplus_sos_acceptance B200,H100 "$mosaic" "$run"
 done
+```
+
+### e^s h_t(z) with a degree-four core
+
+`r3729a38fe9bf` (`query-sos-m4-exp-prefactor-softplus-input-w-decay`, requested 2026-12-06) is D3 with a degree-four
+SoS core: the raw-score degree-four query SoS run `r016b914d927a` (14.642) with `z = softplus(s)`, the `exp`
+prefactor and gradient-event capture, and its exact initial parameters. It completes the
+[Learned polynomials](results/diagnostics/learning_dynamics/learned_polynomials/README.md) degree-four row.
+The softplus-SoS adapter pins `r016b914d927a` as its degree-four control and admits prefactors at the degree-four
+and degree-eight controls. Degree four is in the Mosaic prefactor kernels' qualified range (`test_mosaic_score_prefactor.py`
+covers degrees 1, 4 and 8). It trains on `shiba`, since `dogo` and `mastiff` refuse `scontrol` inside jobs (CLUSTERS.md):
+
+```bash
+sbatch --parsable --partition=long --gres=gpu:b200:1 --cpus-per-task=16 --mem=128G --time=12:00:00 --nice=1000 \
+  --exclude=akita,collie,samoyed,doodle,terrier,dogo,mastiff --export=ALL,TRANSFORMER_STALL_MINUTES=60 \
+  --job-name=r3729a38fe9bf --output=experiments/transformer_pp/runs/r3729a38fe9bf/training.log \
+  --error=experiments/transformer_pp/runs/r3729a38fe9bf/training.log \
+  scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.softplus_sos_acceptance \
+  experiments/transformer_pp/runs/r3729a38fe9bf/config.yaml "$(git rev-parse HEAD)" 1 B200
 ```
 
 ### Shifted exp and softmax at narrow keys

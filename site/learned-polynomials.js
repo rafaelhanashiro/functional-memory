@@ -7,32 +7,38 @@ const SVG = "http://www.w3.org/2000/svg";
 const BLUE = "#2a78d6";
 const ORANGE = "#eb6834";
 const AQUA = "#1baf7a";
+const MAGENTA = "#e87ba4";
 const INK = "#27272a";
-const GRAY = "#71717a";
+const GRAY = "#8b8b94";
+const LIGHT_GRAY = "#a1a1aa";
 const DASHED = "8 5";
-// The hue follows the coefficients (static, free fit or SoS, query, exponential) and dashes mark degree 8; fixed
-// Taylor is a dotted gray reference. `tag` names the curve on the chart.
+// The hue follows the coefficients (static, free fit, query, SoS, e^s times SoS) and dashes mark degree 8; exp and
+// fixed Taylor are gray references. `tag` names the curve on the chart.
 const MODELS = [
   {role: "static_fit", row: "Degree 4", label: "Static fit", tag: "Static fit", color: BLUE},
   {role: "free_fit", row: "Degree 4", label: "Free fit", tag: "Free fit", color: ORANGE},
   {role: "query", row: "Degree 4", label: "Query", tag: "Query 4", color: AQUA},
-  {role: "taylor", row: "Degree 4", label: "Fixed Taylor", tag: "Taylor", color: GRAY, dash: "2 4"},
+  {role: "sos_m4", row: "Degree 4", label: "SoS", tag: "SoS 4", color: MAGENTA},
+  {role: "exp_prefactor_sos_m4", row: "Degree 4", label: "eˢ h(z)", tag: "eˢ h(z) 4", color: INK},
+  {role: "taylor", row: "Degree 4", label: "Fixed Taylor", tag: "Taylor", color: LIGHT_GRAY, dash: "2 4"},
   {role: "static_m8", row: "Degree 8", label: "Static", tag: "Static 8", color: BLUE, dash: DASHED},
-  {role: "sos_m8", row: "Degree 8", label: "SoS", tag: "SoS 8", color: ORANGE, dash: DASHED},
   {role: "query_m8", row: "Degree 8", label: "Query", tag: "Query 8", color: AQUA, dash: DASHED},
-  {role: "exp", row: "Exponential", label: "Exp", tag: "Exp", color: INK},
-  {role: "exp_prefactor_sos", row: "Exponential", label: "eˢ h(z)", tag: "eˢ h(z)", color: INK, dash: DASHED},
+  {role: "sos_m8", row: "Degree 8", label: "SoS", tag: "SoS 8", color: MAGENTA, dash: DASHED},
+  {role: "exp_prefactor_sos_m8", row: "Degree 8", label: "eˢ h(z)", tag: "eˢ h(z) 8", color: INK, dash: DASHED},
+  {role: "exp", row: "Reference", label: "Exp", tag: "Exp", color: GRAY},
 ];
 const DESCRIPTIONS = {
   static_fit: "Static degree-4 coefficients fitted to a frozen static model's batch",
-  free_fit: "Free degree-4 coefficients per sequence and query, fitted to a frozen fixed-Taylor model's batch",
+  free_fit: "Free degree-4 coefficients per sequence and query, fitted in-sample to a frozen fixed-Taylor model's batch",
   query: "Tanh query coefficients, degree 4",
+  sos_m4: "Query sum of squares, degree 4, with W decay",
+  exp_prefactor_sos_m4: "eˢ times a query sum of squares of degree 4 in z = softplus(s), with W decay",
   taylor: "Fixed Taylor coefficients 1/r!, degree 4",
   static_m8: "Static coefficients, degree 8",
-  sos_m8: "Query sum of squares, degree 8, with W decay",
   query_m8: "Tanh query coefficients, degree 8, with W decay",
+  sos_m8: "Query sum of squares, degree 8, with W decay",
+  exp_prefactor_sos_m8: "eˢ times a query sum of squares of degree 8 in z = softplus(s), with W decay",
   exp: "Unnormalized exponential",
-  exp_prefactor_sos: "eˢ times a query sum of squares of degree 8 in z = softplus(s), with W decay",
 };
 const SCORES = "scores";
 const SHOWN = ["static_fit", "free_fit", "query", "taylor", SCORES];
@@ -102,13 +108,14 @@ function chart(index, layer, state, tip) {
   const height = 580;
   const margin = {left: 82, right: 112, top: 44, bottom: 58};
   const entry = (model) => layer.models[model.role][state.head - 1];
-  const shown = MODELS.filter((model) => state.shown.has(model.role));
+  const models = MODELS.filter((model) => layer.models[model.role]);
+  const shown = models.filter((model) => state.shown.has(model.role));
   const histogram = state.shown.has(SCORES) && shown.length ? 92 : 0;
   const gap = histogram ? 16 : 0;
   const plotWidth = width - margin.left - margin.right;
   const plotHeight = height - margin.top - margin.bottom - histogram - gap;
   // The axes span the models shown, or every model while none is.
-  const spanned = shown.length ? shown : MODELS;
+  const spanned = shown.length ? shown : models;
   const low = Math.min(...spanned.map((model) => entry(model).range[0]));
   const high = Math.max(...spanned.map((model) => entry(model).range[1]));
   const values = spanned.flatMap((model) => [...entry(model).mean, ...(entry(model).band ?? []).flat()]);
@@ -298,12 +305,12 @@ function mount(host, index) {
   const heads = picker("Head", index.heads, "head");
   const controls = html("div", "poly-controls");
   controls.append(layers.row, heads.row);
-  for (const row of [...new Set(MODELS.map((model) => model.row))]) {
+  for (const row of [...new Set(MODELS.filter((model) => info[model.role]).map((model) => model.row))]) {
     const group = html("div", "poly-row");
     group.setAttribute("role", "group");
     group.setAttribute("aria-label", row);
     group.append(html("span", "poly-label", row));
-    for (const model of MODELS.filter((item) => item.row === row)) {
+    for (const model of MODELS.filter((item) => item.row === row && info[item.role])) {
       const run = info[model.role];
       const source = run.source === "trained" ? `${run.run_id}, best PPL ${run.perplexity.toFixed(3)}`
         : `fit ${run.run_id} on ${run.parent_run_id}`;
@@ -325,8 +332,8 @@ function mount(host, index) {
     `One sequence of ${index.positions.toLocaleString("en-US")} tokens. Each curve is a model's weight w(s) over its ` +
     "own 5–95% range of scores, divided by its RMS over those scores. Where the coefficients depend on the query, each " +
     "query's function is normalized on its own (head RMSNorm ignores a positive scale per query); the curve is their " +
-    "mean, with the 10–90% band across queries. Dashed: degree 8, and in eˢ h(z), h is a sum of squares in " +
-    "z = softplus(s). Histograms: the scores of the models shown. Hover a model's name for its run.");
+    "mean, with the 10–90% band across queries. Solid: degree 4; dashed: degree 8 (in eˢ h(z), h is a sum of squares " +
+    "in z = softplus(s)). Histograms: the scores of the models shown. Hover a model's name for its run.");
 
   let drawn = 0;
   function draw() {

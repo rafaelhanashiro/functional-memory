@@ -1,7 +1,7 @@
 schema_version: 1
 experiment_kind: learned_weight_diagnostic
 condition: diagnostics/learning_dynamics/learned_polynomials
-output_directory: experiments/transformer_pp/runs/r64581228969d
+output_directory: experiments/transformer_pp/runs/r9eb63734056c
 diagnostic:
   kind: learned_weight_operands
   gpu: H100
@@ -50,18 +50,24 @@ diagnostic:
     checkpoint_step: 7500
     checkpoint_sha256: 4d70e62ea0f1358562694f518270dbf12e4ea9cdd5afb80dbe630f6dffbe78e0
     validation_nll: 2.692852197509063
+  - role: sos_m4
+    run_id: r016b914d927a
+    config_sha256: 729fd30021c0d5e90455bf0bbe95634d377c7b5d391fef7486a64b5f8a2302a8
+    checkpoint_step: 7500
+    checkpoint_sha256: a48e0c16d0c8855cf4980310ef9dfff68315a927f76607b8019c17064678a0bf
+    validation_nll: 2.683924129919002
+  - role: exp_prefactor_sos_m4
+    run_id: r3729a38fe9bf
+    config_sha256: e82e38e7541361c5d2e4f747bfe1840305b05306b32d2871f9c78656aac99066
+    checkpoint_step: 7500
+    checkpoint_sha256: 58cd9a0f1e661a6c8634fa26f82fea6ecec9250ac309861c4d19ac9f8faee20c
+    validation_nll: 2.643333336240367
   - role: exp
     run_id: r6a76e7fbde45
     config_sha256: 599dc40917e12a8308ae41fcb39623e1871e43fbd6d35402692d25f02450eee6
     checkpoint_step: 7500
     checkpoint_sha256: b50edd2aaaab3444bf6dbd476671cf5f34a4e8188f0ef245ab6ea39c97b61d47
     validation_nll: 2.657260386567367
-  - role: exp_prefactor_sos
-    run_id: raeaa47865867
-    config_sha256: 6225bc0496c3da72aa51b4be41540cd0f88219f1622364dad16b972058102a9c
-    checkpoint_step: 7500
-    checkpoint_sha256: 489c8618c3465b614ab0f65a15861617c1283326d0105ae9e0c9ba5910bdcd2e
-    validation_nll: 2.643821047324883
   - role: static_m8
     run_id: r9c69dd7cfc8d
     config_sha256: f17be1f96b471b36d6c0369b4e4e7dc1ac93b0960376c920b8b40972760c9b8f
@@ -80,3 +86,9 @@ diagnostic:
     checkpoint_step: 7500
     checkpoint_sha256: aab74c3943816022d2ae281d7db302ed2bde16b6b697b03db5d0db6b0679d19e
     validation_nll: 2.652927956298778
+  - role: exp_prefactor_sos_m8
+    run_id: raeaa47865867
+    config_sha256: 6225bc0496c3da72aa51b4be41540cd0f88219f1622364dad16b972058102a9c
+    checkpoint_step: 7500
+    checkpoint_sha256: 489c8618c3465b614ab0f65a15861617c1283326d0105ae9e0c9ba5910bdcd2e
+    validation_nll: 2.643821047324883
