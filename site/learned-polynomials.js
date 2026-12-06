@@ -20,11 +20,12 @@ const MODELS = [
   {role: "query", row: "Degree 4", label: "Query", tag: "Query 4", color: AQUA},
   {role: "sos_m4", row: "Degree 4", label: "SoS", tag: "SoS 4", color: MAGENTA},
   {role: "exp_prefactor_sos_m4", row: "Degree 4", label: "eˢ h(z)", tag: "eˢ h(z) 4", color: INK},
-  {role: "taylor", row: "Degree 4", label: "Fixed Taylor", tag: "Taylor", color: LIGHT_GRAY, dash: "2 4"},
+  {role: "taylor", row: "Degree 4", label: "Fixed Taylor", tag: "Taylor 4", color: LIGHT_GRAY, dash: "2 4"},
   {role: "static_m8", row: "Degree 8", label: "Static", tag: "Static 8", color: BLUE, dash: DASHED},
   {role: "query_m8", row: "Degree 8", label: "Query", tag: "Query 8", color: AQUA, dash: DASHED},
   {role: "sos_m8", row: "Degree 8", label: "SoS", tag: "SoS 8", color: MAGENTA, dash: DASHED},
   {role: "exp_prefactor_sos_m8", row: "Degree 8", label: "eˢ h(z)", tag: "eˢ h(z) 8", color: INK, dash: DASHED},
+  {role: "taylor_m8", row: "Degree 8", label: "Fixed Taylor", tag: "Taylor 8", color: LIGHT_GRAY, dash: DASHED},
   {role: "exp", row: "Reference", label: "Exp", tag: "Exp", color: GRAY},
 ];
 const DESCRIPTIONS = {
@@ -38,12 +39,16 @@ const DESCRIPTIONS = {
   query_m8: "Tanh query coefficients, degree 8, with W decay",
   sos_m8: "Query sum of squares, degree 8, with W decay",
   exp_prefactor_sos_m8: "eˢ times a query sum of squares of degree 8 in z = softplus(s), with W decay",
+  taylor_m8: "Fixed Taylor coefficients 1/r!, degree 8",
   exp: "Unnormalized exponential",
 };
 const SCORES = "scores";
 const SHOWN = ["static_fit", "free_fit", "query", "taylor", SCORES];
 const DEFAULT = {layer: 8, head: 1};
 const LABEL_GAP = 17;
+
+// A trained run's validation-best perplexity, or a fit's perplexity on the batch it was fitted to.
+const perplexity = (run) => run.source === "trained" ? run.perplexity.toFixed(3) : `fit ${run.fit_perplexity.toFixed(3)}`;
 
 function svg(tag, attributes = {}, text) {
   const node = document.createElementNS(SVG, tag);
@@ -106,7 +111,8 @@ function spread(wanted, top, bottom) {
 function chart(index, layer, state, tip) {
   const width = 960;
   const height = 580;
-  const margin = {left: 82, right: 112, top: 44, bottom: 58};
+  const margin = {left: 82, right: 190, top: 44, bottom: 58};
+  const runs = Object.fromEntries(index.models.map((model) => [model.role, model]));
   const entry = (model) => layer.models[model.role][state.head - 1];
   const models = MODELS.filter((model) => layer.models[model.role]);
   const shown = models.filter((model) => state.shown.has(model.role));
@@ -173,6 +179,7 @@ function chart(index, layer, state, tip) {
     plot.append(svg("line", {x1: right + 6, x2: right + 22, y1: level, y2: level, stroke: model.color, "stroke-width": 2.4,
                              "stroke-dasharray": model.dash ?? "none"}),
                 svg("text", {x: right + 27, y: level + 4.5, class: "direct-label"}, model.tag));
+    plot.lastChild.append(svg("tspan", {class: "direct-ppl", dx: 7}, perplexity(runs[model.role])));
   });
 
   // The score density of each model shown, under the curves and on the same horizontal axis.
@@ -313,7 +320,7 @@ function mount(host, index) {
     for (const model of MODELS.filter((item) => item.row === row && info[item.role])) {
       const run = info[model.role];
       const source = run.source === "trained" ? `${run.run_id}, best PPL ${run.perplexity.toFixed(3)}`
-        : `fit ${run.run_id} on ${run.parent_run_id}`;
+        : `fit ${run.run_id} on ${run.parent_run_id}, PPL ${run.fit_perplexity.toFixed(3)} on the batch it fits`;
       group.append(toggle(model.role, model.label, swatch(model, run.coefficients === "per_query"),
                           `${DESCRIPTIONS[model.role]} (${source})`));
     }
@@ -333,7 +340,8 @@ function mount(host, index) {
     "own 5–95% range of scores, divided by its RMS over those scores. Where the coefficients depend on the query, each " +
     "query's function is normalized on its own (head RMSNorm ignores a positive scale per query); the curve is their " +
     "mean, with the 10–90% band across queries. Solid: degree 4; dashed: degree 8 (in eˢ h(z), h is a sum of squares " +
-    "in z = softplus(s)). Histograms: the scores of the models shown. Hover a model's name for its run.");
+    "in z = softplus(s)). Beside each name: its validation-best PPL, or for the two fits their PPL on the batch " +
+    "they were fitted to. Histograms: the scores of the models shown. Hover a model's name for its run.");
 
   let drawn = 0;
   function draw() {

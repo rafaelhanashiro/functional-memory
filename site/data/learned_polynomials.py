@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from pathlib import Path
 
 import yaml
@@ -33,10 +34,12 @@ def main() -> None:
     data = measurement()
     models = []
     for model in data["models"]:
-        # Trained runs quote their validation-best perplexity; fits name the frozen model they replay on.
+        # Trained runs quote their validation-best perplexity; fits name the frozen model they replay on and quote
+        # their perplexity on the batch they were fitted to.
+        run = ROOT / "experiments/transformer_pp/runs" / model["run_id"]
         extra = ({"perplexity": round(best(model["run_id"]), 3)} if model["source"] == "trained" else
-                 {"parent_run_id": json.loads((ROOT / "experiments/transformer_pp/runs" / model["run_id"]
-                                               / "record.json").read_text())["parent_run_id"]})
+                 {"parent_run_id": json.loads((run / "record.json").read_text())["parent_run_id"],
+                  "fit_perplexity": round(math.exp(json.loads((run / "completion.json").read_text())["best_fit_nll"]), 3)})
         models.append({key: model[key] for key in ("role", "run_id", "source", "degree", "score_transform",
                                                    "score_prefactor", "coefficients")} | extra)
     OUTPUT.mkdir(exist_ok=True)

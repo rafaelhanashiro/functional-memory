@@ -5,7 +5,7 @@ layer and head by head? The site's Learned polynomials page draws any layer and 
 
 ## Runs and method
 
-Capture `r9eb63734056c` ([study README](../../../../README.md#learned-weight-captures)) records
+Capture `r5d15ce761c96` ([study README](../../../../README.md#learned-weight-captures)) records
 every layer's queries, keys and weight coefficients on the first fitting sequence (2,048
 tokens). The [selection](selection.yaml) pins it and these models:
 
@@ -21,6 +21,7 @@ tokens). The [selection](selection.yaml) pins it and these models:
 | Query, degree 8, W decay | `r25fffc16c2f3` | 14.323 |
 | Query SoS, degree 8, W decay | `reeefbcc19abf` | 14.196 |
 | e^s h(z), query SoS core 8, W decay | `raeaa47865867` | 14.067 |
+| Fixed Taylor, degree 8 | `ra7ee8a4b2544` | 14.218 |
 | Exp | `r6a76e7fbde45` | 14.257 |
 
 z = softplus(s) throughout.
@@ -52,11 +53,12 @@ exponential would move (total variation).
 | Query, degree 8 | −3.69 to 4.44 | 50% | −0.00 | 48% | 0.25 | 0.98 | 3.0% |
 | SoS, degree 8 | −3.24 to 3.99 | 0% | 0.04 | 12% | 0.32 | 0.92 | 2.8% |
 | e^s h(z), degree 8 | −1.87 to 3.11 | 0% | 0.00 | 100% | 0.16 | 1.75 | 1.2% |
+| Fixed Taylor, degree 8 | −3.67 to 6.35 | 0% | 0.00 | 20% | | 0.95 | 1.3% |
 | Exp | −3.15 to 5.82 | 0% | 0.00 | 100% | | 1.00 | 0.0% |
 
-- **The degree-8 polynomials learn e^s.** Their closest exponentials have rate 0.92–0.99 and
-  move 1.4–3.0% of the weight. Below about s = −1 they level off into a floor instead of
-  decaying.
+- **The degree-8 polynomials stay at e^s.** Their closest exponentials have rate 0.92–0.99 and
+  move 1.4–3.0% of the weight, as close as fixed Taylor at degree 8 (0.95, 1.3%), where the
+  learned ones start. Below about s = −1 they level off into a floor instead of decaying.
 - **At degree 4 the learned polynomials are less exponential.** Static fit and query go
   negative at low scores (98% and 96% of pairs). SoS cannot, but its floor makes it the least
   exponential model: 13.9% of the weight would move.
@@ -81,7 +83,7 @@ exponential would move (total variation).
 From the repository root, on Kennel, where the capture's archives are:
 
 ```bash
-PYTHONPATH=. scaffolds/transformer/.venv/bin/python experiments/transformer_pp/results/diagnostics/learning_dynamics/learned_polynomials/learned_polynomials.py measure --run experiments/transformer_pp/runs/r9eb63734056c
+PYTHONPATH=. scaffolds/transformer/.venv/bin/python experiments/transformer_pp/results/diagnostics/learning_dynamics/learned_polynomials/learned_polynomials.py measure --run experiments/transformer_pp/runs/r5d15ce761c96
 python3 site/data/learned_polynomials.py
 ```
 
