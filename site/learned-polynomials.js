@@ -293,6 +293,17 @@ function mount(host, index) {
     return {row, update: () => buttons.forEach((button, offset) => button.setAttribute("aria-pressed", String(offset + 1 === state[key])))};
   }
 
+  // Each row of several models has a box that shows or hides them all: checked when all are shown, mixed when some are.
+  const boxes = new Map();
+  const rows = [];
+  function syncRows() {
+    for (const {box, roles} of rows) {
+      const shown = roles.filter((role) => state.shown.has(role)).length;
+      box.checked = shown === roles.length;
+      box.indeterminate = shown > 0 && shown < roles.length;
+    }
+  }
+
   function toggle(key, label, icon, title) {
     const item = html("label", "poly-curve");
     if (title) item.title = title;
@@ -302,9 +313,30 @@ function mount(host, index) {
     box.addEventListener("change", () => {
       if (box.checked) state.shown.add(key);
       else state.shown.delete(key);
+      syncRows();
       draw();
     });
+    boxes.set(key, box);
     item.append(box, icon, html("span", "", label));
+    return item;
+  }
+
+  function rowToggle(name, roles) {
+    const item = html("label", "poly-label poly-row-toggle");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.addEventListener("change", () => {
+      const show = !roles.every((role) => state.shown.has(role));
+      for (const role of roles) {
+        if (show) state.shown.add(role);
+        else state.shown.delete(role);
+        boxes.get(role).checked = show;
+      }
+      syncRows();
+      draw();
+    });
+    rows.push({box, roles});
+    item.append(box, html("span", "", name));
     return item;
   }
 
@@ -316,8 +348,9 @@ function mount(host, index) {
     const group = html("div", "poly-row");
     group.setAttribute("role", "group");
     group.setAttribute("aria-label", row);
-    group.append(html("span", "poly-label", row));
-    for (const model of MODELS.filter((item) => item.row === row && info[item.role])) {
+    const members = MODELS.filter((item) => item.row === row && info[item.role]);
+    group.append(members.length > 1 ? rowToggle(row, members.map((model) => model.role)) : html("span", "poly-label", row));
+    for (const model of members) {
       const run = info[model.role];
       const source = run.source === "trained" ? `${run.run_id}, best PPL ${run.perplexity.toFixed(3)}`
         : `fit ${run.run_id} on ${run.parent_run_id}, PPL ${run.fit_perplexity.toFixed(3)} on the batch it fits`;
@@ -329,6 +362,7 @@ function mount(host, index) {
   const scores = html("div", "poly-row");
   scores.append(html("span", "poly-label", "Scores"), toggle(SCORES, "Histograms", histogramSwatch()));
   controls.append(scores);
+  syncRows();
 
   const wrap = html("div", "chart-wrap poly-chart");
   const tip = html("div", "poly-tip");
