@@ -1,4 +1,4 @@
-*Updated 2026-12-06 at 12:27 EST.*
+*Updated 2026-12-06 at 13:45 EST.*
 
 Every run on ORCD not yet on the site.
 
@@ -9,7 +9,7 @@ Every run on ORCD not yet on the site.
   - Exp: $\times 1$ and $\times 2$ training
   - Static, $m = 8$: $\times 1$ and $\times 2$ finished
   - Query, $m = 8$: $\times 1$ finished, $\times 2$ training
-  - $e^s\,h_t(z)$ (exp prefactor), core 8 (queued)
+  - $e^s\,h_t(z)$ (exp prefactor), core 8: $\times 1$ training, $\times 2$ queued
 
 #### Finished
 
