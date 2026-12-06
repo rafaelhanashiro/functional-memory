@@ -1,4 +1,4 @@
-"""Sampled full-sequence LM fitting with exact evaluation on the six color prompts."""
+"""Sampled full-sequence LM fitting with exact evaluation on color prompts."""
 from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import dataclass
@@ -12,7 +12,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from scaffolds.transformer.data.corpora.one_head_games.build import DRAW, ORDERS, WEIGHTS
+from scaffolds.transformer.data.corpora.two_query_games.build import ORDERS, WEIGHTS
 from scaffolds.transformer.attention.backends.reference import _exact_upcast
 from scaffolds.transformer.attention.multihead import head_output_probe
 from scaffolds.transformer.attention.nonnegative_polynomial import static_square_coefficients
@@ -24,15 +24,12 @@ from scaffolds.transformer.training.optim import make_learning_rate_schedule, ma
 from scaffolds.transformer.training.state import create_state
 
 
-PREFIXES = np.column_stack((ORDERS, np.full(6, DRAW))).astype(np.int32)
-
-
-def read_split(path, query_ids=(DRAW,)):
+def read_split(path, query_ids):
     validated = load_packed_manifest(path)
     count = validated[1]["num_sequences"]
     rows = next(PackedBatchIterator(path, sequence_length=5, batch_size=count, validated_manifest=validated))
     if (not np.all(np.sort(rows[:, :3], axis=1) == [0, 1, 2]) or not np.isin(rows[:, 3], query_ids).all()
-            or np.any(rows[:, 4] < 0) or np.any(rows[:, 4] >= DRAW)):
+            or np.any(rows[:, 4] < 0) or np.any(rows[:, 4] >= ORDERS.shape[1])):
         raise ValueError(f"Invalid color game in {path}")
     return rows, manifest_fingerprint(path)
 
@@ -48,11 +45,6 @@ def evaluation_counts(rows, rule):
     if not np.array_equal(counts * (6 * law.sum()), np.broadcast_to(len(rows) * law, (6, 3))):
         raise ValueError("Evaluation corpus does not realize the exact target distribution on all six prompts")
     return counts
-
-
-def evaluate_logits(logits, counts):
-    """Full-vocabulary population losses and probabilities in prompt-relative order."""
-    return evaluate_prompts(logits, counts, PREFIXES, PREFIXES)
 
 
 def evaluate_prompts(logits, counts, prefixes, answer_ids):
@@ -96,11 +88,11 @@ class DrawTrace:
         return outputs
 
 
-def forward(graph, params, prefixes=PREFIXES):
+def forward(graph, params, prefixes):
     return nnx.merge(graph, params)(jnp.asarray(prefixes), deterministic=True).astype(jnp.float32)
 
 
-def probe_forward(graph, params, prefixes=PREFIXES):
+def probe_forward(graph, params, prefixes):
     trace = DrawTrace()
     handle = head_output_probe.set(trace)
     try:
@@ -115,13 +107,10 @@ class GameEvaluation:
     prefixes: np.ndarray
     counts: Callable
     evaluate: Callable
-    query_rules: dict | None = None
+    query_rules: dict
 
 
-SINGLE_RULE = GameEvaluation(PREFIXES, evaluation_counts, evaluate_logits)
-
-
-def snapshot(state, counts, row, probe, game=SINGLE_RULE):
+def snapshot(state, counts, row, probe, game):
     logits, (scores, weights, coefficients, error) = jax.device_get(probe(state.params))
     metrics, probs = game.evaluate(logits, counts)
     if not np.isclose(metrics["answer_kl"], row["answer_kl"], atol=2e-7, rtol=2e-5):
@@ -133,9 +122,8 @@ def snapshot(state, counts, row, probe, game=SINGLE_RULE):
     for prefix, prob, score, weight in zip(game.prefixes, probs, scores, weights, strict=True):
         sample = dict(colors=prefix[:3].tolist(), answer_probs=prob.tolist(), scores=score.tolist(),
                       weights=weight.tolist())
-        if game.query_rules:
-            query = int(prefix[3])
-            sample.update(query_token=query, rule=game.query_rules[query])
+        query = int(prefix[3])
+        sample.update(query_token=query, rule=game.query_rules[query])
         permutations.append(sample)
     return dict(step=row["step"], head_replay_relative_error=float(error),
                 polynomial_coefficients=coefficients.tolist(), permutations=permutations)
@@ -165,7 +153,7 @@ def _save_checkpoint(root, state, row):
         staged.rename(root / str(row["step"]))
 
 
-def fit(config, rule, *, run_dir, convergence, on_eval=None, game=SINGLE_RULE):
+def fit(config, rule, *, run_dir, convergence, game, on_eval=None):
     """Return terminal and validation-best metrics. The launcher prunes the final latest after closeout."""
     run = Path(run_dir)
     root = run / "checkpoints"

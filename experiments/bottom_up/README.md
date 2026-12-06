@@ -2,62 +2,9 @@
 
 This study uses synthetic next-token tasks to test which properties of the data make an attention weighting function useful. The [results collection](../../results/bottom_up/README.md) indexes the questions and their measurements. Every execution has an ID in the [run index](runs.csv).
 
-## Token-pair lookup
+## Worktree environment
 
-Does reversing a query pair cause a trained causal Transformer to reverse the sign of its attention score, either within the pair or when retrieving its stored value?
-
-Each sequence contains four three-token records, followed by a lookup marker, the two query symbols, an answer cue, and the answer value. Four randomly sampled symbols form a rectangle of four distinct unordered pairs. Every symbol occurs in two records. Each record gets a distinct random value, and records are independently oriented and shuffled. Guessing a uniformly selected stored value succeeds 25% of the time. In the mixed-order condition, knowing just one queried symbol narrows the answer to two records.
-
-The ordered corpus always queries a pair in its stored order. The mixed corpus uses the same records, labels, and target indices and reverses half the queries in expectation. The loss covers all 16 next-token predictions in each sequence. The models learn their token embeddings, Q, K, V, and all other trainable parameters end to end. Each condition trains both ordinary softmax and normalized learned degree-four polynomial attention with a per-head sum-of-squares parameterization. All four runs use seed 0, three layers of width 64, four heads, RoPE, and 4,000 updates of 128 examples each. The study's source of exact settings is each run's config.
-
-## Redundant and independent tag evidence
-
-Can a causal language model learn whether a second matching tag changes a record's relevance? Each context contains the four tag sets ∅, A, B and AB in random order, each paired with a distinct color drawn from twelve possible colors. A query token specifies A, B or AB. The next token is the color of a record sampled in proportion to its weight. On the redundant rule, zero, one and two matches have weights 1, 9 and 9. On the independent rule they have weights 1, 3 and 9. The two corpora share the contexts, and the loss covers all nine next-token targets per sequence.
-
-Each rule trains one unnormalized exponential and one unnormalized learned degree-four polynomial, both with per-head RMSNorm output scaling. Each polynomial head learns a static sum of squares, with separate parameters at each layer and head. All four runs learn Q and K end to end with RoPE and QK RMSNorm. They use seed 0, three layers of width 64, four heads, two QK channels and sixteen value channels per head. Training takes 16,000 updates of 64 sequences. Every 1,000 updates, selection uses full-sequence loss on 4,096 validation rows. The [tag evidence comparison](../../results/bottom_up/tag_evidence/README.md) measures held-out next-token probabilities.
-
-## Reproduction on Kennel
-
-Use an experiment worktree. Rebuild the selected task's corpora at the path in its recipes using the worktree's locked environment.
-
-```bash
-uv sync --project scaffolds/transformer --locked --extra cuda --link-mode hardlink
-python_cmd=scaffolds/transformer/.venv/bin/python
-"$python_cmd" -m scaffolds.transformer.data.corpora.pair_lookup.build "$HOME/datasets/pair_lookup_v1"
-"$python_cmd" -m scaffolds.transformer.data.corpora.tag_evidence.build "$HOME/datasets/tag_evidence_v1"
-"$python_cmd" -m pytest -q experiments/bottom_up/tests
-```
-
-Allocate a new run ID per fresh execution with `python -m scaffolds.records create --study experiments/bottom_up --config <existing-config.yaml> --label <label>`, then commit the new recipes and membership. Submit each run separately from that worktree, with the partition selected under the live Kennel allowances. The following command requests an A6000 on `doodle`. Its current system driver is documented in [CLUSTERS.md](../../CLUSTERS.md).
-
-```bash
-job_prefix=tags  # Use lookup for the token-pair study.
-run="experiments/bottom_up/runs/${run_id:?Set run_id to the newly allocated ID}"
-sbatch --partition="$partition" --nodelist=doodle --gres=gpu:1 \
-  --cpus-per-task=8 --mem=48G --time=08:00:00 --job-name="${job_prefix}-${run##*/}" \
-  --exclude=collie,mastiff --output="$run/training.log" \
-  scaffolds/transformer/launchers/kennel.sbatch experiments.bottom_up.acceptance \
-  "$run/config.yaml" "$(git rev-parse HEAD)" 1 A6000
-```
-
-The launcher qualifies the model and hardware, runs the shared next-token trainer, and retains the checkpoint with the lowest full-sequence validation loss. The comparisons report held-out answers and head measurements for [token-pair retrieval](../../results/bottom_up/pair_lookup/README.md) and [tag evidence](../../results/bottom_up/tag_evidence/README.md). Each task's builder and split manifests define its data. [Token-pair corpus](../../scaffolds/transformer/data/corpora/pair_lookup/) · [Tag-evidence corpus](../../scaffolds/transformer/data/corpora/tag_evidence/)
-
-## Learning a curve from three fixed scores
-
-A single head receives scores 0, 1 and 2 with three distinct colors assigned to them in a random permutation. Its three normalized weights give the next-color probabilities directly. We fit either the learned positive scale of an exponential or five static degree-four polynomial factors with the same sum-of-squares parameterization and Taylor initialization used by the tag-evidence model. There are no trainable embeddings, Q/K projections, value gains or output classifier. Each update sees sampled next colors. Exact population KL is evaluated separately on all three probabilities. The target weights, optimizer, seed, training-stream hash and evaluation cadence are recorded in each recipe. [Fixed-score results](../../results/bottom_up/fixed_scores/README.md)
-
-Each rule uses three independently seeded training streams with 128,000 examples per stream. Exp and polynomial heads use identical data within each seed and rule. One run takes one GPU on Kennel. Reuse the locked worktree environment described above. To allocate and launch a fresh execution of a recipe, use the following commands from the worktree root, substituting a selected template ID and a label for the new execution. Commit all new recipes and membership before submitting the first run.
-
-```bash
-python_cmd=scaffolds/transformer/.venv/bin/python
-run=$("$python_cmd" -m scaffolds.records create --study experiments/bottom_up \
-  --config "experiments/bottom_up/runs/$template_id/config.yaml" --label "$label")
-# After freezing the recipes and the study membership in a commit
-sbatch --partition="$partition" --job-name="${run##*/}" --output="$run/training.log" \
-  experiments/bottom_up/fixed_scores.sbatch "$run" "$(git rev-parse HEAD)"
-```
-
-The launcher checks the frozen execution set and runs the head-specific tests on the allocated GPU. The generated stream is verified against its recipe. A requeue can replay this short fit from its seed. The retained evaluation checkpoint has the lowest exact population KL among the scheduled evaluations, including initialization.
+From the worktree root, run `uv sync --project scaffolds/transformer --locked --extra cuda --link-mode hardlink` and use `scaffolds/transformer/.venv/bin/python` for the study commands.
 
 ## Random Transformer teachers
 
@@ -75,24 +22,6 @@ sbatch -p "$partition" --job-name="$run_id" --output="experiments/bottom_up/runs
 ```
 
 The run record pins the train, validation and test manifests; a fresh run must record those hashes before launch. The corpus builder checks its cached decoder against a native full-sequence forward pass at every position on each split. The student uses the shared next-token trainer and checkpoints. Its first training segment checks live parameters and optimizer moments against a checkpoint roundtrip. The teacher is rebuilt with the recorded parameter hash for evaluation.
-
-## Position-based color games with a one-layer Transformer++
-
-Three color tokens, in a random permutation, are followed by DRAW and one sampled answer color. The probabilities of selecting the first, second and third colors are proportional to (1, 9, 9) or (1, 3, 9). The model receives the four token IDs, with no supplied attention scores. A causal Transformer++ block learns Q, K, V, embeddings, residual projections, the SwiGLU network and the vocabulary readout using all four next-token losses. The shape is one layer, width 64, one head with 64 Q/K and value channels, and SwiGLU width 192. Both heads use RoPE, QK RMSNorm with a learned score scale, unnormalized weights and per-head RMSNorm output scaling. The two attention operations are exponential and static degree-four sum-of-squares polynomial initialized to the Taylor curve. Transformer++ precision, weight initialization and AdamW settings are used with the color task's schedule and data. See the [controlled comparison](../../results/bottom_up/one_head_games/README.md).
-
-The two mechanisms share each seed's shuffled color orders and answer draws. The main comparison uses up to 16,000 updates of 64 examples per run, with 1,024,000 packed training rows per rule and seed. Every 200 updates we evaluate the population across all six orders, including the probability of predicting DRAW as the answer. The preregistered stopping test requires KL at most 0.001 nats averaged over orders and absolute error at most 0.01 for every token on every order, for five consecutive lower-rate checks. After 240 warmup steps, the learning rate decays from 0.001 to 0.0001 by step 8,000. It stays at 0.0001 until step 12,000, then drops to 0.00001 if needed. Earliest stop is step 9,000. The retained checkpoint minimizes exact answer KL, latest on a tie. Exact full-sequence NLL is recorded independently. Kernels, pre-RMS weights and output probabilities are measured at the terminal and validation-best steps.
-
-The independent-rule seed 1 follow-up trains both mechanisms from initialization with a cap of 48,000 updates. Both use the separate 3,072,000-row `independent/seed_1/train_48000` split and the same independent-rule evaluation split. The first 1,024,000 training rows match the 16,000-update stream byte-for-byte. Both budgets use identical learning rates at every overlapping step, including 0.00001 from update 12,001 onward. The longer budget keeps that rate through convergence or the cap, with the same stopping test and checkpoint selection. [Exponential recipe](runs/r91a7eda822db/config.yaml) · [Polynomial recipe](runs/r336a937c56d6/config.yaml)
-
-Use the worktree environment described above. The first builder command creates or verifies all main splits. The second creates or verifies the separate extended stream, checking its prefix against the original packed rows. Each build checks the data against the committed shard hashes. Allocate a fresh ID from the selected config, pin the SHA256 of both the train and eval manifests in `record.json` under `dataset_manifest_sha256`, and pin the corresponding complete NumPy shard hashes under `dataset_shard_sha256`. The launcher checks all four hashes at each start. Commit the frozen set before submitting and choose the Kennel partition under the live GPU allowances. [Manifests](../../scaffolds/transformer/data/corpora/one_head_games/) · [Shard hashes](../../scaffolds/transformer/data/corpora/one_head_games/construction.json)
-
-```bash
-py=scaffolds/transformer/.venv/bin/python
-"$py" -m scaffolds.transformer.data.corpora.one_head_games.build "$HOME/datasets/one_head_games_v1"
-"$py" -m scaffolds.transformer.data.corpora.one_head_games.build "$HOME/datasets/one_head_games_v1" --extended
-sbatch -p "$partition" --job-name="$run_id" --output="experiments/bottom_up/runs/$run_id/training.log" \
-  experiments/bottom_up/one_head_games.sbatch "experiments/bottom_up/runs/$run_id" "$(git rev-parse HEAD)"
-```
 
 ### Continuing the random teacher fits
 
@@ -120,7 +49,7 @@ Use the student launch command above with the selected run IDs. [Temperature-0.1
 
 ## Switching the rule with a query token
 
-Each model learns both games from sampled five-token sequences. Three colors appear in a uniformly random order. An independently sampled fourth token chooses which law generates the fifth token. DRAW_A assigns the three positions weights (1, 9, 9) and DRAW_B assigns (1, 3, 9). Both queries are equally likely. The same Transformer++ shape and optimizer as in the single-query color experiment isolate the effect of the new query. Each exponential and polynomial pair sees the same stream within its seed. [Results and run selection](../../results/bottom_up/two_query_games/README.md)
+Each model learns both games from sampled five-token sequences. Three colors appear in a uniformly random order. An independently sampled fourth token chooses which law generates the fifth token. DRAW_A assigns the three positions weights (1, 9, 9) and DRAW_B assigns (1, 3, 9). Both queries are equally likely. Both attention mechanisms use one Transformer++ layer and head, width 64, and a SwiGLU intermediate width of 192. Each exponential and polynomial pair sees the same stream within its seed. [Results and run selection](../../results/bottom_up/two_query_games/README.md)
 
 One run uses one A6000 on Kennel. Batch size is 64 and the budget is 48,000 updates. AdamW uses 240 warmup updates, cosine decay to 0.0001 by update 8,000, and 0.00001 after update 12,000. Every 200 updates the model is evaluated on all twelve prompts. To stop, each rule must have mean answer KL at most 0.001 nats and every predicted token probability must be within 0.01 of its target for five consecutive lower-rate evaluations. The validation-best checkpoint minimizes mean answer KL across the two rules, choosing the latest on a tie. The terminal probabilities are stored independently.
 

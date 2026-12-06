@@ -1,5 +1,1 @@
-- Color drawing with fixed attention scores
-- Color drawing with a one-head Transformer++
-- Tag matching
-- Token-pair lookup
 - Fitting random polynomial and exponential teachers

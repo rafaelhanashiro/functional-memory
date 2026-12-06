@@ -1,5 +1,4 @@
 """Run one registered single-head Transformer++ game fit on Kennel."""
-import argparse
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -14,7 +13,6 @@ import sys
 import jax
 import yaml
 
-from experiments.bottom_up.one_head_fit import SINGLE_RULE, fit
 from scaffolds.launch.frozen import changes, frozen_hash
 from scaffolds.records import capture_artifacts, load_run, update_record
 from scaffolds.transformer.attention.backends.selection import resolve_attention_backend
@@ -26,14 +24,13 @@ from scaffolds.transformer.training.metrics import write_json_atomic
 
 ROOT = Path(__file__).resolve().parents[2]
 STUDY = ROOT / "experiments/bottom_up"
-TEST = "experiments/bottom_up/tests/test_one_head_fit.py"
 
 
 def utc_now():
     return datetime.now(timezone.utc).isoformat()
 
 
-def checked_recipe(run, commit, record, qualification=TEST):
+def checked_recipe(run, commit, record, qualification):
     modified = changes(ROOT, commit, "bottom_up", "transformer")
     if modified:
         raise ValueError(f"Frozen paths differ from launch commit: {modified}")
@@ -106,7 +103,7 @@ def prune_terminal(run, best_step, terminal_step):
             shutil.rmtree(path)
 
 
-def execute(run, commit, *, task="one_head_games", qualification=TEST, game=SINGLE_RULE, trainer=fit):
+def execute(run, commit, *, task, qualification, trainer, game=None):
     if run.parent != STUDY / "runs":
         raise ValueError("Expected a registered bottom_up run")
     rec = load_run(run)
@@ -188,11 +185,3 @@ def execute(run, commit, *, task="one_head_games", qualification=TEST, game=SING
     finally:
         tracking.finish(tracker)
     prune_terminal(run, best["step"], terminal["step"])
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("run", type=Path)
-    parser.add_argument("launch_commit")
-    args = parser.parse_args()
-    execute(args.run.resolve(), args.launch_commit)

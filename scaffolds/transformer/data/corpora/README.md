@@ -13,49 +13,9 @@ byte for byte is the same corpus.
 | `fineweb_12b_seq4097` | `fineweb_12b`, repacked | 2,930,402 × 4,097 | 2,444 × 4,097 | 90 / 1 | `ed22293a` / `fed8b3f8` |
 | `fineweb_12b_seq16385` | `fineweb_12b` eval, repacked | – | 611 × 16,385 | – / 1 | – / `ec83c04e` |
 | `fineweb_12b_long_documents_seq16385` | `fineweb_12b`, long documents | 27,962 × 16,385 | 18 × 16,385 | 28 / 1 | `db96b415` / `355b76e9` |
-| `pair_lookup_v1/ordered` | Token-pair lookup | 512,000 × 17 | 2,048 × 17 | 1 / 1 | `1e0473bb` / `d95bef69` |
-| `pair_lookup_v1/mixed` | Token-pair lookup | 512,000 × 17 | 2,048 × 17 | 1 / 1 | `e611d4ed` / `b8992ea1` |
-| `tag_evidence_v1/redundant` | Tag overlap, either match suffices | 1,024,000 × 10 | 4,096 × 10 | 1 / 1 | `f5f13229` / `bedd433c` |
-| `tag_evidence_v1/independent` | Tag overlap, each match triples weight | 1,024,000 × 10 | 4,096 × 10 | 1 / 1 | `045dd86c` / `18269447` |
 
 On Kennel each corpus is at `/data/cl/u/rafah/home/datasets/<corpus>/`; ORCD's `fineweb_12b`
 has the same manifests ([CLUSTERS.md](../../../../CLUSTERS.md)).
-
-## tag_evidence_v1
-
-Each sequence contains four tag/value pairs, a query and its sampled answer. Tag tokens
-0–3 encode neither tag, A, B and AB. Values are four distinct color tokens drawn from
-4–15 and assigned to the four tag sets. Records appear in random order. Query tokens
-16–18 request A, B or AB. A record with zero, one or two overlapping tags gets relative
-weight 1, 9 or 9 in `redundant` and 1, 3 or 9 in `independent`. The answer is the value
-of a record sampled according to those weights. All nine predictions enter the next-token loss.
-
-Training, checkpoint selection and held-out evaluation use disjoint tag-to-value bindings.
-The builder shuffles the 11,880 lexicographically enumerated bindings with NumPy seed 149
-and assigns 9,504 to training, 1,188 to checkpoint selection and 1,188 to the held-out
-probe. Record order and query vary independently of each binding. Training uses seed 410,
-checkpoint selection uses seed 411, and both rules use identical records, queries and
-uniform draws for sampling the answer. The held-out helper uses seed 641027 by default
-and presents each selected record order with all three queries.
-
-Rebuild or verify both packed corpora with the locked Transformer environment.
-
-```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.transformer.data.corpora.tag_evidence.build "$HOME/datasets/tag_evidence_v1"
-```
-
-## pair_lookup_v1
-
-Each row contains four two-token keys with four distinct random values, a lookup query and its answer.
-Each symbol in a key occurs in two records. The `ordered` and `mixed` conditions use the same records,
-target slots and answers, with a query-reversal probability of 0 and 0.5 respectively. Both training and
-validation use fixed independent seeds. Each row supplies 16 next-token targets, including its final answer.
-Rebuild the four shards and manifests with the locked Transformer environment. An existing destination
-is checked against regenerated data.
-
-```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.transformer.data.corpora.pair_lookup.build /path/to/datasets/pair_lookup_v1
-```
 
 ## fineweb_12b
 
@@ -174,15 +134,6 @@ Verified on Kennel on 2026-11-19: Slurm job 7262 (`mastiff`, 16 CPUs and 64 GB, 
 RSS 30.0 GiB) ran `rebuild.sh` in the build's environment, equal to the freeze, and reproduced
 `fineweb_12b` byte for byte: all 91 shards, both manifests (`9de775ed`, `0e861553`), `corpus.json`
 (`540b7448`) and the five tokenizer files.
-
-## one_head_games_v1
-
-Each five-token row contains a permutation of color IDs 0, 1 and 2, then DRAW (ID 3) and a sampled answer color. The two rules weight the three positions by (1, 3, 9) or (1, 9, 9). Each rule and seed has its own one-shard training manifest with 1,024,000 examples. Each rule's evaluation split enumerates all six permutations and repeats every possible answer according to its integer weight, for 78 and 114 rows respectively. The seeds 0, 1 and 2 pair models on identical data. Training uses the PCG64 generators and permutation order of the three-score experiment. A second split at `independent/seed_1/train_48000` has 3,072,000 examples. Its first 1,024,000 rows match the original independent seed 1 training shard byte-for-byte. The construction record pins all nine complete NumPy files by SHA256. [Manifests and builder](one_head_games/) · [Shard hashes](one_head_games/construction.json)
-
-```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.transformer.data.corpora.one_head_games.build "$HOME/datasets/one_head_games_v1"
-scaffolds/transformer/.venv/bin/python -m scaffolds.transformer.data.corpora.one_head_games.build "$HOME/datasets/one_head_games_v1" --extended
-```
 
 ## two_query_games_v1
 

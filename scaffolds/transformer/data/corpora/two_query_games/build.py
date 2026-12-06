@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from scaffolds.transformer.data.corpora.fineweb_12b.ofm.data.packed import PackedSequenceWriter
-from scaffolds.transformer.data.corpora.one_head_games.build import verify_prefix
+from scaffolds.transformer.data.packed import load_packed_manifest
 
 
 CORPUS = "two_query_games_v1"
@@ -78,6 +78,18 @@ def write_split(stage, rows, split, seed=None):
     shard["sha256"] = sha256(stage / shard["path"])
     manifest.write_text(json.dumps(description, sort_keys=True, indent=2) + "\n")
     return manifest
+
+
+def verify_prefix(source, expected_manifest, extended_rows):
+    manifest_path, manifest = load_packed_manifest(source / "manifest.json")
+    if manifest_path.read_bytes() != expected_manifest.read_bytes():
+        raise ValueError(f"Original manifest differs from its committed copy: {manifest_path}")
+    shard, = manifest["shards"]
+    original = np.load(source / shard["path"], mmap_mode="r", allow_pickle=False)
+    prefix = extended_rows[:manifest["num_sequences"]]
+    if (original.dtype != prefix.dtype or original.shape != prefix.shape
+            or not np.array_equal(original.view(np.uint8), prefix.view(np.uint8))):
+        raise ValueError("Extended stream differs from the original training rows")
 
 
 def construct(root):

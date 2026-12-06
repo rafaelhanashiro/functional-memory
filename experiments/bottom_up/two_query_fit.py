@@ -1,7 +1,7 @@
 """Score both query tokens in one Transformer++ color-game model."""
 import numpy as np
 
-from experiments.bottom_up import one_head_fit
+from experiments.bottom_up import color_game_fit
 from scaffolds.transformer.data.corpora.two_query_games.build import DRAW_TOKENS, ORDERS, RULES
 
 
@@ -15,7 +15,7 @@ ANSWER_IDS = np.column_stack((ORDERS, np.full(len(ORDERS), DRAW_TOKENS["redundan
 def evaluation_counts(rows, condition):
     if condition not in ("two_query_games", "two_query_extended"):
         raise ValueError(f"Expected the joint two-query task, got {condition}")
-    counts = np.stack([one_head_fit.evaluation_counts(rows[rows[:, 3] == DRAW_TOKENS[rule]], rule)
+    counts = np.stack([color_game_fit.evaluation_counts(rows[rows[:, 3] == DRAW_TOKENS[rule]], rule)
                        for rule in RULES])
     if np.any(counts <= 0) or not np.all(counts.sum(axis=2) == len(rows) / len(PREFIXES)):
         raise ValueError("Every query and color order must have equal positive population mass")
@@ -29,7 +29,7 @@ def evaluate_logits(logits, counts):
     per_rule, probabilities = {}, []
     for index, rule in enumerate(RULES):
         group = slice(index * len(ORDERS), (index + 1) * len(ORDERS))
-        metrics, probs = one_head_fit.evaluate_prompts(logits[group], counts[index], PREFIXES[group], ANSWER_IDS)
+        metrics, probs = color_game_fit.evaluate_prompts(logits[group], counts[index], PREFIXES[group], ANSWER_IDS)
         per_rule[rule] = metrics
         probabilities.append(probs)
     all_probs = np.concatenate(probabilities)
@@ -40,5 +40,5 @@ def evaluate_logits(logits, counts):
     return result, all_probs
 
 
-GAME = one_head_fit.GameEvaluation(PREFIXES, evaluation_counts, evaluate_logits,
+GAME = color_game_fit.GameEvaluation(PREFIXES, evaluation_counts, evaluate_logits,
                                    {token: rule for rule, token in DRAW_TOKENS.items()})

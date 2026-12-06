@@ -2,7 +2,8 @@
 import argparse
 from pathlib import Path
 
-from experiments.bottom_up.run_one_head_games import execute
+from experiments.bottom_up.color_game_runner import execute
+from experiments.bottom_up.color_game_fit import fit
 from experiments.bottom_up.two_query_fit import GAME
 from scaffolds.transformer.configs import load_config
 
@@ -15,5 +16,5 @@ if __name__ == "__main__":
     task = load_config(args.run / "config.yaml").data.dataset_config
     if task not in ("two_query_games", "two_query_extended"):
         raise ValueError(f"Expected a two-query recipe, received {task}")
-    execute(args.run.resolve(), args.launch_commit, task=task,
+    execute(args.run.resolve(), args.launch_commit, task=task, trainer=fit,
             qualification="experiments/bottom_up/tests/test_two_query_fit.py", game=GAME)

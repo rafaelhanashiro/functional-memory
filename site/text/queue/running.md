@@ -1,6 +1,6 @@
 *Updated 2026-12-06 at 08:21 EST.*
 
-Every run on Kennel since the yellow box's runs, Claude's and Codex's (Codex's are marked), without the stability reruns. The gradient-dynamics runs and Codex's bottom-up experiments are in the green box below.
+Every run on Kennel since the yellow box's runs, Claude's and Codex's (Codex's are marked), without the stability reruns. The gradient-dynamics runs are in the green box below.
 
 #### In progress
 

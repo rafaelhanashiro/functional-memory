@@ -7,80 +7,6 @@ artifact_root: /data/cl/u/rafah/home/projects/functional-memory
 scaffold: scaffolds/transformer
 dependency_lock_sha256: de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0
 tasks:
-  pair_lookup:
-    question: Does reversing a lookup pair induce opposite scores within the pair
-      or against the same stored value?
-    data_identity:
-      ordered:
-        train_manifest_sha256: 1e0473bbef601a6e644c8727e37ea9223e4c961cba83b993343ba8eaaea78a26
-        eval_manifest_sha256: d95bef69ba07fad8bbb39b807369dcb92ff49a3763712453e30028ffaa916444
-      mixed:
-        train_manifest_sha256: e611d4ede20a27e26291cb7d1398fb4829f637d4d201a6f4dac3b32dbab10be5
-        eval_manifest_sha256: b8992ea18e010b0d3acb10c0fe8595b2ab6507e14afe3595be6c1a92cea66e02
-    training:
-      next_token_targets_per_sequence: 16
-      batch_size: 128
-      steps: 4000
-      seed: 0
-    conditions:
-      query_reversal_probability:
-        ordered: 0.0
-        mixed: 0.5
-      attention:
-      - softmax
-      - learned_normalized_degree_4_sos
-  tag_evidence:
-    question: Can the model learn when a second matching tag supplies redundant or
-      independent evidence?
-    data_identity:
-      redundant:
-        train_manifest_sha256: f5f1322913e85335abe04e6bcd47539610f13e0da9a2285db2ddb0300e9543b0
-        eval_manifest_sha256: bedd433ca0021d4155c64b9fe2ce782191f6f738788caec0f32371c168c0fc24
-      independent:
-        train_manifest_sha256: 045dd86c13e3a4b088d39941a2719c3b3e89042e81301e11ba849d464aad9cf3
-        eval_manifest_sha256: 182694471b75272ae1039e80b6d854fd5eb1069b364e0187d8e4b1f47352bfb8
-    training:
-      next_token_targets_per_sequence: 9
-      batch_size: 64
-      steps: 16000
-      seed: 0
-    conditions:
-      weights_by_match_count:
-        redundant:
-        - 1
-        - 9
-        - 9
-        independent:
-        - 1
-        - 3
-        - 9
-      attention:
-      - unnormalized_exponential_head_rms_norm
-      - learned_unnormalized_static_degree_4_sos_head_rms_norm
-  fixed_scores:
-    question: At fixed scores 0, 1, 2, which next-color probability rules can each
-      attention curve learn from sampled colors?
-    scores:
-    - 0
-    - 1
-    - 2
-    weights_by_rule:
-      independent:
-      - 1
-      - 3
-      - 9
-      redundant:
-      - 1
-      - 9
-      - 9
-    models:
-    - exp
-    - poly4
-    seeds:
-    - 0
-    - 1
-    - 2
-    selection: minimum exact population KL on scheduled evaluations; latest on a tie
   random_teacher:
     question: Does a static signed polynomial student fit random polynomial teachers
       better than exponential students at matched size?
@@ -219,38 +145,6 @@ tasks:
       - 8192
       corpus: random_teacher_narrow_l2_concave_t005
       control_corpus: random_teacher_narrow_l2_exp_t005
-  one_head_games:
-    question: Can one learned Transformer++ head and layer fit both position-based
-      next-color laws?
-    corpus: one_head_games_v1
-    scores: three color positions followed by DRAW
-    seeds:
-    - 0
-    - 1
-    - 2
-    weights_by_rule:
-      independent:
-      - 1
-      - 3
-      - 9
-      redundant:
-      - 1
-      - 9
-      - 9
-    convergence:
-      decay_steps: 8000
-      low_lr_step: 12000
-      final_lr: 1.0e-05
-      min_stop_step: 9000
-      patience_evals: 5
-      answer_kl_tolerance: 0.001
-      max_probability_error: 0.01
-    validation: exact over the six input orders and all four predicted tokens
-    selected_checkpoint: lowest exact answer KL, latest on tie
-    extended_budget:
-      rule: independent
-      seed: 1
-      max_steps: 48000
   two_query_games:
     question: Can a single Transformer++ head and layer switch between drawing rules
       using the query token?
@@ -363,26 +257,6 @@ tasks:
       color
     primary: terminal exact full-vocabulary answer KL, heldout split
 run_ids:
-- ra683546c9613
-- re4380ce5fbcd
-- r753325a5f3fa
-- r88d47a274f76
-- r343e2be32d2d
-- rd965ce09b22c
-- r5e8be3fba12f
-- rc4020a5b63c6
-- r533a856e158c
-- rf0e5e5e852c7
-- rbbd6cbf87e85
-- rf994bb1e3a4a
-- ra0e5a35a16ce
-- rffa09327a13f
-- r913a903d9b50
-- r41fcd527e36c
-- r82bc2641e4d7
-- r7a5050025f57
-- rfe3aa5ea35f3
-- r3261de075aec
 - r4c30fac19d49
 - rc7244a260b8c
 - rf6b540326b76
@@ -395,20 +269,6 @@ run_ids:
 - r0a532e43b37a
 - r020d2aba6ddd
 - rd2773140b9f7
-- rf8cf453d8d5e
-- r8f0bea67ca6c
-- re39d6f21b9b4
-- r7f6200c8f05e
-- r1d3374c15429
-- rd5849d7497aa
-- ra18de49156e3
-- r3ff17b440270
-- rf66fc9dd8d4d
-- r9e8502a6bc4c
-- rfc43745de685
-- r014a8f03c453
-- r91a7eda822db
-- r336a937c56d6
 - r9aab67230481
 - rbd013fbf187f
 - r241d6a13cc1b

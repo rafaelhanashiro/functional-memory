@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 
 from experiments.bottom_up.bit_pattern_fit import fit
-from experiments.bottom_up.run_one_head_games import execute
+from experiments.bottom_up.color_game_runner import execute
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@ import jax
 import numpy as np
 import pytest
 
-from experiments.bottom_up.one_head_fit import fit, reached_target
+from experiments.bottom_up.color_game_fit import fit, reached_target
 from experiments.bottom_up.two_query_fit import ANSWER_IDS, GAME, PREFIXES, evaluate_logits, evaluation_counts
 from scaffolds.transformer.configs import load_config
 from scaffolds.transformer.training.checkpointing import restore_state
@@ -55,12 +55,11 @@ def test_joint_stop_requires_both_rules_for_each_check():
 
 
 @pytest.mark.parametrize("source,coefficient_count,extended", [
-    ("r91a7eda822db", 0, False), ("r336a937c56d6", 5, False), ("r91a7eda822db", 0, True),
+    ("rf93103b99550", 0, False), ("r176b63d0532e", 5, False), ("rf93103b99550", 0, True),
 ])
 def test_real_joint_training_checkpoint_resumption_and_head_replay(tmp_path, source, coefficient_count, extended):
     study = Path(__file__).resolve().parents[1]
     cfg = load_config(study / "runs" / source / "config.yaml")
-    cfg.model.vocab_size = cfg.data.synthetic_vocab_size = 5
     condition = cfg.data.dataset_config = "two_query_extended" if extended else "two_query_games"
     cfg.optim.total_steps = 10 if extended else 6
     cfg.optim.warmup_steps = 1

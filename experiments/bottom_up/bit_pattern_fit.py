@@ -6,7 +6,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from experiments.bottom_up.one_head_fit import forward, train_evaluated
+from experiments.bottom_up.color_game_fit import forward, train_evaluated
 from scaffolds.transformer.data.corpora.bit_pattern_games.build import (
     HELDOUT, RULES, answer_probabilities, evaluation_prompts, match_counts,
 )
