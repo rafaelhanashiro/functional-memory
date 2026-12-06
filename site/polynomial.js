@@ -1,5 +1,6 @@
-// The Polynomial runs page: tables and a chart drawn from data/polynomial.json, which
-// data/polynomial.py writes from the Transformer++ result summaries, with places for the user's text.
+// The Polynomial runs page and its Initialization and Query-key attention subpages: tables and a chart drawn from
+// data/polynomial.json, which data/polynomial.py writes from the Transformer++ result summaries, with places for the
+// user's text. Each page draws the sections it has a place for.
 import {degreeLabel, html, section, table} from "./tables.js";
 import {mountText, slot} from "./text.js";
 
@@ -144,11 +145,14 @@ function degreeChart(data) {
     const response = await fetch("data/polynomial.json", {cache: "no-store"});
     if (!response.ok) throw new Error(response.statusText);
     const data = await response.json();
-    baselines(data.baselines, document.querySelector('[data-result="baselines"]'));
-    section(document.querySelector('[data-result="degree-scaling"]'), data.degree_scaling.title)
-      .append(degreeTable(data.degree_scaling), degreeChart(data.degree_scaling));
-    initializations(data.initializations, document.querySelector('[data-result="initializations"]'));
-    queryKey(data.query_key, document.querySelector('[data-result="query-key"]'));
+    const host = (name) => document.querySelector(`[data-result="${name}"]`);
+    if (host("baselines")) baselines(data.baselines, host("baselines"));
+    if (host("degree-scaling")) {
+      section(host("degree-scaling"), data.degree_scaling.title)
+        .append(degreeTable(data.degree_scaling), degreeChart(data.degree_scaling));
+    }
+    if (host("initializations")) initializations(data.initializations, host("initializations"));
+    if (host("query-key")) queryKey(data.query_key, host("query-key"));
   } catch {
     main.append(html("p", "empty", "Could not load the results."));
   }

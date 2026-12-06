@@ -3,8 +3,9 @@
     python3 site/data/polynomial.py
 
 Every value is a run's validation-best perplexity (the site always quotes best, never terminal),
-from degree_scaling/summary.csv and the runs' records. Its d_K scaling subpage has its own generator,
-dk_scaling.py. Rerun only when the user asks for newer results.
+from degree_scaling/summary.csv and the runs' records, for the page and its Initialization and Query-key attention
+subpages. Its d_K scaling and Learning-rate sweeps subpages have their own generator, dk_scaling.py. Rerun only when
+the user asks for newer results.
 """
 from __future__ import annotations
 
@@ -79,7 +80,7 @@ def initializations() -> dict:
 
 def query_key() -> dict:
     return {
-        "title": "Query-key attention",
+        "title": "Degree and <var>W</var> decay",
         "metric": "validation-best perplexity",
         "columns": ["No <var>W</var> decay", "<var>W</var> decay"],
         "rows": [{"degree": degree, "cells": [{"run_id": run_id, "perplexity": best(run_id)} if run_id else None
