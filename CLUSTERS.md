@@ -30,7 +30,7 @@ See [AGENTS.md](AGENTS.md) for retention and migration rules.
 | Partition | Time limit | Use |
 | --- | --- | --- |
 | `debug` | 2 hours | Quick checks; at most 2 GPUs per user |
-| `standard` | 24 hours | Normal jobs; at most 4 GPUs per user |
+| `standard` | 24 hours | Normal jobs; at most 2 GPUs per user |
 | `long` | 7 days | Additional normal capacity and longer jobs, within the live allowance |
 | `sweep` | 7 days | Overflow after the permitted `standard` and `long` allowances are used |
 
@@ -74,7 +74,7 @@ no uncorrected ECC errors or pending remaps; one-GPU jobs granted it fail at acc
 before any update (six did that day). Until the admins reset it, hold it with a one-GPU placeholder job on
 `dogo` that keeps its GPU only when JAX fails to initialize it, or exclude `dogo` for one-GPU jobs. Submit the
 placeholder to `standard`: our own `standard` job could preempt a `long` placeholder and land on the failing GPU.
-It counts toward the four-GPU `standard` cap, so while it waits keep one of our `standard` GPUs free; at the cap it
+It counts toward the two-GPU `standard` cap, so while it waits keep one of our `standard` GPUs free; at the cap it
 cannot start, and the failing GPU goes to the next job placed on `dogo`.
 On 2026-11-20 `mastiff`'s H100 at bus `21:00.0` (UUID `GPU-cea82b77-b090-2e61-f425-c4b1608e8739`, Slurm GPU
 index 7) failed the same way (`cuInit` `CUDA_ERROR_UNKNOWN`, with `nvidia-smi` answering); it was the node's only
@@ -105,8 +105,9 @@ not itself justify choosing `sweep`. A scientific sweep can run in `standard` or
 `long`. Do not apply a blanket `--nice=1000` penalty; leave `nice` at its default
 unless deliberately ordering jobs.
 
-The partition/QoS check on **2026-10-23** confirmed `standard`'s four-GPU-per-user cap,
-24-hour limit, and priority tier 4; `long` has a seven-day limit and tier 2, and
+The QoS check on **2026-12-06** found `standard` capped at two GPUs per user
+(`sacctmgr show qos standard`: `gres/gpu=2`, as for `debug`). The partition check on
+**2026-10-23** found its 24-hour limit and priority tier 4; `long` has a seven-day limit and tier 2, and
 `sweep` has tier 1. No numeric `long` GPU allowance was verified: the partition
 references a `long` QoS not listed by `sacctmgr show qos`, so recheck the live limits
 instead of assuming a cap or unlimited capacity. Useful checks are:

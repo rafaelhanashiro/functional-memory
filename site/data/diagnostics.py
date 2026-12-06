@@ -1,6 +1,6 @@
-"""Write diagnostics.json from the run records, the Input dependence result table and the learned-polynomial
-measurement, and copy the figures the Diagnostics pages show from the result collections that generate them into
-figures/.
+"""Write diagnostics.json from the run records and the Input dependence result table, and copy the figures the
+Diagnostics pages show from the result collections that generate them into figures/. The Learned polynomials page
+has its own generator, learned_polynomials.py.
 
     python3 site/data/diagnostics.py
 
@@ -8,7 +8,6 @@ Rerun only when the user asks for newer results.
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 import shutil
@@ -43,7 +42,6 @@ EXTRAPOLATION = RESULTS / "diagnostics/length_extrapolation/extrapolation_ablati
 LEARNING = RESULTS / "diagnostics/learning_dynamics"
 RANDOM_TEACHER = ROOT / "results/bottom_up/random_teacher"
 BOTTOM_UP_RUNS = ROOT / "experiments/bottom_up/runs"
-ORACLE = RESULTS / "diagnostics/overfitting/coefficient_oracle"
 FIGURES = {
     "length-extrapolation": tuple((EXTRAPOLATION / name, name) for name in (
         "long_documents_16k.png", "long_documents_16k_zoom.png", "long_documents_16k_ablations.png",
@@ -229,22 +227,6 @@ def fixed_poly_teachers() -> list[dict]:
     ]
 
 
-def learned_polynomials() -> dict:
-    """One layer's polynomials per head, as the capture run measured them (learned_polynomials.py) and the
-    coefficient oracle's selection pins them: static fit, free mean and 10-90% band, fixed Taylor (each divided
-    by its RMS over both fits' pooled scores) and both fits' score histograms. Layers and heads count from 1."""
-    selection = yaml.safe_load((ORACLE / "selection.yaml").read_text())
-    (entry,) = [entry for entry in selection["runs"] if entry.get("role") == "learned_polynomial_operands"]
-    pinned = entry["diagnostics"]["learned_polynomials"]
-    path = ROOT / pinned["path"]
-    if hashlib.sha256(path.read_bytes()).hexdigest() != pinned["sha256"]:
-        raise ValueError("The learned-polynomial measurement differs from its pinned checksum")
-    data = json.loads(path.read_text())
-    return {"layer": data["layer"] + 1, "layers": data["layers"], "degree": data["degree"],
-            "positions": data["positions"], "causal_pairs": data["causal_pairs"],
-            "heads": [{**head, "head": head["head"] + 1} for head in data["heads"]]}
-
-
 def copy_figures() -> None:
     for page, figures in FIGURES.items():
         target = Path(__file__).resolve().parents[1] / "figures" / page
@@ -256,7 +238,7 @@ def copy_figures() -> None:
 def main() -> None:
     data = {"overfitting": overfitting(), "continued_pretraining": continued_pretraining(),
             "input_dependence": input_dependence(), "learning_dynamics": learning_dynamics(),
-            "fixed_poly_teachers": fixed_poly_teachers(), "learned_polynomials": learned_polynomials()}
+            "fixed_poly_teachers": fixed_poly_teachers()}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     copy_figures()

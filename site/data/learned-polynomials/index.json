@@ -1,0 +1,106 @@
+{
+ "layers": 15,
+ "heads": 14,
+ "positions": 2048,
+ "causal_pairs": 2098176,
+ "range_quantiles": [
+  0.05,
+  0.95
+ ],
+ "band_quantiles": [
+  0.1,
+  0.9
+ ],
+ "models": [
+  {
+   "role": "static_fit",
+   "run_id": "rceea84f19f6b",
+   "source": "coefficient_oracle_fit",
+   "degree": 4,
+   "score_transform": "identity",
+   "score_prefactor": "none",
+   "coefficients": "static",
+   "parent_run_id": "r4339a245820e"
+  },
+  {
+   "role": "free_fit",
+   "run_id": "rda6029c3286f",
+   "source": "coefficient_oracle_fit",
+   "degree": 4,
+   "score_transform": "identity",
+   "score_prefactor": "none",
+   "coefficients": "per_query",
+   "parent_run_id": "r816ab0fbe119"
+  },
+  {
+   "role": "taylor",
+   "run_id": "r816ab0fbe119",
+   "source": "trained",
+   "degree": 4,
+   "score_transform": "identity",
+   "score_prefactor": "none",
+   "coefficients": "static",
+   "perplexity": 14.722
+  },
+  {
+   "role": "query",
+   "run_id": "r2b22f2ff6461",
+   "source": "trained",
+   "degree": 4,
+   "score_transform": "identity",
+   "score_prefactor": "none",
+   "coefficients": "per_query",
+   "perplexity": 14.774
+  },
+  {
+   "role": "exp",
+   "run_id": "r6a76e7fbde45",
+   "source": "trained",
+   "degree": 0,
+   "score_transform": "identity",
+   "score_prefactor": "exp",
+   "coefficients": "static",
+   "perplexity": 14.257
+  },
+  {
+   "role": "exp_prefactor_sos",
+   "run_id": "raeaa47865867",
+   "source": "trained",
+   "degree": 8,
+   "score_transform": "softplus",
+   "score_prefactor": "exp",
+   "coefficients": "per_query",
+   "perplexity": 14.067
+  },
+  {
+   "role": "static_m8",
+   "run_id": "r9c69dd7cfc8d",
+   "source": "trained",
+   "degree": 8,
+   "score_transform": "identity",
+   "score_prefactor": "none",
+   "coefficients": "static",
+   "perplexity": 14.294
+  },
+  {
+   "role": "query_m8",
+   "run_id": "r25fffc16c2f3",
+   "source": "trained",
+   "degree": 8,
+   "score_transform": "identity",
+   "score_prefactor": "none",
+   "coefficients": "per_query",
+   "perplexity": 14.323
+  },
+  {
+   "role": "sos_m8",
+   "run_id": "reeefbcc19abf",
+   "source": "trained",
+   "degree": 8,
+   "score_transform": "identity",
+   "score_prefactor": "none",
+   "coefficients": "per_query",
+   "perplexity": 14.196
+  }
+ ]
+}

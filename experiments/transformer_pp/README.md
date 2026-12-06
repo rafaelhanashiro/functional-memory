@@ -524,17 +524,30 @@ The shared fitting runtime qualifies the frozen-backbone update and checkpoint
 resume before production. The launcher checks frozen inputs at each start and
 requeue and selects the locked CUDA environment for its GPU.
 
-The topic's learned-polynomials figure reads `r0daad8989288`, a forward-only capture of
-layer 8's queries, keys and coefficients on the first fitting sequence, from the static
-(`rceea84f19f6b`) and free (`rda6029c3286f`) fits. Each fit replays on its frozen parent
-over the first eight fitting sequences and must match its recorded per-sequence NLL within
-0.002. Submit a registered capture from its worktree after committing its recipe:
+## Learned weight captures
+
+[Learned polynomials](results/diagnostics/learning_dynamics/learned_polynomials/README.md)
+reads `r64581228969d`, a forward-only capture (`diagnose_learned_weights.py`) of every
+layer's queries, keys and weight coefficients on the first fitting sequence. It covers
+seven trained runs at their validation-best checkpoints and the static (`rceea84f19f6b`)
+and free (`rda6029c3286f`) fits, each replayed on its frozen parent. A wrapper around the
+attention core records the weight `w(s) = f(s) sum_r c_r phi(s)^r` that each call applies.
+Every model passes two checks:
+
+- The core's output, recomputed in FP32 from the captured operands, matches the kernel's
+  own: median row error at most 0.01 after each row is scaled to unit RMS.
+- Its NLL replays within 0.002: a trained run's recorded validation NLL, or a fit's
+  recorded per-sequence NLL.
+
+The best-polynomial model's transformed Mosaic kernel runs only on H100 and B200, so the
+capture runs on one H100. Submit a registered capture from its worktree after committing
+its recipe:
 
 ```bash
 study=experiments/transformer_pp
-sbatch --partition=standard --gres=gpu:1 --cpus-per-task=8 --mem=96G --time=00:30:00 \
+sbatch --partition=debug --gres=gpu:h100:1 --cpus-per-task=8 --mem=96G --time=01:00:00 \
   --output="$study/runs/${run_id:?registered run ID}/training.log" \
-  "$study/diagnose_learned_polynomials.sbatch" "$PWD" "$(git rev-parse HEAD)" "$run_id"
+  "$study/diagnose_learned_weights.sbatch" "$PWD" "$(git rev-parse HEAD)" "$run_id"
 ```
 
 ## Matched Taylor continuations
