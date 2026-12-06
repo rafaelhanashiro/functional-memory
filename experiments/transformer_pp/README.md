@@ -762,7 +762,7 @@ requeue a failed job, so the run was submitted again (job 30774057) with `node29
 Requested on ORCD on 2026-12-06: is QK normalization a good idea? Eight runs at the reference shape and 1x budget remove
 it from four kernels, at the recipe's rate and at double: no RMSNorm on q and k, no learned Q/K channel gains and no
 learned per-head score scale, so a score is `<RoPE(q), RoPE(k)> / sqrt(d_K)` (`model.qk_norm: false`,
-`model.qk_norm_head_scale: false`, allocated with `--allow-plain-qk`).
+`model.qk_norm_head_scale: false`, allocated with `--allow-plain-qk`). [Results](staging/plain_qk/README.md).
 
 | Kernel | 1x | 2x | QK-norm partner, 1x | QK-norm, 2x |
 | --- | --- | --- | --- | --- |
@@ -782,7 +782,8 @@ learned per-head score scale, so a score is `<RoPE(q), RoPE(k)> / sqrt(d_K)` (`m
   qualifies at the launch commit through `validation/qualify_acceptance_orcd.sbatch` first.
 - **Numerical risk.** On Mosaic, `e^s h_t(z)` computes its exp prefactor unshifted, so a score above about 65 makes its
   row NaN, a recorded numerical failure. QK normalization bounded the partners' scores (maxima of 14 to 32); nothing
-  bounds them here. The polynomial kernels overflow only near `|s| ~ 1e4`, and the fused exp kernel is shifted.
+  bounds them here. The polynomial kernels overflow only near `|s| ~ 1e4`, and the fused exp kernel is shifted. Both
+  `e^s h_t(z)` runs failed this way during warmup, at updates 273 (1x) and 265 (2x).
 - **Confounds.** The 1x partners trained on Kennel (exp and query on a B300, static and `e^s h_t(z)` on H100s) with
   the plain head-RMS arithmetic, and exp unshifted: the same functions. Static m = 8 has no QK-norm run at double the
   rate.
@@ -793,7 +794,7 @@ worktree root:
 ```sh
 submit() {  # run, launch commit
   sbatch --parsable --job-name="$1" --output="experiments/transformer_pp/runs/$1/training.log" \
-    --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906 \
+    --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435 \
     scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.plain_qk_acceptance \
     "experiments/transformer_pp/runs/$1/config.yaml" "$2" 1 H100
 }
