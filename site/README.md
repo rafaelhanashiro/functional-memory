@@ -59,7 +59,8 @@ from the Transformer++ runs' records and result summaries: `polynomial.py` (Poly
 chart), `other.py` (Other runs), `dk_scaling.py` (Polynomial's d_K scaling subpage and its d_K = 4 page), `scaling.py` (2.5× Chinchilla, 4k sequences and 100M),
 `parametrizations.py` (Activations, Dense, and SoS / Softplus), `alternatives.py` (Fixed
 kernels, MLP and Splines), `fox.py` (FoX / ALiBi / PaTH), `diagnostics.py` (the Diagnostics
-pages; it also copies their figures from the result collections that draw them into `figures/`),
+pages; it also copies their figures from the result collections that draw them into `figures/`, and
+the learned-polynomial measurement that `learned-polynomials.js` draws one head at a time),
 and `home.py` (the home page's reference model, from `experiments/transformer_pp/recipe.yaml`
 and the softmax reference run's parameter count). `results.js` draws the tables of all but the
 first two from cells the generators format. A cell or page text can carry an inline definition: a
