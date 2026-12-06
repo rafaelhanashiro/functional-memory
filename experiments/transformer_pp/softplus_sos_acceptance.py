@@ -1,18 +1,19 @@
 """Qualify softplus composed with query SoS, optionally multiplied by its input.
 
-The SoS core has degree eight or twelve. The actual polynomial has degree m
+The SoS core has degree four, eight or twelve. The actual polynomial has degree m
 for h(z), m+1 for z*h(z), z=softplus(s). Each run starts from a completed
 raw-score query-SoS control's exact parameters: h=T_m. The prefactor changes no learned parameter and is
 represented by a structural zero prepended to the expanded coefficients. Mosaic
 evaluates the resulting polynomial and differentiates through the full composition.
 
 Prefactor runs, W = f(s) h_t(g(s)) with input power zero, take a parameter-free prefactor f of the raw score
-(softplus, sigmoid, exp or swish) and g the identity or softplus, at the degree-eight reference control
-(reeefbcc19abf): its recipe with g, f and gradient-event capture, and its exact initial parameters. Their
+(softplus, sigmoid, exp or swish) and g the identity or softplus, at the degree-four or degree-eight reference
+control (r016b914d927a, reeefbcc19abf): its recipe with g, f and gradient-event capture, and its exact initial
+parameters. Their
 comparison is the input power's z h_t(z) (r841f35a24241), which is softplus(s) h_t(softplus(s)) itself, so that
 pair is refused here.
 
-The recipe's SoS core degree, depth, width and update count select its control: the degree-eight and
+The recipe's SoS core degree, depth, width and update count select its control: the degree-four, degree-eight and
 degree-twelve controls at the 15-layer width-896 reference shape, and the degree-twelve controls at the 12-layer
 width-640 shape with twice and four times its 1x budget. No raw-score SoS run of core degree twelve exists at that
 shape's 1x budget, so a 1x recipe is the 2x control's with derive_recipe's 1x schedule
@@ -43,6 +44,12 @@ L12_D640_1X_SCHEDULE = {"optim": {"total_steps": 7551, "warmup_steps": 454},
 # acceptance.initialization_facts on the control recipe (the count is also the one its completion holds). The
 # prefactor must not add any learned parameter. The 12-layer width-640 controls share one fingerprint and count.
 CONTROLS = {
+    (4, 15, 896, 7570): {
+        "run_id": "r016b914d927a",
+        "config_sha256": "729fd30021c0d5e90455bf0bbe95634d377c7b5d391fef7486a64b5f8a2302a8",
+        "parameter_sha256": "a236d07dea53ba8c03ad013b6071d6259e19be1d4c473c0e3d86497d2cae30cf",
+        "parameter_count": 199_396_486,
+    },
     (8, 15, 896, 7570): {
         "run_id": "reeefbcc19abf",
         "config_sha256": "7d3fca30ff8fb22520f5bdb6df9bffc3a962b2dc5ab539436a17b4d2b0e3d326",
@@ -87,9 +94,9 @@ CPU_TESTS = ("scaffolds/transformer/tests/test_softplus_sos.py",
              "experiments/transformer_pp/tests/test_softplus_sos_acceptance.py")
 GPU_TESTS = ("scaffolds/transformer/tests/test_mosaic_score_transform.py",
              "scaffolds/transformer/tests/test_mosaic_softplus_sos.py")
-# Prefactor runs: at this control, input power zero, these prefactors f and transforms g (the pair f = g = softplus
+# Prefactor runs: at these controls, input power zero, these prefactors f and transforms g (the pair f = g = softplus
 # is the input power's kernel, run r841f35a24241). Their own CPU and GPU suites.
-PREFACTOR_CONTROL = (8, 15, 896, 7570)
+PREFACTOR_CONTROLS = ((4, 15, 896, 7570), (8, 15, 896, 7570))
 PREFACTORS = ("softplus", "sigmoid", "exp", "swish")
 PREFACTOR_TRANSFORMS = ("identity", "softplus")
 INPUT_POWER_RUN = "r841f35a24241"
@@ -128,8 +135,9 @@ def control_recipe(key):
 
 
 def check_prefactor(config):
-    """A prefactor run's composition: input power zero at the degree-eight reference control, f in PREFACTORS and
-    g in PREFACTOR_TRANSFORMS, never f = g = softplus (the input power's z h_t(z), run INPUT_POWER_RUN)."""
+    """A prefactor run's composition: input power zero at the degree-four or degree-eight reference control, f in
+    PREFACTORS and g in PREFACTOR_TRANSFORMS, never f = g = softplus (the input power's z h_t(z), run
+    INPUT_POWER_RUN)."""
     model = config.model
     prefactor, transform = model.attention_score_prefactor, model.attention_score_transform
     if prefactor == "none":
@@ -138,9 +146,10 @@ def check_prefactor(config):
         raise ValueError(f"Prefactor runs take 'model.attention_score_prefactor' in {PREFACTORS} and "
                          f"'model.attention_score_transform' in {PREFACTOR_TRANSFORMS}, not {prefactor!r} and "
                          f"{transform!r}")
-    if model.attention_coefficient_input_power or control_key(config) != PREFACTOR_CONTROL:
-        raise ValueError(f"Prefactor runs are the degree-eight reference control {CONTROLS[PREFACTOR_CONTROL]['run_id']} "
-                         f"{list(PREFACTOR_CONTROL)} with input power zero")
+    if model.attention_coefficient_input_power or control_key(config) not in PREFACTOR_CONTROLS:
+        controls = ", ".join(f"{CONTROLS[key]['run_id']} {list(key)}" for key in PREFACTOR_CONTROLS)
+        raise ValueError(f"Prefactor runs are the degree-four or degree-eight reference control ({controls}) "
+                         "with input power zero")
     if (transform, prefactor) == ("softplus", "softplus"):
         raise ValueError(f"softplus(s) h_t(softplus(s)) is the input power's z h_t(z): run {INPUT_POWER_RUN}")
 
@@ -148,9 +157,9 @@ def check_prefactor(config):
 def check_recipe(config):
     validate_config(config)
     power = config.model.attention_coefficient_input_power
-    if (config.model.attention_degree, power) not in ((8, 0), (9, 1), (12, 0), (13, 1)):
-        raise ValueError("Runs require a degree-eight or degree-twelve SoS core: "
-                         "(total degree, input power) = (8,0), (9,1), (12,0) or (13,1)")
+    if (config.model.attention_degree, power) not in ((4, 0), (5, 1), (8, 0), (9, 1), (12, 0), (13, 1)):
+        raise ValueError("Runs require a degree-four, degree-eight or degree-twelve SoS core: "
+                         "(total degree, input power) = (4,0), (5,1), (8,0), (9,1), (12,0) or (13,1)")
     selected = control_key(config)
     check_prefactor(config)
     prefactor = config.model.attention_score_prefactor
