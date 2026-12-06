@@ -5,10 +5,11 @@
 // list, into the other half, or into another category (the arrow keys move it within its list); the
 // folder beside its check files it under another category picked from a list, and the bin removes
 // it, write-up and all, after asking. A category's name renames in place, its arrows move it, and deleting it leaves its resources under
-// no category. The chevron before a name hides that category down to its heading, in this browser
-// only. Adding, moving, renaming, and saving a write-up (literature/<id>.md, shown when its
+// no category; its lines icon opens the editor for a short description, Markdown shown under the
+// name (kept in categories.json). The chevron before a name hides that category down to its heading, in this browser
+// only. Adding, moving, renaming, describing, and saving a write-up (literature/<id>.md, shown when its
 // card opens) all go through serve.py.
-import {dirty, element, failure, saveText, showEditor, showView} from "./editor.js";
+import {dirty, element, failure, render as markdown, saveText, showEditor, showView} from "./editor.js";
 
 const EMPTY = '<p class="empty">No write-up yet.</p>';
 const API = "api/literature";
@@ -19,6 +20,7 @@ const GRIP = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7.5" cy="5
 const UP = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15V5M5.5 9.5L10 5l4.5 4.5"/></svg>';
 const DOWN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5v10M5.5 10.5L10 15l4.5-4.5"/></svg>';
 const CROSS = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>';
+const LINES = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h7"/></svg>';
 const FOLDER = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h3.1a1.5 1.5 0 0 1 1.1.5L10 7h5.5A1.5 1.5 0 0 1 17 8.5v5.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14z"/></svg>';
 const BIN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6h11M8 6V4.5h4V6M6 6l.7 9.2a1.5 1.5 0 0 0 1.5 1.3h3.6a1.5 1.5 0 0 0 1.5-1.3L14 6M8.6 9v4.4M11.4 9v4.4"/></svg>';
 const HALVES = [["seen", "Seen"], ["unseen", "Not seen yet"]];
@@ -79,7 +81,7 @@ function openWriteup(card, paper, text) {
 
 function editWriteup(card, paper, text) {
   showEditor(card.querySelector(".writeup"), {
-    key: card, text, title: paper.title, empty: EMPTY,
+    key: card, text, title: paper.title, empty: EMPTY, imagesFor: "literature",
     save: async ({text: next, title}) => {
       if (title !== paper.title) {
         await request("PATCH", `${API}/${encodeURIComponent(paper.id)}`, {title});
@@ -200,6 +202,7 @@ function createSection(id) {
     });
     const actions = element("span", "category-actions");
     actions.append(
+      icon("Describe this category", LINES, () => describeCategory(id), "describe"),
       icon("Move up", UP, () => moveCategory(id, -1), "up"),
       icon("Move down", DOWN, () => moveCategory(id, 1), "down"),
       icon("Delete this category", CROSS, () => deleteCategory(id), "delete"),
@@ -207,6 +210,7 @@ function createSection(id) {
     head.append(actions);
   }
   section.append(head);
+  if (id) section.append(element("div", "category-description"));
   for (const [half, label] of HALVES) {
     const group = element("div", "resource-group");
     group.dataset.group = half;
@@ -245,6 +249,7 @@ function render() {
     if (id) {
       const name = section.querySelector(".category-name");
       if (!name.querySelector("input")) name.textContent = categories[index].name;
+      showDescription(section, categories[index]);
       section.querySelector(".up").disabled = index === 0;
       section.querySelector(".down").disabled = index === categories.length - 1;
     }
@@ -371,6 +376,41 @@ function renameCategory(id) {
     heading.textContent = renamed.name;
     fillPicker();
   }, () => { heading.textContent = category.name; });
+}
+
+// A category's description, rendered under its heading; nothing while it has none.
+function showDescription(section, category) {
+  const slot = section.querySelector(".category-description");
+  if (slot.querySelector(".editor")) return;  // being written
+  const text = category.description ?? "";
+  slot.hidden = !text;
+  const view = element("div", "writeup-view");
+  view.innerHTML = text ? markdown(text) : "";
+  slot.replaceChildren(...(text ? [view] : []));
+}
+
+// The lines icon opens the shared editor under the heading; saving it empty removes the description.
+function describeCategory(id) {
+  const category = categories.find((other) => other.id === id);
+  const section = sections.get(id);
+  const slot = section?.querySelector(".category-description");
+  if (!category || !slot || slot.querySelector(".editor")) return;
+  if (folded.has(id)) fold(id, false);
+  const before = category.description ?? "";
+  slot.hidden = false;
+  showEditor(slot, {
+    key: slot, text: before, empty: '<p class="empty">No description yet.</p>', imagesFor: "literature",
+    save: async ({text}) => {
+      if (text.trim() === before) return;
+      const changed = await request("PATCH", `${CATEGORIES}/${encodeURIComponent(id)}`, {description: text});
+      if (changed.description) category.description = changed.description;
+      else delete category.description;
+    },
+    close: () => {
+      slot.replaceChildren();
+      showDescription(section, category);
+    },
+  });
 }
 
 async function moveCategory(id, step) {

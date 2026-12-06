@@ -109,8 +109,10 @@ export async function saveText(path, text) {
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
 }
 
-async function uploadImage(file) {
-  const response = await fetch("api/media", {method: "POST", headers: {"Content-Type": file.type}, body: file});
+// Images go to media/, or given a local tab (literature, meeting or notes), to that tab's folder.
+async function uploadImage(file, tab) {
+  const address = tab ? `api/media?for=${encodeURIComponent(tab)}` : "api/media";
+  const response = await fetch(address, {method: "POST", headers: {"Content-Type": file.type}, body: file});
   if (!response.ok) throw new Error(await failure(response));
   return (await response.json()).path;
 }
@@ -390,9 +392,10 @@ function markdownKeys(input) {
   });
 }
 
-// The editor, replacing the contents of `host`. Given `title`, a title field comes first.
+// The editor, replacing the contents of `host`. Given `title`, a title field comes first; given
+// `imagesFor`, a local tab, pasted images are stored in that tab's folder.
 // save({text, title}) persists the changes; close(text) returns to the view.
-export function showEditor(host, {key, text: original, title: originalTitle, empty, save, close}) {
+export function showEditor(host, {key, text: original, title: originalTitle, empty, imagesFor, save, close}) {
   const titled = originalTitle !== undefined;
   const title = element("input", "editor-title");
   title.value = originalTitle ?? "";
@@ -457,7 +460,7 @@ export function showEditor(host, {key, text: original, title: originalTitle, emp
       changed();
       let replacement = "";
       try {
-        replacement = `![](${await uploadImage(file)})`;
+        replacement = `![](${await uploadImage(file, imagesFor)})`;
       } catch (error) {
         note.textContent = `Image not uploaded: ${error.message}`;
       }

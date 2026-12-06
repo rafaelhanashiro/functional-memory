@@ -23,7 +23,15 @@ accepts:
                                     agenda and notes (the title, its name, is optional)
     PATCH  /api/meetings/<date>     {"title": ...} renames a meeting, {"date": ...} moves it
     DELETE /api/meetings/<date>     delete a meeting: its agenda, notes and name
-    POST   /api/media               an image body (PNG, JPEG, GIF, WebP): store it in media/
+    GET    /api/notes               {"notes": [{"id": ..., "title": ..., "edited": ...}]}: the Notes
+                                    tab's notes, most recently edited first
+    POST   /api/notes               {"title": ...}: add an empty note under that name
+    PUT    /notes/<id>.md           save a note's text and record when; the reply is the note
+    PATCH  /api/notes/<id>          {"title": ...} renames a note
+    DELETE /api/notes/<id>          delete a note: its text and name
+    POST   /api/media              an image body (PNG, JPEG, GIF, WebP): store it in media/, or with
+                                    ?for=literature, ?for=meeting or ?for=notes in that tab's own
+                                    media/ folder (literature/media/ and so on)
     PUT    /api/literature          {"order": [ids]}: reorder the resources (the page's order)
     POST   /api/literature          {"url": ..., "category": id}: add a resource, reading its title,
                                     authors and year (the category is optional)
@@ -35,13 +43,22 @@ accepts:
                                     categories, in its order, kept in literature/categories.json
     POST   /api/categories          {"name": ...}: add a category, first in the order
     PUT    /api/categories          {"order": [ids]}: reorder the categories
-    PATCH  /api/categories/<id>     {"name": ...}: rename a category
+    PATCH  /api/categories/<id>     {"name": ...}: rename a category; {"description": ...}: describe
+                                    it in Markdown (an empty description removes it)
     DELETE /api/categories/<id>     delete a category; its resources stay, under no category
 
-A meeting's name is kept in meeting/<date>.json; an unnamed meeting has none.
+A meeting's name is kept in meeting/<date>.json; an unnamed meeting has none. A note's name, and
+when its text was last saved, are kept in notes/<id>.json beside its text; the id comes from the
+name the note was added with and stays when it is renamed.
 
-Saving a document deletes the images in media/ that no write-up, agenda, notes, or page text link to,
-once they are more than a day old (an image pasted into unsaved text is not linked yet).
+The Literature, Meetings and Notes tabs are kept only in the checkout that holds their folders,
+literature/, meeting/ and notes/, which git ignores because the repository is public. Where a folder
+is missing, as on Kennel, that tab's page, files and API answer 404, and the pages are served
+without its link.
+
+Saving a document deletes the images in media/, and in the tabs' own media/ folders, that no
+write-up, category description, agenda, notes, note, or page text link to, once they are more than a
+day old (an image pasted into unsaved text is not linked yet).
 
     nohup setsid python3 site/serve.py --port 8765 > <log> 2>&1 < /dev/null &
 """
@@ -52,6 +69,7 @@ from datetime import date, datetime
 import functools
 from html.parser import HTMLParser
 import http.server
+import io
 import json
 import os
 from pathlib import Path
@@ -75,6 +93,10 @@ DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 MEETING_FILE = re.compile(r"(\d{4}-\d{2}-\d{2})-(?:agenda|notes)\.md")
 MEETING_API = re.compile(r"/api/meetings/(\d{4}-\d{2}-\d{2})")
 PARTS = ("agenda", "notes")
+NOTES = SITE / "notes"
+NOTE_ID = re.compile(r"[a-z0-9-]+")
+NOTE_API = re.compile(r"/api/notes/([a-z0-9-]+)")
+NOTE_FILE = re.compile(r"/notes/([a-z0-9-]+)\.md")
 DOCUMENT = re.compile(r"/(literature/[A-Za-z0-9._-]+\.md|meeting/\d{4}-\d{2}-\d{2}-(?:agenda|notes)\.md)")
 RESOURCE = re.compile(r"/api/literature/([A-Za-z0-9._-]+)")
 ARXIV = re.compile(r"arxiv\.org/(?:abs|pdf|html)/([0-9]{4}\.[0-9]{4,5}|[a-z-]+(?:\.[a-z]{2})?/[0-9]{7})", re.I)
@@ -96,6 +118,11 @@ MAX_BYTES = 1 << 20
 MAX_IMAGE_BYTES = 25 << 20
 UNLINKED_IMAGE_SECONDS = 24 * 3600
 MEDIA_LINK = re.compile(r"media/([A-Za-z0-9._-]+)")
+# The local tabs, kept only in the checkout that holds their folders: each tab's folder, named like
+# its page, and its API's addresses. Images pasted into a local tab are kept in media/ in its folder.
+LOCAL_TABS = ((LITERATURE, ("/api/literature", "/api/categories")), (MEETINGS, ("/api/meetings",)),
+              (NOTES, ("/api/notes",)))
+MEDIA_FOLDERS = {"": MEDIA, **{folder.name: folder / "media" for folder, _ in LOCAL_TABS}}
 FETCH_BYTES = 4 << 20
 LOOPBACK = "0100007F"
 PEERS = "/proc/net/tcp"
@@ -125,18 +152,31 @@ def write_atomic(path: Path, content: str | bytes) -> None:
 
 
 def prune_media() -> list[str]:
-    """Delete images over a day old that no write-up, agenda, notes, or page text link to."""
-    documents = [*LITERATURE.glob("*.md"), *MEETINGS.glob("*.md"), *TEXT.glob("*/*.md")]
+    """Delete images over a day old that no write-up, category description, agenda, notes, note, or
+    page text link to, from media/ and the local tabs' media/ folders, and name them."""
+    documents = [*LITERATURE.glob("*.md"), *LITERATURE.glob("categories.json"), *MEETINGS.glob("*.md"),
+                 *NOTES.glob("*.md"), *TEXT.glob("*/*.md")]
     linked = {name for path in documents for name in MEDIA_LINK.findall(path.read_text(errors="replace"))}
     cutoff = time.time() - UNLINKED_IMAGE_SECONDS
     removed = []
     with MEDIA_LOCK:
-        for image in MEDIA.glob("*") if MEDIA.is_dir() else []:
-            if (image.is_file() and not image.name.startswith(".") and image.name not in linked
-                    and image.stat().st_mtime < cutoff):
-                image.unlink(missing_ok=True)
-                removed.append(image.name)
+        for folder in MEDIA_FOLDERS.values():
+            for image in folder.glob("*") if folder.is_dir() else []:
+                if (image.is_file() and not image.name.startswith(".") and image.name not in linked
+                        and image.stat().st_mtime < cutoff):
+                    image.unlink(missing_ok=True)
+                    removed.append(image.relative_to(SITE).as_posix())
     return removed
+
+
+def local_tab(route: str) -> Path | None:
+    """The folder of the local tab whose page, files or API a request is for, if any."""
+    for folder, apis in LOCAL_TABS:
+        page = f"/{folder.name}"
+        if (route in (f"{page}.html", f"{page}.js", *apis)
+                or route.startswith((f"{page}/", *(f"{api}/" for api in apis)))):
+            return folder
+    return None
 
 
 def load_titles() -> dict[str, dict[str, str]]:
@@ -221,6 +261,46 @@ def parse_title(value) -> str:
     return " ".join(value.split())
 
 
+def stamp(seconds: float | None = None) -> str:
+    """Now, or a file's time, as local time with its UTC offset, to the second."""
+    moment = datetime.now() if seconds is None else datetime.fromtimestamp(seconds)
+    return moment.astimezone().isoformat(timespec="seconds")
+
+
+def note(identifier: str) -> dict:
+    """A note's id, name, and when its text was last saved. A note whose notes/<id>.json is missing
+    is named by its id and dated by its text's file."""
+    try:
+        details = json.loads((NOTES / f"{identifier}.json").read_text())
+        title, edited = details["title"], details["edited"]
+        datetime.fromisoformat(edited)
+        if not isinstance(title, str) or not title:
+            raise ValueError(title)
+    except (OSError, ValueError, KeyError, TypeError):
+        title, edited = identifier, stamp((NOTES / f"{identifier}.md").stat().st_mtime)
+    return {"id": identifier, "title": title, "edited": edited}
+
+
+def list_notes() -> list[dict]:
+    """The notes, most recently edited first: a note is notes/<id>.md."""
+    notes = [note(path.stem) for path in NOTES.glob("*.md") if NOTE_ID.fullmatch(path.stem)]
+    return sorted(notes, key=lambda item: (-datetime.fromisoformat(item["edited"]).timestamp(), item["title"].lower()))
+
+
+def save_note(identifier: str, title: str, edited: str) -> None:
+    content = json.dumps({"title": title, "edited": edited}, ensure_ascii=False) + "\n"
+    write_atomic(NOTES / f"{identifier}.json", content)
+
+
+def note_id(title: str) -> str:
+    """A readable id from the name, unused by any note."""
+    base = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:40].strip("-") or "note"
+    candidate, number = base, 2
+    while (NOTES / f"{candidate}.md").exists() or (NOTES / f"{candidate}.json").exists():
+        candidate, number = f"{base}-{number}", number + 1
+    return candidate
+
+
 def load_list() -> list[dict]:
     return json.loads(LIST.read_text()) if LIST.exists() else []
 
@@ -251,7 +331,8 @@ def category_id(name: str, categories: list[dict]) -> str:
     return candidate
 
 
-def parse_category_name(value) -> str:
+def parse_name(value) -> str:
+    """A category's or a note's name: one line, not empty."""
     name = parse_title(value)
     if not name:
         raise ValueError("The name can't be empty")
@@ -366,6 +447,34 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_error(403)
         return False
 
+    def _allowed(self) -> bool:
+        """Answer only this server's own user, and nothing about a local tab this checkout lacks."""
+        if not self._same_user():
+            return False
+        folder = local_tab(self._route())
+        if folder is not None and not folder.is_dir():
+            self.send_error(404)
+            return False
+        return True
+
+    def send_head(self):
+        """Serve the pages without the links to the local tabs this checkout lacks."""
+        missing = [folder.name for folder, _ in LOCAL_TABS if not folder.is_dir()]
+        path = Path(self.translate_path(self.path))
+        if path.is_dir() and self._route().endswith("/"):
+            path = path / "index.html"
+        if not missing or path.suffix != ".html" or not path.is_file():
+            return super().send_head()
+        html = path.read_text(encoding="utf-8")
+        for page in missing:
+            html = re.sub(rf'^[ \t]*<a href="{page}\.html"[^>]*>[^<]*</a>[ \t]*\n', "", html, flags=re.M)
+        body = html.encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        return io.BytesIO(body)
+
     def _route(self) -> str:
         return urllib.parse.unquote(urllib.parse.urlsplit(self.path).path)
 
@@ -385,10 +494,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if not self._same_user():
+        if not self._allowed():
             return
         if self._route() == "/api/meetings":
             self._json(200, {"meetings": list_meetings()})
+            return
+        if self._route() == "/api/notes":
+            self._json(200, {"notes": list_notes()})
             return
         if self._route() == "/api/queue":
             with LOCK:
@@ -410,11 +522,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_HEAD(self):
-        if self._same_user():
+        if self._allowed():
             super().do_HEAD()
 
     def do_PUT(self):
-        if not self._same_user():
+        if not self._allowed():
             return
         if self._route() == "/api/literature":
             self._reorder()
@@ -428,6 +540,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return
         if self._route() == "/api/queue":
             self._save_queue()
+            return
+        if note_file := NOTE_FILE.fullmatch(self._route()):
+            self._save_note(note_file.group(1))
             return
         match = DOCUMENT.fullmatch(self._route())
         block = TEXT_FILE.fullmatch(self._route())
@@ -456,7 +571,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_response(204)
         self.end_headers()
         for name in prune_media():
-            print(f"removed unlinked image media/{name}", file=sys.stderr, flush=True)
+            print(f"removed unlinked image {name}", file=sys.stderr, flush=True)
 
     def _save_queue(self):
         body = self._body()
@@ -546,24 +661,24 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             save_categories([categories[identifier] for identifier in order])
         self._json(200, {"order": order})
 
-    def _category_name(self) -> str | None:
-        """The name in a {"name": ...} body, or None once an error is sent."""
+    def _name(self, key: str = "name") -> str | None:
+        """The name in a {key: ...} body, or None once an error is sent."""
         body = self._body()
         if body is None:
             return None
         try:
-            value = json.loads(body)["name"]
+            value = json.loads(body)[key]
         except (ValueError, KeyError, TypeError):
-            self._json(400, {"error": 'Expected {"name": ...}'})
+            self._json(400, {"error": f'Expected {{"{key}": ...}}'})
             return None
         try:
-            return parse_category_name(value)
+            return parse_name(value)
         except ValueError as error:
             self._json(400, {"error": str(error)})
             return None
 
     def _add_category(self):
-        name = self._category_name()
+        name = self._name()
         if name is None:
             return
         with LOCK:
@@ -572,9 +687,24 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             save_categories([category, *categories])
         self._json(201, category)
 
-    def _rename_category(self, identifier: str):
-        name = self._category_name()
-        if name is None:
+    def _change_category(self, identifier: str):
+        """Rename a category, or describe it: a description is Markdown, removed when emptied."""
+        body = self._body()
+        if body is None:
+            return
+        try:
+            changes = json.loads(body)
+        except ValueError:
+            changes = None
+        if not isinstance(changes, dict) or not changes or set(changes) - {"name", "description"}:
+            self._json(400, {"error": 'Expected {"name": ...} or {"description": ...}'})
+            return
+        try:
+            name = parse_name(changes["name"]) if "name" in changes else None
+            if not isinstance(changes.get("description", ""), str):
+                raise ValueError("The description must be text")
+        except ValueError as error:
+            self._json(400, {"error": str(error)})
             return
         with LOCK:
             categories = load_categories()
@@ -582,7 +712,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             if category is None:
                 self._json(404, {"error": f"No category {identifier}"})
                 return
-            category["name"] = name
+            if name is not None:
+                category["name"] = name
+            if "description" in changes:
+                category.pop("description", None)
+                if changes["description"].strip():
+                    category["description"] = changes["description"].strip()
             save_categories(categories)
         self._json(200, category)
 
@@ -614,6 +749,14 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
 
     def _upload(self):
+        tab = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query).get("for", [""])[0]
+        folder = MEDIA_FOLDERS.get(tab)
+        if folder is None:
+            self._json(400, {"error": f"No tab {tab} keeps its own images"})
+            return
+        if tab and not folder.parent.is_dir():
+            self.send_error(404)
+            return
         kind = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
         length = int(self.headers.get("Content-Length") or 0)
         if kind not in IMAGES:
@@ -623,10 +766,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self._json(413, {"error": f"Images must be at most {MAX_IMAGE_BYTES >> 20} MB"})
             return
         data = self.rfile.read(length)
-        MEDIA.mkdir(exist_ok=True)
+        folder.mkdir(exist_ok=True)
         name = f"{datetime.now():%Y%m%d-%H%M%S}-{secrets.token_hex(3)}{IMAGES[kind]}"
-        write_atomic(MEDIA / name, data)
-        self._json(201, {"path": f"media/{name}"})
+        write_atomic(folder / name, data)
+        self._json(201, {"path": (folder / name).relative_to(SITE).as_posix()})
 
     def _add_meeting(self):
         body = self._body()
@@ -677,14 +820,70 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 save_title(moved, title)
         self._json(200, meeting(moved))
 
+    def _add_note(self):
+        title = self._name("title")
+        if title is None:
+            return
+        with LOCK:
+            identifier = note_id(title)
+            NOTES.mkdir(exist_ok=True)
+            (NOTES / f"{identifier}.md").touch()
+            save_note(identifier, title, stamp())
+        self._json(201, note(identifier))
+
+    def _rename_note(self, identifier: str):
+        title = self._name("title")
+        if title is None:
+            return
+        with LOCK:
+            if not (NOTES / f"{identifier}.md").is_file():
+                self._json(404, {"error": f"No note {identifier}"})
+                return
+            save_note(identifier, title, note(identifier)["edited"])
+        self._json(200, note(identifier))
+
+    def _save_note(self, identifier: str):
+        """Save a note's text, recording when; an emptied note stays, empty."""
+        body = self._body()
+        if body is None:
+            return
+        try:
+            text = body.decode("utf-8")
+        except UnicodeDecodeError:
+            self.send_error(400, "Documents must be UTF-8")
+            return
+        path = NOTES / f"{identifier}.md"
+        with LOCK:
+            if not path.is_file():
+                self._json(404, {"error": f"No note {identifier}"})
+                return
+            write_atomic(path, text)
+            save_note(identifier, note(identifier)["title"], stamp())
+        self._json(200, note(identifier))
+        for name in prune_media():
+            print(f"removed unlinked image {name}", file=sys.stderr, flush=True)
+
+    def _delete_note(self, identifier: str):
+        with LOCK:
+            if not (NOTES / f"{identifier}.md").is_file():
+                self._json(404, {"error": f"No note {identifier}"})
+                return
+            (NOTES / f"{identifier}.md").unlink()
+            (NOTES / f"{identifier}.json").unlink(missing_ok=True)
+        self.send_response(204)
+        self.end_headers()
+
     def do_POST(self):
-        if not self._same_user():
+        if not self._allowed():
             return
         if self._route() == "/api/media":
             self._upload()
             return
         if self._route() == "/api/meetings":
             self._add_meeting()
+            return
+        if self._route() == "/api/notes":
+            self._add_note()
             return
         if self._route() == "/api/categories":
             self._add_category()
@@ -736,13 +935,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self._json(201, entry)
 
     def do_DELETE(self):
-        if not self._same_user():
+        if not self._allowed():
             return
         if category := CATEGORY_API.fullmatch(self._route()):
             self._delete_category(category.group(1))
             return
         if resource := RESOURCE.fullmatch(self._route()):
             self._delete_resource(resource.group(1))
+            return
+        if note_match := NOTE_API.fullmatch(self._route()):
+            self._delete_note(note_match.group(1))
             return
         match = MEETING_API.fullmatch(self._route())
         if not match:
@@ -758,13 +960,16 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
 
     def do_PATCH(self):
-        if not self._same_user():
+        if not self._allowed():
             return
         if meeting_match := MEETING_API.fullmatch(self._route()):
             self._change_meeting(meeting_match.group(1))
             return
+        if note_match := NOTE_API.fullmatch(self._route()):
+            self._rename_note(note_match.group(1))
+            return
         if category_match := CATEGORY_API.fullmatch(self._route()):
-            self._rename_category(category_match.group(1))
+            self._change_category(category_match.group(1))
             return
         match = RESOURCE.fullmatch(self._route())
         if not match:

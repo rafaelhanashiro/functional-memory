@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="vendor/marked/marked.min.js"></script>
 <script defer src="vendor/katex/katex.min.js"></script>
-<script type="module" src="text.js"></script>
+<script type="module" src="notes.js"></script>
 </head>
 <body>
 <div class="page">
@@ -23,9 +23,37 @@
       <a href="notes.html" aria-current="page">Notes</a>
     </nav>
   </header>
-  <main class="notes">
-    <div class="text-block page-text" data-text="page"></div>
-    <p class="notes-hint">Nothing written yet. The pencil at the top right opens the editor.</p>
+  <main>
+    <div class="note-index" hidden>
+      <form class="new-note" autocomplete="off">
+        <input name="title" type="text" placeholder="Name" aria-label="Note name" required>
+        <button class="button primary" type="submit">New note</button>
+      </form>
+      <p class="note-status" aria-live="polite"></p>
+      <div class="note-list"></div>
+    </div>
+    <div class="note-page" hidden>
+      <a class="back" href="notes.html">← Notes</a>
+      <div class="note-head">
+        <div>
+          <h1 class="page-title"></h1>
+          <p class="note-edited" hidden></p>
+        </div>
+        <button class="button" type="button" data-action="edit" hidden>Edit note</button>
+      </div>
+      <form class="note-details" autocomplete="off" hidden>
+        <div class="note-fields">
+          <input name="title" type="text" placeholder="Name" aria-label="Note name" required>
+        </div>
+        <div class="note-buttons">
+          <button class="button danger" type="button" data-action="delete">Delete note</button>
+          <span class="note-form-status" aria-live="polite"></span>
+          <button class="button" type="button" data-action="cancel">Cancel</button>
+          <button class="button primary" type="submit">Save</button>
+        </div>
+      </form>
+      <div class="sheet"></div>
+    </div>
   </main>
 </div>
 </body>

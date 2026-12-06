@@ -26,9 +26,9 @@ from pathlib import Path
 
 SITE_URL = "https://rafaelhanashiro.github.io/functional-memory/"
 ROOT = Path(__file__).resolve().parent.parent
-PRIVATE_FILES = {"README.md", "serve.py", "publish.py", "text.js", "literature.html", "literature.js", "meeting.html",
-                 "meeting.js", "queue.html", "queue.js", "notes.html", "vendor/README.md"}
-PRIVATE_DIRS = {"literature", "meeting", "queue", "text", "media", "public", "__pycache__"}
+PRIVATE_FILES = {".gitignore", "README.md", "serve.py", "publish.py", "text.js", "literature.html", "literature.js",
+                 "meeting.html", "meeting.js", "queue.html", "queue.js", "notes.html", "notes.js", "vendor/README.md"}
+PRIVATE_DIRS = {"literature", "meeting", "notes", "queue", "text", "media", "public", "__pycache__"}
 NAV = ['      <a href="literature.html">Literature</a>\n', '      <a href="meeting.html">Meetings</a>\n',
        '      <a href="queue.html">Plan</a>\n', '      <a href="notes.html">Notes</a>\n']
 

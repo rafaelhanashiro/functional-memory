@@ -18,13 +18,20 @@ GitHub Pages from the `gh-pages` branch. Pushing `main` does not change it: afte
 only builds it, to look at first). It leaves out Literature, Meetings, Plan, Notes and
 every editing control; `public/` holds the read-only modules it uses instead.
 
-Everything the pages load is inside this folder: images in `media/`, result figures in `figures/`, result data in `data/`,
+The Literature, Meetings and Notes tabs are the user's own and are kept only in the checkout that
+holds their folders, `literature/`, `meeting/` and `notes/`, on the user's laptop. The repository
+is public, so `.gitignore` keeps all three out of git: never force-add or commit them. Where a
+folder is missing, as on Kennel, `serve.py` leaves that tab's link out of every page and answers
+its page, files and API with 404.
+
+Everything the pages load is inside this folder: images in `media/` (those three tabs' in a `media/` folder of their own), result figures in `figures/`, result data in `data/`,
 and the Markdown and math libraries in `vendor/`. Only adding a literature link reaches the
 internet, to read the link's title.
 
 `literature/papers.json` lists the literature resources in the page's order (title,
 authors, year, link, whether the user has seen it, and the category it is filed under, if
-any), and `literature/categories.json` the user's own categories in theirs (an id and a name).
+any), and `literature/categories.json` the user's own categories in theirs (an id, a name, and
+optionally a short Markdown description, shown under the category's name).
 The page shows each category's seen and not-seen-yet resources, then those under no category;
 an arXiv resource's card links to its PDF, whichever arXiv page was added.
 On the page the user adds a resource from a link (it goes to the top of the category picked
@@ -32,7 +39,7 @@ beside the link, with metadata read from the link), reorders resources and drags
 another category or half (or files one under another category with the folder on its card),
 renames them and switches them between seen and not seen, removes them with the bin on their
 card (after asking; the write-up goes too), makes,
-renames, moves, and deletes categories (a deleted category's resources stay, under no
+renames, describes (the lines icon by the name), moves, and deletes categories (a deleted category's resources stay, under no
 category), and edits each resource's write-up, their own Markdown file `literature/<id>.md`
 (math in `$...$` and `$$...$$`). The chevron before a category's name hides it down to its
 heading, in that browser only (its local storage).
@@ -41,10 +48,11 @@ optionally named. A meeting's page (`meeting.html?date=YYYY-MM-DD`) shows its ag
 notes, `meeting/<date>-agenda.md` and `meeting/<date>-notes.md`, edited the same way; the
 PDF button on either prints it alone, for the print dialog's Save as PDF. Its Edit meeting
 button renames the meeting (the name is kept in `meeting/<date>.json`), moves it to another
-date, or deletes it after asking. Images pasted or dropped into any editor are stored in `media/` and
-linked from the Markdown; saving any document deletes the images that nothing links to
-once they are more than a day old. Commit only images that are linked. All of these go through `serve.py`, which writes the files
-without committing them.
+date, or deletes it after asking. Images pasted or dropped into an editor are stored in `media/`, or
+in `literature/media/`, `meeting/media/` or `notes/media/` for those tabs, and linked from the
+Markdown; saving any document deletes the images that nothing links to once they are more than a
+day old. Commit only images in `media/` that are linked. All of these go through `serve.py`, which
+writes the files without committing them.
 
 The result pages draw their tables from `data/*.json`, each written by the generator beside it
 from the Transformer++ runs' records and result summaries: `polynomial.py` (Polynomial, with its
@@ -86,19 +94,23 @@ list a sequence of runs
 and named groups of runs, in `queue/runs.json`. A planned run's checkbox moves it to In progress;
 an active run's checkbox closes it out after asking, and its arrow sends it back; a moved run joins
 the group of the same name on the other side. Every change saves both lists through `serve.py`
-(`/api/queue`), which refuses a save made against an older revision. The file is the user's, like
-the meetings' files below: never write, reset, or regenerate it, and commit it only when asked.
+(`/api/queue`), which refuses a save made against an older revision. The file is the user's: never
+write, reset, or regenerate it, and commit it only when asked.
 A blue box under both lists holds another of the user's texts (`text/queue/running.md`), hidden
 while empty, a violet box under it does the same for ORCD's runs (`text/queue/running-orcd.md`),
 and an orange box under that does the same for Gemini's runs (`text/queue/running-gemini.md`).
 The last box tracks the polynomial gradient-dynamics diagnostics (`text/queue/polynomial-gradient-dynamics.md`).
 
-The Notes tab (`notes.html`) holds one text of the user's, `text/notes/page.md`, for current
-thoughts, edited with the pencil like the pages' texts; while it is empty the page says how to start.
+The Notes tab (`notes.html`) lists the user's notes, most recently edited first with the date of
+that edit, and adds one under a chosen name. A note's page (`notes.html?note=<id>`) shows its
+text, `notes/<id>.md`, edited like a meeting's agenda; its Edit note button renames it or deletes
+it after asking. `notes/<id>.json` keeps the note's name and when its text was last saved
+(`serve.py` records it on each save); the id comes from the name the note was added with and stays
+when it is renamed.
 
-The meetings' files (`meeting/<date>-agenda.md`, `meeting/<date>-notes.md`,
-`meeting/<date>.json`, and the images they link in `media/`) belong to the user, who edits
-them live: never write, reset, regenerate, or stage them; commit them only when the user asks.
+The Literature, Meetings and Notes files (everything in `literature/`, `meeting/` and `notes/`,
+with the images in their `media/` folders) belong to the user, who edits them live: never write,
+reset, or regenerate them, and never stage or commit them.
 
 A run at another model size or token budget belongs on that scaling's page under Other scalings
 (100M, 2.5× Chinchilla, 4k sequences), whatever its mechanism; the reference shape's 1× runs go on

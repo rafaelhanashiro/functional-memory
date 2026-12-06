@@ -103,7 +103,8 @@ async function showMeeting(date) {
       mountDefinitions(sheet.querySelector(".writeup-view"));
     };
     const edit = (text) => showEditor(sheet, {
-      key: sheet, text, empty: EMPTY, save: ({text: next}) => next === text ? undefined : saveText(path, next), close: open,
+      key: sheet, text, empty: EMPTY, imagesFor: "meeting",
+      save: ({text: next}) => next === text ? undefined : saveText(path, next), close: open,
     });
     part.hidden = false;
     fetch(path, {cache: "no-store"})
