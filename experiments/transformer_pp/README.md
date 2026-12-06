@@ -759,6 +759,53 @@ requeue reused the passed acceptance stages. The third start of `r68f1cbfed2ef` 
 status for a driver/library version mismatch; a probe of the node did not start in time to confirm it. Slurm does not
 requeue a failed job, so the run was submitted again (job 30774057) with `node2906` added to the excluded nodes.
 
+### Plain scaled dot-product attention at key width 64
+
+Requested on ORCD on 2026-12-06: is QK normalization a good idea? Eight runs at the reference shape and 1x budget remove
+it from four kernels, at the recipe's rate and at double: no RMSNorm on q and k, no learned Q/K channel gains and no
+learned per-head score scale, so a score is `<RoPE(q), RoPE(k)> / sqrt(d_K)` (`model.qk_norm: false`,
+`model.qk_norm_head_scale: false`, allocated with `--allow-plain-qk`). [Results](staging/plain_qk/README.md).
+
+| Kernel | 1x | 2x | QK-norm partner, 1x | QK-norm, 2x |
+| --- | --- | --- | --- | --- |
+| exp | `re79937fe4773` | `rb2291a64bd75` | `r6a76e7fbde45` (14.257) | `r19dfa87cb7ed` (14.212) |
+| static m = 8 | `r31455b1aff9b` | `r5c251173cc80` | `r9c69dd7cfc8d` (14.294) | none |
+| tanh query, m = 8, W decay | `r95245f5f58ce` | `rd177a4600b08` | `r25fffc16c2f3` (14.323) | `r90776a5d4175` (14.742) |
+| `e^s h_t(z)`, core 8 | `rb5bb8108531a` | `re3780dce6dd6` | `raeaa47865867` (14.067) | `r39d0469cc122` (14.001) |
+
+- **Recipe.** The 1x partner's recipe with the two QK switches off and its peak and floor rates times one or two;
+  every other setting is the partner's, and every run takes the max-abs prescale (and exp the row-maximum shift), as
+  every new run does. The unused QK fields keep the partner's values, as in `reeb92d46a95d`. `plain_qk_acceptance.recipe`
+  derives the recipes; at double the rate each equals its QK-norm run but for the two switches.
+- **Acceptance.** The [adapter](plain_qk_acceptance.py) refuses any other difference. Its initialization check requires
+  every initial array of the partner's but the three QK-norm arrays (`qk_norm_q_gain`, `qk_norm_k_gain`,
+  `qk_norm_head_log_scale`, 2,130 parameters), bit for bit; they draw no randomness. Plain scores start smaller than
+  normalized ones. The runs train on one ORCD H100 each, where the partners' kernels are qualified, and each kernel
+  qualifies at the launch commit through `validation/qualify_acceptance_orcd.sbatch` first.
+- **Numerical risk.** On Mosaic, `e^s h_t(z)` computes its exp prefactor unshifted, so a score above about 65 makes its
+  row NaN, a recorded numerical failure. QK normalization bounded the partners' scores (maxima of 14 to 32); nothing
+  bounds them here. The polynomial kernels overflow only near `|s| ~ 1e4`, and the fused exp kernel is shifted. Both
+  `e^s h_t(z)` runs failed this way during warmup, at updates 273 (1x) and 265 (2x).
+- **Confounds.** The 1x partners trained on Kennel (exp and query on a B300, static and `e^s h_t(z)` on H100s) with
+  the plain head-RMS arithmetic, and exp unshifted: the same functions. Static m = 8 has no QK-norm run at double the
+  rate.
+
+The launch commit is `8c421c83`. Each kernel qualifies at it first, on the run at double the rate. Submit from the
+worktree root:
+
+```sh
+submit() {  # run, launch commit
+  sbatch --parsable --job-name="$1" --output="experiments/transformer_pp/runs/$1/training.log" \
+    --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435 \
+    scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.plain_qk_acceptance \
+    "experiments/transformer_pp/runs/$1/config.yaml" "$2" 1 H100
+}
+for run in re79937fe4773 rb2291a64bd75 r31455b1aff9b r5c251173cc80 r95245f5f58ce rd177a4600b08 rb5bb8108531a \
+    re3780dce6dd6; do
+  submit "$run" 8c421c835bf7617837d2d23205e5c85dabb79c80
+done
+```
+
 ## Teacher-activation coefficient distillation
 
 The open [coefficient-oracle topic](results/diagnostics/overfitting/coefficient_oracle/README.md#dense-distillation-from-the-free-teacher)
