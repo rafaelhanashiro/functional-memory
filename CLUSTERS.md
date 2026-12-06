@@ -78,6 +78,9 @@ It counts toward the two-GPU `standard` cap, so while it waits keep one of our `
 cannot start, and the failing GPU goes to the next job placed on `dogo`.
 On 2026-12-06 Slurm's GPU index 4 on `dogo` was the H100 at bus `23:00.0`, which initialized and computed
 under JAX; check a granted GPU's bus before treating it as the failing `A3:00.0`.
+On 2026-12-06 JAX could not initialize `doodle`'s A6000 at bus `1D:00.0` (Slurm GPU index 0):
+`cuInit` returned `CUDA_ERROR_UNKNOWN` while `nvidia-smi` answered, and JAX fell back to CPU. `terrier`'s
+A6000s, with the same driver (620.70.10), initialized.
 On 2026-12-06 `/usr/local/etc/slurm.conf` on `dogo` and `mastiff` was readable by root only (`-rw-------`;
 `akita` and `shiba` keep `-rw-r--r--`). Jobs there get `SLURM_CONF` pointing at it, so `scontrol` fails inside
 them with "Permission denied". `kennel.sbatch` reads the job's allocation with `scontrol show job` before

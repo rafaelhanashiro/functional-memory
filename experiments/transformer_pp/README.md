@@ -530,7 +530,9 @@ requeue and selects the locked CUDA environment for its GPU.
 reads `r5d15ce761c96`, a forward-only capture (`diagnose_learned_weights.py`) of every
 layer's queries, keys and weight coefficients on the first fitting sequence. It covers
 ten trained runs at their validation-best checkpoints and the static (`rceea84f19f6b`)
-and free (`rda6029c3286f`) fits, each replayed on its frozen parent. A wrapper around the
+and free (`rda6029c3286f`) fits, each replayed on its frozen parent; the page leaves the fits out.
+`r0a61af7a5cbf` adds the static degree-4 model (`r4339a245820e`) on an A6000: its recipe's
+`attention_backend: blocked` runs the reference backend, the same function, where Mosaic cannot. A wrapper around the
 attention core records the weight `w(s) = f(s) sum_r c_r phi(s)^r` that each call applies.
 Every model passes two checks:
 
