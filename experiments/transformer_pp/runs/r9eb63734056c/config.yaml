@@ -1,0 +1,94 @@
+schema_version: 1
+experiment_kind: learned_weight_diagnostic
+condition: diagnostics/learning_dynamics/learned_polynomials
+output_directory: experiments/transformer_pp/runs/r9eb63734056c
+diagnostic:
+  kind: learned_weight_operands
+  gpu: H100
+  captured_sequence: 0
+  replay_sequences: 8
+  replay_nll_tolerance: 0.002
+  output_row_error_median: 0.01
+  validation:
+    microbatch: 16
+    nll_tolerance: 0.002
+  data:
+    manifest: /data/cl/u/rafah/home/datasets/fineweb_12b/eval/manifest.json
+    manifest_sha256: 0e8615538d9dccad17956d8d9839394d05a56f8ec210dc67716db829a543634f
+    batch_size: 256
+    sequence_length: 2049
+    batch_sha256: f2b3cfea843fb2ab2bd366e2590a6fea79ca08aee82339f37db484a4dbff170a
+  fits:
+  - role: static_fit
+    run_id: rceea84f19f6b
+    config_sha256: 35f16b059ff9b42f8e08f526f5a2cb1bc8c4bff77d1cd01b2e48fa909e96c5b1
+    replay_sha256: 372eeb485938d405f85cf29682f7ea68f00d7afc4f900397736248de3e1db520
+    checkpoint_step: 2394
+    checkpoint_sha256: 17bc6d03f7c2347b80521ad2f981c748852decbc03f8cde9d56896c19f964983
+    parent_run_id: r4339a245820e
+    parent_config_sha256: 231679d1be72a9b3524f3ee5d7ac71931aa05d00d83ac50919e853196ed8bf9d
+    parent_checkpoint_sha256: e2b6079d8008d18405dd2a1ff2c313754ee712dacac652873f6b5d349293cc7c
+  - role: free_fit
+    run_id: rda6029c3286f
+    config_sha256: 01d002eba9db2b6d753ab2e7f87f8c3e0e1fe983a4d2e3f5fc8ab57c3f141a27
+    replay_sha256: 362e76f4e725a5f952b9a615d6d3eb58784ee591c6d842be4b4fb9385f0611ed
+    checkpoint_step: 2453
+    checkpoint_sha256: 484cc39563b5da3c47b5fddf6fcd9e594de018e93c5991aaed609aee015a7ab0
+    parent_run_id: r816ab0fbe119
+    parent_config_sha256: 56b8c0fc0d776c44822e1a22d2608f3de96354702f17da43fac0e4dbf994abc5
+    parent_checkpoint_sha256: 5c8d1f360da2a9c19217fba41521f0dd1ba148d73e42ff6634ca8c6fa79b74c1
+  models:
+  - role: taylor
+    run_id: r816ab0fbe119
+    config_sha256: 56b8c0fc0d776c44822e1a22d2608f3de96354702f17da43fac0e4dbf994abc5
+    checkpoint_step: 7500
+    checkpoint_sha256: 5c8d1f360da2a9c19217fba41521f0dd1ba148d73e42ff6634ca8c6fa79b74c1
+    validation_nll: 2.6893279011312283
+  - role: query
+    run_id: r2b22f2ff6461
+    config_sha256: 6a88b0c50103f4ca51b0bf97107a9f3192cf0b9f8a97e14bc7f9173f4b7e2cd0
+    checkpoint_step: 7500
+    checkpoint_sha256: 4d70e62ea0f1358562694f518270dbf12e4ea9cdd5afb80dbe630f6dffbe78e0
+    validation_nll: 2.692852197509063
+  - role: sos_m4
+    run_id: r016b914d927a
+    config_sha256: 729fd30021c0d5e90455bf0bbe95634d377c7b5d391fef7486a64b5f8a2302a8
+    checkpoint_step: 7500
+    checkpoint_sha256: a48e0c16d0c8855cf4980310ef9dfff68315a927f76607b8019c17064678a0bf
+    validation_nll: 2.683924129919002
+  - role: exp_prefactor_sos_m4
+    run_id: r3729a38fe9bf
+    config_sha256: e82e38e7541361c5d2e4f747bfe1840305b05306b32d2871f9c78656aac99066
+    checkpoint_step: 7500
+    checkpoint_sha256: 58cd9a0f1e661a6c8634fa26f82fea6ecec9250ac309861c4d19ac9f8faee20c
+    validation_nll: 2.643333336240367
+  - role: exp
+    run_id: r6a76e7fbde45
+    config_sha256: 599dc40917e12a8308ae41fcb39623e1871e43fbd6d35402692d25f02450eee6
+    checkpoint_step: 7500
+    checkpoint_sha256: b50edd2aaaab3444bf6dbd476671cf5f34a4e8188f0ef245ab6ea39c97b61d47
+    validation_nll: 2.657260386567367
+  - role: static_m8
+    run_id: r9c69dd7cfc8d
+    config_sha256: f17be1f96b471b36d6c0369b4e4e7dc1ac93b0960376c920b8b40972760c9b8f
+    checkpoint_step: 7500
+    checkpoint_sha256: 3542744274506232dce3cbde2afdce9c2f7ffe70e876638fde4d5b712ab67ed1
+    validation_nll: 2.6598546834368455
+  - role: query_m8
+    run_id: r25fffc16c2f3
+    config_sha256: ffa72e4d99f016bedfd07b7b858199734d71596b3af18a325813bd810e3620b2
+    checkpoint_step: 7500
+    checkpoint_sha256: 67bcf58402898297744f32fb34e5aaa853d86a26136c5a44324bc61a7b3c7c28
+    validation_nll: 2.6618529887575852
+  - role: sos_m8
+    run_id: reeefbcc19abf
+    config_sha256: 7d3fca30ff8fb22520f5bdb6df9bffc3a962b2dc5ab539436a17b4d2b0e3d326
+    checkpoint_step: 7500
+    checkpoint_sha256: aab74c3943816022d2ae281d7db302ed2bde16b6b697b03db5d0db6b0679d19e
+    validation_nll: 2.652927956298778
+  - role: exp_prefactor_sos_m8
+    run_id: raeaa47865867
+    config_sha256: 6225bc0496c3da72aa51b4be41540cd0f88219f1622364dad16b972058102a9c
+    checkpoint_step: 7500
+    checkpoint_sha256: 489c8618c3465b614ab0f65a15861617c1283326d0105ae9e0c9ba5910bdcd2e
+    validation_nll: 2.643821047324883
