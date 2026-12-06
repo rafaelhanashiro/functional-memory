@@ -98,6 +98,7 @@ def attention_from_config(config, *, rngs: nnx.Rngs):
         score_mlp_architecture=getattr(config, "attention_score_mlp_architecture", "dynamic_readout"),
         score_mlp_form=getattr(config, "attention_score_mlp_form", "kernel"),
         score_mlp_activation=getattr(config, "attention_score_mlp_activation", "silu"),
+        log_hinge_mode=getattr(config, "attention_log_hinge", "none"),
         attention_exp_shift=getattr(config, "attention_exp_shift", "none"),
         attention_head_rms_prescale=getattr(config, "attention_head_rms_prescale", "none"),
         attention_polynomial_shift=getattr(config, "attention_polynomial_shift", "none"),
@@ -163,6 +164,7 @@ class MultiHeadAttention(nnx.Module):
         score_mlp_architecture: str = "dynamic_readout",
         score_mlp_form: str = "kernel",
         score_mlp_activation: str = "silu",
+        log_hinge_mode: str = "none",
         attention_exp_shift: str = "none",
         attention_head_rms_prescale: str = "none",
         attention_polynomial_shift: str = "none",
@@ -206,6 +208,25 @@ class MultiHeadAttention(nnx.Module):
         self.score_mlp_width = score_mlp_width
         self.score_mlp_architecture = score_mlp_architecture
         self.score_mlp_form = score_mlp_form
+        from scaffolds.transformer.attention import log_hinge
+
+        if log_hinge_mode not in log_hinge.MODES:
+            raise ValueError(f"Unknown log-hinge attention mode: {log_hinge_mode!r}")
+        if log_hinge_mode != "none":
+            if (attention_normalization or attention_degree is not None or quadratic_mode != "fixed"
+                    or attention_fixed_coefficients is not None or attention_fixed_square_factors is not None
+                    or attention_coefficient_conditioning != "static" or attention_kernel_basis != "polynomial"
+                    or attention_score_bias != "none" or attention_score_transform != "identity"
+                    or attention_score_prefactor != "none" or score_mlp_width is not None or attention_forget_gate
+                    or attention_exp_shift != "none" or attention_polynomial_shift != "none"):
+                raise ValueError("Log-hinge attention replaces the kernel of unnormalized attention")
+            if attention_output_scaling != "head_rms_norm" or attention_head_rms_prescale != "max_abs":
+                raise ValueError("Log-hinge attention requires max-abs head RMSNorm")
+            if backend not in ("blocked", "fused"):
+                raise ValueError("Log-hinge attention runs on the blocked or fused backend")
+            if positional_encoding not in ("rope", "none"):
+                raise ValueError("Log-hinge attention supports RoPE or no positional encoding")
+        self.log_hinge_mode = log_hinge_mode
         if positional_encoding == "path" and backend not in ("auto", "blocked", "fused"):
             raise ValueError("PaTH attention runs on backend 'blocked' (JAX) or 'fused' (FLA's Triton kernels)")
         self.positional_encoding = positional_encoding
@@ -611,6 +632,7 @@ class MultiHeadAttention(nnx.Module):
 
         score_function = ScoreFunction(attention_score_transform, attention_score_prefactor)
         exponential_kernel = (attention_degree is None and quadratic_mode == "fixed" and score_mlp_width is None
+                              and log_hinge_mode == "none"
                               and attention_fixed_coefficients is None and attention_fixed_square_factors is None
                               and attention_coefficient_conditioning == "static"
                               and attention_kernel_basis == "polynomial" and attention_score_bias == "none")
@@ -943,6 +965,18 @@ class MultiHeadAttention(nnx.Module):
             parameters["score_mlp_form"] = self.score_mlp_form
             if output_bias is not None:
                 parameters["score_mlp_output_bias"] = output_bias
+        from scaffolds.transformer.attention import log_hinge
+
+        hinge_parameters = {name: parameters.pop(name, None) for name in log_hinge.ALL_PARAMETERS}
+        hinge_names = log_hinge.parameter_names(self.log_hinge_mode)
+        if (any(hinge_parameters[name] is None for name in hinge_names)
+                or any(value is not None for name, value in hinge_parameters.items() if name not in hinge_names)):
+            raise ValueError("Log-hinge attention requires exactly its model-owned parameters")
+        if self.log_hinge_mode != "none":
+            beta_neg, beta_pos, tau = log_hinge.project_parameters(x, hinge_parameters, self.log_hinge_mode)
+            parameters["log_hinge_beta_neg"] = beta_neg
+            parameters["log_hinge_beta_pos"] = beta_pos
+            parameters["log_hinge_tau"] = tau
         from scaffolds.transformer.attention.forget_gate import (
             PARAMETERS as FORGET_GATE_PARAMETERS, ALL_PARAMETERS, alibi_log_rate, constant_log_decay,
             input_free_log_decay, log_decay,
@@ -1141,7 +1175,7 @@ class MultiHeadAttention(nnx.Module):
         y, diagnostics = result if return_diagnostics else (result, None)
         # A shifted output e^(-m) o and its row shifts m [batch, time, heads], which head RMSNorm takes.
         shifted_output = (self.attention_exp_shift != "none" or self.attention_polynomial_shift != "none"
-                          or "query_exp_gate" in parameters)
+                          or "query_exp_gate" in parameters or self.log_hinge_mode != "none")
         y, output_shift = y if shifted_output else (y, None)
         if (return_diagnostics and self.attention_coefficient_input_normalization == "l2"
                 and query_coefficients is None):

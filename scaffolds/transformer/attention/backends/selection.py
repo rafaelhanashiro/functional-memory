@@ -144,6 +144,20 @@ def resolve_attention_backend(model_config, *, dtype="float32", platform=None, s
             if not supports_gla:
                 raise ValueError("Fused GLA requires an Ampere-or-newer NVIDIA GPU")
         return request
+    if getattr(model_config, "attention_log_hinge", "none") != "none":
+        if request not in ("auto", "blocked", "fused"):
+            raise ValueError("Log-hinge attention requires backend='auto', 'blocked' or 'fused'")
+        fits = max(model_config.qk_head_dim, model_config.value_head_dim) <= 128
+        capability = (8 if platform is not None else _cuda_compute_capability()) if gpu else None
+        supports = capability is not None and capability >= 8
+        if request == "auto":
+            return "fused" if supports and fits else "blocked"
+        if request == "fused":
+            if not fits:
+                raise ValueError("Fused attention supports Q/K and value head dimensions up to 128")
+            if not supports:
+                raise ValueError("Fused log-hinge attention requires an Ampere-or-newer NVIDIA GPU")
+        return request
     if getattr(model_config, "attention_score_mlp_width", None) is not None:
         if request not in ("auto", "blocked", "fused"):
             raise ValueError("A score MLP requires backend='auto', 'blocked' or 'fused'")

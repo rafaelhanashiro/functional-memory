@@ -16,7 +16,7 @@ from scaffolds.transformer.data.packed import manifest_fingerprint
 from scaffolds.transformer.attention.backends.reference import QUERY_BLOCK_SIZE, STRIP_SIZE
 from scaffolds.transformer.training.coefficient_release import coefficient_release
 from scaffolds.transformer.training.numerics import (
-    has_fixed_polynomial, has_fixed_square_factors, has_learned_polynomial, has_rational_kernel,
+    has_fixed_polynomial, has_fixed_square_factors, has_learned_polynomial, has_log_hinge, has_rational_kernel,
     has_score_mlp, has_sum_of_squares_kernel, is_odd_taylor, is_signed_kernel,
 )
 
@@ -267,6 +267,8 @@ def attention_identity(config) -> dict:
         )
     if has_score_mlp(config.model):
         identity.update(score_mlp_identity(config.model))
+    if has_log_hinge(config.model):
+        identity.update(log_hinge_identity(config.model))
     if hasattr(config, "_attention_backend_resume_request"):
         identity["attention_backend_resume_requested"] = config._attention_backend_resume_request
     if getattr(config.model, "attention_coefficient_scale", "none") != "none":
@@ -554,8 +556,13 @@ def attention_identity(config) -> dict:
             from scaffolds.transformer.attention.backends.fused_score_mlp import BLOCK_K, BLOCK_Q
 
             block_q, block_k = BLOCK_Q, BLOCK_K
+        elif has_log_hinge(config.model):
+            from scaffolds.transformer.attention.backends.fused_log_hinge import _tiling
+
+            block_q, block_k = _tiling("forward", config.model.qk_head_dim, config.model.value_head_dim)[:2]
         identity.update({
-            "attention_implementation": ("pallas_triton_score_mlp" if has_score_mlp(config.model) else
+            "attention_implementation": ("pallas_triton_log_hinge_row_max_shifted" if has_log_hinge(config.model) else
+                                         "pallas_triton_score_mlp" if has_score_mlp(config.model) else
                                          "pallas_triton_query_key_polynomial" if key_conditioned else
                                          "pallas_triton_query_polynomial" if query_tanh or query_sigmoid else
                                          "pallas_triton_linear_plus_fp32_prefix_sum" if query_conditioned else
@@ -840,6 +847,13 @@ def attention_identity(config) -> dict:
         else:
             identity.update(attention_implementation="blocked_even_gate_exp_row_shift",
                             query_block_size=min(32, config.model.max_seq_len))
+    if has_log_hinge(config.model) and config.model.attention_backend == "blocked":
+        identity.update(
+            attention_implementation="blocked_log_hinge_row_max_shifted",
+            query_block_size=min(32, config.model.max_seq_len),
+            diagnostic_backend="blocked",
+            diagnostic_query_block_size=min(32, config.model.max_seq_len),
+        )
     if getattr(config.model, "attention_head_rms_prescale", "none") != "none":
         # How the formula's head RMSNorm is evaluated (attention/output_scaling.py), after every other clause.
         identity.update(
@@ -1412,6 +1426,73 @@ def query_coefficient_report(params, raw_layers, *, amplitude_scale="none", coef
         }
         report["finite"] = bool(report["finite"] and np.isfinite(key_amplitude).all() and np.isfinite(key_kernel).all()
                                 and all(np.isfinite(values).all() for values in key_summaries.values()))
+    return report
+
+
+def log_hinge_identity(model) -> dict:
+    from scaffolds.transformer.attention.log_hinge import KERNEL_NAMES
+
+    mode = model.attention_log_hinge
+    per_head = 3 + (3 * model.hidden_size if mode == "query" else 0)
+    query_clause = (
+        "; (alpha_-, alpha_+, tau)(x_t) = b + (x_t W) / sqrt(d) from pre-attention RMSNorm input x_t, W=0 init with WD"
+        if mode == "query"
+        else "; per-head static (alpha_-, alpha_+, tau) without weight decay"
+    )
+    return {
+        "attention_kernel": KERNEL_NAMES[mode],
+        "attention_log_hinge": mode,
+        "attention_log_hinge_beta_neg_initial": float(model.attention_log_hinge_beta_neg_initial),
+        "attention_log_hinge_beta_pos_initial": float(model.attention_log_hinge_beta_pos_initial),
+        "attention_log_hinge_tau_initial": float(model.attention_log_hinge_tau_initial),
+        "attention_log_hinge_parameter_count": model.num_layers * model.num_heads * per_head,
+        "attention_score_scale": "1/sqrt(d_k)",
+        "attention_output_normalization": False,
+        "attention_formula": (
+            "sum_(i<=t) exp(l_ti - m_t) v_i with l_ti = beta_- s_ti + (beta_+ - beta_-) softplus(s_ti - tau), "
+            "beta_- = softplus(alpha_-), beta_+ = softplus(alpha_+), m_t = max_(i<=t) l_ti stopped into head RMSNorm"
+            + query_clause
+        ),
+    }
+
+
+def log_hinge_report(params, raw_layers, model) -> dict:
+    from scaffolds.transformer.attention.log_hinge import ALPHA_NEG, ALPHA_POS, QUERY_KERNEL, TAU
+
+    get = lambda name: np.asarray(jax.device_get(params[name][...]), dtype=np.float64)
+    alpha_neg = get(ALPHA_NEG)[..., 0]
+    alpha_pos = get(ALPHA_POS)[..., 0]
+    tau = get(TAU)[..., 0]
+    beta_neg_bias = np.logaddexp(0.0, alpha_neg)
+    beta_pos_bias = np.logaddexp(0.0, alpha_pos)
+    summaries = {
+        stat: np.stack(
+            [
+                np.stack([np.asarray(layer[f"log_hinge_{name}_{stat}"], np.float64) for layer in raw_layers])
+                for name in ("beta_neg", "beta_pos", "tau")
+            ],
+            axis=-1,
+        )
+        for stat in ("mean", "std", "min", "max")
+    }
+    arrays = [alpha_neg, alpha_pos, tau, *summaries.values()]
+    report = {
+        "kind": "log_hinge",
+        "mode": model.attention_log_hinge,
+        "axes": ["layer", "head", "parameter"],
+        "effective_coefficient_names": ["beta_neg", "beta_pos", "tau"],
+        "effective_summary": {name: _serializable(values) for name, values in summaries.items()},
+        "alpha_neg": _serializable(alpha_neg),
+        "alpha_pos": _serializable(alpha_pos),
+        "tau": _serializable(tau),
+        "beta_neg_bias": _serializable(beta_neg_bias),
+        "beta_pos_bias": _serializable(beta_pos_bias),
+    }
+    if model.attention_log_hinge == "query":
+        kernel = get(QUERY_KERNEL)
+        arrays.append(kernel)
+        report["query_kernel_l2"] = _serializable(np.linalg.norm(kernel, axis=-2))
+    report["finite"] = bool(all(np.isfinite(values).all() for values in arrays))
     return report
 
 
@@ -2034,7 +2115,8 @@ def attention_diagnostics(state, config, sample, provenance) -> dict:
         for name, value in raw.items():
             if name.startswith(("query_coefficient_", "query_exp_gate_", "key_factor_", "forget_gate_", "token_scale_",
                                 "coefficient_gate_", "coefficient_input_", "coefficient_projection_",
-                                "coefficient_tanh_", "spline_", "score_bias_", "score_transform_", "score_mlp_")):
+                                "coefficient_tanh_", "spline_", "score_bias_", "score_transform_", "score_mlp_",
+                                "log_hinge_")):
                 continue  # Per-head/order arrays are summarized in the coefficient report.
             number = float(value)
             layer[name] = int(number) if name.endswith("_count") and math.isfinite(number) else json_number(number)
@@ -2124,6 +2206,10 @@ def attention_diagnostics(state, config, sample, provenance) -> dict:
                 issues.append("Nonfinite score-bias parameters")
         if getattr(config.model, "attention_score_transform", "identity") != "identity":
             coefficient_report["score_transform"] = score_transform_report(raw_layers, config)
+    elif has_log_hinge(config.model):
+        coefficient_report = log_hinge_report(params, raw_layers, config.model)
+        if not coefficient_report["finite"]:
+            issues.append("Nonfinite log-hinge parameters or effective values")
     elif has_score_mlp(config.model):
         coefficient_report = score_mlp_report(params, raw_layers, config.model)
         if not coefficient_report["finite"]:
@@ -2249,6 +2335,8 @@ def attention_diagnostics(state, config, sample, provenance) -> dict:
         report["kernel_values"] = ("unshifted_query_spline" if config.model.attention_coefficient_conditioning == "query"
                                    else "unshifted_spline")
         report["spline_score_coverage"] = spline_coverage_report(raw_layers, config)
+    if has_log_hinge(config.model):
+        report["kernel_values"] = "row_max_shifted_log_hinge"
     if has_score_mlp(config.model):
         report["kernel_values"] = ("unshifted_score_mlp" if config.model.attention_score_mlp_form == "kernel"
                                    else "unshifted_exp_times_one_plus_score_mlp")

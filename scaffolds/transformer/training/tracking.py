@@ -86,6 +86,8 @@ def run_tags(config: Config, runtime: dict) -> list[str]:
                      f"score_mlp_{identity['attention_score_mlp_architecture']}"))
         if identity.get("attention_score_mlp_kernel_weight_decay"):
             tags.append("score_mlp_kernel_weight_decay")
+    if identity.get("attention_log_hinge") not in (None, "none"):
+        tags.append(f"log_hinge_{identity['attention_log_hinge']}")
     if identity.get("attention_output_scaling"):
         tags.append(f"output_{identity['attention_output_scaling']}")
     if config.model.initialization != "flax_default":

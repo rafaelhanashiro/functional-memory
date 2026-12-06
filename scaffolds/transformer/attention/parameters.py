@@ -223,6 +223,16 @@ def attention_parameter_specs(config) -> tuple[AttentionParameterSpec, ...]:
                 slope_initial=config.attention_score_mlp_slope_initial,
                 offset_initial=config.attention_score_mlp_offset_initial,
                 kernel_weight_decay=config.attention_score_mlp_kernel_weight_decay)
+    if getattr(config, "attention_log_hinge", "none") != "none":
+        from scaffolds.transformer.attention.log_hinge import parameter_specs as log_hinge_specs
+
+        specs += log_hinge_specs(
+            hidden_size=config.hidden_size,
+            mode=config.attention_log_hinge,
+            beta_neg_initial=config.attention_log_hinge_beta_neg_initial,
+            beta_pos_initial=config.attention_log_hinge_beta_pos_initial,
+            tau_initial=config.attention_log_hinge_tau_initial,
+        )
     if getattr(config, "qk_norm", False):
         from scaffolds.transformer.attention.qk_norm import (
             initial_scale, parameter_specs as qk_norm_specs, rms_parameter_specs, rms_head_scale_specs,
