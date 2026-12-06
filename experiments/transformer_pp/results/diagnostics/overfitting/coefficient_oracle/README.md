@@ -312,11 +312,6 @@ this does not establish that such variation is necessary for low loss.
 
 ![Free coefficient directions](free_coefficient_shape.png)
 
-### Learned polynomials
-
-[Learned polynomials](../../learning_dynamics/learned_polynomials/README.md) draws both fits'
-polynomials at every layer and head, beside the trained models' weight functions.
-
 ### Functional reconstruction of the free coefficients
 
 The GPU probe replays every prediction position in all 256 fitting sequences.

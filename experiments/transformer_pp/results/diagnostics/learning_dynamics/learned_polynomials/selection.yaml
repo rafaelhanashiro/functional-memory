@@ -1,10 +1,10 @@
 schema_version: 1
 opened: '2026-12-06'
-question: What weight w(s) does each model apply to its attention scores, layer by
-  layer and head by head?
+question: What weight w(s) does each fully trained model apply to its attention scores,
+  layer by layer and head by head?
 settings:
-  sequence: first sequence of the coefficient-oracle fitting batch (validation rows
-    0-255), 2,048 positions
+  sequence: 'validation row 0, held out from training: the first sequence of the coefficient-oracle
+    fitting batch (validation rows 0-255), 2,048 positions'
   scores: s = q.k / sqrt(d_K) over every causal pair, from the queries and keys the
     attention core receives
   range_quantiles:
@@ -15,8 +15,8 @@ settings:
   band_quantiles_over_query_positions:
   - 0.1
   - 0.9
-  comparisons: functions of separately trained models and of two fits on frozen models;
-    no mechanism ranking
+  comparisons: fully trained models at their validation-best checkpoints; no mechanism
+    ranking
 runs:
 - study: transformer_pp
   run_id: r5d15ce761c96
@@ -35,57 +35,6 @@ runs:
     completion.json:
       path: experiments/transformer_pp/runs/r5d15ce761c96/completion.json
       sha256: 470a9306e23918f4412f81ee04ad39195144376b72a9084c4614a473929a5ae9
-- study: transformer_pp
-  run_id: rceea84f19f6b
-  role: static_fit
-  sources:
-    config.yaml:
-      path: experiments/transformer_pp/runs/rceea84f19f6b/config.yaml
-      sha256: 35f16b059ff9b42f8e08f526f5a2cb1bc8c4bff77d1cd01b2e48fa909e96c5b1
-    metrics.jsonl:
-      path: experiments/transformer_pp/runs/rceea84f19f6b/metrics.jsonl
-      sha256: 99d1156840b8a570b276b709e59ddb371b730a88a110e52cc12aade0b0aeca57
-    completion.json:
-      path: experiments/transformer_pp/runs/rceea84f19f6b/completion.json
-      sha256: 21711414c7a7b28840d244f98392b807f4a20b4275e2aba55df88c9acfa301fc
-    metadata.json:
-      path: experiments/transformer_pp/runs/rceea84f19f6b/metadata.json
-      sha256: 2255b57e12db1af3cff8a8ac0285b5ab41cd24b8138a37c6aef870346c385ebc
-- study: transformer_pp
-  run_id: r4339a245820e
-  role: static_fit_parent
-  sources:
-    config.yaml:
-      path: experiments/transformer_pp/runs/r4339a245820e/config.yaml
-      sha256: 231679d1be72a9b3524f3ee5d7ac71931aa05d00d83ac50919e853196ed8bf9d
-    metrics.jsonl:
-      path: experiments/transformer_pp/runs/r4339a245820e/metrics.jsonl
-      sha256: aac549c56baf062d85bf3a4026d92a81ea0181671127c7cfd89b75fbdd849fd4
-    completion.json:
-      path: experiments/transformer_pp/runs/r4339a245820e/completion.json
-      sha256: afb56b2641f922fef2a15097909d892309d9814cf091d88d9fecc9b88743dc27
-    metadata.json:
-      path: experiments/transformer_pp/runs/r4339a245820e/metadata.json
-      sha256: e365b09aa102c907956d144ffcb066ee4bb78cfc52c554abce53013ffaa152f8
-    best_validation.json:
-      path: experiments/transformer_pp/runs/r4339a245820e/best_validation.json
-      sha256: d487f8d386c07df16a7e5f8b7d6f6ff756be16fe0abc1b1d57829813167a5514
-- study: transformer_pp
-  run_id: rda6029c3286f
-  role: free_fit
-  sources:
-    config.yaml:
-      path: experiments/transformer_pp/runs/rda6029c3286f/config.yaml
-      sha256: 01d002eba9db2b6d753ab2e7f87f8c3e0e1fe983a4d2e3f5fc8ab57c3f141a27
-    metrics.jsonl:
-      path: experiments/transformer_pp/runs/rda6029c3286f/metrics.jsonl
-      sha256: 5d6d416ae8c074ef1d9459a96e1bce6e7e5b94d091ddb3a094d440fb11530af5
-    completion.json:
-      path: experiments/transformer_pp/runs/rda6029c3286f/completion.json
-      sha256: 96cdf91b42906f7b6b2fcd96ed904e33756d3668058cdd8addf5b0e4b51b7b70
-    metadata.json:
-      path: experiments/transformer_pp/runs/rda6029c3286f/metadata.json
-      sha256: 2f7c8edeb72f6cfb0c016079f29113be5a12d24af83a57f60dafb77e10742828
 - study: transformer_pp
   run_id: r816ab0fbe119
   role: taylor

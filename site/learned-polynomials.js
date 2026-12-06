@@ -5,18 +5,16 @@ import {html} from "./tables.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const BLUE = "#2a78d6";
-const ORANGE = "#eb6834";
 const AQUA = "#1baf7a";
 const MAGENTA = "#e87ba4";
 const INK = "#27272a";
 const GRAY = "#8b8b94";
 const LIGHT_GRAY = "#a1a1aa";
 const DASHED = "8 5";
-// The hue follows the coefficients (static, free fit, query, SoS, e^s times SoS) and dashes mark degree 8; exp and
-// fixed Taylor are gray references. `tag` names the curve on the chart.
+// Fully trained models only. The hue follows the coefficients (static, query, SoS, e^s times SoS) and dashes mark
+// degree 8; exp and fixed Taylor are gray references. `tag` names the curve on the chart.
 const MODELS = [
-  {role: "static_fit", row: "Degree 4", label: "Static fit", tag: "Static fit", color: BLUE},
-  {role: "free_fit", row: "Degree 4", label: "Free fit", tag: "Free fit", color: ORANGE},
+  {role: "static_m4", row: "Degree 4", label: "Static", tag: "Static 4", color: BLUE},
   {role: "query", row: "Degree 4", label: "Query", tag: "Query 4", color: AQUA},
   {role: "sos_m4", row: "Degree 4", label: "SoS", tag: "SoS 4", color: MAGENTA},
   {role: "exp_prefactor_sos_m4", row: "Degree 4", label: "eˢ h(z)", tag: "eˢ h(z) 4", color: INK},
@@ -29,8 +27,7 @@ const MODELS = [
   {role: "exp", row: "Reference", label: "Exp", tag: "Exp", color: GRAY},
 ];
 const DESCRIPTIONS = {
-  static_fit: "Static degree-4 coefficients fitted to a frozen static model's batch",
-  free_fit: "Free degree-4 coefficients per sequence and query, fitted in-sample to a frozen fixed-Taylor model's batch",
+  static_m4: "Static coefficients, degree 4",
   query: "Tanh query coefficients, degree 4",
   sos_m4: "Query sum of squares, degree 4, with W decay",
   exp_prefactor_sos_m4: "eˢ times a query sum of squares of degree 4 in z = softplus(s), with W decay",
@@ -43,12 +40,12 @@ const DESCRIPTIONS = {
   exp: "Unnormalized exponential",
 };
 const SCORES = "scores";
-const SHOWN = ["static_fit", "free_fit", "query", "taylor", SCORES];
+const SHOWN = ["static_m4", "query", "sos_m4", "exp_prefactor_sos_m4", "taylor", SCORES];
 const DEFAULT = {layer: 8, head: 1};
 const LABEL_GAP = 17;
 
-// A trained run's validation-best perplexity, or a fit's perplexity on the batch it was fitted to.
-const perplexity = (run) => run.source === "trained" ? run.perplexity.toFixed(3) : `fit ${run.fit_perplexity.toFixed(3)}`;
+// A run's validation-best perplexity.
+const perplexity = (run) => run.perplexity.toFixed(3);
 
 function svg(tag, attributes = {}, text) {
   const node = document.createElementNS(SVG, tag);
@@ -352,8 +349,7 @@ function mount(host, index) {
     group.append(members.length > 1 ? rowToggle(row, members.map((model) => model.role)) : html("span", "poly-label", row));
     for (const model of members) {
       const run = info[model.role];
-      const source = run.source === "trained" ? `${run.run_id}, best PPL ${run.perplexity.toFixed(3)}`
-        : `fit ${run.run_id} on ${run.parent_run_id}, PPL ${run.fit_perplexity.toFixed(3)} on the batch it fits`;
+      const source = `${run.run_id}, best PPL ${perplexity(run)}`;
       group.append(toggle(model.role, model.label, swatch(model, run.coefficients === "per_query"),
                           `${DESCRIPTIONS[model.role]} (${source})`));
     }
@@ -370,12 +366,12 @@ function mount(host, index) {
   const figure = html("div", "poly-figure");
   wrap.append(figure, tip);
   const caption = html("p", "table-caption",
-    `One sequence of ${index.positions.toLocaleString("en-US")} tokens. Each curve is a model's weight w(s) over its ` +
-    "own 5–95% range of scores, divided by its RMS over those scores. Where the coefficients depend on the query, each " +
-    "query's function is normalized on its own (head RMSNorm ignores a positive scale per query); the curve is their " +
-    "mean, with the 10–90% band across queries. Solid: degree 4; dashed: degree 8 (in eˢ h(z), h is a sum of squares " +
-    "in z = softplus(s)). Beside each name: its validation-best PPL, or for the two fits their PPL on the batch " +
-    "they were fitted to. Histograms: the scores of the models shown. Hover a model's name for its run.");
+    `One held-out sequence of ${index.positions.toLocaleString("en-US")} tokens. Each curve is a fully trained ` +
+    "model's weight w(s), at its validation-best checkpoint, over its own 5–95% range of scores, divided by its RMS " +
+    "over those scores. Where the coefficients depend on the query, each query's function is normalized on its own " +
+    "(head RMSNorm ignores a positive scale per query); the curve is their mean, with the 10–90% band across " +
+    "queries. Solid: degree 4; dashed: degree 8 (in eˢ h(z), h is a sum of squares in z = softplus(s)). Beside each " +
+    "name: its validation-best PPL. Histograms: the scores of the models shown. Hover a model's name for its run.");
 
   let drawn = 0;
   function draw() {

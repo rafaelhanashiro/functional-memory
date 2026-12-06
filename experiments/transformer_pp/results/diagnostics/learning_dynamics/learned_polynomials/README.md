@@ -1,18 +1,18 @@
 # Learned polynomials
 
-Opened 2026-12-06. What weight w(s) does each model apply to its attention scores, layer by
-layer and head by head? The site's Learned polynomials page draws any layer and head.
+Opened 2026-12-06. What weight w(s) does each fully trained model apply to its attention scores,
+layer by layer and head by head? The site's Learned polynomials page draws any layer and head.
 
 ## Runs and method
 
 Capture `r5d15ce761c96` ([study README](../../../../README.md#learned-weight-captures)) records
-every layer's queries, keys and weight coefficients on the first fitting sequence (2,048
-tokens). The [selection](selection.yaml) pins it and these models:
+every layer's queries, keys and weight coefficients on one held-out sequence: validation row 0
+(2,048 tokens), which no model trained on. It also replays the two coefficient-oracle fits, which
+this page leaves out. The [selection](selection.yaml) pins it and these models, each at its
+validation-best checkpoint:
 
 | Model | Run | Best PPL |
 | --- | --- | ---: |
-| Static fit, degree 4 | `rceea84f19f6b` on frozen static `r4339a245820e` | |
-| Free fit, degree 4 | `rda6029c3286f` on frozen fixed Taylor `r816ab0fbe119` | |
 | Fixed Taylor, degree 4 | `r816ab0fbe119` | 14.722 |
 | Query, degree 4 | `r2b22f2ff6461` | 14.774 |
 | Query SoS, degree 4, W decay | `r016b914d927a` | 14.642 |
@@ -43,8 +43,6 @@ exponential would move (total variation).
 
 | Model | Score range | Dips | Lowest mean weight | Increasing | Band | Rate | Moved |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Static fit | −4.70 to 3.90 | 98% | −0.60 | 14% | | 0.82 | 9.9% |
-| Free fit | −5.66 to 7.39 | 32% | 0.00 | 2% | 1.09 | 0.54 | 8.0% |
 | Fixed Taylor | −5.26 to 7.92 | 0% | 0.01 | 1% | | 0.57 | 8.3% |
 | Query, degree 4 | −4.22 to 3.25 | 96% | −0.29 | 19% | 0.32 | 0.92 | 6.5% |
 | SoS, degree 4 | −3.23 to 2.54 | 0% | 0.07 | 4% | 0.29 | 0.85 | 13.9% |
@@ -59,9 +57,9 @@ exponential would move (total variation).
 - **The degree-8 polynomials stay at e^s.** Their closest exponentials have rate 0.92–0.99 and
   move 1.4–3.0% of the weight, as close as fixed Taylor at degree 8 (0.95, 1.3%), where the
   learned ones start. Below about s = −1 they level off into a floor instead of decaying.
-- **At degree 4 the learned polynomials are less exponential.** Static fit and query go
-  negative at low scores (98% and 96% of pairs). SoS cannot, but its floor makes it the least
-  exponential model: 13.9% of the weight would move.
+- **At degree 4 the learned polynomials are less exponential.** Query goes negative at low
+  scores (96% of pairs). SoS cannot, but its floor makes it the least exponential model: 13.9% of
+  the weight would move.
 - **e^s h(z) is exponential at both degrees, with a steeper rate.** It rises everywhere,
   moves 0.8–1.2% of the weight, and has rate 1.6–1.8 over scores about 5–6 wide, against 9
   for exp. It also varies least across queries (band 0.14–0.16), and its core degree does not
@@ -72,8 +70,7 @@ exponential would move (total variation).
 - One sequence: ranges, bands and histograms describe its scores only.
 - Nothing is drawn beyond each model's 95% score quantile, where the exponential weights
   put much of their mass, nor fitted there.
-- The fits are coefficient tables on frozen models; the free fit memorizes its batch
-  (fitting PPL 1.003). The trained models are separate runs, so their scores differ.
+- The models are separate runs, so each has its own scores.
 - The e^s h(z) runs use the recipe's learning rate. The degree-8 core's 2× rate sibling
   `r39d0469cc122` (14.001) lives on ORCD. `r3729a38fe9bf` trained on a B200 and replays on the
   capture's H100 within 4.6e-6 NLL.
