@@ -76,6 +76,13 @@ before any update (six did that day). Until the admins reset it, hold it with a 
 placeholder to `standard`: our own `standard` job could preempt a `long` placeholder and land on the failing GPU.
 It counts toward the two-GPU `standard` cap, so while it waits keep one of our `standard` GPUs free; at the cap it
 cannot start, and the failing GPU goes to the next job placed on `dogo`.
+On 2026-12-06 Slurm's GPU index 4 on `dogo` was the H100 at bus `23:00.0`, which initialized and computed
+under JAX; check a granted GPU's bus before treating it as the failing `A3:00.0`.
+On 2026-12-06 `/usr/local/etc/slurm.conf` on `dogo` and `mastiff` was readable by root only (`-rw-------`;
+`akita` and `shiba` keep `-rw-r--r--`). Jobs there get `SLURM_CONF` pointing at it, so `scontrol` fails inside
+them with "Permission denied". `kennel.sbatch` reads the job's allocation with `scontrol show job` before
+acceptance, so its jobs on those nodes fail within two seconds; launchers that never call `scontrol` still run.
+Until the admins restore read access, train H100/B200-only mechanisms on `shiba`.
 On 2026-11-20 `mastiff`'s H100 at bus `21:00.0` (UUID `GPU-cea82b77-b090-2e61-f425-c4b1608e8739`, Slurm GPU
 index 7) failed the same way (`cuInit` `CUDA_ERROR_UNKNOWN`, with `nvidia-smi` answering); it was the node's only
 idle GPU, so a one-GPU job on `mastiff` lands on it while the other seven are busy.

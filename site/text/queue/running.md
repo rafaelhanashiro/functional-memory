@@ -1,10 +1,12 @@
-*Updated 2026-12-02 at 19:37 EST.*
+*Updated 2026-12-06 at 01:53 EST.*
 
 Every run on Kennel since the yellow box's runs, Claude's and Codex's (Codex's are marked), without the stability reruns. The gradient-dynamics runs and Codex's bottom-up experiments are in the green box below.
 
 #### In progress
 
-Nothing is training on Kennel. Codex's **fixed Taylor $e^s\,T_8(z)$**, $z = \mathrm{softplus}(s)$, learning rate ×2, $d_K = 64$, failed at start-up on 11-26 and has not been resubmitted.
+- **$e^s\,h_t(z)$ with a degree-4 core** (affine query SoS on $z = \mathrm{softplus}(s)$), $d_K = 64$, learning rate ×1: the degree-4 counterpart of the degree-8 core, for the Learned polynomials page
+
+Codex's **fixed Taylor $e^s\,T_8(z)$**, $z = \mathrm{softplus}(s)$, learning rate ×2, $d_K = 64$, failed at start-up on 11-26 and has not been resubmitted.
 
 #### Finished
 
