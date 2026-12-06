@@ -3586,7 +3586,7 @@ times: its softplus-input counterparts were slightly better at the recipe's rate
 14.067; `r841f35a24241` `z h_t(z)`, 14.095), the sigmoid one worse (`r5d578a29f080`, 14.271); does that carry over?
 At `d_K` 64 the exponential (`r6a76e7fbde45`, 14.257) and `z h_t(z)` with a degree-eight core (`r841f35a24241`) also
 train at half the rate, below the recipe's, where 3e-4 was 6.5-8.5% worse at degree four (diagnostic notes).
-[Results](results/pretraining/polynomial/learning_rate/README.md).
+[Results](results/pretraining/polynomial/dk_scaling/learning_rate/README.md).
 
 | Run | Label | Kernel | Peak, floor rate | Partner |
 | --- | --- | --- | --- | --- |
@@ -3690,7 +3690,7 @@ kernel's best rate is above the recipe's (exp three times, `z h_t(z)` four times
 [above](#learning-rate-at-key-width-four)), and at `d_K` 64 the recipe's rate is about right: where does `d_K` 8
 fall? Exp (`r2a45c9e3d452`, 16.397) and `z h_t(z)` with a degree-eight core (`r8d6683db38a8`, 16.309) train at
 double, four and six times their schedule's rate, and the tanh query polynomial of degree eight (`r16b23893884d`,
-16.854) at double and four times. [Results](results/pretraining/polynomial/learning_rate/README.md#runs-at-d_k-8).
+16.854) at double and four times. [Results](results/pretraining/polynomial/dk_scaling/learning_rate/README.md#runs-at-d_k-8).
 
 | Run | Label | Kernel | Peak, floor rate | Partner |
 | --- | --- | --- | --- | --- |
@@ -3737,7 +3737,7 @@ for run in r1cd3b7e43ef2 r2b15a152d0d6 r5f604687cef1; do submit 12:00:00 B200,H1
 
 Two runs, requested 2026-11-30 on Kennel. At `d_K` 4 the degree-sixteen SoS core leads exp's best by 1.9% where the
 degree-eight core ties it, and at `d_K` 8 no degree-eight polynomial beats exp's best (15.949 at six times;
-[results](results/pretraining/polynomial/learning_rate/README.md)): does the degree-sixteen core? It is `z h_t(z)`'s width-8 recipe
+[results](results/pretraining/polynomial/dk_scaling/learning_rate/README.md)): does the degree-sixteen core? It is `z h_t(z)`'s width-8 recipe
 (`r8d6683db38a8`) at total degree seventeen on the row-power shifted fused kernel, as `r2e7f5617fdf2`'s is at width 4,
 at four and six times the rate.
 
@@ -3753,7 +3753,7 @@ at four and six times the rate.
   against the blocked one) to shared acceptance's.
 - **GPUs and time.** The kernel trains on a B200 or B300; at width 4 degree seventeen took 4.0 s per update on a B200
   and 5.5 s on a B300, so 20 hours leave acceptance's reserve.
-- [Results](results/pretraining/polynomial/learning_rate/README.md#runs-at-d_k-8).
+- [Results](results/pretraining/polynomial/dk_scaling/learning_rate/README.md#runs-at-d_k-8).
 
 Submit as the [sweep](#learning-rate-at-key-width-eight) does:
 
@@ -3803,7 +3803,7 @@ done
 Twelve runs at the reference shape and 1x budget (7,570 updates), requested on ORCD: the tanh query polynomial,
 the exponential and `z h_t(z)` on 2026-11-23, and the exp and sigmoid prefactors on the same SoS core of `z`, and
 `softplus(s) exp(s)`, on 2026-11-24. At `d_K` 4, doubling the schedule improved the exponential by 2.7% and
-`z h_t(z)` with a degree-sixteen core by 2.9% ([results](results/pretraining/polynomial/learning_rate/README.md)): is the
+`z h_t(z)` with a degree-sixteen core by 2.9% ([results](results/pretraining/polynomial/dk_scaling/learning_rate/README.md)): is the
 recipe's 1e-3 peak too low at `d_K` 64 as well? Six `d_K` 64 partners train again at two and four times their
 schedule: the best score prefactor `f(s)` on each kernel family, `f(s) h_t(z)` with `z = softplus(s)` (softplus,
 exp and sigmoid) and `softplus(s) exp(s)`, beside the query polynomial and the exponential. Kennel trains the

@@ -57,7 +57,7 @@ writes the files without committing them.
 
 The result pages draw their tables from `data/*.json`, each written by the generator beside it
 from the Transformer++ runs' records and result summaries: `polynomial.py` (Polynomial, with its
-chart, and its Initialization and Query-key attention subpages, which `polynomial.js` also draws), `other.py` (Other runs), `dk_scaling.py` (Polynomial's d_K scaling and Learning-rate sweeps subpages, and d_K scaling's d_K = 4 page), `scaling.py` (2.5× Chinchilla, 4k sequences and 100M),
+chart, and its Initialization and Query-key attention subpages, which `polynomial.js` also draws), `other.py` (Other runs), `dk_scaling.py` (Polynomial's d_K scaling subpage and its d_K = 4 page), `scaling.py` (2.5× Chinchilla, 4k sequences and 100M),
 `parametrizations.py` (Activations, Dense, and SoS / Softplus), `alternatives.py` (Fixed
 kernels, MLP and Splines), `fox.py` (FoX / ALiBi / PaTH), `diagnostics.py` (the Diagnostics
 pages; it also copies their figures from the result collections that draw them into `figures/`),

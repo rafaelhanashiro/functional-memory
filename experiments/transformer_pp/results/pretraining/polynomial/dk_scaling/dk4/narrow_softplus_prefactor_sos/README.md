@@ -24,7 +24,7 @@ Validation perplexity, best with terminal in parentheses.
 
 - **At its best rate the raw-score form ties `z h_t(z)` and exp's best.** At four times the rate it reaches
   18.541, level with `z h_t(z)` (18.569) and with exp's best (18.553, at three times the rate,
-  [learning_rate](../../../learning_rate/README.md)).
+  [learning_rate](../../learning_rate/README.md)).
 - **At the recipe's rate it is the worst of the three and trains unstably**: 19.841 with 358 gradient spikes, 1.9%
   behind `z h_t(z)`, 3.4% behind exp, and 0.4% behind its own core without the prefactor (`h_t(s)`, 19.762).
 - **A larger rate helps it more than it helps the others**: −5.2% from the recipe's rate to double and −6.6% to four

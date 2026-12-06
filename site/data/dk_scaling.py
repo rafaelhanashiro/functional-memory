@@ -1,5 +1,5 @@
-"""Write dk_scaling.json, the tables of the d_K scaling and Learning-rate sweeps pages (under Reference Polynomial)
-and of d_K scaling's d_K = 4 page, from the query_width_degree summary and the runs' records.
+"""Write dk_scaling.json, the tables of the d_K scaling page (under Reference Polynomial) and its d_K = 4 page,
+from the query_width_degree summary and the runs' records.
 
     python3 site/data/dk_scaling.py
 
@@ -265,7 +265,7 @@ def budget() -> dict:
 
 
 def main() -> None:
-    data = {"dk_scaling": [width_degree(), kernels()], "learning_rate": [learning_rate()],
+    data = {"dk_scaling": [width_degree(), kernels(), learning_rate()],
             "dk4": [reference(), sos_parts(), prefactors(), pure_tanh(), budget()]}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
