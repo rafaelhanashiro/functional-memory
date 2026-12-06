@@ -787,6 +787,22 @@ learned per-head score scale, so a score is `<RoPE(q), RoPE(k)> / sqrt(d_K)` (`m
   the plain head-RMS arithmetic, and exp unshifted: the same functions. Static m = 8 has no QK-norm run at double the
   rate.
 
+The launch commit is `8c421c83`. Each kernel qualifies at it first, on the run at double the rate. Submit from the
+worktree root:
+
+```sh
+submit() {  # run, launch commit
+  sbatch --parsable --job-name="$1" --output="experiments/transformer_pp/runs/$1/training.log" \
+    --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906 \
+    scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.plain_qk_acceptance \
+    "experiments/transformer_pp/runs/$1/config.yaml" "$2" 1 H100
+}
+for run in re79937fe4773 rb2291a64bd75 r31455b1aff9b r5c251173cc80 r95245f5f58ce rd177a4600b08 rb5bb8108531a \
+    re3780dce6dd6; do
+  submit "$run" 8c421c835bf7617837d2d23205e5c85dabb79c80
+done
+```
+
 ## Teacher-activation coefficient distillation
 
 The open [coefficient-oracle topic](results/diagnostics/overfitting/coefficient_oracle/README.md#dense-distillation-from-the-free-teacher)
