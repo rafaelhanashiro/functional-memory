@@ -906,6 +906,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if urllib.parse.urlsplit(url).scheme not in ("http", "https") or not urllib.parse.urlsplit(url).hostname:
             self._json(400, {"error": "The link must be an http or https address"})
             return
+        if re.search(r"\s", url):  # several links in one, which the page now sends one at a time
+            self._json(400, {"error": "Expected one link; reload the page to add several at once"})
+            return
         arxiv = ARXIV.search(url)
         identifier = arxiv.group(1) if arxiv else None
         try:

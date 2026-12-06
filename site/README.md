@@ -34,8 +34,9 @@ any), and `literature/categories.json` the user's own categories in theirs (an i
 optionally a short Markdown description, shown under the category's name).
 The page shows each category's seen and not-seen-yet resources, then those under no category;
 an arXiv resource's card links to its PDF, whichever arXiv page was added.
-On the page the user adds a resource from a link (it goes to the top of the category picked
-beside the link, with metadata read from the link), reorders resources and drags them into
+On the page the user adds resources from links, one or several pasted at once (each goes to the
+top of the category picked beside the field, with metadata read from its link; several keep their
+pasted order), reorders resources and drags them into
 another category or half (or files one under another category with the folder on its card),
 renames them and switches them between seen and not seen, removes them with the bin on their
 card (after asking; the write-up goes too), makes,

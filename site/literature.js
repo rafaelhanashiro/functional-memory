@@ -637,26 +637,36 @@ async function setSeen(paper, seen) {
   }
 }
 
+// The links in the field: one, or several separated by spaces or commas (a pasted list's line
+// breaks arrive as spaces).
+const linksIn = (text) => text.split(/\s+|[,;](?=https?:\/\/)/i).map((link) => link.replace(/[,;]+$/, "")).filter(Boolean);
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  let url = form.elements.url.value.trim();
-  if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+  const links = linksIn(form.elements.url.value);
   const category = picker.hidden ? "" : picker.value;
+  const failed = [], errors = [];
   for (const control of form.elements) control.disabled = true;
-  status.textContent = "Adding…";
-  try {
-    const paper = await request("POST", API, category ? {url, category} : {url});
-    papers.unshift(paper);
-    layout();
-    settle(cards.get(paper.id));
-    form.elements.url.value = "";
-    status.textContent = "";
-  } catch (error) {
-    status.textContent = error.message;
-  } finally {
-    for (const control of form.elements) control.disabled = false;
-    form.elements.url.focus();
+  // Added last to first, so that they keep their pasted order at the top of the list.
+  for (const [count, link] of [...links].reverse().entries()) {
+    status.textContent = links.length > 1 ? `Adding ${count + 1} of ${links.length}…` : "Adding…";
+    const url = /^https?:\/\//i.test(link) ? link : `https://${link}`;
+    try {
+      const paper = await request("POST", API, category ? {url, category} : {url});
+      papers.unshift(paper);
+      layout();
+      settle(cards.get(paper.id));
+    } catch (error) {
+      failed.unshift(link);
+      errors.unshift(error.message);
+    }
   }
+  // The links not added stay in the field, with the reasons.
+  form.elements.url.value = failed.join(" ");
+  const tally = links.length > 1 && failed.length ? `Added ${links.length - failed.length} of ${links.length}. ` : "";
+  status.textContent = tally + [...new Set(errors)].join("; ");
+  for (const control of form.elements) control.disabled = false;
+  form.elements.url.focus();
 });
 
 (async () => {
