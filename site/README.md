@@ -89,7 +89,8 @@ the group of the same name on the other side. Every change saves both lists thro
 (`/api/queue`), which refuses a save made against an older revision. The file is the user's, like
 the meetings' files below: never write, reset, or regenerate it, and commit it only when asked.
 A blue box under both lists holds another of the user's texts (`text/queue/running.md`), hidden
-while empty, and a violet box under it does the same for ORCD's runs (`text/queue/running-orcd.md`).
+while empty, a violet box under it does the same for ORCD's runs (`text/queue/running-orcd.md`),
+and an orange box under that does the same for Gemini's runs (`text/queue/running-gemini.md`).
 The last box tracks the polynomial gradient-dynamics diagnostics (`text/queue/polynomial-gradient-dynamics.md`).
 
 The Notes tab (`notes.html`) holds one text of the user's, `text/notes/page.md`, for current
