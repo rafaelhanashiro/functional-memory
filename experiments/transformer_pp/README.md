@@ -541,6 +541,32 @@ The shared fitting runtime qualifies the frozen-backbone update and checkpoint
 resume before production. The launcher checks frozen inputs at each start and
 requeue and selects the locked CUDA environment for its GPU.
 
+#### Static and generator fits on the Taylor backbone
+
+The topic's fits use their own families' backbones. These two share the fixed Taylor backbone `r816ab0fbe119` with
+the free table `rda6029c3286f`, on the same 256 sequences:
+
+| Run | Fit | Start |
+| --- | --- | --- |
+| `rc4a01e9b78d7` | Static `[layer, head, order]` table | Taylor's exact `1/r!` |
+| `r1eef696f4e4a` | Query generator of `r2b22f2ff6461`'s recipe, attached to the backbone | Its own initialization, amplitude zero: the Taylor model |
+
+The static fit also tests whether a static table can move to a better polynomial than Taylor when one exists. Neither
+joins the placed selection (`--no-register`); their results go to staging.
+
+```bash
+P=experiments/transformer_pp/runs
+JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.launch_coefficient_fit prepare \
+  --parent $P/r816ab0fbe119 --parameterization static_coefficients --sequence-count 256 --no-register
+JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.launch_coefficient_fit prepare \
+  --parent $P/r816ab0fbe119 --generator-from $P/r2b22f2ff6461 --sequence-count 256 --no-register
+# Commit the frozen inputs, then submit behind codex's runs:
+scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.launch_coefficient_fit submit rc4a01e9b78d7 \
+  --gpu-type B300 --partition long --time-limit 04:00:00 --nice 1000
+scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.launch_coefficient_fit submit r1eef696f4e4a \
+  --gpu-type B300 --partition long --time-limit 24:00:00 --nice 1000
+```
+
 ## Learned weight captures
 
 [Learned polynomials](results/diagnostics/learning_dynamics/learned_polynomials/README.md)

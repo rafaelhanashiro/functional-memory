@@ -256,6 +256,65 @@ def convert_generator_readout(config: Config, graph, params, readout: str):
     return dense_graph, result
 
 
+def attached_generator_model(config: Config, recipe_model: dict):
+    """A fixed-Taylor parent's model carrying a query generator: the recipe may change coefficient settings alone.
+
+    The generator's settings come from a query recipe whose initialization starts at Taylor (amplitude zero), so
+    the attached model computes the parent's function before fitting.
+    """
+    from scaffolds.transformer.configs import config_to_dict
+
+    parent = config.model
+    if (parent.attention_coefficients != "fixed" or parent.attention_coefficient_conditioning != "static"
+            or parent.attention_fixed_coefficients is not None):
+        raise ValueError("A query generator attaches to a fixed Taylor parent")
+    original = json.loads(json.dumps(config_to_dict(config)["model"]))
+    requested = json.loads(json.dumps(recipe_model))
+    changed = sorted(key for key in original if key in requested and requested[key] != original[key])
+    if not changed or any(not key.startswith("attention_coefficient") for key in changed):
+        raise ValueError(f"The attached generator may change coefficient settings alone, not {changed}")
+    if requested.get("attention_coefficient_amplitude_initial") != 0.0:
+        raise ValueError("The attached generator starts at zero amplitude, at the parent's Taylor coefficients")
+    model = replace(parent, **{key: recipe_model[key] for key in changed})
+    validate_config(replace(config, model=model))
+    return model
+
+
+def attach_query_generator(config: Config, model_config, graph, params):
+    """Give a fixed-Taylor parent the query generator ``model_config`` defines, at its initialization.
+
+    Every parent array is reused verbatim; only the generator's kernel, bias and amplitude are new, drawn as the
+    query recipe draws them. With zero amplitude its coefficients are the parent's 1/r!.
+    """
+    model = build_model(model_config, nnx.Rngs(params=config.train.seed, dropout=config.train.seed))
+    dtype = {"bfloat16": jnp.bfloat16, "float32": jnp.float32}[config.train.dtype]
+    for _, module in nnx.iter_graph(model):
+        if isinstance(module, nnx.Module) and hasattr(module, "dtype"):
+            module.dtype = dtype
+    attached_graph, template = nnx.split(model, nnx.Param)
+    parent = dict(nnx.to_flat_state(params))
+    attached = []
+    for path, value in nnx.to_flat_state(template):
+        if path in parent:
+            if parent[path][...].shape != value[...].shape:
+                raise ValueError(f"The generator model reshapes the parent's {path}")
+            attached.append((path, parent[path]))
+        elif str(path[-1]) in GENERATOR_PARAMETER_NAMES:
+            attached.append((path, value))
+        else:
+            raise ValueError(f"The generator model adds a non-generator parameter: {path}")
+    if set(parent) - {path for path, _ in attached}:
+        raise ValueError("The generator model drops parent parameters")
+    result = nnx.from_flat_state(attached)
+    generator, frozen = split_generator_parameters(result)
+    if state_sha256(frozen) != state_sha256(params):
+        raise RuntimeError("Attaching the generator changed the frozen backbone")
+    if any(bool(jnp.any(value[...] != 0)) for path, value in nnx.to_flat_state(generator)
+           if str(path[-1]) == "query_polynomial_amplitude"):
+        raise ValueError("The attached generator must start with zero amplitude")
+    return attached_graph, result
+
+
 def make_conversion_diagnostics(original_graph, graph):
     """Compare the converted model against the actual original parent forward."""
     @jax.jit
@@ -869,10 +928,14 @@ def main(argv=None):
     exact_static = static and oracle.get("static_initialization") == "checkpoint"
     if exact_static and config.model.attention_coefficient_conditioning != "static":
         raise ValueError("Exact static initialization requires a static parent checkpoint")
-    conditioning = config.model.attention_coefficient_conditioning
+    # A fixed-Taylor parent can carry a query generator at its Taylor-equivalent start: the run's recipe is the
+    # parent's with the generator's coefficient settings, and the generator is drawn as that recipe draws it.
+    attached = generator and oracle.get("generator_initialization") == "taylor_parent"
+    generator_model = attached_generator_model(config, recipe["model"]) if attached else config.model
+    conditioning = generator_model.attention_coefficient_conditioning
     if generator and (conditioning not in ("query", "query_key")
-                      or config.model.attention_coefficient_activation != "tanh"
-                      or config.model.attention_coefficients != "learned"):
+                      or generator_model.attention_coefficient_activation != "tanh"
+                      or generator_model.attention_coefficients != "learned"):
         raise ValueError("Generator fitting requires a learned tanh query or query-key model")
     # A query-key parent keeps its own trained key generator; nothing is added or reset.
     native_query_key = generator and conditioning == "query_key"
@@ -926,6 +989,18 @@ def main(argv=None):
         if oracle.get("generator_readout", readout) != readout:
             raise ValueError("Generator readout differs between oracle and model recipe")
         original_readout = getattr(config.model, "attention_coefficient_readout", "diagonal")
+        if attached:
+            if readout != "diagonal":
+                raise ValueError("An attached generator keeps the query recipe's diagonal readout")
+            graph, params = attach_query_generator(config, generator_model, graph, params)
+            # Every microbatch's capture compares the attached model with the true Taylor parent.
+            conversion_compare = make_conversion_diagnostics(original_graph, graph)
+            conversion = {"source": "fixed Taylor coefficients 1/r!", "target": "query generator at zero amplitude",
+                          "initialization": "parent arrays verbatim; generator drawn as its query recipe draws it",
+                          "checked_sequence_count": 0,
+                          "coefficient_max_absolute_error": 0., "coefficient_relative_l2_error": 0.,
+                          "logit_max_absolute_error": 0., "nll_max_absolute_error": 0.}
+            runtime.update(generator_initialization="taylor_parent")
         graph, params = convert_generator_readout(config, graph, params, readout)
         runtime.update(generator_readout=readout, optimizer_updates_per_step=1,
                        generator_shared_across_sequences=True,
@@ -993,7 +1068,7 @@ def main(argv=None):
                            "microbatch_index": index,
                            **{key: value.tolist() for key, value in measured.items()}}
                 _write_json(run / "oracle_acceptance_failure.json", failure)
-                raise RuntimeError("Dense generator conversion does not reproduce the original parent")
+                raise RuntimeError("The converted generator model does not reproduce the original parent")
             for key in ("coefficient_max_absolute_error", "coefficient_relative_l2_error", "logit_max_absolute_error"):
                 conversion[key] = max(conversion[key], float(measured[key]))
             conversion["nll_max_absolute_error"] = max(conversion["nll_max_absolute_error"], conversion_error)

@@ -705,8 +705,14 @@ coordinates. It never maintains a separate coefficient table or optimizer for
 each sequence. `static_coefficients` uses the same optimizer over one
 `[layer,head,order]` table, shared across query positions as well as sequences.
 Its initialization averages captured effective coefficients over all fitting
-sequences and query positions. This mode accepts one sequence or a full batch
-without changing its trainable parameter count. All modes verify input identity, forward
+sequences and query positions; a static or fixed-Taylor parent's coefficients are
+taken exactly, without averaging. This mode accepts one sequence or a full batch
+without changing its trainable parameter count. With
+`oracle.generator_initialization: taylor_parent`, generator mode attaches a query
+generator to a fixed-Taylor parent: the run's model is the parent's with a query
+recipe's coefficient settings, starting at zero amplitude. Every parent array is
+reused, only the generator's are new, and each captured microbatch checks the
+attached model against the parent's forward. All modes verify input identity, forward
 replay, an improving update, frozen-parameter checksums, and exact checkpoint
 resume before fitting. The study provides the frozen recipe and launches:
 `python -m scaffolds.transformer.training.coefficient_fit --run <run-directory>`.

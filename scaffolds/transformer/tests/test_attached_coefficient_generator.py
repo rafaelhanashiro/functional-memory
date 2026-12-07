@@ -1,0 +1,67 @@
+"""A query generator attached to a fixed-Taylor parent reuses every parent array and starts at the parent's function,
+so generator and static fits can share the Taylor backbone with its free coefficient tables."""
+from dataclasses import replace
+
+from flax import nnx
+import numpy as np
+import pytest
+
+from scaffolds.transformer.configs import Config, config_to_dict
+from scaffolds.transformer.models import build_model
+from scaffolds.transformer.tests.test_coefficient_override import _config, _tokens
+from scaffolds.transformer.training.checkpointing import state_sha256
+from scaffolds.transformer.training.coefficient_fit import (
+    attach_query_generator, attached_generator_model, make_conversion_diagnostics, split_generator_parameters,
+)
+
+# The coefficient settings that separate the query recipe r2b22f2ff6461 from the fixed Taylor recipe r816ab0fbe119.
+QUERY = dict(attention_coefficients="learned", attention_coefficient_sharing="per_head",
+             attention_coefficient_conditioning="query", attention_coefficient_activation="tanh",
+             attention_coefficient_scale="factorial", attention_coefficient_amplitude_scale="factorial",
+             attention_coefficient_projection_initial_std=0.05, attention_coefficient_amplitude_initial=0.0)
+
+
+def _taylor():
+    model = _config(attention_degree=4, attention_coefficients="fixed", attention_coefficient_sharing="global",
+                    attention_coefficient_conditioning="static", attention_coefficient_activation="identity",
+                    attention_coefficient_scale="none", attention_coefficient_amplitude_scale="none",
+                    attention_coefficient_tanh_bias=False, attention_coefficient_projection_initial_std=0.0,
+                    attention_coefficient_amplitude_initial=1.0)
+    config = Config(model=model)
+    return replace(config, data=replace(config.data, sequence_length=model.max_seq_len + 1,
+                                        synthetic_vocab_size=model.vocab_size),
+                   train=replace(config.train, dtype="float32", seed=3))
+
+
+def _recipe(config, **changes):
+    return {**config_to_dict(config)["model"], **changes}
+
+
+def test_the_attached_generator_reuses_every_parent_array_and_starts_at_the_parent():
+    config = _taylor()
+    graph, params = nnx.split(build_model(config.model, nnx.Rngs(params=11)), nnx.Param)
+    generator_model = attached_generator_model(config, _recipe(config, **QUERY))
+    attached_graph, attached = attach_query_generator(config, generator_model, graph, params)
+    generator, frozen = split_generator_parameters(attached)
+    assert state_sha256(frozen) == state_sha256(params)
+    flat = {str(path[-1]): value[...] for path, value in nnx.to_flat_state(generator)}
+    assert set(flat) == {"query_polynomial_bias", "query_polynomial_amplitude", "query_polynomial_kernel"}
+    np.testing.assert_array_equal(flat["query_polynomial_amplitude"], 0.0)
+    assert np.any(flat["query_polynomial_kernel"] != 0)  # drawn, so the amplitude's gradient reaches W
+    measured = make_conversion_diagnostics(graph, attached_graph)(params, attached, _tokens())
+    assert bool(measured["all_finite"])
+    assert float(measured["coefficient_relative_l2_error"]) <= 1e-6
+    np.testing.assert_allclose(measured["converted_nll"], measured["original_nll"], rtol=0, atol=1e-6)
+    assert float(measured["logit_max_absolute_error"]) <= 1e-5
+
+
+def test_the_attached_generator_changes_coefficient_settings_alone_from_a_fixed_taylor_parent():
+    config = _taylor()
+    with pytest.raises(ValueError, match="coefficient settings alone"):
+        attached_generator_model(config, _recipe(config, **QUERY, qk_norm=False))
+    with pytest.raises(ValueError, match="zero amplitude"):
+        attached_generator_model(config, _recipe(config, **{**QUERY, "attention_coefficient_amplitude_initial": 1.0}))
+    static = replace(config, model=replace(config.model, attention_coefficients="learned",
+                                           attention_coefficient_scale="factorial"))
+    with pytest.raises(ValueError, match="fixed Taylor parent"):
+        attached_generator_model(static, _recipe(static, **QUERY))
