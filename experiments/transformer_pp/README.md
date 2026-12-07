@@ -764,7 +764,7 @@ requeue a failed job, so the run was submitted again (job 30774057) with `node29
 Requested on ORCD on 2026-12-06: is QK normalization a good idea? Eight runs at the reference shape and 1x budget remove
 it from four kernels, at the recipe's rate and at double: no RMSNorm on q and k, no learned Q/K channel gains and no
 learned per-head score scale, so a score is `<RoPE(q), RoPE(k)> / sqrt(d_K)` (`model.qk_norm: false`,
-`model.qk_norm_head_scale: false`, allocated with `--allow-plain-qk`). [Results](staging/plain_qk/README.md).
+`model.qk_norm_head_scale: false`, allocated with `--allow-plain-qk`). [Results](results/pretraining/polynomial/qk_norm/plain_qk/README.md).
 
 | Kernel | 1x | 2x | QK-norm partner, 1x | QK-norm, 2x |
 | --- | --- | --- | --- | --- |

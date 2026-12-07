@@ -1,0 +1,182 @@
+{
+  "qk_norm": [
+    {
+      "key": "qk-norm",
+      "tables": [
+        {
+          "head": [
+            "Attention",
+            "Rate",
+            "QK norm",
+            "Plain scores"
+          ],
+          "grouped": true,
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "Exp",
+                  "rowspan": 2,
+                  "label": true
+                },
+                {
+                  "text": "1×"
+                },
+                {
+                  "text": "14.2572",
+                  "value": 14.257176394334465,
+                  "run_id": "r6a76e7fbde45"
+                },
+                {
+                  "text": "14.9241 <span class=\"change\">(+4.68%)</span>",
+                  "value": 14.924119830575913,
+                  "run_id": "re79937fe4773"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "2×"
+                },
+                {
+                  "text": "14.2117",
+                  "value": 14.211678499227345,
+                  "run_id": "r19dfa87cb7ed"
+                },
+                {
+                  "text": "14.9637 <span class=\"change\">(+5.29%)</span>",
+                  "value": 14.96374570894807,
+                  "run_id": "rb2291a64bd75"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "Static, <var>m</var> = 8",
+                  "rowspan": 2,
+                  "label": true
+                },
+                {
+                  "text": "1×"
+                },
+                {
+                  "text": "14.2942",
+                  "value": 14.294211762019286,
+                  "run_id": "r9c69dd7cfc8d"
+                },
+                {
+                  "text": "14.9132 <span class=\"change\">(+4.33%)</span>",
+                  "value": 14.91318822689375,
+                  "run_id": "r31455b1aff9b"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "2×"
+                },
+                {
+                  "text": "Not run",
+                  "muted": true
+                },
+                {
+                  "text": "14.8273",
+                  "value": 14.827257952813609,
+                  "run_id": "r5c251173cc80"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query + <var>W</var> decay, <var>m</var> = 8",
+                  "rowspan": 2,
+                  "label": true
+                },
+                {
+                  "text": "1×"
+                },
+                {
+                  "text": "14.3228",
+                  "value": 14.322804520454994,
+                  "run_id": "r25fffc16c2f3"
+                },
+                {
+                  "text": "14.9040 <span class=\"change\">(+4.06%)</span>",
+                  "value": 14.903995287672128,
+                  "run_id": "r95245f5f58ce"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "2×"
+                },
+                {
+                  "text": "14.7422",
+                  "value": 14.742222362724137,
+                  "run_id": "r90776a5d4175"
+                },
+                {
+                  "text": "14.9488 <span class=\"change\">(+1.40%)</span>",
+                  "value": 14.948795661170253,
+                  "run_id": "rd177a4600b08"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), core 8",
+                  "rowspan": 2,
+                  "label": true
+                },
+                {
+                  "text": "1×"
+                },
+                {
+                  "text": "14.0669",
+                  "value": 14.066851151520861,
+                  "run_id": "raeaa47865867"
+                },
+                {
+                  "text": "Numerical failure at update 273",
+                  "run_id": "rb5bb8108531a"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "2×"
+                },
+                {
+                  "text": "14.0014",
+                  "value": 14.001357630560802,
+                  "run_id": "r39d0469cc122"
+                },
+                {
+                  "text": "Numerical failure at update 265",
+                  "run_id": "re3780dce6dd6"
+                }
+              ],
+              "className": "shade"
+            }
+          ],
+          "caption": "PPL (% vs QK norm at the same rate) at <var>d</var><sub>K</sub> = 64. QK norm: the recipe's RMSNorm on queries and keys, with learned Q/K gains and a learned per-head score scale; plain scores: ⟨RoPE(<var>q</var>), RoPE(<var>k</var>)⟩ / √<var>d</var><sub>K</sub>. Rate: multiple of the recipe's learning rate. Without QK norm, <var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>) overflows FP32 in warmup: its kernel evaluates <var>e</var><sup><var>s</var></sup> unshifted."
+        }
+      ]
+    }
+  ]
+}

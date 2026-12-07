@@ -5,7 +5,7 @@ normalization: no RMSNorm on queries and keys, no learned Q/K channel gains and 
 score is `<RoPE(q), RoPE(k)> / sqrt(d_K)`. Four kernels train this way at the partner's learning rate and at double;
 every other setting, seed 42 and the 7,570-update schedule of the 15-layer width-896 shape are the partner's, and the
 initial arrays are the partner's but the three QK-norm arrays, bit for bit. Methods and launch:
-[plain scaled dot-product attention](../../README.md#plain-scaled-dot-product-attention-at-key-width-64). Home cluster:
+[plain scaled dot-product attention](../../../../../README.md#plain-scaled-dot-product-attention-at-key-width-64). Home cluster:
 ORCD.
 
 ## Runs
@@ -60,5 +60,5 @@ Validation perplexity, best with terminal in parentheses; every best is at updat
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/staging/plain_qk
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/polynomial/qk_norm/plain_qk
 ```
