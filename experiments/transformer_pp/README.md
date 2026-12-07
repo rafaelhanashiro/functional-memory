@@ -777,9 +777,10 @@ static m = 8 with QK norm at double the rate.
 | `e^s h_t(z)`, core 8, row-power shift | `rd312f6714da3` | `ra3d7d55fd30d` | `raeaa47865867` (14.067) | `r39d0469cc122` (14.001) |
 
 - **Recipe.** The 1x partner's recipe with the two QK switches off and its peak and floor rates times one or two;
-  every other setting is the partner's, and every run takes the max-abs prescale (and exp the row-maximum shift), as
-  every new run does. The unused QK fields keep the partner's values, as in `reeb92d46a95d`. `plain_qk_acceptance.recipe`
-  derives the recipes; at double the rate each equals its QK-norm run but for the two switches.
+  every other setting is the partner's (the row-power reruns also change the kernel, below), and every run takes the
+  max-abs prescale (and exp the row-maximum shift), as every new run does. The unused QK fields keep the partner's
+  values, as in `reeb92d46a95d`. `plain_qk_acceptance.recipe` derives the recipes; at double the rate each of the first
+  four rows equals its QK-norm run but for the two switches.
 - **Acceptance.** The [adapter](plain_qk_acceptance.py) refuses any other difference. Its initialization check requires
   every initial array of the partner's but the three QK-norm arrays (`qk_norm_q_gain`, `qk_norm_k_gain`,
   `qk_norm_head_log_scale`, 2,130 parameters), bit for bit; they draw no randomness. Plain scores start smaller than
@@ -797,7 +798,7 @@ static m = 8 with QK norm at double the rate.
   backend, and trades the Mosaic suites for the shifted kernel's own cases and its width-64 cases
   (`tests/test_shifted_polynomial_key_width.py`), on the allocated GPU.
 - **The shifted kernel at width 64.** It had trained at width 64 only on ORCD H200s without a prefactor, and
-  `e^s h_t(z)` only at width 4 with QK norm, on Kennel B300s. The width module now runs `e^s h_t(z)` at width 64
+  `e^s h_t(z)` only at width 4 with QK norm, on Kennel's B200s and B300s. The width module now runs `e^s h_t(z)` at width 64
   against FP64, also at row maxima of 100 and 300 (where `e^s` overflows FP32), checks that every output and gradient
   stays finite at score scales to 2,000, and compares the plain-score model, fused against blocked. On an ORCD H100
   (job 32025924) these cases and the module's width-4 ones pass
@@ -824,6 +825,19 @@ for run in re79937fe4773 rb2291a64bd75 r31455b1aff9b r5c251173cc80 r95245f5f58ce
     re3780dce6dd6; do
   submit "$run" 8c421c835bf7617837d2d23205e5c85dabb79c80
 done
+```
+
+The follow-ups' launch commit is `9b3720c2`. The row-power kernel qualified at it on the run at double the rate (job
+32027329: every stage, with a pilot projecting 6.3 s per update). The static run's test stages passed in job
+32027330, which preemption stopped in its pilot; its production acceptance runs the rest. With `submit` above for the
+reruns:
+
+```sh
+for run in rd312f6714da3 ra3d7d55fd30d; do submit "$run" 9b3720c20da2cc78e4e407bc32596c393aabfca4; done
+sbatch --parsable --job-name=rc6c874325e51 --output=experiments/transformer_pp/runs/rc6c874325e51/training.log \
+  --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435 \
+  scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.learning_rate_acceptance \
+  experiments/transformer_pp/runs/rc6c874325e51/config.yaml 9b3720c20da2cc78e4e407bc32596c393aabfca4 1 H100
 ```
 
 ## Teacher-activation coefficient distillation
