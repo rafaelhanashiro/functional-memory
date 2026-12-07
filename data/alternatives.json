@@ -75,44 +75,25 @@
                 "value": 15.744321437549862,
                 "run_id": "r266c5dd1f935"
               }
-            ]
-          ],
-          "caption": "<var>s</var> is the attention score. Linear, sigmoid, and softplus use per-head output RMSNorm."
-        }
-      ]
-    },
-    {
-      "key": "prefactors",
-      "title": "Exp with prefactors",
-      "tables": [
-        {
-          "head": [
-            "Score weight",
-            "PPL (% vs exp)"
-          ],
-          "compact": true,
-          "rows": [
-            [
-              {
-                "text": "<var>σ</var>(<var>s</var>)&#8239;<var>e</var><sup><var>s</var></sup>"
-              },
-              {
-                "text": "14.1857 <span class=\"change\">(−0.50%)</span>",
-                "value": 14.18570968663845,
-                "run_id": "rd7c9f610e9dc"
-              }
             ],
             [
               {
-                "text": "softplus(<var>s</var>)&#8239;<var>e</var><sup><var>s</var></sup>"
+                "text": "Swish"
               },
               {
-                "text": "14.1323 <span class=\"change\">(−0.88%)</span>",
-                "value": 14.13227194425537,
-                "run_id": "rbd24b948a240"
+                "text": "<var>s</var>&#8239;<var>σ</var>(<var>s</var>)"
+              },
+              {
+                "text": "15 × 896"
+              },
+              {
+                "text": "18.3926",
+                "value": 18.39264518762923,
+                "run_id": "r8a9fd53dacfd"
               }
             ]
-          ]
+          ],
+          "caption": "<var>s</var> is the attention score. Linear, sigmoid, softplus and swish use per-head output RMSNorm."
         }
       ]
     },

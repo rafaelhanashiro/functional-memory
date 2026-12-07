@@ -317,6 +317,53 @@
           ]
         }
       ]
+    },
+    {
+      "key": "forks",
+      "title": "Forks of a trained exp model",
+      "tables": [
+        {
+          "head": [
+            "Branch",
+            "Update 0",
+            "Best, update 7,570"
+          ],
+          "compact": true,
+          "rows": [
+            [
+              {
+                "text": "Exp → exp"
+              },
+              {
+                "text": "14.2151",
+                "value": 14.215092293165979,
+                "run_id": "rda011906861b"
+              },
+              {
+                "text": "13.1981",
+                "value": 13.1981323356189,
+                "run_id": "rda011906861b"
+              }
+            ],
+            [
+              {
+                "text": "Exp → query, <var>m</var> = 8"
+              },
+              {
+                "text": "37.8561",
+                "value": 37.85610378588359,
+                "run_id": "r68f1cbfed2ef"
+              },
+              {
+                "text": "13.2044 <span class=\"change\">(+0.05%)</span>",
+                "value": 13.204423343849315,
+                "run_id": "r68f1cbfed2ef"
+              }
+            ]
+          ],
+          "caption": "Both branches fork the trained exp run (<var>d</var><sub>K</sub> = 64, twice the recipe's rate) at its last update and train 7,570 more updates on the same fresh batches, with a fresh AdamW and the parent's schedule. The query branch keeps every shared parameter and starts at Taylor, <var>T</var><sub>8</sub>(<var>s</var>). Update 0: before the first update; % vs the exp branch."
+        }
+      ]
     }
   ],
   "input_dependence": [

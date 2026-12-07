@@ -26,9 +26,8 @@
     },
     "runs-dk-scaling": {},
     "runs-dk4": {},
-    "runs-fixed-kernels": {
-      "prefactors-notes": "> [!tip] Observations:\n> - Prefactors helped exp.\n"
-    },
+    "runs-dk4-gated-powers": {},
+    "runs-fixed-kernels": {},
     "runs-fox-alibi": {
       "comparison": "Every polynomial is the query-dependent $p_t$ at $m = 4$, except the static row's learned static coefficients. PaTH and FoX–PaTH use PaTH in place of RoPE.\n",
       "page": "> [!info] Models\n> Suppressing layer and head indices, let $x_t$ be the pre-attention RMSNorm activation and $s_{t,i} = q_t^\\top k_i/\\sqrt{d_K}$ the score of key $i \\le t$. The query-dependent polynomial is\n> $$p_t(s) = \\sum_{r=0}^{4} \\frac{b_r + a_r \\tanh(W_r^\\top x_t)}{r!}\\, s^r.$$\n> Each gate decays a key's weight with its distance,\n> $$\\omega_{t,i} = p_t(s_{t,i})\\, e^{-\\gamma G_{t,i}}, \\qquad \\gamma = e^{A_{\\log}} > 0,$$\n> and the output is $o_t = \\mathrm{RMSNorm}_{\\mathrm{head}}\\big(\\sum_{i \\le t} \\omega_{t,i} v_i\\big)$.\n>\n> | Gate | $G_{t,i}$ |\n> |---|---|\n> | FoX | $\\sum_{j=i+1}^{t} \\mathrm{softplus}(w_q^\\top x_j + \\beta)$ |\n> | Query gate | $(t-i)\\, \\mathrm{softplus}(w_q^\\top x_t + \\beta)$ |\n> | Query gate, sigmoid | $(t-i)\\, \\sigma(w_q^\\top x_t + \\beta)$ |\n> | Query–key gate | $(t-i)\\, \\mathrm{softplus}(w_q^\\top x_t + w_k^\\top x_i + \\beta)$ |\n> | ALiBi | $t-i$ |\n>\n> - FoX multiplies GDN-style per-token gates $\\alpha_j = e^{-\\gamma\\, \\mathrm{softplus}(w_q^\\top x_j + \\beta)}$ along the sequence; the other gates apply one rate, from the query or the query–key pair, across the whole distance. With $A_{\\log} = 0$, $\\alpha_j = \\sigma(-w_q^\\top x_j - \\beta)$: the original FoX sigmoid gate, up to the sign of $w_q$ and $\\beta$.\n> - ALiBi learns its rate $\\gamma = e^{A}$ per layer and head, from ALiBi's slopes and without weight decay; it reads no token. The original ALiBi keeps the slopes fixed.\n> - The query–key gate reads the key; the polynomial coefficients read the query only.\n> - Per degree: each degree $r$ has its own gate, $\\omega_{t,i} = \\sum_r c_{t,r}\\, s_{t,i}^r\\, e^{-\\gamma_r G^{(r)}_{t,i}}$.\n",
@@ -48,14 +47,15 @@
       "baselines": "Our reference model will be exp + head RMSNorm, since it's the best performing.\n",
       "page": "> [!info] Models\n> All models compute \n> $$\n>     o_t=\\operatorname{RMSNorm}\\left(\\sum_{s\\le t}p(z_{ts})\\,v_s\\right)\n> $$\nand differ in $p$:\n>\n> - Exp: $p(z)=e^{z}$\n> - Taylor: $p(z)=\\sum_{r=0}^{m}z^r/r!$, exp's Taylor series to degree $m$\n> - Hermite: $p(z)=e^{1/2}\\sum_{r=0}^{m}\\mathrm{He}_r(z)/r!$, exp's Hermite series to degree $m$\n> - Static: $p(z)=\\sum_{r=0}^{m}c_r z^r$, with $c_r$ learned per head\n> - Query: $p(z)=\\sum_{r=0}^{m}c_r(x_t)\\,z^r$, with $c_r(x_t)=b_r+a_r\\tanh(w_r^\\top x_t)$ and $x_t$ the attention layer's input\n> \n> Unless otherwise stated, all applicable models use weight decay on $w_r$.\n"
     },
+    "runs-prefactors": {
+      "fixed-kernels-notes": "> [!tip] Observations:\n> - Prefactors helped exp.\n",
+      "page": "> [!note] SoS model\n>\n> Let $s$ be the attention score. The SoS model is given by\n> $$h(s;x) = q_1^2(s;x)+q_2^2(s;x)$$\n> where $\\text{deg}(q_1)=m/2$ and $\\text{deg}(q_2)=m/2-1$.\n\nLet $z=\\text{softplus}(s)$. We consider four types of models for different weight functions $w$:\n\n| Variant | Attention weight | Note |\n|---|---|---|\n| Raw score | $w(s)$ | |\n| Softplus input | $w(z)$ | |\n| Prefactor and raw score | $f(s) w(s)$ | Softplus increases degree by 1 |\n| Prefactor and softplus input | $f(s) w(z)$ | Same as above |\n\nPrefactors $f(s)$: $\\text{softplus}(s)$, $e^s$, $\\text{sigmoid}(s)$ and $\\text{swish}(s) = s\\,\\text{sigmoid}(s)$.\n\n>[!red] Intuition:\n> - Softplus: negative scores are first transformed into a small number *and then* fed into $w$. E.g., without it, $s^2$ would treat $-100$ and $100$ equally.\n> - Prefactor: we additionally get the property that $\\text{weight}\\to0$ as $s\\to-\\infty$.\n"
+    },
+    "runs-qk-norm": {},
     "runs-query-key": {
       "query-key": "The $W$-decay run used the Mosaic kernel; the others used the fused kernel.\n"
     },
     "runs-scalings": {},
-    "runs-sos": {
-      "page": "> [!note] SoS model\n>\n> Let $s$ be the attention score. The SoS model is given by\n> $$h(s;x) = q_1^2(s;x)+q_2^2(s;x)$$\n> where $\\text{deg}(q_1)=m/2$ and $\\text{deg}(q_2)=m/2-1$.\n\nLet $z=\\text{softplus}(s)$. We consider three models:\n\n| Variant | Attention weight | Note |\n|---|---|---|\n| SoS | $h(s)$ | |\n| SoS + softplus | $h(z)$ | |\n| SoS + softplus prefactor | $z h(z)$ | Raises degree by 1 |\n\nIntuition:\n- Softplus: negative scores are first transformed into a small number *and then* fed into $h$. E.g., without it, $x^2$ would treat $-100$ and $100$ equally.\n- Softplus prefactor: we additionally get the property that $\\text{weight}\\to0$ as $s\\to-\\infty$.\n",
-      "sos-notes": "> [!tip] Observations:\n> - Query SoS + softplus prefactor performed best.\n> - Sigmoid and Softplus baselines performed poorly.\n"
-    },
     "runs-splines": {
       "page": "Knots were chosen based on calibration data.\n"
     },
