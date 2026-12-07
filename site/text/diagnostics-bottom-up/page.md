@@ -1,1 +1,0 @@
-- Fitting random polynomial and exponential teachers

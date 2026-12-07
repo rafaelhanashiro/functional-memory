@@ -95,10 +95,9 @@ def _load_selection(selection_name, pin=False):
     return selection, outcomes, curves, teachers
 
 
-def summarize(pin=False, extension=False, *, selection_name=None):
-    name = selection_name or ("extension" if extension else "selection")
-    prefix = "" if name == "selection" else name + "_"
-    selection, outcomes, curves, teachers = _load_selection(name, pin=pin)
+def summarize(pin=False, *, selection_name):
+    prefix = selection_name + "_"
+    selection, outcomes, curves, teachers = _load_selection(selection_name, pin=pin)
     entries = selection["runs"]
     write(prefix + "learning_curves.csv",outcomes)
     pairs=[]
@@ -180,10 +179,7 @@ def summarize_fixed_poly_combined():
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--pin-kl",action="store_true")
-    group = p.add_mutually_exclusive_group()
-    group.add_argument("--extension", action="store_const", const="extension", dest="selection_name")
-    group.add_argument("--temperature-01", action="store_const", const="temperature_01", dest="selection_name")
-    group.add_argument("--two-layer-degree-8", action="store_const", const="two_layer_degree_8", dest="selection_name")
+    group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--narrow-l2-linear", action="store_const", const="narrow_l2_linear", dest="selection_name")
     group.add_argument("--narrow-l2-concave", action="store_const", const="narrow_l2_concave", dest="selection_name")
     group.add_argument("--narrow-l2-fixed-poly", action="store_true")

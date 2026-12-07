@@ -26,8 +26,7 @@ from scaffolds.transformer.training.metrics import write_json_atomic
 from scaffolds.transformer.training.state import create_state
 
 ROOT = Path(__file__).resolve().parents[2]
-STEPS = (0, 128, 512, 1024, 2048)
-EXTENDED_STEPS = (2048, 4096, 6144, 8192)
+STEPS = (0, 128, 512, 1024, 2048, 4096, 6144, 8192)
 
 
 def forward(graph, temperature=1):
@@ -160,18 +159,13 @@ def execute(run, commit):
     for field in ("parameters_sha256", "test_manifest_sha256", "predictions"):
         if report["reference"][field] != description[field]:
             raise ValueError(f"Teacher reference changed on resume: {field}")
-    continued = bool(cfg.continuation.parent_checkpoint)
-    steps = EXTENDED_STEPS if continued else STEPS
-    if not continued and cfg.optim.total_steps == EXTENDED_STEPS[-1]:
-        steps = STEPS + EXTENDED_STEPS[1:]
+    steps = STEPS
     if cfg.optim.total_steps != steps[-1]:
         raise ValueError("Evaluation grid differs from the training budget")
     for step in steps:
         if str(step) in report["evaluations"]:
             continue
-        if continued and step == cfg.continuation.parent_step:
-            graph, params = restore_parent(cfg, Path(cfg.continuation.parent_checkpoint))
-        elif step:
+        if step:
             result = run_training(cfg, stop_after_step=step, audit_checkpoint=step == steps[1])
             if result.get("final_step") != step:
                 raise ValueError(f"Expected checkpoint {step}: {result.get('final_step')}")
@@ -185,14 +179,6 @@ def execute(run, commit):
             state = create_state(cfg, jax.random.PRNGKey(cfg.train.seed))
             graph, params = state.graphdef, state.params
         measurement = probe(graph, params, batches, truth)
-        if continued and step == cfg.continuation.parent_step:
-            parent_probe = Path(cfg.continuation.parent_config).with_name("teacher_kl.json")
-            original = json.loads(parent_probe.read_text())
-            for field in ("parameters_sha256", "test_manifest_sha256"):
-                if description[field] != original["reference"][field]:
-                    raise ValueError("Teacher or test prefixes differ from the parent")
-            np.testing.assert_allclose(measurement["kl_by_position"],
-                                       original["evaluations"][str(step)]["kl_by_position"], rtol=0, atol=1e-6)
         report["evaluations"][str(step)] = dict(step=step, train_tokens=step*cfg.data.batch_size*cfg.model.max_seq_len,
                                                 **measurement)
         write_json_atomic(path, report)

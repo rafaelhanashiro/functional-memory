@@ -8,71 +8,13 @@ scaffold: scaffolds/transformer
 dependency_lock_sha256: de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0
 tasks:
   random_teacher:
-    question: Does a static signed polynomial student fit random polynomial teachers
-      better than exponential students at matched size?
+    question: Does a static signed polynomial student fit fixed signed polynomial
+      teachers better than exponential students at matched size?
     teacher_seeds:
     - 11
     - 23
     - 37
     student_seed_offset: 1000
-    degree: 4
-    coefficient_distribution: independent U(-1,1) in ordinary powers for every layer
-      and head
-    evaluation_steps:
-    - 0
-    - 128
-    - 512
-    - 1024
-    - 2048
-    corpus: random_teacher_v1
-    extension:
-      parent_step: 2048
-      terminal_step: 8192
-      constant_learning_rate: 0.0001
-      evaluation_steps:
-      - 2048
-      - 4096
-      - 6144
-      - 8192
-      appended_split_index: 3
-    temperature_01:
-      temperature: 0.1
-      total_steps: 8192
-      cosine_decay_steps: 2048
-      teacher_seeds:
-      - 11
-      - 23
-      - 37
-      evaluation_steps:
-      - 0
-      - 128
-      - 512
-      - 1024
-      - 2048
-      - 4096
-      - 6144
-      - 8192
-      corpus: random_teacher_t01
-    two_layer_degree_8:
-      num_layers: 2
-      degree: 8
-      temperature: 0.1
-      total_steps: 8192
-      cosine_decay_steps: 2048
-      teacher_seeds:
-      - 11
-      - 23
-      - 37
-      evaluation_steps:
-      - 0
-      - 128
-      - 512
-      - 1024
-      - 2048
-      - 4096
-      - 6144
-      - 8192
-      corpus: random_teacher_l2d8_t01
     narrow_l2_linear:
       num_layers: 2
       num_heads: 1
@@ -232,8 +174,8 @@ tasks:
     - model: exp
       seed: 2
   bit_pattern_games:
-    question: "Does a learned polynomial transfer the both-extremes drawing rule to\
-      \ unseen query\u2013key pairs better than exponential attention?"
+    question: Does a learned polynomial transfer the both-extremes drawing rule to
+      unseen query–key pairs better than exponential attention?
     corpus: bit_pattern_games_v1
     seeds:
     - 0
@@ -257,42 +199,6 @@ tasks:
       color
     primary: terminal exact full-vocabulary answer KL, heldout split
 run_ids:
-- r4c30fac19d49
-- rc7244a260b8c
-- rf6b540326b76
-- r3e6e9becb4e8
-- re64829d8bff0
-- r028e76610ad1
-- r2bc0ebfd1bfd
-- r985641ee8000
-- r71544cde5757
-- r0a532e43b37a
-- r020d2aba6ddd
-- rd2773140b9f7
-- r9aab67230481
-- rbd013fbf187f
-- r241d6a13cc1b
-- r6e81a25d1fef
-- rf914331c61d6
-- rd23ff2f86706
-- r90ad4c287d41
-- re23a157e2b31
-- re3b171416a8a
-- r37d34bf53396
-- r5b90ac620304
-- rd32faf22a187
-- r9d8b54a1508a
-- rded3aaa0cf14
-- r1d9e72a2ac39
-- r347504db8811
-- r49e74989381a
-- rdd84760d6652
-- rebf314c414dc
-- rd939a790c6cc
-- r6685cc220f83
-- rc8760d5b14c8
-- r0e778880e646
-- rc8100e7972ef
 - rf93103b99550
 - r176b63d0532e
 - r3e636071aff8
@@ -301,18 +207,6 @@ run_ids:
 - r2018143e6a28
 - rce98fe9a9e94
 - rb73fa6dae9ce
-- rae20068304a7
-- r5b1feef7694f
-- r800798a4fc13
-- r8484be02d76d
-- ra59746c19fab
-- r9d7480a7356a
-- rc59a392917bb
-- red3a351031e8
-- r7be74d7b0ec6
-- rcaa8708f763d
-- rda13f6c743d3
-- ra4842a7475c1
 - r7d145b92cfcb
 - r51697f3a59e0
 - rf727d89d61ba

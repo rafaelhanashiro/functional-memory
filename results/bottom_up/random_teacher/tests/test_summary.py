@@ -9,13 +9,10 @@ import pytest
 from results.bottom_up.random_teacher import summarize
 
 
-@pytest.mark.parametrize(
-    "name",
-    ["selection", "extension", "temperature_01", "two_layer_degree_8", "narrow_l2_linear", "narrow_l2_concave"],
-)
+@pytest.mark.parametrize("name", ["narrow_l2_linear", "narrow_l2_concave"])
 def test_paired_table_and_plot_regenerate(tmp_path, monkeypatch, name):
     selection_file = name + ".yaml"
-    prefix = "" if name == "selection" else name + "_"
+    prefix = name + "_"
     source = summarize.HERE
     (tmp_path / selection_file).write_bytes((source / selection_file).read_bytes())
     monkeypatch.setattr(summarize, "HERE", tmp_path)

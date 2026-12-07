@@ -1,15 +1,20 @@
-# Random Transformer teacher corpora
+# Fixed-polynomial teacher corpora
 
-The bottom-up study uses six frozen causal language models. Each seed (11, 23, 37) generates one degree-four polynomial teacher and one exponential teacher. Within a seed, the two teachers have identical embeddings, projections, feed-forward weights and normalization parameters. Each polynomial teacher has twelve independently drawn coefficient vectors, one per layer and head. Each vector contains five independent uniform draws from −1 to 1 for the ordinary powers from zero through four. Signed outputs are allowed. Both mechanisms use per-head RMSNorm after aggregating the values.
+The bottom-up study uses nine frozen two-layer, one-head causal language models (`hidden_size = 32`, `qk_head_dim = 4`, `value_head_dim = 32`, SwiGLU width `96`, vocabulary `64`, context `64`, per-head RMSNorm). Within each seed (`11`, `23`, `37`), three teachers share identical embeddings, projections, feed-forward weights, and normalization parameters:
 
-Sequences start with a uniformly drawn token. The teacher then draws 64 successive tokens from its full 128-way distribution at temperature 1. A corpus contains 65,536 training sequences, 512 validation sequences and 512 test sequences on disjoint random streams. Students of both families use the same saved shards for a given teacher. Every split's manifest records its random seed, coefficient values, teacher parameter digest and shard checksum. Only the compact manifests are versioned.
+- Fixed linear polynomial `p(s) = s` (`[0, 1, 0, 0, 0]`)
+- Fixed concave signed polynomial `p(s) = 1 + s - s^2` (`[1, 1, -1, 0, 0]`)
+- Paired exponential control `exp(s)`
 
-In the Transformer scaffold's locked environment, run `python -m scaffolds.transformer.data.corpora.random_teacher_v1.build /path/to/datasets/random_teacher_v1 poly 11` from the repository root. Replace the family and seed for each remaining corpus. The generator checks all 64 positions in eight sequences from each split against the scaffold's full forward pass before accepting the corpus. Exact shard reproduction also depends on the sampling runtime and GPU arithmetic. The study's [method and launch commands](../../../../../experiments/bottom_up/README.md#random-transformer-teachers) describe the Kennel configuration.
+Sequences start with a uniformly drawn token, followed by 64 autoregressive draws from the teacher's full 64-way distribution at temperature `0.05`. Each corpus contains 262,144 training sequences (`train_4x`, 16,777,216 predicted tokens across two shards), 512 validation sequences, and 512 test sequences on disjoint random streams. Students of both families use the same saved shards for a given teacher. Every split's manifest records its random seed, coefficient values, teacher parameter digest, and shard checksum; only the compact manifests are versioned under `narrow_l2_fixed/`.
 
-The four-budget continuation adds 196,608 sequences to each training corpus using split index 3. Add `--extend` to the builder command to create `train_4x/manifest.json`. Its first shard is byte-identical to the original training corpus; its second shard contains the new sequences. Validation and test use the original manifests. [Construction record](construction.json)
+In the Transformer scaffold's locked environment, run from the repository root:
 
-To regenerate the temperature-0.1 comparison, use a separate dataset root and add `--temperature 0.1 --full-budget`. The temperature divides the final vocabulary logits at each sampling step. The teacher weights and the seed streams for starts and sampling uniforms match the temperature-1 run. [Temperature-0.1 construction record](temperature_01/construction.json)
+```bash
+python -m scaffolds.transformer.data.corpora.random_teacher_v1.build /path/to/datasets/random_teacher_narrow_l2_linear_t005 \
+  poly 11 --temperature 0.05 --num-layers 2 --degree 4 --hidden-size 32 --num-heads 1 \
+  --qk-head-dim 4 --value-head-dim 32 --intermediate-size 96 --vocab-size 64 \
+  --fixed-coefficients 0,1,0,0,0 --full-budget
+```
 
-For the two-layer degree-eight comparison, use a separate dataset root and add `--num-layers 2 --degree 8 --temperature 0.1 --full-budget`. The new manifests identify the depth and the polynomial degree in the paired comparison. [Two-layer construction record](two_layer_degree_8/construction.json)
-
-For the narrow two-layer fixed-polynomial comparisons (`L=2, H=1, d=32, d_K=4, d_V=32, ffn=96, V=64, T=0.05`), pass `--temperature 0.05 --num-layers 2 --degree 4 --hidden-size 32 --num-heads 1 --qk-head-dim 4 --value-head-dim 32 --intermediate-size 96 --vocab-size 64 --full-budget`, plus `--fixed-coefficients 0,1,0,0,0` (signed linear) or `--fixed-coefficients 1,1,-1,0,0` (concave signed) for the polynomial teachers. [Narrow fixed-polynomial construction record](narrow_l2_fixed/construction.json)
+Pass `--fixed-coefficients 1,1,-1,0,0` for the concave signed teacher, or omit `--fixed-coefficients` with family `exp` for the paired exponential control. The generator checks all 64 positions in eight sequences from each split against the scaffold's full forward pass before accepting the corpus. Exact shard reproduction also depends on the sampling runtime and GPU arithmetic. [Narrow fixed-polynomial construction record](narrow_l2_fixed/construction.json) · [Study method and launch commands](../../../../../experiments/bottom_up/README.md#fixed-polynomial-teachers)
