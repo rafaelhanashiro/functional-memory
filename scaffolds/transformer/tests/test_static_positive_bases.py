@@ -444,7 +444,7 @@ def test_gpu_qk_head_scale_initial_two():
     cfg_fused = replace(cfg_blocked, model=replace(cfg_blocked.model, attention_backend="fused"))
     m_b = _build(cfg_blocked.model, 9)
     m_f = _build(cfg_fused.model, 9)
-    tokens = jnp.arange(128, dtype=jnp.int32)[None, :]
+    tokens = (jnp.arange(128, dtype=jnp.int32) % 64)[None, :]
     targets = jnp.roll(tokens, -1, axis=-1)
 
     def loss_fn(m):
