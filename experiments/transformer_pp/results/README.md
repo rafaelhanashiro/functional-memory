@@ -14,7 +14,7 @@ README says otherwise.
 
 | Folder | Question and findings |
 | --- | --- |
-| [degree_scaling](pretraining/polynomial/degree_scaling/README.md) | Validation perplexity against degree `m = 1-8` and 12 for fixed Taylor, fixed Hermite, learned static, and query coefficients with projection weight decay (Taylor and query only at 12), with softmax as the reference level. |
+| [degree_scaling](pretraining/polynomial/degree_scaling/README.md) | Validation perplexity against degree `m = 1-8` and 12 for fixed Taylor, fixed Hermite, learned static, and query coefficients with projection weight decay, with softmax as the reference level. |
 | Learning-rate sweeps: [learning_rate](pretraining/polynomial/learning_rate/README.md) | How does each `d_K` 64 model respond to half to four times the recipe's learning rate? Kernels with an e^s factor prefer 2×, the others 1×; e^s h(z) is best at every rate, 14.001 at 2× against exp's best 14.212 (−1.48%). |
 | Coefficient optimization: [query_optimization](pretraining/polynomial/coefficient_optimization/query_optimization/README.md) | Does projection weight decay or 3× learning rate on a, b improve degree-four query attention? At 2.5×, W decay lowers query perplexity by 0.1–0.3% at m = 4 and 8. |
 | Coefficient optimization: [coefficient_release](pretraining/polynomial/coefficient_optimization/coefficient_release/README.md) | Do degree-eight learned coefficients held at Taylor through warmup, then released, reach fixed Taylor? None does; query released at update 455 ends 14.229, 0.011 above Taylor. |

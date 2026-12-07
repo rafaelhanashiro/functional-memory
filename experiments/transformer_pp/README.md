@@ -217,7 +217,7 @@ node of every allocation.
 ## Degree scaling
 
 The [degree scaling collection](results/pretraining/polynomial/degree_scaling/README.md) plots 1× terminal validation
-perplexity against polynomial degree `m = 1-8` and 12 (Taylor and query only) for four coefficient families of
+perplexity against polynomial degree `m = 1-8` and 12 for four coefficient families of
 unnormalized polynomial attention with per-head output RMSNorm and the canonical QK
 setup: fixed Taylor (`c_r = 1/r!`), fixed Hermite (`exp(1/2) sum_r He_r(s)/r!` in
 monomial form, the attention_scaling study's coefficients), learned static coefficients,
@@ -290,8 +290,8 @@ done
 
 At `m = 12`, fixed Hermite `rdb9cd149d1ba` and learned static `r8d0354aec3c8` copy their family's `m = 8` recipe
 (`ra040de24096c`, `r9c69dd7cfc8d`) with degree 12 (and, for Hermite, the degree-12 coefficients), evaluating head
-RMSNorm with the max-abs prescale. They are Kennel's and fill the collection's not-run cells through
-[staging](staging/degree_scaling_m12/README.md). On Kennel, one GPU each on `long`:
+RMSNorm with the max-abs prescale. They are Kennel's and the collection's Hermite and static cells at `m = 12`.
+On Kennel, one GPU each on `long`:
 
 ```bash
 for RUN in rdb9cd149d1ba r8d0354aec3c8; do

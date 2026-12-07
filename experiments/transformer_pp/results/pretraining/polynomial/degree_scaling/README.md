@@ -3,7 +3,7 @@
 **Question.** How does held-out perplexity change with the polynomial degree
 `m = 1-8` and `m = 12` for fixed Taylor, fixed Hermite, learned static, and query
 coefficients with projection weight decay, under the Transformer++ recipe at 1×
-Chinchilla? Only Taylor and query have an `m = 12` run.
+Chinchilla?
 
 ![Terminal validation perplexity against polynomial degree for the four coefficient families](degree_scaling.png)
 
@@ -27,8 +27,8 @@ Mosaic kernels.
 | Family | m = 1 | m = 2 | m = 3 | m = 4 | m = 5 | m = 6 | m = 7 | m = 8 | m = 12 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Fixed Taylor | `ra7f2fda1c792` | `rdb1c706a5b85` | `r81fad1755b11` | `r816ab0fbe119` | `r8a526282ac43` | `r167091e2aeac` | `re12e78d1ded3` | `ra7ee8a4b2544` | `rb2b70dae4d21` |
-| Fixed Hermite | `rddf0b0173f42` | `rdf6363a4b83c` | `rf378c0e67607` | `rbd0cd771c676` | `rf1993c745e17` | `r3a332ae60437` | `r751e8aaecb78` | `ra040de24096c` | not run |
-| Learned static | `r5c691128699f` | `r99c3ab7d8a77` | `r1f880c4ee659` | `r4339a245820e` | `r3feaf71ff7af` | `r5e6f23bd0533` | `r99ba8f9d26fc` | `r9c69dd7cfc8d` | not run |
+| Fixed Hermite | `rddf0b0173f42` | `rdf6363a4b83c` | `rf378c0e67607` | `rbd0cd771c676` | `rf1993c745e17` | `r3a332ae60437` | `r751e8aaecb78` | `ra040de24096c` | `rdb9cd149d1ba` |
+| Learned static | `r5c691128699f` | `r99c3ab7d8a77` | `r1f880c4ee659` | `r4339a245820e` | `r3feaf71ff7af` | `r5e6f23bd0533` | `r99ba8f9d26fc` | `r9c69dd7cfc8d` | `r8d0354aec3c8` |
 | Query, W decay | `rf9099d70ab3a` | `rd6b4d16d81bb` | `r00f1f91a7803` | `rca97cc9db8f2` | `r5de86f9f02da` | `r688344e6dcc6` | `rdb67453630c8` | `r25fffc16c2f3` | `r0fceea0627c8` |
 
 Four cells reuse completed Kennel runs: Taylor at `m = 4` (B300) and static at `m = 4`
@@ -64,9 +64,12 @@ twice) and then an H100 SXM, and query on a B300.
 
 At `m = 12`, fixed Taylor (`rb2b70dae4d21`) copies its family's `m = 8` recipe with degree 12,
 and query (`r0fceea0627c8`, from the key-width topic) is the query recipe at degree 12; the
-recipe check confirms both differ from their family only in degree. Degrees 9–11, and
-Hermite and static at 12, were not run. Query trained on a Kennel B300; Taylor trained on
-a B300 to update 1,500 and, after that node failed, resumed from its checkpoint on an
+recipe check confirms both differ from their family only in degree. Fixed Hermite
+(`rdb9cd149d1ba`) and learned static (`r8d0354aec3c8`) copy their family's `m = 8` recipe
+with degree 12 (and, for Hermite, the degree-12 coefficients); they evaluate the output
+RMSNorm with the max-abs prescale, the same function as the other cells' plain arithmetic.
+Degrees 9–11 were not run. Query, Hermite and static trained on Kennel B300s; Taylor trained
+on a B300 to update 1,500 and, after that node failed, resumed from its checkpoint on an
 H100 PCIe.
 
 Hermite at `m = 1` is `exp(1/2)` times Taylor at `m = 1`. The output RMSNorm removes
@@ -83,17 +86,17 @@ No cell has a second seed.
 | Family | m = 1 | m = 2 | m = 3 | m = 4 | m = 5 | m = 6 | m = 7 | m = 8 | m = 12 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Fixed Taylor | 19.556 | 15.912 | 15.974 | 14.724 | 14.843 | **14.334** | 14.309 | **14.223** | 14.311 |
-| Fixed Hermite | 19.513 | 16.168 | **15.732** | 14.987 | **14.609** | 14.396 | **14.271** | 14.231 | not run |
-| Learned static | 19.531 | **15.822** | 16.649 | 14.773 | 14.871 | 14.408 | 14.427 | 14.299 | not run |
-| Query, W decay | **19.219** | 15.832 | 16.443 | **14.714** | 15.080 | 14.641 | 14.384 | 14.328 | **14.230** |
+| Fixed Hermite | 19.513 | 16.168 | **15.732** | 14.987 | **14.609** | 14.396 | **14.271** | 14.231 | **14.206** |
+| Learned static | 19.531 | **15.822** | 16.649 | 14.773 | 14.871 | 14.408 | 14.427 | 14.299 | 14.250 |
+| Query, W decay | **19.219** | 15.832 | 16.443 | **14.714** | 15.080 | 14.641 | 14.384 | 14.328 | 14.230 |
 
 **Validation-best perplexity (update 7,500 in every run)**
 
 | Family | m = 1 | m = 2 | m = 3 | m = 4 | m = 5 | m = 6 | m = 7 | m = 8 | m = 12 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Fixed Taylor | 19.541 | 15.907 | 15.968 | 14.722 | 14.841 | 14.328 | 14.304 | 14.218 | 14.309 |
-| Fixed Hermite | 19.495 | 16.164 | 15.722 | 14.984 | 14.602 | 14.393 | 14.268 | 14.225 | not run |
-| Learned static | 19.522 | 15.820 | 16.640 | 14.767 | 14.868 | 14.406 | 14.424 | 14.294 | not run |
+| Fixed Hermite | 19.495 | 16.164 | 15.722 | 14.984 | 14.602 | 14.393 | 14.268 | 14.225 | 14.203 |
+| Learned static | 19.522 | 15.820 | 16.640 | 14.767 | 14.868 | 14.406 | 14.424 | 14.294 | 14.246 |
 | Query, W decay | 19.205 | 15.827 | 16.436 | 14.709 | 15.074 | 14.637 | 14.379 | 14.323 | 14.226 |
 
 **Change in terminal perplexity from the family's previous degree (m = 8 for m = 12)**
@@ -101,8 +104,8 @@ No cell has a second seed.
 | Family | m = 1 | m = 2 | m = 3 | m = 4 | m = 5 | m = 6 | m = 7 | m = 8 | m = 12 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Fixed Taylor | – | -18.6% | +0.4% | -7.8% | +0.8% | -3.4% | -0.2% | -0.6% | +0.6% |
-| Fixed Hermite | – | -17.1% | -2.7% | -4.7% | -2.5% | -1.5% | -0.9% | -0.3% | not run |
-| Learned static | – | -19.0% | +5.2% | -11.3% | +0.7% | -3.1% | +0.1% | -0.9% | not run |
+| Fixed Hermite | – | -17.1% | -2.7% | -4.7% | -2.5% | -1.5% | -0.9% | -0.3% | -0.2% |
+| Learned static | – | -19.0% | +5.2% | -11.3% | +0.7% | -3.1% | +0.1% | -0.9% | -0.3% |
 | Query, W decay | – | -17.6% | +3.9% | -10.5% | +2.5% | -2.9% | -1.8% | -0.4% | -0.7% |
 
 Softmax reference (`r9040f12f3d80`): terminal 14.546, validation-best 14.543 (update 7,500).
@@ -111,11 +114,11 @@ Exp reference (`r6a76e7fbde45`): terminal 14.262, validation-best 14.257 (update
 
 <!-- END GENERATED RESULTS -->
 
-- **All thirty-four runs finished the 7,570 updates** with no numerical failure. Every run's
+- **All thirty-six runs finished the 7,570 updates** with no numerical failure. Every run's
   validation-best checkpoint is update 7,500, and its terminal perplexity is at most 0.1%
   higher; both metrics order the cells the same way.
 - **Going from `m = 1` to 2 is the largest step in every family**, 17–19% lower
-  perplexity. Taylor, Hermite and static are best at `m = 8`; query is best at `m = 12`.
+  perplexity. Taylor is best at `m = 8`; Hermite, static and query are best at `m = 12`.
 - **At `m = 4`, query (14.714), Taylor (14.724) and static (14.773) lie within 0.4% of
   one another**, inside the resolution below; Hermite (14.987) is 1.5–1.9% higher. All
   four stay 1.2–3.0% above softmax (14.546) and 3.2–5.1% above exp (14.262).
@@ -148,10 +151,11 @@ Exp reference (`r6a76e7fbde45`): terminal 14.262, validation-best 14.257 (update
   within the run-to-run gap, and 2.2% below softmax; static (14.299, −0.9%) and query
   (14.328, −0.4%) stay 0.3–0.5% above exp. The fixed coefficients lead the learned ones by
   0.5–0.7%.
-- **At `m = 12` query improves and fixed Taylor worsens.** Query (14.230, −0.7% from
-  `m = 8`) ends 0.2% below exp (14.262) and 0.6% below fixed Taylor at `m = 12` (14.311,
-  +0.6% from `m = 8`, 0.3% above exp). Query at `m = 12` and Taylor at `m = 8` (14.223)
-  are 0.05% apart, inside the run-to-run gap.
+- **At `m = 12` Hermite, static and query improve and fixed Taylor worsens.** Hermite
+  (14.206, −0.2% from `m = 8`) is the collection's lowest cell, 0.4% below exp (14.262);
+  query (14.230, −0.7%) ends 0.2% below exp, and static (14.250, −0.3%) level with it.
+  Fixed Taylor (14.311, +0.6% from `m = 8`) ends 0.3% above exp. Hermite at `m = 12`, query
+  at `m = 12` and Taylor at `m = 8` (14.223) are within 0.2%, about the run-to-run gap.
 - **Equivalent runs diverge by about 0.2%.** Taylor and Hermite at `m = 1` end 0.042 apart
   (19.556 and 19.513). Learned static at `m = 1` adds nothing the per-head score scale
   cannot express while its constant coefficient stays positive, which it does in all 210
@@ -175,6 +179,8 @@ Exp reference (`r6a76e7fbde45`): terminal 14.262, validation-best 14.257 (update
   column trained on Kennel (H100 PCIe, H100 SXM, B300), so every step from `m = 7` changes
   GPU and source commit. Taylor's step from `m = 8` to 12 also changes GPU (its `m = 12`
   run moved from a B300 to an H100 PCIe at update 1,500); query's does not (B300 both).
+  Hermite's and static's steps from `m = 8` to 12 change GPU (H100 to B300), source commit
+  and the output RMSNorm's arithmetic (the max-abs prescale).
 - The comparison is one 1× budget and schedule. Every `m = 1` run was still closing on
   its `m = 2` run when training ended, and fixed Taylor at `m = 2` overtook `m = 3` only
   after update 6,000, so the ranking may change with more tokens.
