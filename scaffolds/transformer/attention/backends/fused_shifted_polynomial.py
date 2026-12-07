@@ -1,4 +1,4 @@
-"""Causal per-query polynomials sum_r c_r(t) z^r of degree M, z = s or softplus(s), with one common row shift.
+"""Causal per-query polynomials sum_r c_r(t) z^r of degree M, z = s, softplus(s) or exp(s), with one common row shift.
 
 The query-tile program accumulates V online. Its companion recomputes the shifted weights' slopes to return dQ and
 every coefficient's derivative. A key-tile program accumulates dK/dV. No pass stores pair weights. With BF16 V the
@@ -14,6 +14,10 @@ With a raw-score prefactor f the key bound is b = log f(s) + M log S with S = ma
 In units of the largest causal bound the weight is exp(b - shift) p(z)/S^M. Its score
 slope in these units is exp(b - shift) [(f'/f) p(z) + p'(z) dz/ds]/S^M. Coefficient
 derivatives use z^r/S^M, with reversed powers of 1/z where |z| > 1.
+
+For z = exp(s) nothing forms z, which overflows FP32 above s = 88.7: log S = max(0, s), u = exp(s - shift/M) with
+slope sum_r r a_r u^r in s, and under a prefactor Horner in exp(min(s, 0)) or in exp(-max(s, 0)), whose slopes
+p'(z) z / S^M are the same sums over r c_r.
 """
 from functools import partial
 import math
@@ -38,24 +42,37 @@ def _scores(q, k, qi, ki, time, dq):
 
 
 def _transformed(scores, transform):
-    """z and dz/ds (None for the identity). A masked score is zero, so its z has magnitude below one."""
+    """z and dz/ds (None for the identity). A masked score is zero, so its z has magnitude below one. Exp's z is never
+    formed (None, None): its units come from s (_row_shift, _shifted_input, _keyed_polynomial)."""
     if transform == "identity":
         return scores, None
+    if transform == "exp":
+        return None, None
     # softplus(s) = max(s, 0) + log(1 + e^-|s|) and its derivative, the logistic sigmoid, without overflow.
     small = jnp.exp(-jnp.abs(scores))
     return (jnp.maximum(scores, 0.0) + jnp.log1p(small),
             jnp.where(scores >= 0, 1.0 / (1.0 + small), small / (1.0 + small)))
 
 
-def _row_shift(z, degree):
+def _row_shift(z, degree, *, scores=None, transform="identity"):
+    """M log max(1, max |z|) over each row: M max(0, max s) for z = exp(s)."""
+    if transform == "exp":
+        return degree * jnp.max(jnp.maximum(scores, 0.0), axis=1)
     return degree * jnp.log(jnp.maximum(1.0, jnp.max(jnp.abs(z), axis=1)))
 
 
-def _key_bound(scores, prefactor, degree, *, z=None):
+def _shifted_input(scores, z, half, shift, degree, transform):
+    """u = z exp(-shift/M), |u| <= 1: exp(s - shift/M) for z = exp(s), applying the scale in two halves otherwise."""
+    if transform == "exp":
+        return jnp.exp(scores - shift[:, None] * (1.0 / degree))
+    return (z * half[:, None]) * half[:, None]
+
+
+def _key_bound(scores, prefactor, degree, *, z=None, transform="identity"):
     """b = log f(s) + M log max(1, |z|) and f'(s)/f(s) (None for exp, where it is one). For softplus below s = -20 both
     take their limits, s and one, within e^-20."""
     z = scores if z is None else z
-    magnitude = degree * jnp.log(jnp.maximum(1.0, jnp.abs(z)))
+    magnitude = degree * (jnp.maximum(scores, 0.0) if transform == "exp" else jnp.log(jnp.maximum(1.0, jnp.abs(z))))
     if prefactor == "exp":
         return scores + magnitude, None
     softplus, sigmoid = _transformed(scores, "softplus")
@@ -65,10 +82,21 @@ def _key_bound(scores, prefactor, degree, *, z=None):
             jnp.where(tail, 1.0, sigmoid / safe))
 
 
-def _keyed_polynomial(scores, coefficients, *, slope=False):
+def _keyed_polynomial(scores, coefficients, *, slope=False, transform="identity"):
     """h = p(s) / max(1, |s|)^M and, if asked, p'(s) / max(1, |s|)^M: Horner in s where |s| <= 1, in 1/s over the
-    reversed coefficients elsewhere, times sign(s)^M."""
+    reversed coefficients elsewhere, times sign(s)^M. With transform exp, ``scores`` are the raw scores of z = exp(s):
+    Horner in exp(min(s, 0)) or exp(-max(s, 0)), and the slope p'(z) z / max(1, z)^M in s."""
     degree = len(coefficients) - 1
+    if transform == "exp":
+        small = scores <= 0.0
+        inner = jnp.exp(jnp.minimum(scores, 0.0))
+        inverse = jnp.exp(-jnp.maximum(scores, 0.0))
+        value = jnp.where(small, _horner(coefficients, inner), _horner(coefficients[::-1], inverse))
+        if not slope:
+            return value
+        # p'(z) z = sum_r r c_r z^r; over z^M, sum_r r c_r (1/z)^(M - r).
+        weighted = tuple(r * c for r, c in enumerate(coefficients))
+        return value, jnp.where(small, _horner(weighted, inner), _horner(weighted[::-1], inverse))
     small = jnp.abs(scores) <= 1.0
     inner = jnp.where(small, scores, 0.0)
     inverse = 1.0 / jnp.where(small, 1.0, scores)
@@ -116,14 +144,16 @@ def _horner(coefficients, x):
     return value
 
 
-def _polynomial(z, half, coefficients, *, slope=False):
-    """Shifted polynomial sum_r a_r u^r and, if asked, its slope in z with the shift fixed."""
-    u = (z * half[:, None]) * half[:, None]
+def _polynomial(u, half, coefficients, *, slope=False, dz=None, transform="identity"):
+    """Shifted polynomial sum_r a_r u^r and, if asked, its slope in s with the shift fixed: exp(-shift/M) sum_r r a_r
+    u^(r-1) dz/ds, which for z = exp(s) (u = z exp(-shift/M)) is sum_r r a_r u^r."""
     value = _horner(coefficients, u)
     if not slope:
-        return value, u
-    scaled = tuple(r * a * half * half for r, a in enumerate(coefficients) if r)
-    return value, u, _horner(scaled, u)
+        return value
+    if transform == "exp":
+        return value, u * _horner(tuple(r * a for r, a in enumerate(coefficients) if r), u)
+    derivative = _horner(tuple(r * a * half * half for r, a in enumerate(coefficients) if r), u)
+    return value, derivative if dz is None else derivative * dz
 
 
 def _forward_kernel(q_ref, k_ref, v_ref, *refs, transform, prefactor, time, dq, dv, bq, bk):
@@ -141,15 +171,16 @@ def _forward_kernel(q_ref, k_ref, v_ref, *refs, transform, prefactor, time, dq, 
         scores, causal = _scores(q, k, qi, ki, time, dq)
         if prefactor == "none":
             z, _ = _transformed(scores, transform)
-            shift = jnp.maximum(previous, _row_shift(z, degree))
+            shift = jnp.maximum(previous, _row_shift(z, degree, scores=scores, transform=transform))
             half, _, horner = _row_units(shift, coefficients)
-            weights, _ = _polynomial(z, half, horner)
+            weights = _polynomial(_shifted_input(scores, z, half, shift, degree, transform), half, horner)
         else:
             # A masked score is zero; its bound, at most zero, never raises the shift above its floor.
             z, _ = _transformed(scores, transform)
-            bound, _ = _key_bound(scores, prefactor, degree, z=z)
+            bound, _ = _key_bound(scores, prefactor, degree, z=z, transform=transform)
             shift = jnp.maximum(previous, jnp.max(bound, axis=1))
-            weights = jnp.exp(bound - shift[:, None]) * _keyed_polynomial(z, coefficients)
+            weights = jnp.exp(bound - shift[:, None]) * _keyed_polynomial(
+                scores if transform == "exp" else z, coefficients, transform=transform)
         weights = jnp.where(causal, weights, 0.0)
         output = output * jnp.exp(previous - shift)[:, None] + _dot(weights, v)
         return output, shift
@@ -182,9 +213,10 @@ def _dq_kernel(q_ref, k_ref, v_ref, *refs, parts, transform, prefactor, time, dq
         scores, causal = _scores(q, k, qi, ki, time, dq)
         if prefactor == "none":
             z, dz = _transformed(scores, transform)
-            _, u, slope = _polynomial(z, half, horner, slope=True)
+            u = _shifted_input(scores, z, half, shift, degree, transform)
+            _, slope = _polynomial(u, half, horner, slope=True, dz=dz, transform=transform)
             dp = jnp.where(causal, _cotangent_dot(do, v), 0.0)
-            ds = dp * slope if dz is None else dp * slope * dz
+            ds = dp * slope
             grad_q += _dot(ds, k) * (1.0 / math.sqrt(dq))
             product, updated = dp, [moments[0] + jnp.sum(dp, axis=1)]
             for moment in moments[1:]:
@@ -192,21 +224,28 @@ def _dq_kernel(q_ref, k_ref, v_ref, *refs, parts, transform, prefactor, time, dq
                 updated.append(moment + jnp.sum(product, axis=1))
             return grad_q, tuple(updated)
         z, dz = _transformed(scores, transform)
-        bound, ratio = _key_bound(scores, prefactor, degree, z=z)
-        value, slope = _keyed_polynomial(z, coefficients, slope=True)
+        bound, ratio = _key_bound(scores, prefactor, degree, z=z, transform=transform)
+        value, slope = _keyed_polynomial(scores if transform == "exp" else z, coefficients, slope=True,
+                                         transform=transform)
         dp = jnp.where(causal, _cotangent_dot(do, v), 0.0) * jnp.exp(bound - shift[:, None])
         slope = slope if dz is None else slope * dz
         ds = dp * (value + slope if ratio is None else ratio * value + slope)
         grad_q += _dot(ds, k) * (1.0 / math.sqrt(dq))
-        # Coefficient r's moment of z^r / max(1, |z|)^M: z^r where |z| <= 1, sign(z)^M (1/z)^(M - r) elsewhere.
-        small = jnp.abs(z) <= 1.0
-        inverse = 1.0 / jnp.where(small, 1.0, z)
+        # Coefficient r's moment of z^r / max(1, |z|)^M: z^r where |z| <= 1, sign(z)^M (1/z)^(M - r) elsewhere; for
+        # z = exp(s), powers of exp(min(s, 0)) and of exp(-max(s, 0)).
+        if transform == "exp":
+            small = scores <= 0.0
+            ascent, inverse, sign = jnp.exp(jnp.minimum(scores, 0.0)), jnp.exp(-jnp.maximum(scores, 0.0)), 1.0
+        else:
+            small = jnp.abs(z) <= 1.0
+            ascent, inverse = z, 1.0 / jnp.where(small, 1.0, z)
+            sign = jnp.where(z < 0, -1.0, 1.0) if degree % 2 else 1.0
         ascending = jnp.where(small, dp, 0.0)
-        descending = jnp.where(small, 0.0, dp) * (jnp.where(z < 0, -1.0, 1.0) if degree % 2 else 1.0)
+        descending = jnp.where(small, 0.0, dp) * sign
         updated = list(moments)
         for step in range(degree + 1):
             if step:
-                ascending, descending = ascending * z, descending * inverse
+                ascending, descending = ascending * ascent, descending * inverse
             updated[step] = updated[step] + jnp.sum(ascending, axis=1)
             updated[degree - step] = updated[degree - step] + jnp.sum(descending, axis=1)
         return grad_q, tuple(updated)
@@ -239,13 +278,15 @@ def _dkv_kernel(q_ref, k_ref, v_ref, *refs, parts, transform, prefactor, time, d
         if prefactor == "none":
             half, _, horner = _row_units(shift, coefficients)
             z, dz = _transformed(scores, transform)
-            weights, _, slope = _polynomial(z, half, horner, slope=True)
-            ds = jnp.where(causal, dp * slope if dz is None else dp * slope * dz, 0.0)
+            u = _shifted_input(scores, z, half, shift, len(coefficients) - 1, transform)
+            weights, slope = _polynomial(u, half, horner, slope=True, dz=dz, transform=transform)
+            ds = jnp.where(causal, dp * slope, 0.0)
         else:
             z, dz = _transformed(scores, transform)
-            bound, ratio = _key_bound(scores, prefactor, len(coefficients) - 1, z=z)
+            bound, ratio = _key_bound(scores, prefactor, len(coefficients) - 1, z=z, transform=transform)
             unit = jnp.exp(bound - shift[:, None])
-            value, slope = _keyed_polynomial(z, coefficients, slope=True)
+            value, slope = _keyed_polynomial(scores if transform == "exp" else z, coefficients, slope=True,
+                                             transform=transform)
             weights = unit * value
             slope = slope if dz is None else slope * dz
             ds = jnp.where(causal, dp * unit * (value + slope if ratio is None else ratio * value + slope), 0.0)
@@ -339,8 +380,8 @@ def fused_shifted_polynomial(q, k, v, coefficients, *, transform="identity", pre
     """The shifted output e^(-m) o [B,T,H,dv] in FP32 and the stopped shifts m [B,T,H]; coefficients [B,T,H,M+1]."""
     if transform not in TRANSFORMS:
         raise ValueError(f"The shifted polynomial takes the transforms {TRANSFORMS}, not {transform!r}")
-    if prefactor not in PREFACTORS or (prefactor == "softplus" and transform != "identity"):
-        raise ValueError(f"The shifted polynomial takes raw-score prefactors {PREFACTORS}; "
-                         "the softplus prefactor requires identity polynomial input")
+    if prefactor not in PREFACTORS or prefactor == transform:
+        raise ValueError(f"The shifted polynomial takes raw-score prefactors {PREFACTORS}, but not the prefactor of "
+                         "its own input")
     rows = tuple(coefficients[..., r] for r in range(coefficients.shape[-1]))
     return _attention(q, k, v, rows, transform, prefactor, interpret)

@@ -473,12 +473,12 @@ class MultiHeadAttention(nnx.Module):
                     or attention_coefficient_readout != "diagonal"
                     or attention_coefficient_orders is not None or attention_coefficient_gate != "none"
                     or attention_coefficient_amplitude_scale != "none"
-                    or attention_score_transform not in ("identity", "softplus")):
+                    or attention_score_transform not in ("identity", "softplus", "exp")):
                 raise ValueError("Query sum-of-squares requires an even core degree and diagonal tanh or pure tanh "
                                  "query coefficients without selected orders, coefficient gates, or amplitude scaling")
-            if (attention_score_transform == "softplus" or attention_coefficient_input_power) and (
+            if (attention_score_transform in ("softplus", "exp") or attention_coefficient_input_power) and (
                     attention_forget_gate or attention_score_bias != "none"):
-                raise ValueError("Softplus sum-of-squares takes no forget gate or score biases")
+                raise ValueError("Softplus or exp sum-of-squares takes no forget gate or score biases")
         if attention_coefficient_readout not in ("diagonal", "dense"):
             raise ValueError("Unknown attention coefficient readout")
         if attention_coefficient_readout == "dense" and (
@@ -686,14 +686,17 @@ class MultiHeadAttention(nnx.Module):
         if attention_polynomial_shift != "none" and (
                 attention_normalization or (attention_coefficient_conditioning, attention_coefficient_parameterization)
                 not in (("query", "sum_of_squares"), ("query", "direct"), ("static", "direct"))
-                or attention_score_transform not in ("identity", "softplus")
+                or attention_score_transform not in ("identity", "softplus", "exp")
                 or attention_score_prefactor not in ("none", "softplus", "exp")
-                or (attention_score_prefactor == "softplus" and attention_score_transform != "identity")
+                or attention_score_prefactor == attention_score_transform
                 or attention_head_rms_prescale != "max_abs" or backend not in ("blocked", "fused")):
             raise ValueError("The row-power shift evaluates unnormalized per-query polynomials (tanh query coefficients, "
-                             "direct or sum of squares, or static direct ones) on the raw or softplus score, or times "
-                             "softplus or exp of the raw score, under max-abs head RMSNorm, on the blocked or fused "
-                             "backend")
+                             "direct or sum of squares, or static direct ones) on the raw score, its softplus or its "
+                             "exponential, or times softplus or exp of the raw score other than its own input, under "
+                             "max-abs head RMSNorm, on the blocked or fused backend")
+        if attention_score_transform == "exp" and (attention_polynomial_shift == "none" or exponential_kernel):
+            raise ValueError("The exp score transform z = e^s runs only in a row-power shifted polynomial: "
+                             "unshifted, e^(r s) overflows FP32 above s = 88.7 / r")
         self.attention_polynomial_shift = attention_polynomial_shift
         if attention_coefficient_zero_constant and attention_coefficient_parameterization == "direct":
             # The same compact selection and factorial handling as explicit orders,

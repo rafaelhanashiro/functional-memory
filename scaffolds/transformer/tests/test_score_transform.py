@@ -619,6 +619,10 @@ def test_every_other_kernel_and_backend_refuses_a_transform():
             attend(q, k, v, attention_degree=4, attention_normalization=False, **transform)
         with pytest.raises(ValueError, match="Unknown attention score transform"):
             attend(q, k, v, attention_degree=4, attention_normalization=False, query_polynomial_coefficients=c,
+                   score_transform="cube")
+        # e^s is a transform, evaluated only by the row-power shifted polynomial, never directly.
+        with pytest.raises(ValueError, match="row-power shifted polynomial"):
+            attend(q, k, v, attention_degree=4, attention_normalization=False, query_polynomial_coefficients=c,
                    score_transform="exp")
 
 

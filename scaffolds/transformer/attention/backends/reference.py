@@ -226,6 +226,11 @@ def _mechanism(q, k, v, compute, block_size, block_name, *, attention_degree, at
         # Composition (attention/pieces.py): the per-query polynomial reads z = phi(s) under any key factors, decay
         # and score biases; static and fixed coefficients arrive here broadcast per query.
         raise ValueError("A score transform applies to the exponential or query-coefficient polynomial attention")
+    if score_transform == "exp":
+        # Its powers e^(r s) overflow FP32 above s = 88.7 / r, and exp of it is no kernel: only the row-power shifted
+        # polynomial (attention/shifted_polynomial.py) evaluates it, in units of its row's largest power.
+        raise ValueError("The exp score transform runs only in the row-power shifted polynomial, not on the "
+                         "blocked backend's direct evaluation")
     from scaffolds.transformer.attention.pieces import EXP_SHIFTS
 
     if exp_shift not in EXP_SHIFTS:
@@ -581,12 +586,13 @@ def _attend_block(mechanism, query, start, rows, *, block_size, time, key_positi
     return result, jax.lax.stop_gradient(diagnostics)
 
 
-def _score_transform_statistics(scores, inputs, measured, pair_coefficient, degree):
+def _score_transform_statistics(scores, inputs, measured, pair_coefficient, degree, *, scaled_slope=False):
     """Score-transform measurements on one block, per head over measured pairs unless stated: sums, square sums
     and extrema of the raw scores s and of the polynomial inputs z = phi(s); the raw scores below zero; the pairs
     where the polynomial decreases in its input, dW/dz = sum_(r=1..m) r c_r z^(r-1) < 0; and histograms of s and
     of z pooled over heads, on the score biases' edges (bins as for z_r there). Sums, extrema and counts, which
-    the scan reduces over blocks."""
+    the scan reduces over blocks. With ``scaled_slope`` (z = e^s, whose powers overflow) the slope's sign comes from
+    dW/dz / max(1, |z|)^(m-1), the reversed Horner sum in 1/z where |z| > 1: the same sign, never overflowing."""
     batch = scores.shape[0]
     pairs = jnp.broadcast_to(measured, scores.shape)
     axes = (0, 2, 3)
@@ -599,9 +605,19 @@ def _score_transform_statistics(scores, inputs, measured, pair_coefficient, degr
         return jnp.bincount(index.ravel(), length=bins + 1)[:bins].astype(jnp.int32)
 
     # Horner's rule for the derivative in z, each query's own coefficients [b, h, q, 1].
+    small = jnp.abs(inputs) <= 1.0 if scaled_slope else True
+    inner = jnp.where(small, inputs, 0.0) if scaled_slope else inputs
     slope = jnp.broadcast_to(degree * pair_coefficient(degree), scores.shape)
     for order in range(degree - 1, 0, -1):
-        slope = slope * inputs + order * pair_coefficient(order)
+        slope = slope * inner + order * pair_coefficient(order)
+    if scaled_slope:
+        # sum_r r c_r z^(r-1) / z^(m-1) = sum_r r c_r (1/z)^(m-r); |z|^(m-1) > 0 leaves the sign, up to sign(z)^(m-1).
+        inverse = 1.0 / jnp.where(small, 1.0, inputs)
+        reversed_slope = jnp.broadcast_to(pair_coefficient(1), scores.shape)
+        for order in range(2, degree + 1):
+            reversed_slope = reversed_slope * inverse + order * pair_coefficient(order)
+        sign = jnp.where(inputs < 0, -1.0, 1.0) if (degree - 1) % 2 else 1.0
+        slope = jnp.where(small, slope, sign * reversed_slope)
     stats = {"score_transform_pair_count": count(measured) * batch,
              "score_transform_raw_negative_count": count(pairs & (scores < 0), axis=axes),
              "score_transform_decreasing_count": count(pairs & (slope < 0), axis=axes)}

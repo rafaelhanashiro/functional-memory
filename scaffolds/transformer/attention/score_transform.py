@@ -22,7 +22,10 @@ instead give W(t,i) = phi(s_ti), with no coefficient parameters. The transforms 
 - ``sigmoid``: z = 1 / (1 + exp(-s)), bounded between zero and one for finite scores;
 - ``abs``: z = |s|;
 - ``swish``: z = s sigmoid(s), signed: its minimum is about -0.2785 at s = -1.2785, z -> 0 as s -> -inf
-  and z - s -> 0 as s -> +inf.
+  and z - s -> 0 as s -> +inf;
+- ``exp``: z = e^s, positive, so a polynomial in it is sum_r c_r e^(r s), a mixture of exponentials. Its powers
+  overflow FP32 above s = 88.7 / r, so only the row-power shifted polynomial evaluates it
+  (attention/shifted_polynomial.py), in units of its row's largest power, without forming z^r.
 
 With c_0 = 0 and c_r = 1/r! for r >= 1 (a Taylor start with ``attention_coefficient_constant_initial:
 0``), the softplus kernel sum_(r=1..m) z^r/r! is the degree-m Taylor polynomial of e^z - 1 at z, and
@@ -56,13 +59,14 @@ a structural zero coefficient: the two routes agree in exact arithmetic.
 import jax
 import jax.numpy as jnp
 
-TRANSFORMS = ("identity", "softplus", "abs", "sigmoid", "swish")
+TRANSFORMS = ("identity", "softplus", "abs", "sigmoid", "swish", "exp")
 PREFACTORS = ("none", "softplus", "sigmoid", "exp", "swish")
 # Formulas recorded in the attention identity.
 FORMULAS = {"softplus": "z_ti = softplus(s_ti) = log(1 + exp(s_ti)), evaluated as max(s_ti, 0) + log1p(exp(-|s_ti|))",
             "abs": "z_ti = |s_ti|",
             "sigmoid": "z_ti = sigmoid(s_ti) = 1 / (1 + exp(-s_ti)), evaluated with exp(-|s_ti|)",
-            "swish": "z_ti = swish(s_ti) = s_ti sigmoid(s_ti), sigmoid evaluated with exp(-|s_ti|)"}
+            "swish": "z_ti = swish(s_ti) = s_ti sigmoid(s_ti), sigmoid evaluated with exp(-|s_ti|)",
+            "exp": "z_ti = exp(s_ti), each power exp(r s_ti) taken in units of the row's largest, never formed"}
 PREFACTOR_FORMULAS = {
     "softplus": "f(s_ti) = softplus(s_ti) = log(1 + exp(s_ti)), evaluated as max(s_ti, 0) + log1p(exp(-|s_ti|))",
     "sigmoid": "f(s_ti) = sigmoid(s_ti) = 1 / (1 + exp(-s_ti)), evaluated with exp(-|s_ti|)",
@@ -154,6 +158,8 @@ def apply(scores, transform: str):
         return sigmoid(scores)
     if transform == "swish":
         return swish(scores)
+    if transform == "exp":
+        return exponential(scores)
     return softplus(scores) if transform == "softplus" else absolute(scores)
 
 

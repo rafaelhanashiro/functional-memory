@@ -692,11 +692,15 @@ def attention_identity(config) -> dict:
                    + (f", beta initially {config.model.attention_coefficient_tanh_bias_initial:.9g}" if inner_bias else "")
                    if pure_factors else
                    "F_j(x_t) = f_j (1 + g_j(x_t))/2, g_j = b_j + a_j tanh(W_j^T x_t); fixed f factorizes T_"
-                   f"{core_degree}, b initially 1, a initially {config.model.attention_coefficient_amplitude_initial:g}")
+                   f"{core_degree}, b initially "
+                   + ("2 F_j / f_j - 1 for the factors A = z, B = 0, so h_t starts at z^2"
+                      if config.model.attention_coefficient_initialization == "square" else "1")
+                   + f", a initially {config.model.attention_coefficient_amplitude_initial:g}")
         formula = (f"sum_(i<=t) p_t(z_ti) v_i; p_t(z) = {polynomial}; "
                    f"h_t(z) = A_t(z)^2 + B_t(z)^2, deg A = {core_degree // 2}, "
                    f"deg B = {core_degree // 2 - 1}; square factors {factors}; "
-                   f"z = {'softplus(s)' if transform == 'softplus' else 's'}, s = Q_t K_i^T / sqrt(d_k); "
+                   f"z = {'softplus(s)' if transform == 'softplus' else 'exp(s)' if transform == 'exp' else 's'}, "
+                   "s = Q_t K_i^T / sqrt(d_k); "
                    "x_t is the pre-attention RMSNorm activation; factors and expanded coefficients computed in FP32")
         if getattr(config.model, "attention_coefficient_zero_constant", False):
             formula = (f"sum_(i<=t) h_t(z_ti) v_i; h_t(z) = U_t(z)^2 + V_t(z)^2; "
@@ -735,7 +739,8 @@ def attention_identity(config) -> dict:
         formula = (f"sum_(i<=t) p(z_ti) v_i; p(z) = {'z h(z)' if power else 'h(z)'}; "
                    f"h(z) = A(z)^2 + B(z)^2, deg A = {core_degree // 2}, deg B = {core_degree // 2 - 1}; "
                    f"static factors {factor_map}, sharing {sharing}; "
-                   f"z = {'softplus(s)' if transform == 'softplus' else 's'}, s = Q_t K_i^T / sqrt(d_k); "
+                   f"z = {'softplus(s)' if transform == 'softplus' else 'exp(s)' if transform == 'exp' else 's'}, "
+                   "s = Q_t K_i^T / sqrt(d_k); "
                    "factors and expanded coefficients computed in FP32")
         if scaling != "none":
             formula += ("; then per-head RMSNorm over value channels with a learned gain"

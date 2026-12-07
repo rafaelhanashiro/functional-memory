@@ -92,7 +92,7 @@ def test_swish_and_exp_match_float64_autodiff(dtype):
 
 
 def test_registries_name_every_score_function():
-    assert score_transform.TRANSFORMS == ("identity", "softplus", "abs", "sigmoid", "swish")
+    assert score_transform.TRANSFORMS == ("identity", "softplus", "abs", "sigmoid", "swish", "exp")
     assert score_transform.PREFACTORS == ("none", "softplus", "sigmoid", "exp", "swish")
     assert set(score_transform.FORMULAS) == set(score_transform.TRANSFORMS) - {"identity"}
     assert set(score_transform.PREFACTOR_FORMULAS) == set(score_transform.PREFACTORS) - {"none"}

@@ -5058,3 +5058,29 @@ B300 and a B200, children without a skip matched their parents' validation NLL w
 JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m pytest -q \
   scaffolds/transformer/tests/test_continuation_own_schedule.py
 ```
+
+## Exp input to the row-power shifted polynomial (2026-12-06)
+
+`attention_score_transform: exp` evaluates a per-query polynomial at `z = e^s`, only through the row-power shift: its
+row bound `M max(0, max_i s_i)`, each key's `u = e^(s - shift / M)` and, under a prefactor, Horner in `e^min(s, 0)` or
+`e^-max(s, 0)` all come from `s`, in the blocked reference and the fused kernel alike. `attention_coefficient_initialization:
+square` starts tanh query square factors at `q1 = z`, `q2 = 0` (`h = z^2`). Every other recipe validates as before.
+
+- **CPU.** The blocked reference against dense FP64 (computed in units `e^(-M m)`), output and Q/K/V/coefficient
+  gradients, alone and times softplus(s), at degrees 9 and 17 with stress scores to 8.5 (where `e^(17 s)` overflows
+  FP32) and at width 64, degree 8, scores to about 20; the fused programs' per-tile arithmetic against FP64 at scales
+  to 400; the square start's expansion to `z^2` at degrees 2-16; the recipe rules; a training step whose diagnostics
+  are valid; the transform statistics' slope sign past FP32's range.
+- **Conditioning.** Where one order of `e^s` dominates a row (successive orders differ by `e^s`), head RMSNorm leaves
+  that order's coefficient gradient a near-cancellation: the dense FP32 evaluation itself misses FP64 there by up to
+  1.3% of the gradient's scale (stress) or `2.3e-4` (width 64). Those gradients are held to four times the dense FP32
+  error; the outputs and Q/K/V gradients to the existing tolerances.
+
+Each allocation runs the fused kernel's GPU cases in acceptance (the shifted module, the width-64 exp-input cases and
+models, and the exp-input module).
+
+```bash
+JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m pytest -q -m "not gpu" \
+  scaffolds/transformer/tests/test_exp_input_sos.py scaffolds/transformer/tests/test_shifted_polynomial_attention.py \
+  scaffolds/transformer/tests/test_shifted_polynomial_key_width.py
+```

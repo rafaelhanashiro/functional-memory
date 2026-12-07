@@ -223,7 +223,7 @@ class ModelConfig:
     # rejects it, and auto never resolves it.
     # Fixed static degree-one coefficients (0, 1) also implement the parameter-free sigmoid, softplus
     # and swish (s sigmoid(s), signed) attention baselines: the resulting weight is exactly phi(s).
-    attention_score_transform: Literal["identity", "softplus", "abs", "sigmoid", "swish"] = "identity"
+    attention_score_transform: Literal["identity", "softplus", "abs", "sigmoid", "swish", "exp"] = "identity"
     # The score prefactor f (attention/pieces.py): every weight is multiplied by f(s), "none" (f = 1, every
     # historical recipe), "softplus", "sigmoid", "exp" (e^s) or "swish" (s sigmoid(s)), of the raw score s.
     # The exponential's weight is f(s) exp(phi(s)): softmax or unnormalized, with or without a forget gate,
@@ -309,7 +309,8 @@ class ModelConfig:
     # "hermite" starts tanh query coefficients at exp(1/2) sum_{n<=m} He_n(s) / n!.
     # "affine" and "polynomial" are B-spline only, using the corresponding explicit
     # attention_spline_initial_* fields above.
-    attention_coefficient_initialization: Literal["taylor", "linear", "hermite", "affine", "polynomial"] = "taylor"
+    attention_coefficient_initialization: Literal["taylor", "linear", "hermite", "affine", "polynomial",
+                                                  "square"] = "taylor"
     # Rational kernels only: the denominator's degree (null: attention_degree) and form.
     # "direct" learns b_1..b_d of 1 + sum_r b_r s^r; "sum_of_squares" (even d) learns
     # u_1..u_k, w_1..w_k of (1 + sum_r u_r s^r)^2 + (sum_r w_r s^r)^2, a nonnegative
@@ -672,12 +673,12 @@ class ModelConfig:
                     or self.attention_coefficient_parameterization not in ("direct", "sum_of_squares")
                     or self.attention_coefficient_sharing != "per_head"
                     or self.attention_degree is None or self.attention_degree < 1 or self.attention_normalization
-                    or (self.attention_coefficient_initialization not in ("taylor", "hermite")
+                    or (self.attention_coefficient_initialization not in ("taylor", "hermite", "square")
                         and not (self.attention_kernel_basis == "bspline"
                                  and self.attention_coefficient_initialization in ("affine", "polynomial")))):
                 raise ValueError("Query-conditioned coefficients require unnormalized learned per_head polynomial "
                                  "attention, direct or sum-of-squares, with Taylor or Hermite initialization "
-                                 "(or an affine/polynomial B-spline start)")
+                                 "(or an affine/polynomial B-spline start, or the square start of square factors)")
             pure_square_factors = (square_factors and not hermite_start
                                    and self.attention_coefficient_activation == "pure_tanh")
             if (square_factors or hermite_start) and (
@@ -692,13 +693,13 @@ class ModelConfig:
             if square_factors and (
                     hermite_start or self.attention_coefficient_scale != "none"
                     or self.attention_coefficient_amplitude_scale != "none"
-                    or self.attention_score_transform not in ("identity", "softplus")):
-                raise ValueError("Sum-of-squares query coefficients require a Taylor start, no factorial scales, "
-                                 "and identity or softplus scores")
-            if square_factors and (self.attention_score_transform == "softplus"
+                    or self.attention_score_transform not in ("identity", "softplus", "exp")):
+                raise ValueError("Sum-of-squares query coefficients require a Taylor or square start, no factorial "
+                                 "scales, and identity, softplus or exp scores")
+            if square_factors and (self.attention_score_transform in ("softplus", "exp")
                                    or self.attention_coefficient_input_power) and (
                     self.attention_forget_gate or self.attention_score_bias != "none"):
-                raise ValueError("Softplus sum-of-squares takes no forget gate or score biases")
+                raise ValueError("Softplus or exp sum-of-squares takes no forget gate or score biases")
             if self.attention_coefficient_activation == "identity" and self.attention_degree != 1:
                 raise ValueError("Query-conditioned identity coefficients require degree-one attention")
         amplitude, spread = self.attention_coefficient_amplitude_initial, self.attention_coefficient_projection_initial_std
@@ -937,13 +938,22 @@ class ModelConfig:
                 or self.attention_coefficient_parameterization != "sum_of_squares"
                 or self.attention_coefficient_conditioning != "static" or self.attention_normalization):
             raise ValueError("The relative Taylor factor map applies only to unnormalized learned static SoS coefficients")
-        if self.attention_coefficient_initialization not in ("taylor", "linear", "hermite", "affine", "polynomial"):
+        if self.attention_coefficient_initialization not in ("taylor", "linear", "hermite", "affine", "polynomial",
+                                                             "square"):
             raise ValueError(f"Unknown coefficient initialization: {self.attention_coefficient_initialization}")
         if self.attention_coefficient_initialization != "taylor":
             if self.attention_coefficients != "learned":
                 raise ValueError("model.attention_coefficient_initialization applies to learned polynomial coefficients only")
-            if self.attention_coefficient_parameterization == "sum_of_squares":
-                raise ValueError("A sum-of-squares kernel cannot start at linear attention; use the taylor initialization")
+            square_start = self.attention_coefficient_initialization == "square"
+            if self.attention_coefficient_parameterization == "sum_of_squares" and not square_start:
+                raise ValueError("A sum-of-squares kernel cannot start at linear attention; use the taylor or square "
+                                 "initialization")
+            if square_start and (self.attention_coefficient_parameterization != "sum_of_squares"
+                                 or self.attention_coefficient_conditioning != "query"
+                                 or self.attention_coefficient_activation != "tanh"
+                                 or self.attention_coefficient_input_power or self.attention_coefficient_zero_constant):
+                raise ValueError("The square start, h(z) = z^2 (q1 = z, q2 = 0), applies to diagonal tanh query "
+                                 "sum-of-squares factors without an input power or zero constants")
             if self.attention_coefficient_initialization == "hermite" and self.attention_coefficient_conditioning != "query":
                 raise ValueError("The Hermite start applies to tanh query-conditioned coefficients")
         if self.attention_coefficient_parameterization == "rational":
@@ -1442,6 +1452,10 @@ def _validate_score_transform(model: ModelConfig) -> None:
     transform, start = model.attention_score_transform, model.attention_coefficient_constant_initial
     if not isinstance(transform, str) or transform not in TRANSFORMS:
         raise ValueError(f"Unknown attention score transform: {transform!r}")
+    if transform == "exp" and (model.attention_polynomial_shift == "none" or _exponential_kernel(model)):
+        raise ValueError("The exp score transform z = e^s runs only in a row-power shifted polynomial "
+                         "(attention_polynomial_shift: row_power), in units of its row's largest power: unshifted, "
+                         "e^(r s) overflows FP32 above s = 88.7 / r, and the exponential of it is no kernel")
     if start is not None:
         if isinstance(start, bool) or not isinstance(start, (int, float)) or not math.isfinite(start):
             raise ValueError("model.attention_coefficient_constant_initial must be null or a finite number")
