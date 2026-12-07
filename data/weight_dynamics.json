@@ -1,0 +1,338 @@
+{
+  "first_token_spikes": [
+    {
+      "key": "first-token",
+      "tables": [
+        {
+          "compact": true,
+          "head": [
+            "Model and update",
+            "Pre-clip gradient norm",
+            "Head output RMS"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Static · 1,676"
+              },
+              {
+                "text": "21.982",
+                "value": 21.981586456298828,
+                "run_id": "r6f55fe172f41"
+              },
+              {
+                "text": "0.0000345",
+                "value": 3.454342973721744e-05,
+                "run_id": "r5598c4889939"
+              }
+            ],
+            [
+              {
+                "text": "Query · 5,117"
+              },
+              {
+                "text": "5.533",
+                "value": 5.532842636108398,
+                "run_id": "r1422e8000207"
+              },
+              {
+                "text": "0.0001580",
+                "value": 0.00015799765248721592,
+                "run_id": "r7223ac463a5d"
+              }
+            ],
+            [
+              {
+                "text": "Static · 4,279"
+              },
+              {
+                "text": "4.728",
+                "value": 4.7282023429870605,
+                "run_id": "r6f55fe172f41"
+              },
+              {
+                "text": "0.0000315",
+                "value": 3.1502734926446954e-05,
+                "run_id": "r5598c4889939"
+              }
+            ]
+          ]
+        }
+      ],
+      "title": "Why can one first-token weight cause a spike?"
+    }
+  ],
+  "squaring": [
+    {
+      "key": "squaring",
+      "tables": [
+        {
+          "compact": true,
+          "head": [
+            "Learned weight",
+            "Best PPL",
+            "Peak norm"
+          ],
+          "rows": [
+            [
+              {
+                "text": "One signed polynomial"
+              },
+              {
+                "text": "14.411",
+                "value": 14.41104238032515,
+                "run_id": "r119a33436bf9"
+              },
+              {
+                "text": "6.30",
+                "value": 6.29928731918335,
+                "run_id": "r119a33436bf9"
+              }
+            ],
+            [
+              {
+                "text": "Sum of two signed polynomials"
+              },
+              {
+                "text": "14.467",
+                "value": 14.466874234355329,
+                "run_id": "r1890858c00ff"
+              },
+              {
+                "text": "10.76",
+                "value": 10.764028549194336,
+                "run_id": "r1890858c00ff"
+              }
+            ],
+            [
+              {
+                "text": "One squared polynomial"
+              },
+              {
+                "text": "14.274",
+                "value": 14.274099151627865,
+                "run_id": "rce5856ce950a"
+              },
+              {
+                "text": "1.89",
+                "value": 1.8852647542953491,
+                "run_id": "rce5856ce950a"
+              }
+            ],
+            [
+              {
+                "text": "Sum of two squares"
+              },
+              {
+                "text": "14.268",
+                "value": 14.26779150850236,
+                "run_id": "rfa23b02c0d63"
+              },
+              {
+                "text": "1.39",
+                "value": 1.3928049802780151,
+                "run_id": "rfa23b02c0d63"
+              }
+            ]
+          ]
+        }
+      ],
+      "title": "Does squaring help, or is a second polynomial enough?"
+    }
+  ],
+  "near_zero_penalty": [
+    {
+      "key": "near-zero-penalty",
+      "tables": [
+        {
+          "compact": true,
+          "head": [
+            "Model",
+            "Best PPL",
+            "Peak norm"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Static"
+              },
+              {
+                "text": "14.352",
+                "value": 14.351648641966284,
+                "run_id": "r6f55fe172f41"
+              },
+              {
+                "text": "21.98",
+                "value": 21.981586456298828,
+                "run_id": "r6f55fe172f41"
+              }
+            ],
+            [
+              {
+                "text": "Static + penalty"
+              },
+              {
+                "text": "14.324",
+                "value": 14.324034089129734,
+                "run_id": "rf47131b449cd"
+              },
+              {
+                "text": "3.75",
+                "value": 3.747002363204956,
+                "run_id": "rf47131b449cd"
+              }
+            ],
+            [
+              {
+                "text": "Query"
+              },
+              {
+                "text": "14.313",
+                "value": 14.313385550149894,
+                "run_id": "r1422e8000207"
+              },
+              {
+                "text": "5.53",
+                "value": 5.532842636108398,
+                "run_id": "r1422e8000207"
+              }
+            ],
+            [
+              {
+                "text": "Query + penalty"
+              },
+              {
+                "text": "14.257",
+                "value": 14.257389783660908,
+                "run_id": "r39dcd522342a"
+              },
+              {
+                "text": "1.24",
+                "value": 1.2420779466629028,
+                "run_id": "r39dcd522342a"
+              }
+            ]
+          ]
+        }
+      ],
+      "title": "Does penalizing near-zero signed weights help?"
+    }
+  ],
+  "first_token_absolute": [
+    {
+      "key": "absolute-weight",
+      "tables": [
+        {
+          "compact": true,
+          "head": [
+            "Model",
+            "Signed PPL",
+            "First-token absolute PPL",
+            "Change"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Static"
+              },
+              {
+                "text": "14.352",
+                "value": 14.351648641966284,
+                "run_id": "r6f55fe172f41"
+              },
+              {
+                "text": "14.399",
+                "value": 14.398980734794746,
+                "run_id": "r49947b1736bc"
+              },
+              {
+                "text": "+0.047"
+              }
+            ],
+            [
+              {
+                "text": "Query"
+              },
+              {
+                "text": "14.313",
+                "value": 14.313385550149894,
+                "run_id": "r1422e8000207"
+              },
+              {
+                "text": "14.290",
+                "value": 14.289795265532488,
+                "run_id": "r57ecaf21abb1"
+              },
+              {
+                "text": "−0.024"
+              }
+            ]
+          ]
+        }
+      ],
+      "title": "Does preventing first-token sign flips help?"
+    }
+  ],
+  "residual_ppl": [
+    {
+      "key": "residual-ppl",
+      "tables": [
+        {
+          "compact": true,
+          "head": [
+            "Attention weight",
+            "Fixed constant",
+            "Learned constant"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>T</var><sub>8</sub>(<var>s</var>) + <var>R</var><sub>t</sub>(<var>s</var>)"
+              },
+              {
+                "text": "14.305",
+                "value": 14.304874252054928,
+                "run_id": "rbda53543dfea"
+              },
+              {
+                "text": "14.339",
+                "value": 14.338616839678815,
+                "run_id": "r093a573c3273"
+              }
+            ],
+            [
+              {
+                "text": "exp(<var>s</var>) + <var>R</var><sub>t</sub>(<var>s</var>)"
+              },
+              {
+                "text": "14.245",
+                "value": 14.244516767677824,
+                "run_id": "r22d96f7bc1f9"
+              },
+              {
+                "text": "14.290",
+                "value": 14.28992671399239,
+                "run_id": "r88183b116ac0"
+              }
+            ],
+            [
+              {
+                "text": "exp(<var>s</var>) (1 + <var>R</var><sub>t</sub>(<var>s</var>))"
+              },
+              {
+                "text": "14.198",
+                "value": 14.197849361672194,
+                "run_id": "r8c7a76814dc0"
+              },
+              {
+                "text": "14.159",
+                "value": 14.159369591933311,
+                "run_id": "rfa8c7e41d477"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
