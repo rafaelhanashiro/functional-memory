@@ -5,7 +5,7 @@ for large scores, but its weights are signed: they dip to −0.2785 at `s = −1
 `r8a9fd53dacfd` (`swish-head-rmsnorm-rope`) is the softplus run's recipe with the swish transform: fixed `[0, 1]`
 coefficients, exp's 198,453,586 initial parameters and decay mask, FP32 embedding-gradient sums, and the Mosaic
 `query_swish` kernel on one B200 or H100
-([methods and launch](../../README.md#score-prefactors-swish-and-narrow-keys)).
+([methods and launch](../../../../../README.md#score-prefactors-swish-and-narrow-keys)).
 
 | Run | Weight | Validation-best PPL |
 | --- | --- | ---: |
@@ -19,7 +19,7 @@ coefficients, exp's 198,453,586 initial parameters and decay mask, FP32 embeddin
   in 27 of its 28 evaluation windows (exp: 7).
 - As a prefactor on a query sum-of-squares polynomial it fails the same way: `swish(s) h_t(s)` 16.494 and
   `swish(s) h_t(z)` 16.525, 16% behind exp
-  ([softplus_sos](../../results/pretraining/parametrizations/prefactors/sos_score_prefactors/README.md)), where
+  ([softplus_sos](../../../parametrizations/prefactors/sos_score_prefactors/README.md)), where
   softplus, exp and sigmoid prefactors reach 14.07–14.27, beside this topic's softplus(s) exp(s) and
   sigmoid(s) exp(s).
 - Limits: one seed.
@@ -27,5 +27,5 @@ coefficients, exp's 198,453,586 initial parameters and decay mask, FP32 embeddin
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/staging/swish
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/alternative_attention/fixed_kernels/swish
 ```

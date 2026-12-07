@@ -31,6 +31,7 @@ SOS_PREFACTORS = (
     (f"{Z} = softplus({S})", (
         (f"softplus({S}) {H}({Z})", {0.5: "rd1baa331563c", 1: "r841f35a24241", 2: "r752878a0a030", 4: "r7924001c42f1"}),
         (f"{EXP} {H}({Z})", {1: "raeaa47865867", 2: "r39d0469cc122", 4: "r365f0c30f632"}),
+        (f"{EXP} {H}({Z}), raw-input L2", {1: "rd5daec72b8e7", 2: "r2c608f03d08c", 4: "rdd827b2c2b7d"}),
         (f"sigmoid({S}) {H}({Z})", {1: "r5d578a29f080", 2: "rf0053d2b3b45", 4: "r101b6c157a6b"}),
         (f"{EXP} {H}({Z}), core 12", {1: "r99fe75016666", 2: "rafbba8d1794f"}),
         (f"{EXP} {H}({Z}), static", {1: "ra27313ba785a", 2: "r5373bdd75d07"}),

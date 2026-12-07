@@ -60,6 +60,10 @@ FIGURES = {
 }
 
 
+# exp_query_fork: the trained exp run (twice the recipe's rate) forked at its last update, (branch, run).
+FORKS = (("Exp → exp", "rda011906861b"), ("Exp → query, <var>m</var> = 8", "r68f1cbfed2ef"))
+
+
 def record(run_id: str, name: str) -> dict:
     return json.loads((RUNS / run_id / name).read_text())
 
@@ -112,7 +116,32 @@ def continued_pretraining() -> list[dict]:
         "title": "2k additional steps",
         "tables": [{"head": ["Attention during CPT", "Taylor start", "Exp start", "Same-model start"],
                     "rows": [[text(label), *(cell(run_id) for run_id in runs)] for label, *runs in CONTINUATIONS]}],
-    }]
+    }, forks()]
+
+
+def first_validation(run_id: str) -> float:
+    """A run's validation perplexity before its first update."""
+    for line in (RUNS / run_id / "metrics.jsonl").read_text().splitlines():
+        entry = json.loads(line)
+        if entry.get("step") == 0 and "validation_perplexity" in entry:
+            return entry["validation_perplexity"]
+    raise ValueError(f"{run_id} has no update-0 validation")
+
+
+def forks() -> dict:
+    """The query branch's best shows its change from the exp branch's."""
+    rows = [[text(label), number(first_validation(run_id), 4, run_id), number(best(run_id), 4, run_id)]
+            for label, run_id in FORKS]
+    exp, query = rows[0][2]["value"], rows[1][2]["value"]
+    rows[1][2]["text"] += f' <span class="change">({"+" if query >= exp else "−"}{abs(query / exp - 1):.2%})</span>'
+    return {"key": "forks", "title": "Forks of a trained exp model",
+            "tables": [{"head": ["Branch", "Update 0", "Best, update 7,570"], "compact": True, "rows": rows,
+                        "caption": "Both branches fork the trained exp run (<var>d</var><sub>K</sub> = 64, twice the "
+                                   "recipe's rate) at its last update and train 7,570 more updates on the same fresh "
+                                   "batches, with a fresh AdamW and the parent's schedule. The query branch keeps "
+                                   "every shared parameter and starts at Taylor, "
+                                   "<var>T</var><sub>8</sub>(<var>s</var>). Update 0: before the first update; % vs "
+                                   "the exp branch."}]}
 
 
 def input_dependence() -> list[dict]:

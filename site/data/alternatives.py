@@ -22,6 +22,7 @@ ALTERNATIVES = (
     ("GDN", "Native FLA Gated DeltaNet", "r6b38709ed8d3"),
     ("Sigmoid", f"<var>σ</var>({SCORE})", "r88d8654a8a1d"),
     ("Softplus", f"log(1 + {EXP_SCORE})", "r266c5dd1f935"),
+    ("Swish", f"{SCORE}&#8239;<var>σ</var>({SCORE})", "r8a9fd53dacfd"),
 )
 # Exp of softplus(s), neither an alternative to exp nor a prefactor (the Prefactors page holds those).
 MISC = ((f"<var>e</var><sup>softplus({SCORE})</sup> = 1 + {EXP_SCORE}", "r0dd96f88d9f8"),)
@@ -61,7 +62,8 @@ def fixed_kernels() -> list[dict]:
          "tables": [{"head": ["Attention", "Score weight", "Layers × width", "PPL"],
                      "rows": [[text(name), text(weight), text(shape(run_id)), number(best(run_id), 4, run_id)]
                               for name, weight, run_id in ALTERNATIVES],
-                     "caption": f"{SCORE} is the attention score. Linear, sigmoid, and softplus use per-head output RMSNorm."}]},
+                     "caption": f"{SCORE} is the attention score. Linear, sigmoid, softplus and swish use per-head "
+                                "output RMSNorm."}]},
         {"key": "misc", "title": "Misc", "tables": [{"head": head, "compact": True, "rows": versus_exp(MISC)}]},
     ]
 

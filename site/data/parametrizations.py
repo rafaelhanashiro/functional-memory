@@ -75,6 +75,7 @@ L2_COLUMNS = ("L2 after RMSNorm", "L2 on raw input")
 L2_GROUPS = (
     ("Query", ((8, ("r25a5f78841b2", None)), (12, ("r7e34dec9dbd5", "r1f30febd7de5")))),
     ("SoS", ((8, ("r717267afcb78", None)), (12, ("r6b17c3463a60", "r2bf71d7b4831")))),
+    ("SoS + softplus input + exp prefactor", ((8, (None, "rd5daec72b8e7")),)),
     ("SoS + softplus input + prefactor", ((9, (None, "r35805940a380")), (13, (None, "r5198d688e9d4")))),
 )
 # The saturation figure under the coefficient-input L2 table, as its collection generates it.

@@ -682,7 +682,7 @@ Requested on ORCD on 2026-11-27: does a trained exponential model gain from swit
 polynomial when both branches get the same next 4B tokens? Two runs fork the completed exponential run `r19dfa87cb7ed`
 (the 15-layer width-896 shape, `d_K = d_V = 64`, seed 42, peak rate 2e-3; [two and four times the learning rate at key
 width 64](#two-and-four-times-the-learning-rate-at-key-width-64)) at its terminal update, 7,570.
-[Results](staging/exp_query_fork/README.md).
+[Results](results/diagnostics/continued_pretraining/exp_query_fork/README.md).
 
 | Run | Label | Branch | Attention |
 | --- | --- | --- | --- |
@@ -2567,7 +2567,7 @@ Three runs at the reference shape and 1x budget (7,570 updates), requested 2026-
 (`raeaa47865867`, 14.067; 14.001 at twice the rate), with its coefficient generator reading the raw attention input
 at unit L2 norm, at one, two and four times the schedule's learning rate. With the factor `z` raw-input L2 did not
 help at the recipe's rate (above). Does it help `e^s h_t(z)`, at the recipe's rate or a larger one?
-[Results](staging/exp_prefactor_raw_l2/README.md).
+[Results](results/pretraining/parametrizations/activations/exp_prefactor_raw_l2/README.md).
 
 | Run | Label | Peak, floor rate | Plain-input run |
 | --- | --- | --- | --- |
@@ -3059,7 +3059,7 @@ decay are the partner's.
 - **A, fixed kernel.** `swish(s) = s sigmoid(s)` after the new swish transform on the fixed degree-one coefficients
   `[0, 1]`, as the sigmoid (`r88d8654a8a1d`, 16.135) and softplus (`r266c5dd1f935`, 15.744) baselines; its weights
   are signed (minimum -0.2785). Initialization and decay mask are the exp control `r6a76e7fbde45`'s (198,453,586
-  parameters). Results: [staging/swish](staging/swish/README.md).
+  parameters). Results: [swish](results/pretraining/alternative_attention/fixed_kernels/swish/README.md).
 - **B, key width.** `qk_head_dim` 8 or 16 (`value_head_dim` stays 64) for `z h_t(z)` (`r841f35a24241`, the
   Mosaic `query_softplus` kernel at degree nine). Narrower keys drop 18-21 M Q/K parameters and run QK RMSNorm over
   8 or 16 channels; every other initial array is the partner's, bit for bit. Results:
@@ -4058,7 +4058,7 @@ and none to `beta_j`; seed 42, data order, schedule and every other setting are 
 also doubles the learning-rate schedule (`optim.learning_rate` 0.002, `optim.min_learning_rate` 0.0002; warmup and
 horizon kept), as the doubled-learning-rate runs at `d_K` 4 do for the exponential (`rcc51ed9dbca8`) and the affine
 factors (`rd5cc0aec9712`). Results: [the first run](results/pretraining/polynomial/dk_scaling/dk4/pure_tanh_prefactors/README.md),
-[the second](staging/dk4_pure_tanh_sos_rates/README.md).
+[the second](results/pretraining/polynomial/dk_scaling/dk4/pure_tanh_sos_rates/README.md).
 
 | Run | Label | Weight | Core degree | Learning rate |
 | --- | --- | --- | ---: | ---: |
@@ -4096,7 +4096,7 @@ square-factor SoS core of degree sixteen at `d_K` 4 ([above](#pure-tanh-square-f
 (`rdc43b5c9d2d0`, 18.203), under the softplus input prefactor (`z h_t(z)`) or exp of the raw score (`e^s h_t(z)`,
 codex's affine `r8609e3605f85`), each with its partner's raw-input L2 coefficient normalization or with the affine
 runs' plain input, the gain-applied pre-attention RMSNorm activation.
-[Results](staging/dk4_pure_tanh_sos_rates/README.md).
+[Results](results/pretraining/polynomial/dk_scaling/dk4/pure_tanh_sos_rates/README.md).
 
 | Run | Label | Weight | Coefficient input |
 | --- | --- | --- | --- |

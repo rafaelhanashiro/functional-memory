@@ -1052,6 +1052,176 @@
             }
           ],
           "caption": "PPL (% vs exp at the same width) at degree <var>m</var> (SoS: core degree). Pure tanh: <var>c</var><sub><var>r</var></sub> = tanh(<var>w</var><sub><var>r</var></sub><sup>⊤</sup><var>x&#770;</var><sub><var>t</var></sub> + <var>β</var><sub><var>r</var></sub>) / <var>r</var>!, with <var>x&#770;</var><sub><var>t</var></sub> the layer's raw input at unit L2 norm; affine: (<var>b</var><sub><var>r</var></sub> + <var>a</var><sub><var>r</var></sub> tanh(<var>w</var><sub><var>r</var></sub><sup>⊤</sup><var>x</var><sub><var>t</var></sub>)) / <var>r</var>!. —: not run."
+        },
+        {
+          "title": "Degree-16 SoS cores by learning rate, <var>d</var><sub>K</sub> = 4",
+          "head": [
+            "Attention",
+            "1×",
+            "2×",
+            "4×"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "<var>z</var> <var>h</var>(<var>z</var>), pure tanh"
+                },
+                {
+                  "text": "19.3855 <span class=\"change\">(+1.02%)</span>",
+                  "value": 19.38546521477568,
+                  "run_id": "r70e98e1944d5"
+                },
+                {
+                  "text": "18.7378 <span class=\"change\">(+0.38%)</span>",
+                  "value": 18.737797423308315,
+                  "run_id": "r772cbbc3a0d9"
+                },
+                {
+                  "text": "18.4704 <span class=\"change\">(−2.29%)</span>",
+                  "value": 18.470377556948232,
+                  "run_id": "rab2bd658a26f"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "<var>z</var> <var>h</var>(<var>z</var>), pure tanh, post-RMSNorm input"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "18.9063 <span class=\"change\">(+0.01%)</span>",
+                  "value": 18.906347429052218,
+                  "run_id": "re92a9fc818e5"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), pure tanh"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "18.3316 <span class=\"change\">(−3.03%)</span>",
+                  "value": 18.331574199908857,
+                  "run_id": "r7d5720ce44c8"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), pure tanh, post-RMSNorm input"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "19.0667 <span class=\"change\">(+0.86%)</span>",
+                  "value": 19.066653092484064,
+                  "run_id": "rdd3a1dfc453f"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "<var>z</var> <var>h</var>(<var>z</var>), affine"
+                },
+                {
+                  "text": "19.1922 <span class=\"change\">(+0.01%)</span>",
+                  "value": 19.19219299907578,
+                  "run_id": "r2e7f5617fdf2"
+                },
+                {
+                  "text": "18.6365 <span class=\"change\">(−0.16%)</span>",
+                  "value": 18.63654047246123,
+                  "run_id": "rd5cc0aec9712"
+                },
+                {
+                  "text": "18.2027 <span class=\"change\">(−3.71%)</span>",
+                  "value": 18.202707143828597,
+                  "run_id": "rdc43b5c9d2d0",
+                  "best": true
+                }
+              ],
+              "className": "divider"
+            },
+            {
+              "cells": [
+                {
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), affine"
+                },
+                {
+                  "text": "19.1008 <span class=\"change\">(−0.47%)</span>",
+                  "value": 19.100750955470037,
+                  "run_id": "r84d89a108626",
+                  "best": true
+                },
+                {
+                  "text": "18.6172 <span class=\"change\">(−0.27%)</span>",
+                  "value": 18.61723464621677,
+                  "run_id": "r7dc85aaf9bda",
+                  "best": true
+                },
+                {
+                  "text": "18.2728 <span class=\"change\">(−3.34%)</span>",
+                  "value": 18.27282775381042,
+                  "run_id": "r8609e3605f85"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (baseline)"
+                },
+                {
+                  "text": "19.1903",
+                  "value": 19.190301355377084,
+                  "run_id": "r2739c80cc032"
+                },
+                {
+                  "text": "18.6668",
+                  "value": 18.66681436114255,
+                  "run_id": "rcc51ed9dbca8"
+                },
+                {
+                  "text": "18.9038",
+                  "value": 18.903818242617906,
+                  "run_id": "r1ff405fe0926"
+                }
+              ],
+              "className": "divider"
+            }
+          ],
+          "caption": "PPL (% vs exp at the same rate) at multiples of the recipe's learning rate. Pure tanh as above, on the L2 input unless marked post-RMSNorm, the affine runs' input. Exp's best is 18.5532, at 3×. —: not run."
         }
       ]
     },

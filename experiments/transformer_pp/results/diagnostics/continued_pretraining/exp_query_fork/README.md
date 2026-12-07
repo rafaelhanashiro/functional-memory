@@ -8,7 +8,7 @@ direct tanh coefficients on raw scores and W decay, unnormalized with per-head R
 that recipe's initial draw, so every query starts at `T_8(s) = sum_{r<=8} s^r / r!`, and every shared parameter is the
 parent's. Both restart AdamW and the parent's schedule (455 warmup updates to 2e-3, cosine to 2e-4 over 7,570
 updates) and read the parent's packed stream from its next sequence, 3,968,860,160 fresh prediction tokens per
-branch ([methods and launch](../../README.md#forks-of-the-exponential-at-its-terminal-update)). Home cluster: ORCD.
+branch ([methods and launch](../../../../README.md#forks-of-the-exponential-at-its-terminal-update)). Home cluster: ORCD.
 
 ## Runs
 
@@ -77,5 +77,5 @@ At matched updates:
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/staging/exp_query_fork
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/diagnostics/continued_pretraining/exp_query_fork
 ```

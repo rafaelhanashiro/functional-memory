@@ -23,7 +23,7 @@ and gradient-event capture, from its exact initial parameters, so `h_t` starts a
   weights are signed and it trains unstably: gradient norms reach `1e5` and `1e4` (the control's largest is 13),
   with an update clipped in 26 and 21 of the 28 evaluation windows (the control: 6). Swish alone
   (`r8a9fd53dacfd`, 18.393 in
-  [pointwise_attention](../../../../../staging/swish/README.md)) is
+  [swish](../../../alternative_attention/fixed_kernels/swish/README.md)) is
   worse still.
 - The learned core is worth 0.25–0.27% over the fixed kernels its starts approximate: `softplus(s) h_t(s)` against
   softplus(s) exp(s) (`rbd24b948a240`, 14.132) and `sigmoid(s) h_t(s)` against sigmoid(s) exp(s)

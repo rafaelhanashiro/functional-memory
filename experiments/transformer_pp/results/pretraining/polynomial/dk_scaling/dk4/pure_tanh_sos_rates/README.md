@@ -2,13 +2,13 @@
 
 Opened 2026-11-23. With pure tanh square factors, the degree-sixteen SoS core `z h_t(z)`, `z = softplus(s)`
 (`r70e98e1944d5`), trails its affine counterpart by 1.0% at the recipe's rate
-([pure_tanh_prefactors](../../results/pretraining/polynomial/dk_scaling/dk4/pure_tanh_prefactors/README.md)). At double
+([pure_tanh_prefactors](../pure_tanh_prefactors/README.md)). At double
 and four times the rate, where the affine core does better, does it catch up, under the softplus prefactor or exp of
 the raw score, and does it need its raw-input L2 coefficient normalization? Each run is `r70e98e1944d5`'s recipe with
 the peak and floor rates scaled together; the four-times runs also change the prefactor (`e^s h_t(z)`: exp of the
 raw score, total degree sixteen) or the coefficient input (the affine runs' post-RMSNorm activation, no L2). Methods
-and launch: [double rate](../../README.md#pure-tanh-square-factors-for-z-h_tz-at-key-width-four),
-[four times](../../README.md#prefactors-and-the-plain-coefficient-input-for-the-pure-tanh-sos-core-at-key-width-four).
+and launch: [double rate](../../../../../../README.md#pure-tanh-square-factors-for-z-h_tz-at-key-width-four),
+[four times](../../../../../../README.md#prefactors-and-the-plain-coefficient-input-for-the-pure-tanh-sos-core-at-key-width-four).
 Home cluster: Kennel.
 
 ## Runs
@@ -46,5 +46,5 @@ at three times (`r57fa34df51d2`).
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/staging/dk4_pure_tanh_sos_rates
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/polynomial/dk_scaling/dk4/pure_tanh_sos_rates
 ```

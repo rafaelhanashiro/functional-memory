@@ -84,6 +84,17 @@ PURE_TANH = (
     (64, "r6a76e7fbde45", ((f"Query {P_T}, pure tanh", ("re0af7abe427b", "rcb74ec29ab5f")),
                            (f"Query {P_T}, affine", ("r25fffc16c2f3", "rbb09d696a5b0")))),
 )
+# pure_tanh_sos_rates: degree-16 SoS cores at d_K = 4, per row (attention, runs at SOS_RATES; None: not run); pure tanh
+# factors on the L2 input or the post-RMSNorm one, then their affine counterparts.
+ZH, EXP_H = "<var>z</var> <var>h</var>(<var>z</var>)", "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>)"
+PURE_TANH_RATES = (
+    ((f"{ZH}, pure tanh", ("r70e98e1944d5", "r772cbbc3a0d9", "rab2bd658a26f")),
+     (f"{ZH}, pure tanh, post-RMSNorm input", (None, None, "re92a9fc818e5")),
+     (f"{EXP_H}, pure tanh", (None, None, "r7d5720ce44c8")),
+     (f"{EXP_H}, pure tanh, post-RMSNorm input", (None, None, "rdd3a1dfc453f"))),
+    ((f"{ZH}, affine", ("r2e7f5617fdf2", "rd5cc0aec9712", "rdc43b5c9d2d0")),
+     (f"{EXP_H}, affine", ("r84d89a108626", "r7dc85aaf9bda", "r8609e3605f85"))),
+)
 # narrow_key_budget: per budget, exp and the SoS kernel at each multiple of the recipe's rate tried; 1× is the
 # learning-rate sweep's.
 BUDGET = (
@@ -266,7 +277,31 @@ def pure_tanh() -> dict:
                                    f"tanh: {indexed('c', 'r')} = tanh({indexed('w', 'r')}<sup>⊤</sup>{hat} + "
                                    f"{indexed('β', 'r')}) / <var>r</var>!, with {hat} the layer's raw input at unit L2 "
                                    f"norm; affine: ({indexed('b', 'r')} + {indexed('a', 'r')} tanh({FEATURE})) / "
-                                   "<var>r</var>!. —: not run."}]}
+                                   "<var>r</var>!. —: not run."}, pure_tanh_rates()]}
+
+
+def pure_tanh_rates() -> dict:
+    """Per rate run by more than one kernel, bold marks the lowest perplexity; every value but exp's shows its change
+    from exp at that rate. Rules separate the pure tanh cores, the affine ones and exp."""
+    groups = [[[text(label), *(perplexity(run_id) for run_id in runs)] for label, runs in group]
+              for group in PURE_TANH_RATES]
+    exp = [text("Exp (baseline)"), *(perplexity(EXP_DK4[value]) for value in SOS_RATES)]
+    body = [row for group in groups for row in group]
+    for column in range(1, len(SOS_RATES) + 1):
+        cells = [row[column] for row in body + [exp]]
+        if sum("value" in cell for cell in cells) > 1:
+            bold_lowest(cells)
+        for row in body:
+            versus(row[column], exp[column]["value"])
+    rows = [{"cells": row, "className": "divider" if index and not position else ""}
+            for index, group in enumerate(groups) for position, row in enumerate(group)]
+    top = min(EXP_DK4, key=lambda value: best(EXP_DK4[value]))
+    return {"title": "Degree-16 SoS cores by learning rate, <var>d</var><sub>K</sub> = 4",
+            "head": ["Attention", *(rate(value) for value in SOS_RATES)],
+            "rows": rows + [{"cells": exp, "className": "divider"}],
+            "caption": "PPL (% vs exp at the same rate) at multiples of the recipe's learning rate. Pure tanh as "
+                       "above, on the L2 input unless marked post-RMSNorm, the affine runs' input. "
+                       f"Exp's best is {best(EXP_DK4[top]):.4f}, at {rate(top)}. —: not run."}
 
 
 def budget() -> dict:

@@ -1,4 +1,4 @@
-*Updated 2026-12-06 at 19:14 EST.*
+*Updated 2026-12-06 at 23:20 EST.*
 
 Every run on ORCD not yet on the site.
 
@@ -14,7 +14,3 @@ Nothing is training on ORCD.
   - Static, $m = 8$: $\times 1$, $\times 2$
   - Query, $m = 8$: $\times 1$, $\times 2$
   - $e^s\,h_t(z)$ (exp prefactor), core 8: numerical failures (FP32 overflow) at update 273 ($\times 1$) and 265 ($\times 2$)
-- **Forks of the trained exp run at its terminal update**, $d_K = 64$, from exp $\times 2$ at update 7,570 (rebuilt by
-  replaying its last 70 updates); both got the same next 7,570 batches with a fresh AdamW and the parent's schedule
-  - Exp $\to$ exp
-  - Exp $\to$ query, $m = 8$, Taylor-initialized
