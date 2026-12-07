@@ -102,7 +102,8 @@ write, reset, or regenerate it, and commit it only when asked.
 A blue box under both lists holds another of the user's texts (`text/queue/running.md`), hidden
 while empty, a violet box under it does the same for ORCD's runs (`text/queue/running-orcd.md`),
 and an orange box under that does the same for Gemini's runs (`text/queue/running-gemini.md`).
-The last box tracks the polynomial gradient-dynamics diagnostics (`text/queue/polynomial-gradient-dynamics.md`).
+A cyan box under Gemini's tracks the temperature-sweep experiments (`text/queue/temperature-sweep.md`),
+and the last box tracks the polynomial gradient-dynamics diagnostics (`text/queue/polynomial-gradient-dynamics.md`).
 
 The Notes tab (`notes.html`) lists the user's notes, most recently edited first with the date of
 that edit, and adds one under a chosen name. A note's page (`notes.html?note=<id>`) shows its
