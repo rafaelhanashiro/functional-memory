@@ -87,22 +87,34 @@ S, Z, P, H = "<var>s</var>", "<var>z</var>", "<var>p</var>", "<var>h</var>"
 EXP_S = "<var>e</var><sup><var>s</var></sup>"
 SOS_QUERY = (
     ((f"{H}({S})", ("r016b914d927a", "reeefbcc19abf", "r3d52b7ab43d1", "rdfc61c988309")),
-     (f"{EXP_S} {P}({S})", (None, "rdb8deaab4c91", None, None)),
-     (f"softplus({S}) {P}({S})", (None, "r7aa6c853dafd", None, None))),
+     (f"softplus({S}) {H}({S})", (None, "r41662adb22fa", None, None)),
+     (f"{EXP_S} {H}({S})", (None, "r6525664e6696", None, None)),
+     (f"sigmoid({S}) {H}({S})", (None, "r8f56a5b7e525", None, None)),
+     (f"swish({S}) {H}({S})", (None, "re6846615ffe2", None, None)),
+     (f"softplus({S}) {P}({S})", (None, "r7aa6c853dafd", None, None)),
+     (f"{EXP_S} {P}({S})", (None, "rdb8deaab4c91", None, None))),
     ((f"{P}({Z})", (None, "ra3b54e2489f8", "r9eb845aae5bb", None)),
      (f"{Z} {P}({Z})*", (None, "r7f80334aafbd", None, None)),
      (f"{H}({Z})", (None, "r41a4c74c5f58", "rc5aac8f37a2e", None)),
-     (f"{Z} {H}({Z})*", (None, "r841f35a24241", "rf637de9b65b1", None))),
+     (f"{Z} {H}({Z})*", (None, "r841f35a24241", "rf637de9b65b1", None)),
+     (f"{EXP_S} {H}({Z})", ("r3729a38fe9bf", "raeaa47865867", "r99fe75016666", None)),
+     (f"sigmoid({S}) {H}({Z})", (None, "r5d578a29f080", None, None)),
+     (f"swish({S}) {H}({Z})", (None, "r50c893fe159c", None, None))),
 )
 SOS_STATIC = (
     ((f"{H}({S})", (None, "r0e32dd2bd3f7", "rdc8b04b223af")),),
     ((f"{P}({Z})", (None, "r2026eaa99f9a", None)),
      (f"{Z} {P}({Z})*", (None, "rd00848e00f1d", None)),
      (f"{H}({Z})", ("r6d4217061453", "r54f771e54722", "r1b9e2e69f7f0")),
-     (f"{Z} {H}({Z})*", ("r91e0c1bb8458", "ra3bffee9a528", "r28a991faed4f"))),
+     (f"{Z} {H}({Z})*", ("r91e0c1bb8458", "ra3bffee9a528", "r28a991faed4f")),
+     (f"{EXP_S} {H}({Z})", (None, "ra27313ba785a", "r7d2dd27b3efb"))),
 )
 EXP = "r6a76e7fbde45"
-FIXED_KERNELS = (("Exp (baseline)", EXP), ("Sigmoid", "r88d8654a8a1d"), ("Softplus", "r266c5dd1f935"))
+# Fixed kernels: the pointwise score functions, then prefactors on exp.
+FIXED_KERNELS = (
+    (("Exp (baseline)", EXP), ("Sigmoid", "r88d8654a8a1d"), ("Softplus", "r266c5dd1f935")),
+    ((f"softplus({S}) {EXP_S}", "rbd24b948a240"), (f"sigmoid({S}) {EXP_S}", "rd7c9f610e9dc")),
+)
 
 
 def perplexity(run_id: str | None) -> dict:
@@ -160,11 +172,14 @@ def sos() -> list[dict]:
     return [{"key": "sos", "title": "SoS and softplus", "tables": [
         polynomial_table("Query coefficients · <var>W</var> decay", SOS_QUERY, (4, 8, 12, 16),
                          f"PPL (% vs exp) at core degree <var>m</var>: {P} a polynomial, {H} an SoS; {Z} = "
-                         f"softplus({S}). {total} <var>m</var> = 16 ran on the blocked kernel."),
+                         f"softplus({S}); swish({S}) = {S} sigmoid({S}). {total} <var>m</var> = 16 ran on the "
+                         "blocked kernel."),
         polynomial_table("Static coefficients", SOS_STATIC, (4, 8, 12),
                          f"PPL (% vs exp) at core degree <var>m</var>. {total}"),
         {"title": "Fixed kernels", "head": ["Kernel", "PPL"], "compact": True, "caption": "PPL (% vs exp).",
-         "rows": [[text(label), versus_exp(perplexity(run_id))] for label, run_id in FIXED_KERNELS]},
+         "rows": [{"cells": [text(label), versus_exp(perplexity(run_id))],
+                   "className": "divider" if index and not position else ""}
+                  for index, group in enumerate(FIXED_KERNELS) for position, (label, run_id) in enumerate(group)]},
     ]}]
 
 

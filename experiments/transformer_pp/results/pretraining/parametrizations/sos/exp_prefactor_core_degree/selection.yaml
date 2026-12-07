@@ -1,7 +1,8 @@
 schema_version: 1
 opened: '2026-11-25'
-question: Does e^s h_t(z), the best RoPE polynomial at Q/K width 64, gain from a degree-twelve
-  SoS core, at the recipe's learning rate or at double it?
+question: Does e^s h_t(z), the best RoPE polynomial at Q/K width 64, depend on its
+  SoS core's degree (four, eight or twelve), at the recipe's learning rate or at double
+  it?
 study: transformer_pp
 settings:
   metric: validation perplexity
@@ -10,6 +11,7 @@ settings:
   - terminal
   qk_head_dim: 64
   core_degree:
+  - 4
   - 8
   - 12
   learning_rate_scale:
@@ -97,6 +99,25 @@ runs:
     best_validation.json:
       path: experiments/transformer_pp/runs/r39d0469cc122/best_validation.json
       sha256: 02ca7fde6eb575be1ada9ad24640a369728c5f3f57cd0ee3890eee4d6d02db84
+- study: transformer_pp
+  run_id: r3729a38fe9bf
+  role: core4_full
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r3729a38fe9bf/config.yaml
+      sha256: e82e38e7541361c5d2e4f747bfe1840305b05306b32d2871f9c78656aac99066
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r3729a38fe9bf/metrics.jsonl
+      sha256: 42cd332e11a894a1ef1f6f82ce89463224b744e1c26660f4ef7bce9cc5fc8786
+    completion.json:
+      path: experiments/transformer_pp/runs/r3729a38fe9bf/completion.json
+      sha256: eefa97b7133982fb9e464aeb16c84135862a175907358c81a887314115b5047a
+    metadata.json:
+      path: experiments/transformer_pp/runs/r3729a38fe9bf/metadata.json
+      sha256: 197bd395ed2fd73f7479a6dc3219c66b95d564c5c76013d1019f70c1edd1a7a6
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r3729a38fe9bf/best_validation.json
+      sha256: c4813cbe5e24869260c6d09d4408e83010175a5185f61688eace51b91ee0464d
 - study: transformer_pp
   run_id: r6a76e7fbde45
   role: exp_full

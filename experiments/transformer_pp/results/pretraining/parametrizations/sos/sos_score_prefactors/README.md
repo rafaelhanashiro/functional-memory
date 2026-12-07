@@ -23,12 +23,12 @@ and gradient-event capture, from its exact initial parameters, so `h_t` starts a
   weights are signed and it trains unstably: gradient norms reach `1e5` and `1e4` (the control's largest is 13),
   with an update clipped in 26 and 21 of the 28 evaluation windows (the control: 6). Swish alone
   (`r8a9fd53dacfd`, 18.393 in
-  [pointwise_attention](../swish/README.md)) is
+  [pointwise_attention](../../../../../staging/swish/README.md)) is
   worse still.
 - The learned core is worth 0.25–0.27% over the fixed kernels its starts approximate: `softplus(s) h_t(s)` against
   softplus(s) exp(s) (`rbd24b948a240`, 14.132) and `sigmoid(s) h_t(s)` against sigmoid(s) exp(s)
   (`rd7c9f610e9dc`, 14.186) of
-  [pointwise_attention](../../results/pretraining/alternative_attention/fixed_kernels/pointwise_attention/README.md).
+  [pointwise_attention](../../../alternative_attention/fixed_kernels/pointwise_attention/README.md).
 - The control computes `softplus(s) h_t(softplus(s))` through the input power (degree nine with a structural
   zero); the new runs use the general prefactor on the Mosaic transformed kernels (`query_times_<f>`,
   `query_softplus_times_<f>`, on one B200 or H100). The two routes are equal in exact arithmetic and differ by FP32
@@ -36,10 +36,10 @@ and gradient-event capture, from its exact initial parameters, so `h_t` starts a
 - Limits: one seed each. The exp prefactor stayed far from FP32's range: its scores reached 11 and 14 at the final
   validation (`e^s h_t(s)` passes the FP32 maximum at `s = 65.7` at `h_t = T_8`), and every run's attention row sums
   stayed below `3e11`, where head RMSNorm's plain arithmetic is exact
-  ([methods and launch](../../README.md#score-prefactors-swish-and-narrow-keys)).
+  ([methods and launch](../../../../../README.md#score-prefactors-swish-and-narrow-keys)).
 
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/staging/sos_score_prefactors
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/parametrizations/sos/sos_score_prefactors
 ```

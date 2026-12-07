@@ -2944,7 +2944,7 @@ squares per head for every query.
 - **Acceptance.** The [adapter](static_exp_prefactor_sos_acceptance.py) pins both partners, admits each core at each
   rate alone and checks the initial arrays. The partners trained at 2.9 s per update on an H100 (degree eight) and
   3.5 s on a B200 (degree twelve), so 12 hours leave acceptance's reserve.
-- [Results](staging/static_exp_prefactor_sos/README.md).
+- [Results](results/pretraining/parametrizations/sos/static_exp_prefactor_sos/README.md).
 
 Submit from the study's worktree after committing the frozen execution set and checking the live allowances,
 `squeue -u lucastor` and node `AllocTRES`, without a [driver-library override](../../CLUSTERS.md):
@@ -3075,7 +3075,7 @@ decay are the partner's.
   14.196). The control `softplus(s) h_t(softplus(s))` is `r841f35a24241` itself, trained through the input power
   (degree nine with a structural zero); the general prefactor computes the same function in exact arithmetic and
   differs only by FP32 rounding (`tests/test_mosaic_score_prefactor.py` compares the two kernels). Results:
-  [staging/sos_score_prefactors](staging/sos_score_prefactors/README.md), beside softplus(s) exp(s)
+  [sos_score_prefactors](results/pretraining/parametrizations/sos/sos_score_prefactors/README.md), beside softplus(s) exp(s)
   (`rbd24b948a240`, 14.132) and sigmoid(s) exp(s) (`rd7c9f610e9dc`, 14.186).
 
 Home cluster: Kennel; every record states it.
@@ -3153,7 +3153,8 @@ done
 `r3729a38fe9bf` (`query-sos-m4-exp-prefactor-softplus-input-w-decay`, requested 2026-12-06) is D3 with a degree-four
 SoS core: the raw-score degree-four query SoS run `r016b914d927a` (14.642) with `z = softplus(s)`, the `exp`
 prefactor and gradient-event capture, and its exact initial parameters. It completes the
-[Learned polynomials](results/diagnostics/learning_dynamics/learned_polynomials/README.md) degree-four row.
+[Learned polynomials](results/diagnostics/learning_dynamics/learned_polynomials/README.md) degree-four row and the
+[core-degree results](results/pretraining/parametrizations/sos/exp_prefactor_core_degree/README.md).
 The softplus-SoS adapter pins `r016b914d927a` as its degree-four control and admits prefactors at the degree-four
 and degree-eight controls. Degree four is in the Mosaic prefactor kernels' qualified range (`test_mosaic_score_prefactor.py`
 covers degrees 1, 4 and 8). It trains on `shiba`, since `dogo` and `mastiff` refuse `scontrol` inside jobs (CLUSTERS.md):
@@ -3969,7 +3970,7 @@ Two runs at the reference shape and 1x budget (7,570 updates), requested 2026-11
 rate. Its degree-eight core is the best RoPE polynomial at this shape (`raeaa47865867`, 14.067; 14.001 at twice the
 rate, on ORCD). With the factor `z` in exp's place, the degree-twelve core tied the degree-eight one (`rf637de9b65b1`
 14.093, `r841f35a24241` 14.095): does exp of the raw score gain from the higher degree?
-[Results](staging/exp_prefactor_core_degree/README.md).
+[Results](results/pretraining/parametrizations/sos/exp_prefactor_core_degree/README.md).
 
 | Run | Label | Peak, floor rate | Partner |
 | --- | --- | --- | --- |

@@ -6,8 +6,8 @@ Opened 2026-12-01.
 lead over exp under exp of the raw score, the best prefactor at `d_K` 64? Each run is a query `e^s h_t(z)` recipe,
 `z = softplus(s)`, with the degree-eight core `raeaa47865867` or the degree-twelve core `r99fe75016666`, with the
 static relative-Taylor factors in place of the query generator and head RMSNorm's max-abs prescale, at the recipe's
-learning rate and double ([methods and launch](../../README.md#static-sos-under-exp-of-the-raw-score)). The
-[static SoS comparison](../../results/pretraining/parametrizations/sos/static_sos/README.md) holds the static kernels
+learning rate and double ([methods and launch](../../../../../README.md#static-sos-under-exp-of-the-raw-score)). The
+[static SoS comparison](../static_sos/README.md) holds the static kernels
 without this prefactor.
 
 Validation-best perplexity, terminal in parentheses, every run at update 7,500:
@@ -51,5 +51,5 @@ None; the decision is where to place the topic.
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/staging/static_exp_prefactor_sos
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/parametrizations/sos/static_exp_prefactor_sos
 ```

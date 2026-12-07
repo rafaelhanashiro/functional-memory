@@ -1,4 +1,4 @@
-*Updated 2026-12-06 at 20:29 EST.*
+*Updated 2026-12-06 at 20:44 EST.*
 
 Every run on Kennel since the yellow box's runs, Claude's and Codex's (Codex's are marked), without the stability reruns. The [polynomial learning dynamics results](diagnostics-learning-dynamics.html) are on the Diagnostics tab.
 
@@ -8,7 +8,6 @@ Nothing is training on Kennel. Codex's **fixed Taylor $e^s\,T_8(z)$**, $z = \mat
 
 #### Finished
 
-- **$e^s\,h_t(z)$ with a degree-4 core** (affine query SoS on $z = \mathrm{softplus}(s)$), $d_K = 64$, learning rate ×1: on the Learned polynomials page
 - **Learning rate**, $d_K = 8$
   - $e^s\,h_t(z)$, total degree 8 on the row-power shifted kernel: ×1, ×2, ×4
 - **Query polynomial residual on a fixed base**, starting at zero, $m = 8$, $d_K = 64$ · Codex
@@ -51,6 +50,3 @@ Nothing is training on Kennel. Codex's **fixed Taylor $e^s\,T_8(z)$**, $z = \mat
 
 - **Fixed kernels**
   - Swish
-- **Prefactor**
-  - swish · SoS(score)
-  - swish · SoS(softplus)
