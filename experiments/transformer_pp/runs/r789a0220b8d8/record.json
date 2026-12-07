@@ -1,13 +1,787 @@
 {
+  "acceptance": {
+    "sha256": "fff856f32c78ff83368688b63fb0d42d8f91ca980e527ca399fcb973a37fe909",
+    "summary": {
+      "allocation_seconds": 172800,
+      "checks": [
+        "cpu-tests",
+        "cpu-distributed-tests",
+        "gpu-tests",
+        "initialization",
+        "pilot",
+        "resume"
+      ],
+      "completed_utc": "2026-11-24T01:37:47.934395+00:00",
+      "hardware": {
+        "attention_backend": "blocked",
+        "device_kinds": [
+          "NVIDIA B200"
+        ],
+        "devices": [
+          "cuda:0"
+        ],
+        "runtime_test_paths": [],
+        "versions": {
+          "flax": "0.12.7",
+          "jax": "0.10.0",
+          "optax": "0.2.8",
+          "orbax-checkpoint": "0.11.40"
+        }
+      },
+      "identity": "ec8dd04eadabad4b98e5a0642101dc29260d79abf6ca90963f790079da988e57",
+      "reused_tests": {
+        "cpu-distributed-tests": {
+          "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/split-score-sos/experiments/transformer_pp/runs/r2772a578f438/.runtime/acceptance/B300-1",
+          "completed_utc": "2026-11-24T01:24:24.604386+00:00",
+          "junit_sha256": "4ac7ad29e1fad2abeabac2316c9b150deb669e928e787b83f80d6bdeeeca77d3",
+          "slurm_job_id": "12176",
+          "test_identity": "d4b68ce2612ff4ace708df76870722cf0924cfac76eda36a7e7820d7292a85ed"
+        },
+        "cpu-tests": {
+          "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/split-score-sos/experiments/transformer_pp/runs/r2772a578f438/.runtime/acceptance/B300-1",
+          "completed_utc": "2026-11-24T01:23:49.276200+00:00",
+          "junit_sha256": "efd75e6bf6326043f8090d5accec77c48101b31ed000341077fdf9299a3e5885",
+          "slurm_job_id": "12176",
+          "test_identity": "4584954aa4b466749760a88f849531b1a498c1cd398993fa6d048e20b00859cb"
+        }
+      },
+      "slurm_job_id": "12180",
+      "slurm_restart_count": "0",
+      "source_commit": "197d572728b8d61c93d5bd9d0d5140cc41a4f0fb",
+      "status": "passed"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "experiments/transformer_pp/runs/r789a0220b8d8/best_validation.json",
+      "sha256": "33a34684218c9f1d57a57aade73ea23335253b3e1ca685fcd822ab5867a3e126",
+      "size_bytes": 183
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r789a0220b8d8/config.json",
+      "sha256": "862b59e9f3b114b37b1c9d5f8e52c936d9ada19176492910da7e4a80326833e0",
+      "size_bytes": 6512
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r789a0220b8d8/data_identity.json",
+      "sha256": "6aad8549d983f9bc8dfb2e3bd7ff15954d112c6aeb15656635a91019c0b2c1ba",
+      "size_bytes": 291
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r789a0220b8d8/gradient_events.jsonl",
+      "sha256": "2248f6568bfbc44a291c041c44e812a691b52aa14df92b4771618b0cb44dd0b4",
+      "size_bytes": 514713
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r789a0220b8d8/metadata.json",
+      "sha256": "7dfae4ce717d799fded9a1b45433e53b92c127a37b3fdb666f23055fcf46e94a",
+      "size_bytes": 481327
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r789a0220b8d8/metrics.jsonl",
+      "sha256": "3fc80bb84f25ef9b8e9dd134b5931b128fc41b23c463140e9000cd1517f98a1e",
+      "size_bytes": 6362961
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r789a0220b8d8/numerical_failure_step_00002136.json",
+      "sha256": "be2f9487e7d5aabec71a2d8749e3c098bb90dba3abfb60b1a08b0fe31b6534e1",
+      "size_bytes": 490812
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r789a0220b8d8/wandb_run.json",
+      "sha256": "a8bf44646cdd55c4bc48af3b5d16cec498c8898485ec35cbb729655f54e2ee48",
+      "size_bytes": 203
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r789a0220b8d8/training.log",
+      "sha256": "b2858ba0a52fed4ba565b4582c8547f95438132a06cbd1bffa387950013a0629",
+      "size_bytes": 209136
+    }
+  ],
+  "attempts": [
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/split-score-sos/experiments/transformer_pp/runs/r789a0220b8d8/.runtime/acceptance/B200-1",
+      "allocation": "JobId=12180 JobName=r789a0220b8d8 UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=20090 Nice=0 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:19 TimeLimit=2-00:00:00 TimeMin=N/A SubmitTime=2026-11-23T14:49:38 EligibleTime=2026-11-23T14:49:38 AccrueTime=2026-11-23T14:49:38 StartTime=2026-11-23T20:26:36 EndTime=2026-11-25T20:26:36 Deadline=N/A PreemptEligibleTime=2026-11-23T20:26:36 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-11-23T20:26:36 Scheduler=Main Partition=long AllocNode:Sid=kennel:168647 ReqNodeList=(null) ExcNodeList=collie,dogo,doodle,mastiff,samoyed,terrier NodeList=shiba BatchHost=shiba NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=/data/cl/u/rafah/home/projects/functional-memory/worktrees/split-score-sos/scaffolds/transformer/launchers/kennel.sbatch WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/split-score-sos StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/split-score-sos/experiments/transformer_pp/runs/r789a0220b8d8/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/split-score-sos/experiments/transformer_pp/runs/r789a0220b8d8/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 172800,
+      "config_path": "experiments/transformer_pp/runs/r789a0220b8d8/config.yaml",
+      "config_sha256": "9296f41b9563642000e3b92f8929d86ee865a178d7b5db1e51e243d947dc0fd5",
+      "exit_code": 1,
+      "finished_utc": "2026-11-24T04:53:24.805621+00:00",
+      "gpu_count": 1,
+      "gpu_type": "B200",
+      "home_cluster": "kennel",
+      "launch_commit": "197d572728b8d61c93d5bd9d0d5140cc41a4f0fb",
+      "slurm_job_id": "12180",
+      "slurm_partition": "long",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-11-24T01:26:55.745165+00:00",
+      "stop_after_step": null
+    }
+  ],
+  "best_validation": {
+    "path": "experiments/transformer_pp/runs/r789a0220b8d8/best_validation.json",
+    "sha256": "33a34684218c9f1d57a57aade73ea23335253b3e1ca685fcd822ab5867a3e126",
+    "size_bytes": 183
+  },
   "config": {
     "path": "experiments/transformer_pp/runs/r789a0220b8d8/config.yaml",
     "sha256": "9296f41b9563642000e3b92f8929d86ee865a178d7b5db1e51e243d947dc0fd5"
   },
+  "data_identity": {
+    "batch_size": 256,
+    "eval_manifest_sha256": "0e8615538d9dccad17956d8d9839394d05a56f8ec210dc67716db829a543634f",
+    "format": "ofm-packed-run-data",
+    "path": "experiments/transformer_pp/runs/r789a0220b8d8/data_identity.json",
+    "sequence_length": 2049,
+    "sha256": "6aad8549d983f9bc8dfb2e3bd7ff15954d112c6aeb15656635a91019c0b2c1ba",
+    "size_bytes": 291,
+    "train_manifest_sha256": "9de775ed836ab7c61857207335a981c09630caa3226d2dc0ee0b799cdcb2f4f4",
+    "version": 2
+  },
+  "diagnostic_checkpoints": [
+    {
+      "event": "gradient_spike",
+      "file_count": 16,
+      "files": [
+        {
+          "path": "1708/default/_CHECKPOINT_METADATA",
+          "sha256": "a8d1b09df714049cffd3a141ee3412f704e12f3173073a436f270ffc70d5efcc",
+          "size_bytes": 262
+        },
+        {
+          "path": "1708/default/_METADATA",
+          "sha256": "ccf19a25dc8fdb0f0466d60f35e8ff0582245261110ae3852f92e70f7a455238",
+          "size_bytes": 222641
+        },
+        {
+          "path": "1708/default/_sharding",
+          "sha256": "0e1e535da3b80fe31fdf31f48526bdbdad58aed73299c722c43d87ce3942f7ec",
+          "size_bytes": 70102
+        },
+        {
+          "path": "1708/default/array_metadatas/process_0",
+          "sha256": "07cace8a23e43d75ecbc6e1e450b754393b815698e4add11dc1bd7d6fbc36632",
+          "size_bytes": 76796
+        },
+        {
+          "path": "1708/default/d/1c93f7efd719446adeb24dfda70288db",
+          "sha256": "0e4ebc34191488807c1bb52121ed11bc4b88958b7e7ef7b509e9f463a17a8779",
+          "size_bytes": 7689
+        },
+        {
+          "path": "1708/default/manifest.ocdbt",
+          "sha256": "bc47b977e282e0cd9c36f2577802fd0fb33188a0298babc07a96aebafea765f4",
+          "size_bytes": 118
+        },
+        {
+          "path": "1708/default/ocdbt.process_0/d/07b62666a879054ba40671d46293d496",
+          "sha256": "d9d6c995903eb7ec0521293657057ca315da586284d9c47f6764e2b75a11a26e",
+          "size_bytes": 196
+        },
+        {
+          "path": "1708/default/ocdbt.process_0/d/1859e7c929327aa5a1d8cf61c365277a",
+          "sha256": "8506fb6c9efe7e92e1c57adfb360e31c0b175fa7ac86db44fc5eebe27bf616fc",
+          "size_bytes": 899866624
+        },
+        {
+          "path": "1708/default/ocdbt.process_0/d/7c27bf159bfa6f075afd6d20722bb17f",
+          "sha256": "ef554065c5ed2eb3992d0799f803cf24dc8b90d54bb86cdea1fb919f29aafcac",
+          "size_bytes": 1210146816
+        },
+        {
+          "path": "1708/default/ocdbt.process_0/d/7fc65d55a100b5611e8a480d73fc9930",
+          "sha256": "f72330c5a89cc59e9442af3ede9c884912d6e9a42aea758da8b172b5dc96e7ca",
+          "size_bytes": 102932480
+        },
+        {
+          "path": "1708/default/ocdbt.process_0/d/95cd6f09212aa0c488e61637b6d3401d",
+          "sha256": "874f266c4170ebd3de771eaa03d5fb737caf6791dea5da592e3ef7c356bdc72a",
+          "size_bytes": 9890
+        },
+        {
+          "path": "1708/default/ocdbt.process_0/d/9a0197065946ba980f473e632f32067b",
+          "sha256": "a61f7ec9bcb9ed1cc579bba23e7662472daf8569b59ac98d879ee32afc9df857",
+          "size_bytes": 440
+        },
+        {
+          "path": "1708/default/ocdbt.process_0/d/b7e186f55b22024f55c2d5fb94e07a36",
+          "sha256": "fd7397270205ec13134e4e231ee834a9f9a9b143aee6efd3699751ff7e904999",
+          "size_bytes": 852
+        },
+        {
+          "path": "1708/default/ocdbt.process_0/d/ed03b2c00d35aeeb0c84c4d706dfd195",
+          "sha256": "332cb6552eca61260f75da1878ba64b05bcb575722018086665f4a0d52ffd110",
+          "size_bytes": 417
+        },
+        {
+          "path": "1708/default/ocdbt.process_0/manifest.ocdbt",
+          "sha256": "ff66d6df8d2d0f768554f0a4c4742dd56e2940899c79e2519692b6a5717f53b5",
+          "size_bytes": 430
+        },
+        {
+          "path": "event.json",
+          "sha256": "e1330704e3ed22b687c5a0adfe4438a5f8b94113cee01eee94e4bf1db45ef3cb",
+          "size_bytes": 14302
+        }
+      ],
+      "gradient_norm_pre_clip": 6.076631546020508,
+      "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+      "justification": "pre-update state of gradient event at update 1709, norm 6.07663",
+      "kind": "directory",
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r789a0220b8d8/checkpoints/gradient_events/1709",
+      "pre_update_state_sha256": "575b5c9064cd98696e8dfa59e82b3fd7537b70c797c2f252774d972104bf9d33",
+      "pre_update_step": 1708,
+      "sha256": "972d1ccbe04af38f92da24f1bd3c83a1868cd353ebdb5f0e32607df90dbe6ddb",
+      "size_bytes": 2213350055,
+      "update": 1709
+    },
+    {
+      "event": "gradient_spike",
+      "file_count": 16,
+      "files": [
+        {
+          "path": "2122/default/_CHECKPOINT_METADATA",
+          "sha256": "292eae17f178dfcef122529d9e94810aad309e30e2a2d83828429083905091ba",
+          "size_bytes": 262
+        },
+        {
+          "path": "2122/default/_METADATA",
+          "sha256": "ccf19a25dc8fdb0f0466d60f35e8ff0582245261110ae3852f92e70f7a455238",
+          "size_bytes": 222641
+        },
+        {
+          "path": "2122/default/_sharding",
+          "sha256": "0e1e535da3b80fe31fdf31f48526bdbdad58aed73299c722c43d87ce3942f7ec",
+          "size_bytes": 70102
+        },
+        {
+          "path": "2122/default/array_metadatas/process_0",
+          "sha256": "07cace8a23e43d75ecbc6e1e450b754393b815698e4add11dc1bd7d6fbc36632",
+          "size_bytes": 76796
+        },
+        {
+          "path": "2122/default/d/9f258d214dff5fa1296856e01896a0a0",
+          "sha256": "a4d250e7158bc82bab0e3da40f838e1a87f3073eca4e9ccc27c7521fff034128",
+          "size_bytes": 7504
+        },
+        {
+          "path": "2122/default/manifest.ocdbt",
+          "sha256": "dd7cc8f3ff5c40238791a31593361a899da504568bf3e4ef7255265ea0e8bd48",
+          "size_bytes": 118
+        },
+        {
+          "path": "2122/default/ocdbt.process_0/d/3b93a024644f68ae2be94cee30d09e79",
+          "sha256": "f1d9cb315fb531a2709a5cd60d097f15fea3f6dcbb6be5ec1f20a4700062ac83",
+          "size_bytes": 1037271040
+        },
+        {
+          "path": "2122/default/ocdbt.process_0/d/4033934a68d9beb7ae34f488f94f50f2",
+          "sha256": "bd592d101b3abc76c2e5c0c20e16437012997a54cacc8d8d739930e06efef337",
+          "size_bytes": 76144640
+        },
+        {
+          "path": "2122/default/ocdbt.process_0/d/705d21363b755d9641b3db15ceffa51d",
+          "sha256": "d9d6c995903eb7ec0521293657057ca315da586284d9c47f6764e2b75a11a26e",
+          "size_bytes": 196
+        },
+        {
+          "path": "2122/default/ocdbt.process_0/d/8ad02b7f0689812b852f8961f108caf8",
+          "sha256": "af8d98610eb6105a34d2090a93f6b4e38cbb73fd2e2a70aa7f8256f98eee4bd8",
+          "size_bytes": 428
+        },
+        {
+          "path": "2122/default/ocdbt.process_0/d/97b566d86a51b08d5c3574cebc6ff49c",
+          "sha256": "465f8c1bb4f3407c6bf176433400b952d4e7ef501e94bb8dc6d11d42a554123e",
+          "size_bytes": 5967872
+        },
+        {
+          "path": "2122/default/ocdbt.process_0/d/cfd65787f98468c6911240d33d23747d",
+          "sha256": "96fd465e63b4de6841ce5431ec3bc6b5d67600e1b844c1886c95eb71c42df66e",
+          "size_bytes": 802
+        },
+        {
+          "path": "2122/default/ocdbt.process_0/d/e575ea04334e6b927f5e4402d630087e",
+          "sha256": "102bfb1d9479f734f24ef3ec79e149b9e66373edb2903755f88e3f5660a90e10",
+          "size_bytes": 1098989568
+        },
+        {
+          "path": "2122/default/ocdbt.process_0/d/fe9966972a4ee361a5194578ac57dfab",
+          "sha256": "2e02a51b2d9d63c1c8bd49a6e616a1c68e2381471ecf6a1dbff668bec149f843",
+          "size_bytes": 848
+        },
+        {
+          "path": "2122/default/ocdbt.process_0/manifest.ocdbt",
+          "sha256": "47dd1d8d5225b51c22d597d03ca4437903946ce6b21b4f19d429c3f18a4233ee",
+          "size_bytes": 427
+        },
+        {
+          "path": "event.json",
+          "sha256": "943582aef56b4947f6504980ba63024c1c70f223c80ab15cef3b51550ebfce5b",
+          "size_bytes": 14262
+        }
+      ],
+      "gradient_norm_pre_clip": 323.9248046875,
+      "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+      "justification": "pre-update state of gradient event at update 2123, norm 323.925",
+      "kind": "directory",
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r789a0220b8d8/checkpoints/gradient_events/2123",
+      "pre_update_state_sha256": "49a75a5ceabf9d0570c60aa0d37e3108e56815f03e58ae5e58cbae57292c7b70",
+      "pre_update_step": 2122,
+      "sha256": "8680427995ce1771ef5c35abeb2e8157c548608686a8e23b4de5f15453cc3fa8",
+      "size_bytes": 2218767506,
+      "update": 2123
+    },
+    {
+      "event": "gradient_spike",
+      "file_count": 16,
+      "files": [
+        {
+          "path": "2134/default/_CHECKPOINT_METADATA",
+          "sha256": "ed7e2472b523bda184c61c563612e850e0c1b0cba9b7fb995522c74ba9bb662e",
+          "size_bytes": 262
+        },
+        {
+          "path": "2134/default/_METADATA",
+          "sha256": "ccf19a25dc8fdb0f0466d60f35e8ff0582245261110ae3852f92e70f7a455238",
+          "size_bytes": 222641
+        },
+        {
+          "path": "2134/default/_sharding",
+          "sha256": "0e1e535da3b80fe31fdf31f48526bdbdad58aed73299c722c43d87ce3942f7ec",
+          "size_bytes": 70102
+        },
+        {
+          "path": "2134/default/array_metadatas/process_0",
+          "sha256": "07cace8a23e43d75ecbc6e1e450b754393b815698e4add11dc1bd7d6fbc36632",
+          "size_bytes": 76796
+        },
+        {
+          "path": "2134/default/d/91433ff7baaabac473c542d1c537f4cf",
+          "sha256": "44bdd1e132452fab7469fb079bf6c286a0b02da1e867a68a4173a68737c9eb82",
+          "size_bytes": 7581
+        },
+        {
+          "path": "2134/default/manifest.ocdbt",
+          "sha256": "fce736e10391ad038c48cd679444de13906a974cca5e19162f241d5f75dc1342",
+          "size_bytes": 118
+        },
+        {
+          "path": "2134/default/ocdbt.process_0/d/277ddb85b749797e3002f9b2158d72d7",
+          "sha256": "d9d6c995903eb7ec0521293657057ca315da586284d9c47f6764e2b75a11a26e",
+          "size_bytes": 196
+        },
+        {
+          "path": "2134/default/ocdbt.process_0/d/4f1cdabd60bc527eb8d1efdda8b9a26f",
+          "sha256": "a3d345a0894899acb30a980cbf3c43208c3b15c5eaab745c404bddf55baaae72",
+          "size_bytes": 425
+        },
+        {
+          "path": "2134/default/ocdbt.process_0/d/5cd78ed156645682faa6ed8c065d9a1b",
+          "sha256": "8a80006a012d857e4cbe8daccb46ca7cc6cf9a6fc8e065b2559b3caff439b0d4",
+          "size_bytes": 403
+        },
+        {
+          "path": "2134/default/ocdbt.process_0/d/992b4a3bb43a0106b679c95cd8f5b88c",
+          "sha256": "64624536bfe7e034d5fa36e8461166e911081b0b986da0bf9c67298ec84d3b6b",
+          "size_bytes": 813637632
+        },
+        {
+          "path": "2134/default/ocdbt.process_0/d/a19e99ca29fede15c7e45fabab46a529",
+          "sha256": "1232587892691e9daa2fdc3583b9c9f1b7867d78d2153cc538638963d3e3a211",
+          "size_bytes": 52367360
+        },
+        {
+          "path": "2134/default/ocdbt.process_0/d/a742b2fc9927151d897fa59b8766f2e1",
+          "sha256": "90b71c035711ba4426f22c7eb276d9932ebab627be60c17d9ec7e72ec06ddd7b",
+          "size_bytes": 970
+        },
+        {
+          "path": "2134/default/ocdbt.process_0/d/b3c113b46277991544b5aa0ab2c3a099",
+          "sha256": "3a196b1cec4e8d158f07b08352110978eda04f37aa3edb0af0b1776354f77052",
+          "size_bytes": 2988961
+        },
+        {
+          "path": "2134/default/ocdbt.process_0/d/fab6b780849a4fcb645ecf939d1419b3",
+          "sha256": "2ab6f1436dffd60694c3151364de696f2aa23be8b4279eff12a3994329c2353c",
+          "size_bytes": 1353076736
+        },
+        {
+          "path": "2134/default/ocdbt.process_0/manifest.ocdbt",
+          "sha256": "13ec1ef726ebd5eb882900e7d33a14118f8474fab7d8257dab7a0a4ea6836ce0",
+          "size_bytes": 426
+        },
+        {
+          "path": "event.json",
+          "sha256": "b9c3978e4a84e13736ce2db4e2452ae57343d3404a8f87f3b70842a2888241e1",
+          "size_bytes": 14268
+        }
+      ],
+      "gradient_norm_pre_clip": 221.25076293945312,
+      "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+      "justification": "pre-update state of gradient event at update 2135, norm 221.251",
+      "kind": "directory",
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r789a0220b8d8/checkpoints/gradient_events/2135",
+      "pre_update_state_sha256": "59da7bc813470a660192d86e478f952d49716ae3834396646b8da4d8e431f312",
+      "pre_update_step": 2134,
+      "sha256": "bb97e6f2874db834be5f7a78416a231c8266bae49358bea253f29c7369a87606",
+      "size_bytes": 2222464877,
+      "update": 2135
+    },
+    {
+      "event": "nonfinite_update",
+      "file_count": 18,
+      "files": [
+        {
+          "path": "2135/default/_CHECKPOINT_METADATA",
+          "sha256": "c5ac213a0758f2b1633a03b1c329bd49c24b2232cabaf7c1060394d1e03e66b0",
+          "size_bytes": 262
+        },
+        {
+          "path": "2135/default/_METADATA",
+          "sha256": "ccf19a25dc8fdb0f0466d60f35e8ff0582245261110ae3852f92e70f7a455238",
+          "size_bytes": 222641
+        },
+        {
+          "path": "2135/default/_sharding",
+          "sha256": "0e1e535da3b80fe31fdf31f48526bdbdad58aed73299c722c43d87ce3942f7ec",
+          "size_bytes": 70102
+        },
+        {
+          "path": "2135/default/array_metadatas/process_0",
+          "sha256": "07cace8a23e43d75ecbc6e1e450b754393b815698e4add11dc1bd7d6fbc36632",
+          "size_bytes": 76796
+        },
+        {
+          "path": "2135/default/d/696f1f54fc4f20e06d111c6f235e0610",
+          "sha256": "baa874cee144f669c987d4bf75d06f622d681640d569ef1fec21d324ddd89759",
+          "size_bytes": 7579
+        },
+        {
+          "path": "2135/default/manifest.ocdbt",
+          "sha256": "3add198c91707de5ba5049b4658a2df863d5ba17b721b37b92d0e7e33efdd79e",
+          "size_bytes": 118
+        },
+        {
+          "path": "2135/default/ocdbt.process_0/d/0a476b3bc84720f76f73a6b30354c5d7",
+          "sha256": "8375a3e0cb19730f27ce1712df5e224d412759bef775e9cf6689b9e8b5997a24",
+          "size_bytes": 835
+        },
+        {
+          "path": "2135/default/ocdbt.process_0/d/0d7acc578aa2c48d54b4cc4ecf20582c",
+          "sha256": "9ab15e98e0648a2358be8f9db08e3ce415bd5b9e9e373ce706d8256bba75783c",
+          "size_bytes": 132792320
+        },
+        {
+          "path": "2135/default/ocdbt.process_0/d/24f7748b1afc23a2ed6cb39a1fb4b66c",
+          "sha256": "efeafed585ffd0caa1f6ce3ad0f9872ff59ca92a3133a7d0813dfb6049643c7b",
+          "size_bytes": 939
+        },
+        {
+          "path": "2135/default/ocdbt.process_0/d/3c603da151058b8e86cea5e5720c3373",
+          "sha256": "aa9f42b3ecd862cf137190176d0b618bc3bb86e210542f1ce45b5a01af3c4722",
+          "size_bytes": 437
+        },
+        {
+          "path": "2135/default/ocdbt.process_0/d/5c002776662bf3e6e43dab0ef437bd09",
+          "sha256": "b9064b7f71080389a3709b9f99cc8f41275ac88cc97a08cd28f83baed818bdce",
+          "size_bytes": 852
+        },
+        {
+          "path": "2135/default/ocdbt.process_0/d/7fedf3a73f8bdeb6b802c5e8d80d50da",
+          "sha256": "eff6f252b6d1b56a1854a9339050374bacfc777f8a7a68cad87a9aebc376ee3c",
+          "size_bytes": 105775104
+        },
+        {
+          "path": "2135/default/ocdbt.process_0/d/a46bf3e5ad7a1106b323c30b75c86e1f",
+          "sha256": "44efc191a2aa75568afd6591a492c1a849676475770c4bd674dcc64c16d35f28",
+          "size_bytes": 1983381504
+        },
+        {
+          "path": "2135/default/ocdbt.process_0/d/b40feeed90ec9df7a83ea4d921199fc8",
+          "sha256": "adf9e82fe2cbebc61bc0934c38116d81fa9b32f10a0b822630b00ecc342d87a2",
+          "size_bytes": 417
+        },
+        {
+          "path": "2135/default/ocdbt.process_0/d/e37896a12fc6eb2801df29338d35103e",
+          "sha256": "6223ffca93030f621b06b55cde35c90c9efd05889e606ca11511871f95cdcfda",
+          "size_bytes": 693
+        },
+        {
+          "path": "2135/default/ocdbt.process_0/d/e3c32d24148285d154f054a3cc92e171",
+          "sha256": "b5dfb030ac5ede3b297cb50fff6c893e24bf4dea91c50883c0cca6153c0d7cfb",
+          "size_bytes": 211
+        },
+        {
+          "path": "2135/default/ocdbt.process_0/manifest.ocdbt",
+          "sha256": "3d5c896ee9ebf8c22cbee9f5dbe9655ab3e0a12bb410e336639cd4c9c83556da",
+          "size_bytes": 490
+        },
+        {
+          "path": "event.json",
+          "sha256": "b4f1d45ea9a40959ebbe52681fbbd2f6a7cd6331a975c591f67c117744f9915b",
+          "size_bytes": 13650
+        }
+      ],
+      "gradient_norm_pre_clip": "NaN",
+      "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+      "justification": "pre-update state of nonfinite update 2136, kept for its numerical failure",
+      "kind": "directory",
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r789a0220b8d8/checkpoints/gradient_events/2136",
+      "pre_update_state_sha256": "119ae73b82f7df66e465aea2da99807868a2c6eb0a64ab4919bd9a5e47205a2a",
+      "pre_update_step": 2135,
+      "sha256": "962b2494a568a9313de601ef99e9121e25cb7f00a7bdcb052313cc595651420e",
+      "size_bytes": 2222344950,
+      "update": 2136
+    }
+  ],
+  "error": "FloatingPointError: Nonfinite training loss or optimizer update at step 2136: nan",
+  "execution": {
+    "attention_backend": "blocked",
+    "raw_config": {
+      "path": "config.json",
+      "sha256": "862b59e9f3b114b37b1c9d5f8e52c936d9ada19176492910da7e4a80326833e0"
+    },
+    "raw_metadata": {
+      "path": "metadata.json",
+      "sha256": "7dfae4ce717d799fded9a1b45433e53b92c127a37b3fdb666f23055fcf46e94a"
+    },
+    "resolved_config": {
+      "continuation": {
+        "new_parameter_learning_rate": null,
+        "parent_checkpoint": "",
+        "parent_checkpoint_sha256": "",
+        "parent_config": "",
+        "parent_config_sha256": "",
+        "parent_data_identity_sha256": "",
+        "parent_step": 0,
+        "preserve_all_parameters": false
+      },
+      "data": {
+        "batch_size": 256,
+        "dataset_config": "sample-100BT",
+        "dataset_name": "HuggingFaceFW/fineweb-edu",
+        "eval_manifest": "/data/cl/u/rafah/home/datasets/fineweb_12b/eval/manifest.json",
+        "sequence_length": 2049,
+        "shuffle_seed": 0,
+        "source": "packed",
+        "split": "train",
+        "synthetic_vocab_size": 32000,
+        "text_field": "text",
+        "tokenizer_name": "NousResearch/Llama-2-7b-hf",
+        "train_manifest": "/data/cl/u/rafah/home/datasets/fineweb_12b/train/manifest.json"
+      },
+      "model": {
+        "attention_backend": "blocked",
+        "attention_blocked_implementation": "strips",
+        "attention_coefficient_activation": "tanh",
+        "attention_coefficient_amplitude_initial": 0.0,
+        "attention_coefficient_amplitude_scale": "none",
+        "attention_coefficient_conditioning": "query",
+        "attention_coefficient_constant_initial": null,
+        "attention_coefficient_feature_count": null,
+        "attention_coefficient_gate": "none",
+        "attention_coefficient_initialization": "taylor",
+        "attention_coefficient_input_normalization": "none",
+        "attention_coefficient_input_power": 0,
+        "attention_coefficient_input_source": "post_rmsnorm",
+        "attention_coefficient_kernel_weight_decay": true,
+        "attention_coefficient_orders": null,
+        "attention_coefficient_parameterization": "sum_of_squares",
+        "attention_coefficient_projection_initial_std": 0.03340765523905305,
+        "attention_coefficient_readout": "diagonal",
+        "attention_coefficient_readout_scale": 1.0,
+        "attention_coefficient_scale": "none",
+        "attention_coefficient_sharing": "per_head",
+        "attention_coefficient_tanh_bias": false,
+        "attention_coefficient_tanh_bias_initial": 0.0,
+        "attention_coefficient_zero_constant": false,
+        "attention_coefficients": "learned",
+        "attention_degree": 8,
+        "attention_denominator_constant": "fixed",
+        "attention_denominator_degree": null,
+        "attention_denominator_parameterization": "direct",
+        "attention_exp_shift": "none",
+        "attention_fixed_coefficients": null,
+        "attention_fixed_square_factors": null,
+        "attention_forget_gate": false,
+        "attention_forget_gate_conditioning": "query",
+        "attention_forget_gate_constant_rate": "learned",
+        "attention_forget_gate_form": "input",
+        "attention_forget_gate_mode": "cumulative",
+        "attention_forget_gate_per_order": false,
+        "attention_forget_gate_rate_activation": "softplus",
+        "attention_head_rms_prescale": "max_abs",
+        "attention_kernel_basis": "polynomial",
+        "attention_mechanism": "dot_product",
+        "attention_negative_score_branch": "signed_quartic",
+        "attention_normalization": false,
+        "attention_output_scaling": "head_rms_norm",
+        "attention_polynomial_shift": "none",
+        "attention_score_bias": "none",
+        "attention_score_mlp_activation": "silu",
+        "attention_score_mlp_amplitude_initial": null,
+        "attention_score_mlp_architecture": "dynamic_readout",
+        "attention_score_mlp_form": "kernel",
+        "attention_score_mlp_kernel_weight_decay": false,
+        "attention_score_mlp_offset_initial": null,
+        "attention_score_mlp_slope_initial": null,
+        "attention_score_mlp_width": null,
+        "attention_score_prefactor": "none",
+        "attention_score_transform": "identity",
+        "attention_spline_initial_intercept": null,
+        "attention_spline_initial_power_coefficients": null,
+        "attention_spline_initial_slope": null,
+        "attention_spline_knots": null,
+        "attention_static_sos_parameterization": "direct",
+        "dropout": 0.0,
+        "gdn_conv_size": 4,
+        "gdn_erase_mode": "tied",
+        "gdn_polynomial_degree": 1,
+        "gdn_write_activation": "sigmoid",
+        "gla_chunk_size": 64,
+        "gla_gate_rank": 16,
+        "gla_gate_tau": 16.0,
+        "gla_inner_chunk_size": 16,
+        "gla_use_rope": true,
+        "hidden_size": 896,
+        "initialization": "transformer_truncated_reference",
+        "intermediate_size": 2304,
+        "kind": "transformer",
+        "max_seq_len": 2048,
+        "num_heads": 14,
+        "num_kv_heads": 14,
+        "num_layers": 15,
+        "path_conv_size": 3,
+        "path_w_rank": 32,
+        "positional_encoding": "rope",
+        "qk_head_dim": 64,
+        "qk_norm": true,
+        "qk_norm_eps": 1e-06,
+        "qk_norm_head_scale": true,
+        "qk_norm_initial_scale": null,
+        "qk_norm_sharing": "per_layer",
+        "qk_norm_token_scale": "none",
+        "qk_norm_token_scale_kernel_weight_decay": false,
+        "qk_norm_type": "rms_norm",
+        "quadratic_mode": "fixed",
+        "quadratic_sharing": "global",
+        "remat": false,
+        "rms_norm_eps": 1e-06,
+        "rms_norm_fp32": true,
+        "rope_theta": 10000.0,
+        "tie_embeddings": false,
+        "value_head_dim": 64,
+        "vocab_size": 32000
+      },
+      "optim": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "coefficient_penalty": 0.0,
+        "coefficient_penalty_denominator": true,
+        "coefficient_release_end_step": null,
+        "coefficient_release_schedule": null,
+        "coefficient_release_step": null,
+        "grad_clip_norm": 1.0,
+        "learning_rate": 0.001,
+        "min_learning_rate": 0.0001,
+        "query_coefficient_learning_rate_scale": 1.0,
+        "total_steps": 7570,
+        "warmup_steps": 455,
+        "weight_decay": 0.1,
+        "weight_decay_policy": "exclude_embeddings_norms_biases_v1"
+      },
+      "train": {
+        "checkpoint_dir": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/split-score-sos/experiments/transformer_pp/runs/r789a0220b8d8/checkpoints",
+        "ckpt_every": 500,
+        "dtype": "bfloat16",
+        "eval_batches": 19,
+        "eval_early_every": 100,
+        "eval_early_until": 1500,
+        "eval_every": 500,
+        "gradient_event_capture": true,
+        "gradient_event_factor": 5.0,
+        "gradient_event_history": 100,
+        "gradient_event_max_states": 3,
+        "gradient_event_min_history": 20,
+        "gradient_event_min_norm": 1.0,
+        "log_every": 10,
+        "micro_batch_size": 16,
+        "seed": 42,
+        "source_commit": "197d572728b8d61c93d5bd9d0d5140cc41a4f0fb",
+        "wandb_dir": null,
+        "wandb_entity": "rafah-massachusetts-institute-of-technology",
+        "wandb_group": "transformer_pp",
+        "wandb_mode": "online",
+        "wandb_project": "functional-memory",
+        "wandb_run_name": "dk64-query-sos-m8-negative-signed-quartic",
+        "workdir": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/split-score-sos/experiments/transformer_pp/runs/r789a0220b8d8"
+      }
+    },
+    "resolved_config_sha256": "b9293d38c79cdc57d0f6008904fb7a27e5f93008f71824b6c08b01b16a49aaa6",
+    "runtime": {
+      "batch_transfer": "host_to_shard",
+      "devices": [
+        {
+          "id": 0,
+          "kind": "NVIDIA B200",
+          "platform": "gpu"
+        }
+      ],
+      "environment": {
+        "NCCL_P2P_DISABLE": null,
+        "TRANSFORMER_HOST_STAGING": "0",
+        "XLA_FLAGS": "--xla_gpu_disable_async_collectives=ALLCOLLECTIVES",
+        "XLA_PYTHON_CLIENT_MEM_FRACTION": null,
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "state_transfer": "direct"
+    },
+    "runtime_history": [
+      {
+        "runtime": {
+          "batch_transfer": "host_to_shard",
+          "devices": [
+            {
+              "id": 0,
+              "kind": "NVIDIA B200",
+              "platform": "gpu"
+            }
+          ],
+          "environment": {
+            "NCCL_P2P_DISABLE": null,
+            "TRANSFORMER_HOST_STAGING": "0",
+            "XLA_FLAGS": "--xla_gpu_disable_async_collectives=ALLCOLLECTIVES",
+            "XLA_PYTHON_CLIENT_MEM_FRACTION": null,
+            "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+          },
+          "state_transfer": "direct"
+        },
+        "slurm_job_id": "12180",
+        "timestamp_utc": "2026-11-24T01:38:16.455765+00:00"
+      }
+    ]
+  },
   "frozen_execution_sha256": "8b5a4a9a98ad0ddd551c7834d46beaca7cb9184043edf178f62b6f4c08f728fc",
   "home_cluster": "kennel",
   "label": "dk64-query-sos-m8-negative-signed-quartic",
-  "log_path": "experiments/transformer_pp/runs/r789a0220b8d8/training.log",
+  "log": {
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r789a0220b8d8/training.log",
+    "sha256": "b2858ba0a52fed4ba565b4582c8547f95438132a06cbd1bffa387950013a0629",
+    "size_bytes": 209136
+  },
+  "log_path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r789a0220b8d8/training.log",
+  "metadata": {
+    "path": "experiments/transformer_pp/runs/r789a0220b8d8/metadata.json",
+    "sha256": "7dfae4ce717d799fded9a1b45433e53b92c127a37b3fdb666f23055fcf46e94a",
+    "size_bytes": 481327
+  },
+  "metrics": {
+    "path": "experiments/transformer_pp/runs/r789a0220b8d8/metrics.jsonl",
+    "sha256": "3fc80bb84f25ef9b8e9dd134b5931b128fc41b23c463140e9000cd1517f98a1e",
+    "size_bytes": 6362961
+  },
   "name": "dk64-query-sos-m8-negative-signed-quartic",
+  "numerical_failure_path": "experiments/transformer_pp/runs/r789a0220b8d8/numerical_failure_step_00002136.json",
   "receipt": {
     "arrays_count": 62,
     "digest": "c8c6d6c05ffb1ba4f2545b7ddfeb32dd9c9e766693a4a80bf0a79e6dd30520f5",
@@ -16,8 +790,10 @@
   },
   "record_schema_version": 1,
   "run_id": "r789a0220b8d8",
+  "seed": 42,
   "source_commit": "197d572728b8d61c93d5bd9d0d5140cc41a4f0fb",
-  "status": "submitted",
+  "status": "numerical_failure",
+  "step": 2136,
   "submission": {
     "command": [
       "sbatch",
@@ -42,5 +818,12 @@
     "partition": "long",
     "slurm_job_id": "12180",
     "submitted_utc": "2026-11-23T19:49:38.291296+00:00"
+  },
+  "training_tokens": 1119879168,
+  "updated_utc": "2026-11-24T04:53:15.663830+00:00",
+  "wandb_run": {
+    "path": "experiments/transformer_pp/runs/r789a0220b8d8/wandb_run.json",
+    "sha256": "a8bf44646cdd55c4bc48af3b5d16cec498c8898485ec35cbb729655f54e2ee48",
+    "size_bytes": 203
   }
 }
