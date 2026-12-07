@@ -3548,7 +3548,7 @@ seed 42 and 7,570 updates. The control encodes its extra `z` as an input power.
 The exponential variant multiplies the core by the exponential of the raw score. The fused kernel
 evaluates the product in units of a common scale per causal row before head RMSNorm.
 The three peak/floor pairs are 0.001/0.0001, 0.002/0.0002 and 0.004/0.0004.
-[Results](staging/dk4_exp_prefactor_sos/README.md).
+[Results](results/pretraining/polynomial/dk_scaling/dk4/narrow_exp_prefactor_sos/README.md).
 
 | Learning rate | Exponential prefactor | Softplus-prefactor control |
 | ---: | --- | --- |
@@ -4360,7 +4360,7 @@ For a fresh native capture, use a one-B200 allocation, the recorded framework co
 ### Static prefactor comparison at key width four
 
 Run `r6a0b400f4c68` is the static counterpart of the `rabfbab32a594` narrow query control
-([comparison](staging/dk4_static_sos/README.md)). On Kennel, sync both locked environments
+([comparison](results/pretraining/polynomial/dk_scaling/dk4/narrow_static_sos/README.md)). On Kennel, sync both locked environments
 as described in [CLUSTERS.md](../../CLUSTERS.md) and submit from the committed worktree.
 
 ```bash

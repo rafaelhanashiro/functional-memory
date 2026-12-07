@@ -51,21 +51,26 @@ LEARNING_RATE = (
           (f"{SOS}, <var>m</var> = 8", {0.5: "rd1baa331563c", 1: "r841f35a24241", 2: "r752878a0a030",
                                         4: "r7924001c42f1"}))),
 )
-# The d_K = 4 page (pure tanh adds its runs at 64). narrow_keys: the SoS kernel's parts, per variant its
-# runs at core degree 8 and 16 (None: not run).
-SOS_PARTS = (
-    ("SoS, <var>h</var>(<var>s</var>)", ("reea3d6436271", None)),
-    ("SoS + softplus, <var>h</var>(<var>z</var>)", ("r8dca728e7c99", None)),
-    ("SoS + softplus prefactor, <var>z</var> <var>h</var>(<var>z</var>)", ("rabfbab32a594", "r2e7f5617fdf2")),
+# The d_K = 4 page (pure tanh adds its runs at 64). sos_variants: per SoS kernel, its core degree in its label,
+# its runs at 1×, 2× and 4× the recipe's rate (None: not run); the cores on the raw score first (SOS_ON_S of
+# them), then those on z = softplus(s).
+SOS_VARIANTS = (
+    ("<var>h</var>(<var>s</var>), core 8", ("reea3d6436271", None, None)),
+    ("softplus(<var>s</var>) <var>h</var>(<var>s</var>), core 8", ("r382ea631f6f4", "r0df2e1783a49", "rbb13b7964401")),
+    ("<var>h</var>(<var>z</var>), core 8", ("r8dca728e7c99", None, None)),
+    ("<var>z</var> <var>h</var>(<var>z</var>), core 8", ("rabfbab32a594", "rfc577a90377d", "r9814496cc661")),
+    ("<var>z</var> <var>h</var>(<var>z</var>), core 16", ("r2e7f5617fdf2", "rd5cc0aec9712", "rdc43b5c9d2d0")),
+    ("<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), core 16",
+     ("r84d89a108626", "r7dc85aaf9bda", "r8609e3605f85")),
+    ("<var>z</var> <var>h</var>(<var>z</var>), static, core 8", ("r6a0b400f4c68", None, None)),
 )
-# narrow_softplus_prefactor_sos and narrow_exp_prefactors: runs at 1×, 2× and 4× the recipe's rate.
+SOS_ON_S = 2
+SOS_RATES = (1, 2, 4)
+# narrow_exp_prefactors: exp under a fixed prefactor, at the recipe's rate.
 PREFACTORS = (
-    ("softplus(<var>s</var>) <var>h</var>(<var>s</var>)", ("r382ea631f6f4", "r0df2e1783a49", "rbb13b7964401")),
-    ("<var>z</var> <var>h</var>(<var>z</var>)", ("rabfbab32a594", "rfc577a90377d", "r9814496cc661")),
-    ("softplus(<var>s</var>) <var>e</var><sup><var>s</var></sup>", ("r8aead78ffa55", None, None)),
-    ("sigmoid(<var>s</var>) <var>e</var><sup><var>s</var></sup>", ("r7530874e8610", None, None)),
+    ("softplus(<var>s</var>) <var>e</var><sup><var>s</var></sup>", "r8aead78ffa55"),
+    ("sigmoid(<var>s</var>) <var>e</var><sup><var>s</var></sup>", "r7530874e8610"),
 )
-PREFACTOR_RATES = (1, 2, 4)
 # pure_tanh_prefactors: per key width, exp, then per attention its runs at degree 8 and 16.
 P_T = "<var>p</var><sub><var>t</var></sub>(<var>s</var>)"
 PURE_TANH = (
@@ -181,9 +186,10 @@ def best_polynomial_dk4() -> tuple[str, dict]:
     degree = lambda label, m: f"{label}, <var>m</var> = {m}"
     candidates = list(LEARNING_RATE[0][1][1:])
     candidates += [(degree(label, 8), {1: runs[0]}) for label, runs in NARROW_KEYS]
-    candidates += [(degree(label, m), {1: run_id}) for label, runs in SOS_PARTS + PURE_TANH[0][2]
+    candidates += [(degree(label, m), {1: run_id}) for label, runs in PURE_TANH[0][2]
                    for m, run_id in zip((8, 16), runs) if run_id]
-    candidates += [(degree(label, 8), dict(zip(PREFACTOR_RATES, runs))) for label, runs in PREFACTORS[:2]]
+    candidates += [(label, {value: run_id for value, run_id in zip(SOS_RATES, runs) if run_id})
+                   for label, runs in SOS_VARIANTS]
     return min(candidates, key=lambda candidate: min(best(run_id) for run_id in candidate[1].values()))
 
 
@@ -202,36 +208,42 @@ def reference() -> dict:
                                    "10<sup>−3</sup>)."}]}
 
 
-def sos_parts() -> dict:
-    """Bold marks the lowest perplexity; every value but exp's shows its change from exp."""
-    body = [[text(label), *(perplexity(run_id) for run_id in runs)] for label, runs in SOS_PARTS]
-    exp = [text("Exp (baseline)"), {**perplexity(EXP_DK4[1]), "colspan": 2}]
-    bold_lowest([cell for row in body + [exp] for cell in row[1:]])
-    for row in body:
-        for cell in row[1:]:
-            versus(cell, exp[1]["value"])
-    return {"key": "sos-parts", "title": "Parts of SoS + softplus prefactor",
-            "tables": [{"head": ["Variant", "<var>m</var> = 8", "<var>m</var> = 16"],
-                        "rows": body + [{"cells": exp, "className": "divider"}],
-                        "caption": "PPL (% vs exp) at core degree <var>m</var>. <var>h</var>: query SoS polynomial; "
-                                   "<var>z</var> = softplus(<var>s</var>). —: not run."}]}
-
-
-def prefactors() -> dict:
-    """Per rate, bold marks the lowest perplexity; every value but exp's shows its change from exp at that rate."""
-    body = [[text(label), *(perplexity(run_id) for run_id in runs)] for label, runs in PREFACTORS]
-    exp = [text("Exp (baseline)"), *(perplexity(EXP_DK4[value]) for value in PREFACTOR_RATES)]
-    for column in range(1, len(PREFACTOR_RATES) + 1):
-        bold_lowest([row[column] for row in body + [exp]])
+def sos_variants() -> dict:
+    """Per rate run by more than one kernel, bold marks the lowest perplexity; every value but exp's shows its change
+    from exp at that rate. A rule separates the cores on the raw score from those on z."""
+    body = [[text(label), *(perplexity(run_id) for run_id in runs)] for label, runs in SOS_VARIANTS]
+    exp = [text("Exp (baseline)"), *(perplexity(EXP_DK4[value]) for value in SOS_RATES)]
+    for column in range(1, len(SOS_RATES) + 1):
+        cells = [row[column] for row in body + [exp]]
+        if sum("value" in cell for cell in cells) > 1:
+            bold_lowest(cells)
         for row in body:
             versus(row[column], exp[column]["value"])
     top = min(EXP_DK4, key=lambda value: best(EXP_DK4[value]))
-    return {"key": "prefactors", "title": "Prefactors",
-            "tables": [{"head": ["Attention", *(rate(value) for value in PREFACTOR_RATES)],
-                        "rows": body + [{"cells": exp, "className": "divider"}],
+    rows = [{"cells": row, "className": "divider" if index == SOS_ON_S else ""} for index, row in enumerate(body)]
+    return {"key": "sos-variants", "title": "SoS variants",
+            "tables": [{"head": ["Attention", *(rate(value) for value in SOS_RATES)],
+                        "rows": rows + [{"cells": exp, "className": "divider"}],
                         "caption": "PPL (% vs exp at the same rate) at multiples of the recipe's learning rate. "
-                                   "<var>h</var>: query SoS core of degree 8; <var>z</var> = softplus(<var>s</var>). "
+                                   "<var>h</var>: query SoS core of the degree given, on the raw score <var>s</var> or "
+                                   "on <var>z</var> = softplus(<var>s</var>), so <var>z</var> <var>h</var>(<var>z</var>) "
+                                   "is softplus(<var>s</var>) <var>h</var>(<var>z</var>); static: static SoS factors. "
                                    f"Exp's best is {best(EXP_DK4[top]):.4f}, at {rate(top)}. —: not run."}]}
+
+
+def prefactors() -> dict:
+    """Bold marks the lowest perplexity; every value but exp's shows its change from exp."""
+    body = [[text(label), perplexity(run_id)] for label, run_id in PREFACTORS]
+    exp = [text("Exp (baseline)"), perplexity(EXP_DK4[1])]
+    bold_lowest([row[1] for row in body + [exp]])
+    for row in body:
+        versus(row[1], exp[1]["value"])
+    top = min(EXP_DK4, key=lambda value: best(EXP_DK4[value]))
+    return {"key": "prefactors", "title": "Prefactors",
+            "tables": [{"head": ["Attention", "PPL"], "compact": True,
+                        "rows": body + [{"cells": exp, "className": "divider"}],
+                        "caption": "PPL (% vs exp) of exp under a fixed prefactor, at the recipe's learning rate. "
+                                   f"Exp's best is {best(EXP_DK4[top]):.4f}, at {rate(top)}."}]}
 
 
 def pure_tanh() -> dict:
@@ -266,7 +278,7 @@ def budget() -> dict:
 
 def main() -> None:
     data = {"dk_scaling": [width_degree(), kernels(), learning_rate()],
-            "dk4": [reference(), sos_parts(), prefactors(), pure_tanh(), budget()]}
+            "dk4": [reference(), sos_variants(), prefactors(), pure_tanh(), budget()]}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote {output.relative_to(ROOT)}")

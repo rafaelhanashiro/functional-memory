@@ -2,10 +2,10 @@
 
 Opened 2026-11-24. At `d_K` 4 the softplus prefactor `z h_t(z)`, `z = softplus(s)`, with a degree-sixteen query SoS
 core, ties exp at the recipe's learning rate and leads exp's best by 1.9% at four times
-([learning_rate](../../results/pretraining/polynomial/dk_scaling/learning_rate/README.md)). Does exp of the raw score,
+([learning_rate](../../learning_rate/README.md)). Does exp of the raw score,
 `e^s h_t(z)`, serve as well as that prefactor at one, two and four times the recipe's rate? Each run is its
 `z h_t(z)` control's recipe with `e^s` in place of the extra `z` (total degree sixteen), on the row-power shifted
-fused kernel ([methods and launch](../../README.md#exponential-prefactor-on-softplus-query-sos-at-key-width-four)).
+fused kernel ([methods and launch](../../../../../../README.md#exponential-prefactor-on-softplus-query-sos-at-key-width-four)).
 Home cluster: Kennel.
 
 ## Runs
@@ -40,5 +40,5 @@ exp is best at three times the rate: 18.553 (18.565), `r57fa34df51d2`.
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/staging/dk4_exp_prefactor_sos
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/polynomial/dk_scaling/dk4/narrow_exp_prefactor_sos
 ```
