@@ -288,6 +288,23 @@ for RUN in ra7ee8a4b2544 ra040de24096c; do
 done
 ```
 
+At `m = 12`, fixed Hermite `rdb9cd149d1ba` and learned static `r8d0354aec3c8` copy their family's `m = 8` recipe
+(`ra040de24096c`, `r9c69dd7cfc8d`) with degree 12 (and, for Hermite, the degree-12 coefficients), evaluating head
+RMSNorm with the max-abs prescale. They are Kennel's and fill the collection's not-run cells through
+[staging](staging/degree_scaling_m12/README.md). On Kennel, one GPU each on `long`:
+
+```bash
+for RUN in rdb9cd149d1ba r8d0354aec3c8; do
+  sbatch --parsable --partition=long --time=24:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+    --exclude=collie,samoyed,doodle,terrier,dogo,mastiff --nice=1000 \
+    --export=ALL,TRANSFORMER_STALL_MINUTES=60 --job-name=$RUN \
+    --output=experiments/transformer_pp/runs/$RUN/training.log \
+    --error=experiments/transformer_pp/runs/$RUN/training.log \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.acceptance \
+    experiments/transformer_pp/runs/$RUN/config.yaml "$(git rev-parse HEAD)" 1 B300,B200,H100
+done
+```
+
 ## Query coefficients across key width and degree
 
 The [query_width_degree topic](results/pretraining/polynomial/dk_scaling/query_width_degree/README.md) trains
