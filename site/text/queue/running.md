@@ -1,6 +1,6 @@
 *Updated 2026-12-06 at 20:29 EST.*
 
-Every run on Kennel since the yellow box's runs, Claude's and Codex's (Codex's are marked), without the stability reruns. The gradient-dynamics runs are in the green box below.
+Every run on Kennel since the yellow box's runs, Claude's and Codex's (Codex's are marked), without the stability reruns. The [polynomial learning dynamics results](diagnostics-learning-dynamics.html) are on the Diagnostics tab.
 
 #### In progress
 
