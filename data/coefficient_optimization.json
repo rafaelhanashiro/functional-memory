@@ -1,0 +1,174 @@
+{
+  "coefficient_optimization": [
+    {
+      "key": "weight-decay",
+      "title": "Coefficient weight decay",
+      "tables": [
+        {
+          "head": [
+            "Attention",
+            "Without <var>W</var> decay",
+            "With <var>W</var> decay (0.1)",
+            "With <var>a</var>, <var>b</var>, <var>W</var> decay (0.1)"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Query"
+              },
+              {
+                "text": "14.7738",
+                "value": 14.7737535481344,
+                "run_id": "r2b22f2ff6461"
+              },
+              {
+                "text": "14.7085",
+                "value": 14.708538612353673,
+                "run_id": "rca97cc9db8f2"
+              },
+              {
+                "text": "14.7502",
+                "value": 14.750169869768488,
+                "run_id": "r68cac6f03d77"
+              }
+            ],
+            [
+              {
+                "text": "Query-key"
+              },
+              {
+                "text": "14.7217",
+                "value": 14.72171710752831,
+                "run_id": "r501f5cca0d4c"
+              },
+              {
+                "text": "14.8183",
+                "value": 14.818336444852049,
+                "run_id": "r79d829a16029"
+              },
+              {
+                "text": "—"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "learning-rate",
+      "title": "Coefficient learning rate",
+      "tables": [
+        {
+          "head": [
+            "Attention",
+            "Coefficient LR ×1",
+            "Coefficient LR ×3"
+          ],
+          "compact": true,
+          "rows": [
+            [
+              {
+                "text": "Query"
+              },
+              {
+                "text": "14.7738",
+                "value": 14.7737535481344,
+                "run_id": "r2b22f2ff6461"
+              },
+              {
+                "text": "14.9198",
+                "value": 14.919761055551355,
+                "run_id": "rb74fa2ebede6"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "key": "release",
+      "title": "Taylor warmup, then learned coefficients",
+      "tables": [
+        {
+          "head": [
+            "Run",
+            "Release update",
+            "Query + <var>W</var> decay",
+            "Static"
+          ],
+          "compact": true,
+          "rows": [
+            [
+              {
+                "text": "All degrees at once"
+              },
+              {
+                "text": "456"
+              },
+              {
+                "text": "14.2291",
+                "value": 14.229060298544688,
+                "run_id": "rd40b46f5dc9b"
+              },
+              {
+                "text": "14.3435",
+                "value": 14.3434640874133,
+                "run_id": "r1c72e8860ade"
+              }
+            ],
+            [
+              {
+                "text": "One degree at a time (0 → 8)"
+              },
+              {
+                "text": "456–1,501"
+              },
+              {
+                "text": "14.2421",
+                "value": 14.242058150718305,
+                "run_id": "rcc4f4e5d7abb"
+              },
+              {
+                "text": "14.2426",
+                "value": 14.242631991483552,
+                "run_id": "r991a756da7a9"
+              }
+            ],
+            [
+              {
+                "text": "No freeze"
+              },
+              {
+                "text": "1"
+              },
+              {
+                "text": "14.3228",
+                "value": 14.322804520454994,
+                "run_id": "r25fffc16c2f3"
+              },
+              {
+                "text": "14.2942",
+                "value": 14.294211762019286,
+                "run_id": "r9c69dd7cfc8d"
+              }
+            ],
+            [
+              {
+                "text": "Exp baseline"
+              },
+              {
+                "text": "—"
+              },
+              {
+                "text": "14.2572",
+                "value": 14.257176394334465,
+                "run_id": "r6a76e7fbde45",
+                "colspan": 2
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

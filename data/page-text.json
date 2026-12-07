@@ -13,6 +13,11 @@
     },
     "runs-activations": {},
     "runs-alternative-attention": {},
+    "runs-coefficient-optimization": {
+      "learning-rate": "Degree-4 query coefficients with the learning rate of $a$ and $b$ tripled; $W$ and the backbone keep theirs, and neither run decays $W$.\n",
+      "release": "Degree-8 query + W decay or static coefficients, held at Taylor for the first 455 updates while the backbone trains, then released all at once or one degree at a time.\n",
+      "weight-decay": "Degree-4 query and query-key coefficients with weight decay 0.1 on the tanh projection $W$ (both query and key $W$ for query-key), or on $a$, $b$ and $W$; backbone decay is unchanged. The query-key runs also differ in kernel: fused without $W$ decay, Mosaic with it.\n"
+    },
     "runs-dense": {
       "page": "> [!info] Dense model\n> $$c_r(x_t) = \\frac{1}{r!}\\left[b_r + \\frac{1}{\\sqrt{K}} \\sum_{j=1}^{K} V_{rj} \\tanh(w_j^\\top x_t)\\right]$$\n>\n> We also test a sigmoid variant:\n>\n> $$c_r(x_t) = \\frac{1}{r!\\sqrt{K}} \\sum_{j=1}^{K} V_{rj}\\, \\sigma(w_j^\\top x_t)$$\n"
     },
@@ -27,21 +32,22 @@
       "query-gates": "The polynomials use query + $W$ decay coefficients, which read the query only; exp and softmax use the gate of their row.\n",
       "reference": "None of these runs use RoPE. The ALiBi runs use fixed slopes (not learned), unlike the polynomial ALiBi above.\n"
     },
+    "runs-initialization": {},
+    "runs-learning-rate": {},
     "runs-mlp": {},
     "runs-other": {
       "gates": "Query + W decay, where a gate computed from each token scales every degree's coefficient: a sigmoid, or GDN-style at degree 4.\n",
       "input-norm-notes": "![tanh saturation of the coefficient generator by direction, layer 8, head 1, without L2, with L2 after RMSNorm, and with L2 on the raw input](figures/other-runs/saturation-layer8-head1.png)\n",
       "input-norm": "The coefficient generator's input scaled to unit L2 norm, after the block's RMSNorm or on the raw input before it; the last variant multiplies a softplus-input SoS polynomial by its input, which adds one to the total degree.\n",
-      "learning-rate": "Degree-4 query coefficients with the learning rate of $a$ and $b$ tripled; $W$ and the backbone keep theirs, and neither run decays $W$.\n",
       "powers": "Polynomials restricted to the even powers 0, 2, 4, 6, 8 or to the constant and the odd powers 1, 3, 5, 7, beside full polynomials of degree 4 and 8.\n",
-      "release": "Degree-8 query + W decay or static coefficients, held at Taylor for the first 455 updates while the backbone trains, then released all at once or one degree at a time.\n",
-      "weight-decay": "Degree-4 query and query-key coefficients with weight decay 0.1 on the tanh projection $W$ (both query and key $W$ for query-key), or on $a$, $b$ and $W$; backbone decay is unchanged. The query-key runs also differ in kernel: fused without $W$ decay, Mosaic with it.\n",
       "zero-constant": "Degree-8 polynomials, of the softplus of the score or of the raw score, with the constant coefficient fixed at $c_0 = 0$; query variants use W decay.\n"
     },
     "runs-poly-parametrizations": {},
     "runs-polynomial": {
       "baselines": "Our reference model will be exp + head RMSNorm, since it's the best performing.\n",
-      "page": "> [!info] Models\n> All models compute \n> $$\n>     o_t=\\operatorname{RMSNorm}\\left(\\sum_{s\\le t}p(z_{ts})\\,v_s\\right)\n> $$\nand differ in $p$:\n>\n> - Exp: $p(z)=e^{z}$\n> - Taylor: $p(z)=\\sum_{r=0}^{m}z^r/r!$, exp's Taylor series to degree $m$\n> - Hermite: $p(z)=e^{1/2}\\sum_{r=0}^{m}\\mathrm{He}_r(z)/r!$, exp's Hermite series to degree $m$\n> - Static: $p(z)=\\sum_{r=0}^{m}c_r z^r$, with $c_r$ learned per head\n> - Query: $p(z)=\\sum_{r=0}^{m}c_r(x_t)\\,z^r$, with $c_r(x_t)=b_r+a_r\\tanh(w_r^\\top x_t)$ and $x_t$ the attention layer's input\n> \n> Unless otherwise stated, all applicable models use weight decay on $w_r$.\n",
+      "page": "> [!info] Models\n> All models compute \n> $$\n>     o_t=\\operatorname{RMSNorm}\\left(\\sum_{s\\le t}p(z_{ts})\\,v_s\\right)\n> $$\nand differ in $p$:\n>\n> - Exp: $p(z)=e^{z}$\n> - Taylor: $p(z)=\\sum_{r=0}^{m}z^r/r!$, exp's Taylor series to degree $m$\n> - Hermite: $p(z)=e^{1/2}\\sum_{r=0}^{m}\\mathrm{He}_r(z)/r!$, exp's Hermite series to degree $m$\n> - Static: $p(z)=\\sum_{r=0}^{m}c_r z^r$, with $c_r$ learned per head\n> - Query: $p(z)=\\sum_{r=0}^{m}c_r(x_t)\\,z^r$, with $c_r(x_t)=b_r+a_r\\tanh(w_r^\\top x_t)$ and $x_t$ the attention layer's input\n> \n> Unless otherwise stated, all applicable models use weight decay on $w_r$.\n"
+    },
+    "runs-query-key": {
       "query-key": "The $W$-decay run used the Mosaic kernel; the others used the fused kernel.\n"
     },
     "runs-scalings": {},
@@ -58,7 +64,10 @@
     "diagnostics-bottom-up": {
       "page": "- Fitting random polynomial and exponential teachers\n"
     },
-    "diagnostics-coefficient-plots": {},
+    "diagnostics-coefficient-plots": {
+      "coefficient-trajectories": "All three figures follow head 1 in layer 8 of 15, at core degrees 8 and 12. They track the learned amplitude $a$, bias $b$ and projection norm $\\lVert W\\rVert_2$. For the regular query model these parameters generate each polynomial coefficient. For the sum-of-squares models they generate the coefficients of the two factors that are squared and added.\n",
+      "static-polynomial-notes": "At update 400, the mean coefficients of all four odd degrees had risen above Taylor initialization, while degrees 0, 2 and 4 had fallen. Both changes lower the weight at a negative score. At $s=-4$, the median weight across heads went from $+0.53$ at initialization to $-0.865$ by update 500 and $-2.19$ at the end of training. The model learned to subtract values at this score.\n"
+    },
     "diagnostics-continued-pretraining": {
       "cpt": "Each model trains for 2,000 more updates from a 1× checkpoint, fixed Taylor's or exp's, with the parameters it adds at learning rate $10^{-3}$; or from its own, keeping its coefficient optimizer state, at $10^{-4}$. Fixed Taylor's own start is its Taylor start.\n",
       "page": "> [!info] Models\n> - Query temperature: QK RMSNorm's per-head query scale $\\exp(\\gamma_h)$ becomes $\\exp(\\gamma_h + a_h \\cos(w_h, x_t))$, a bounded temperature for each token and head read from the attention input $x_t$; $W$ decay is weight decay on $w_h$.\n"

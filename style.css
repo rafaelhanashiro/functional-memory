@@ -232,6 +232,12 @@ body:not(.has-categories) .uncategorized > .category-head { display: none; }
 .category-icon.fold { margin-left: -6px; }
 .category.folded .category-icon.fold .chevron { transform: rotate(-90deg); }
 .category.folded > .resource-group { display: none; }
+/* A category's description (literature.js), under its name in the muted style of the pages' intros;
+   it folds away with the category's resources. */
+.category-description { margin-top: 10px; color: var(--muted); font-size: 0.92rem; }
+.category.folded > .category-description { display: none; }
+.category-description:has(> .editor) { margin-bottom: 8px; color: var(--text); font-size: 1rem; }
+.category-description .editor-input { min-height: 120px; }
 .category-input {
   width: 100%;
   padding: 0;
@@ -631,18 +637,79 @@ var { font-style: italic; }
 .chart .reference { stroke: #71717a; stroke-width: 1.6; }
 .chart .reference.dashed { stroke-dasharray: 7 5; }
 .chart .reference-label { fill: #52525b; font-size: 14px; }
+/* Learned polynomials: a head picker and a toggle per curve over one head's chart */
+.poly-controls { display: flex; flex-direction: column; gap: 10px; }
+.poly-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.poly-label { min-width: 5.6rem; margin-right: 4px; color: var(--muted); font-size: 0.85rem; }
+.poly-head {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.poly-head:hover { border-color: #a1a1aa; }
+.poly-head[aria-pressed="true"] { border-color: var(--text); background: var(--text); color: #fff; }
+.poly-head:focus-visible, .poly-curve:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+.poly-curve {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px 0 9px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+  user-select: none;
+}
+.poly-curve input { margin: 0; accent-color: var(--text); }
+.poly-row-toggle { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+.poly-row-toggle input { margin: 0; accent-color: var(--text); }
+.poly-row-toggle:has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+.poly-curve svg { flex: none; }
+.chart .curve { fill: none; stroke-width: 2.4; }
+.chart .leader { fill: none; stroke: #d4d4d8; stroke-width: 1; stroke-dasharray: 2 3; }
+.chart .direct-label { fill: var(--text); font-size: 13.5px; }
+.chart .direct-ppl { fill: var(--muted); font-variant-numeric: tabular-nums; }
+.chart .crosshair { stroke: #a1a1aa; stroke-width: 1; }
+.poly-chart { position: relative; }
+.poly-tip {
+  position: absolute;
+  z-index: 1;
+  padding: 6px 9px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.poly-tip-score { margin-bottom: 3px; color: var(--muted); }
+.poly-tip-row { display: flex; align-items: center; gap: 6px; }
+.poly-tip-value { margin-left: auto; padding-left: 12px; font-variant-numeric: tabular-nums; }
+.chart .zero { stroke: #a1a1aa; stroke-width: 1; }
+.chart .head-title { font-size: 18px; font-weight: 700; }
 .chart .series { fill: none; stroke-width: 2.6; stroke-linecap: round; }
 .chart .series.skipped { stroke-dasharray: 2 6; }
 
 /* Meetings: a form that adds a meeting above a row per meeting, newest first, and each
    meeting's page: its name and date (or a form that changes them), then its agenda and notes,
-   each a sheet of rendered Markdown */
-.new-meeting, .meeting-fields {
+   each a sheet of rendered Markdown. The Notes tab looks the same: a row per note, most recently
+   edited first, and each note's page with its name, when it was last edited, and its text. */
+.new-meeting, .meeting-fields, .new-note, .note-fields {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
-.new-meeting input, .meeting-fields input {
+.new-meeting input, .meeting-fields input, .new-note input, .note-fields input {
   height: 42px;
   padding: 0 12px;
   border: 1px solid var(--rule);
@@ -652,27 +719,29 @@ var { font-style: italic; }
   font: inherit;
   font-size: 0.95rem;
 }
-.new-meeting input[type="text"], .meeting-fields input[type="text"] { flex: 1; min-width: 12em; }
-.new-meeting input::placeholder, .meeting-fields input::placeholder { color: #a1a1aa; }
-.new-meeting input:focus, .meeting-fields input:focus {
+.new-meeting input[type="text"], .meeting-fields input[type="text"],
+.new-note input[type="text"], .note-fields input[type="text"] { flex: 1; min-width: 12em; }
+.new-meeting input::placeholder, .meeting-fields input::placeholder,
+.new-note input::placeholder, .note-fields input::placeholder { color: #a1a1aa; }
+.new-meeting input:focus, .meeting-fields input:focus, .new-note input:focus, .note-fields input:focus {
   outline: none;
   border-color: #a1a1aa;
   box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.06);
 }
-.new-meeting .button {
+.new-meeting .button, .new-note .button {
   height: 42px;
   padding: 0 20px;
   border-radius: 10px;
 }
-.meeting-status {
+.meeting-status, .note-status {
   margin: 10px 0 0;
   color: var(--muted);
   font-size: 0.85rem;
 }
-.meeting-status:empty { display: none; }
-.meeting-list { margin-top: 24px; border-top: 1px solid var(--rule); }
-.meeting-list:empty { display: none; }
-.meeting-row {
+.meeting-status:empty, .note-status:empty { display: none; }
+.meeting-list, .note-list { margin-top: 24px; border-top: 1px solid var(--rule); }
+.meeting-list:empty, .note-list:empty { display: none; }
+.meeting-row, .note-row {
   display: flex;
   align-items: baseline;
   gap: 20px;
@@ -681,29 +750,31 @@ var { font-style: italic; }
   color: var(--text);
   text-decoration: none;
 }
-.meeting-row:hover { background: #f4f4f5; }
-.meeting-row:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
-.meeting-row-date { flex: none; min-width: 9.5em; font-variant-numeric: tabular-nums; }
-.meeting-row-date:not(:only-child) { color: var(--muted); }
-.meeting-row-title { min-width: 0; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-.meeting-head {
+.meeting-row:hover, .note-row:hover { background: #f4f4f5; }
+.meeting-row:focus-visible, .note-row:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.meeting-row-date, .note-row-date { flex: none; min-width: 9.5em; font-variant-numeric: tabular-nums; }
+.meeting-row-date:not(:only-child), .note-row-date { color: var(--muted); }
+.meeting-row-title, .note-row-title {
+  min-width: 0; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap;
+}
+.meeting-head, .note-head {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 28px;
 }
-.meeting-head[hidden] { display: none; }
-.meeting-date { margin: 6px 0 0; color: var(--muted); }
-.meeting-details { margin-bottom: 28px; }
-.meeting-buttons {
+.meeting-head[hidden], .note-head[hidden] { display: none; }
+.meeting-date, .note-edited { margin: 6px 0 0; color: var(--muted); }
+.meeting-details, .note-details { margin-bottom: 28px; }
+.meeting-buttons, .note-buttons {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 12px;
 }
-.meeting-form-status { flex: 1; color: var(--muted); font-size: 0.85rem; }
+.meeting-form-status, .note-form-status { flex: 1; color: var(--muted); font-size: 0.85rem; }
 .meeting-part + .meeting-part { margin-top: 36px; }
 .meeting-part > h2 {
   margin: 0 0 12px;
@@ -745,11 +816,11 @@ var { font-style: italic; }
   gap: 6px;
   margin: 0 0 12px 16px;
 }
-.view-actions .button, .meeting-head .button {
+.view-actions .button, .meeting-head .button, .note-head .button {
   padding: 4px 12px;
   color: var(--muted);
 }
-.view-actions .button:hover, .meeting-head .button:hover { color: var(--text); }
+.view-actions .button:hover, .meeting-head .button:hover, .note-head .button:hover { color: var(--text); }
 .button.danger { color: #dc2626; }
 .button.danger:hover { border-color: #fecaca; background: #fef2f2; }
 .editor-panes {
@@ -823,7 +894,8 @@ var { font-style: italic; }
 @media print {
   body { background: none; }
   .page { max-width: none; padding: 0; }
-  header, .back, .view-actions, .meeting-head .button, .meeting-details, .new-meeting { display: none; }
+  header, .back, .view-actions, .meeting-head .button, .meeting-details, .new-meeting,
+  .note-head .button, .note-details, .new-note { display: none; }
   main { padding: 0; }
   .sheet { padding: 0; border: 0; }
   .printing-part .meeting-part:not(.printing) { display: none; }
@@ -916,6 +988,8 @@ header { position: relative; }
 .queue-box:has(> .text-block:empty) { display: none; }
 /* The same box for ORCD's runs (text/queue/running-orcd.md), in violet. */
 .queue-box-orcd { border-color: #ddd6fe; background: #f5f3ff; }
+/* The same box for Gemini's runs (text/queue/running-gemini.md), in orange. */
+.queue-box-gemini { border-color: #fed7aa; background: #fff7ed; }
 .queue-box-diagnostics { border-color: #bbf7d0; background: #f0fdf4; }
 .queue-head { display: flex; align-items: center; gap: 10px; min-height: 34px; margin: 0 4px 8px; }
 .queue-head h2 { margin: 0; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
@@ -993,7 +1067,3 @@ header { position: relative; }
 .queue-icon:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
 .queue-run.dragging, .queue-group.dragging { border-radius: 9px; background: #fff; box-shadow: 0 14px 36px rgba(24, 24, 27, 0.16); }
 .queue-slot { border: 1.5px dashed #d4d4d8; border-radius: 9px; }
-
-/* The Notes tab: one text of the user's (text/notes/page.md), with a hint while it is empty. */
-.notes-hint { display: none; color: var(--muted); }
-.notes:has(> .text-block:empty) > .notes-hint { display: block; }
