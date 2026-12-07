@@ -560,9 +560,9 @@ JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m experiments.transfor
   --parent $P/r816ab0fbe119 --parameterization static_coefficients --sequence-count 256 --no-register
 JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.launch_coefficient_fit prepare \
   --parent $P/r816ab0fbe119 --generator-from $P/r2b22f2ff6461 --sequence-count 256 --no-register
-# Commit the frozen inputs, then submit behind codex's runs:
+# Commit the frozen inputs, then submit behind codex's runs, without JAX_PLATFORMS in the environment (sbatch exports it):
 scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.launch_coefficient_fit submit rc4a01e9b78d7 \
-  --gpu-type B300 --partition long --time-limit 04:00:00 --nice 1000
+  --partition long --time-limit 04:00:00 --nice 1000
 scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.launch_coefficient_fit submit r1eef696f4e4a \
   --gpu-type B300 --partition long --time-limit 24:00:00 --nice 1000
 ```
