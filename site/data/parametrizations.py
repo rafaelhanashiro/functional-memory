@@ -1,5 +1,6 @@
-"""Write parametrizations.json, the tables of the Activations, Dense, and Inputs and prefactors pages, from the
-runs' records, and copy the Activations page's saturation figure from the collection that generates it.
+"""Write parametrizations.json, the tables of the Activations and Dense pages and the Inputs and prefactors page's
+grid, from the runs' records, and copy the Activations page's saturation figure from the collection that generates
+it.
 
     python3 site/data/parametrizations.py
 
@@ -83,10 +84,10 @@ L2_GROUPS = (
 SATURATION = RESULTS / "pretraining/parametrizations/activations/coefficient_input_norm/saturation_by_coordinate.png"
 
 
-# Prefactors. Every row is (input, prefactor, core, runs at core degree m; None: not run): the weight is the prefactor
-# times the core (p a polynomial, h an SoS) of the input, the raw score s, sp(s) = softplus(s) or e^s; the prefactor is
-# sp(s), e^s, sigmoid(s) or swish(s) (None: none). Rows group by input in that order. The prefactor sp(s) on an sp(s)
-# input (*) raises the total degree to m + 1.
+# Inputs and prefactors. Every row is (input, prefactor, core, runs at core degree m; None: not run): the weight is
+# the prefactor times the core (p a polynomial, h an SoS) of the input, the raw score s, sp(s) = softplus(s) or e^s;
+# the prefactor is sp(s), e^s, sigmoid(s) or swish(s) (None: none). Rows group by input in that order. The prefactor
+# sp(s) on an sp(s) input (*) raises the total degree to m + 1.
 S, SP, P, H = "<var>s</var>", "sp(<var>s</var>)", "<var>p</var>", "<var>h</var>"
 EXP_S = "<var>e</var><sup><var>s</var></sup>"
 INPUTS = {"s": S, "sp": SP, "exp": EXP_S}
@@ -123,8 +124,6 @@ STATIC_KERNELS = (
 EXP = "r6a76e7fbde45"
 # Exp under a prefactor or on another input, as (input, prefactor, run): e^sp(s) = 1 + e^s is exp of the softplus input.
 EXP_KERNELS = (("s", "sp", "rbd24b948a240"), ("s", "sigmoid", "rd7c9f610e9dc"), ("sp", None, "r0dd96f88d9f8"))
-# Fixed kernels: exp and the pointwise score functions, then exp's own variants.
-POINTWISE = (("Exp (baseline)", EXP), ("Sigmoid", "r88d8654a8a1d"), ("Softplus", "r266c5dd1f935"))
 
 
 def weight(input_: str, prefactor: str | None, core: str | None) -> str:
@@ -174,49 +173,9 @@ def dense() -> list[dict]:
     ]
 
 
-def versus_exp(cell: dict) -> dict:
-    if "value" in cell:
-        cell["text"] += f' <span class="change">({change(cell["value"], best(EXP))})</span>'
-    return cell
-
-
-def polynomial_table(kernels: tuple, degrees: tuple, caption: str) -> dict:
-    """Bold marks the table's lowest perplexity; a rule separates the inputs."""
-    rows = [{"cells": [text(weight(input_, prefactor, core)), *(perplexity(run_id) for run_id in runs)],
-             "className": "divider" if index and input_ != kernels[index - 1][0] else ""}
-            for index, (input_, prefactor, core, runs) in enumerate(kernels)]
-    bold_lowest([cell for row in rows for cell in row["cells"][1:]])
-    for row in rows:
-        for cell in row["cells"][1:]:
-            versus_exp(cell)
-    return {"head": ["Attention weight", *(f"<var>m</var> = {degree}" for degree in degrees)],
-            "rows": rows, "caption": caption}
-
-
-def prefactors() -> list[dict]:
-    """The query and static polynomials, then the fixed kernels; every value shows its change from exp."""
-    total = "* Total degree <var>m</var> + 1."
-    query, static, fixed = [
-        polynomial_table(QUERY_KERNELS, (4, 8, 12, 16),
-                         f"PPL (% vs exp) at core degree <var>m</var>: {P} a polynomial, {H} an SoS; sp = softplus; "
-                         f"swish({S}) = {S} sigmoid({S}). The {H}({EXP_S}) cores start at {H} = "
-                         f"({EXP_S})<sup>2</sup> + 10<sup>−4</sup>. {total} <var>m</var> = 16 ran on the blocked "
-                         "kernel."),
-        polynomial_table(STATIC_KERNELS, (4, 8, 12), f"PPL (% vs exp) at core degree <var>m</var>. {total}"),
-        {"head": ["Kernel", "PPL"], "compact": True, "caption": "PPL (% vs exp).",
-         "rows": [*([text(label), versus_exp(perplexity(run_id))] for label, run_id in POINTWISE),
-                  *({"cells": [text(weight(input_, prefactor, None)), versus_exp(perplexity(run_id))],
-                     "className": "divider" if not index else ""}
-                    for index, (input_, prefactor, run_id) in enumerate(EXP_KERNELS))]},
-    ]
-    return [{"key": "query", "title": "Query coefficients · <var>W</var> decay", "tables": [query]},
-            {"key": "static", "title": "Static coefficients", "tables": [static]},
-            {"key": "fixed-kernels", "title": "Fixed kernels", "tables": [fixed]}]
-
-
 def prefactor_grid() -> dict:
-    """Every run of the Prefactors tables by kernel, core, degree, input and prefactor, for the page's grid; each
-    value against exp's."""
+    """Every input and prefactor run by kernel, core, degree, input and prefactor, for the Inputs and prefactors
+    page's grid; each value against exp's."""
     def entry(kernel: str, core: str | None, degree: int | None, input_: str, prefactor: str | None,
               run_id: str) -> dict:
         value = best(run_id)
@@ -239,7 +198,7 @@ def prefactor_grid() -> dict:
 
 
 def main() -> None:
-    data = {"activations": [forms(), pure_sigmoid(), input_norm()], "dense": dense(), "prefactors": prefactors(),
+    data = {"activations": [forms(), pure_sigmoid(), input_norm()], "dense": dense(),
             "prefactor_grid": prefactor_grid()}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")

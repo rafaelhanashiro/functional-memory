@@ -1,5 +1,5 @@
-// The Inputs and prefactors page's grid: the runs of the page's tables by input (rows) and prefactor (columns), for
-// one kernel, core and degree at a time, each value against exp's. parametrizations.py writes the cells as
+// The Inputs and prefactors page's grid: its runs by input (rows) and prefactor (columns), for one kernel, core and
+// degree at a time, each value against exp's. parametrizations.py writes the cells as
 // prefactor_grid.
 import {html, table} from "./tables.js";
 
@@ -62,8 +62,8 @@ function mount(host, data) {
     }
     const rows = data.inputs.map((input) => [{text: input.label, label: true}, ...data.prefactors.map((prefactor) => {
       const cell = find(input.key, prefactor.key);
-      return cell ? {text: `${cell.text} <span class="change">(${cell.change})</span>`, best: Number(cell.text) === lowest}
-        : {text: "—", muted: true};
+      if (!cell) return {text: "—", muted: true};
+      return {text: `${cell.text}<br><span class="change">(${cell.change})</span>`, best: Number(cell.text) === lowest};
     })]);
     const grid = table(["Input \\ prefactor", ...data.prefactors.map((prefactor) => prefactor.label)], rows);
     const body = grid.querySelector("tbody");
@@ -74,10 +74,17 @@ function mount(host, data) {
       node.style.background = tint(cell.percent);
       node.title = `${cell.weight} · ${cell.run_id}`;
     }));
-    const degree = exp ? "exp of the input under the prefactor" : `core degree <var>m</var> = ${state.degree}`;
-    const caption = html("p", "table-caption", `PPL (% vs exp, ${data.exp}) at ${degree}, <var>d</var><sub>K</sub> = 64 `
-      + "and the recipe's learning rate. Blue: below exp; red: above, deepest from 3% on. Hover a value for its "
-      + "weight and run. —: not run.");
+    const notes = exp ? ["Exp: e to the input, times the prefactor."] : [
+      "sp(<var>s</var>) on the sp(<var>s</var>) input raises the total degree to <var>m</var> + 1 (* in a tooltip).",
+      ...(state.kernel === "query" && state.core === "h"
+        ? ["The <var>h</var>(<var>e</var><sup><var>s</var></sup>) cores start at <var>h</var> = "
+          + "(<var>e</var><sup><var>s</var></sup>)<sup>2</sup> + 10<sup>−4</sup>."] : []),
+      ...(state.degree === 16 ? ["<var>m</var> = 16 ran on the blocked kernel."] : [])];
+    const degree = exp ? "" : ` at core degree <var>m</var> = ${state.degree}`;
+    const caption = html("p", "table-caption", `PPL (% vs exp, ${data.exp})${degree}, <var>d</var><sub>K</sub> = 64 `
+      + "and the recipe's learning rate. sp = softplus; swish(<var>s</var>) = <var>s</var> sigmoid(<var>s</var>). "
+      + `${notes.join(" ")} Blue: below exp; red: above, deepest from 3% on. Hover a value for its weight and run. `
+      + "—: not run.");
     host.replaceChildren(controls, grid, caption);
   }
 
