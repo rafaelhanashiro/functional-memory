@@ -80,6 +80,7 @@ README says otherwise.
 | Fixed kernels: [swish](pretraining/alternative_attention/fixed_kernels/swish/README.md) | Does swish, `s sigmoid(s)`, replace exp as a fixed score function? No: 18.393, 29% behind exp. |
 | MLP: [score_mlp](pretraining/alternative_attention/mlp/score_mlp/README.md) | A conventional SiLU MLP of the score and the query token in place of exp, at widths `J = 4` and 8, against exp, query `m = 4` and fixed Taylor `m = 4`. |
 | Piecewise kernels · Splines: [spline_attention](pretraining/alternative_attention/piecewise_kernels/splines/spline_attention/README.md) | A learned quartic B-spline of the score, static or query-dependent, in place of the degree-four polynomial, from four initial functions: started at Taylor it ties the polynomial; every other start is 6–22% behind. |
+| Piecewise kernels · Negative-score branches: [split_score](pretraining/alternative_attention/piecewise_kernels/negative_score_branches/split_score/README.md) | Does a degree-eight query kernel need its own weights for negative scores? For the direct query polynomial a branch helps (`exp(s) p_t(0)` −0.85% against its control, −0.39% against exp); for the query SoS none does; exp of every score beats every branch on both. |
 
 ### Other runs
 

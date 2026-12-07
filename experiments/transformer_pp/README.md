@@ -4544,7 +4544,7 @@ sbatch --parsable --partition=standard,long --time=8:00:00 --gres=gpu:1 --cpus-p
 
 These five runs test how negative scores should be weighted when the positive-score kernel stays a learned degree-eight query SoS. They use the 15-layer width-896 shape, 14 heads, Q/K width 64, RoPE, QK RMSNorm with per-head scales, affine tanh query coefficients and head RMSNorm output scaling. The data, optimizer, seed and 7,570-update schedule match the full exponential-prefactor partner `r6525664e6696`. The raw query SoS partner is `reeefbcc19abf`.
 
-For every query, let `h(s)` be its raw-score SoS. All five use `h(s)` for nonnegative scores, including its learned value at zero. For negative scores write `u = -s`.
+For every query, let `h(s)` be its raw-score SoS. All five use `h(s)` for nonnegative scores, including its learned value at zero. For negative scores write `u = -s`. [Results](results/pretraining/alternative_attention/piecewise_kernels/negative_score_branches/split_score/README.md).
 
 | Run | Weight for a negative score |
 | --- | --- |
@@ -4591,6 +4591,7 @@ control `reeefbcc19abf`'s partner. For `s >= 0` each run uses the control's `h_t
   alone, and the shared stages run `tests/test_split_score.py`, whose model cases cover both parameterizations.
 - **Time limit.** The SoS runs took 11.0-11.2 h on a B200 (5.2 s per update); 24 hours, standard's limit, leaves
   acceptance's two-hour reserve.
+- **Results.** [Negative-score branches](results/pretraining/alternative_attention/piecewise_kernels/negative_score_branches/split_score/README.md), beside the splines on the Piecewise kernels page.
 
 ```bash
 launch_commit=$(git rev-parse HEAD)
