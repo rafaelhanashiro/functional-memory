@@ -4565,13 +4565,13 @@ degree-eight core at Q/K width 64 and the recipe's rate.
 
 Submit from the study's worktree after committing the frozen execution set and checking the live allowances,
 `squeue -u lucastor`, node `AllocTRES` and whether jobs on dogo and mastiff can read Slurm's configuration (exclude
-them otherwise, and dogo unless a job holds its faulty GPU 4), behind codex's runs (`--nice=1000`). The launcher
+them otherwise, and dogo unless a job holds its faulty GPU 4), behind codex's runs (`--nice=1000`), on `long` while our two `standard` GPUs are taken. The launcher
 excludes shiba, the B200 node, unless `--exclude` replaces its list:
 
 ```sh
 for run in r22ab7aede54d r892c2eae1fcf; do
   d="experiments/transformer_pp/runs/$run"
-  sbatch --parsable --partition=standard,long --time=16:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+  sbatch --parsable --partition=long --time=16:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
     --exclude=collie,samoyed,doodle,terrier,dogo,mastiff --nice=1000 --export=ALL,TRANSFORMER_STALL_MINUTES=60 \
     --job-name="$run" --output="$d/training.log" --error="$d/training.log" \
     scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.exp_input_sos_acceptance \
