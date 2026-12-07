@@ -516,6 +516,9 @@ def _attention_family(model: Mapping[str, Any], record: Mapping[str, Any], kerne
         "learned_spline_unnormalized": "spline", "query_spline_unnormalized": "spline",
         "score_mlp_unnormalized": "score_mlp", "exp_score_mlp_residual_unnormalized": "score_mlp",
         "log_hinge_unnormalized": "log_hinge", "query_log_hinge_unnormalized": "log_hinge",
+        "fixed_log_hinge_unnormalized": "log_hinge",
+        "static_positive_taylor_mixture_unnormalized": "learned_polynomial",
+        "static_bernstein_mixture_unnormalized": "learned_polynomial",
     }
     if kernel in families:
         return families[kernel]

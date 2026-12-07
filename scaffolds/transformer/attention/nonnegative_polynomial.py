@@ -27,11 +27,16 @@ T_m(s) = sum_{r<=m} s^r / r! exactly (to rounding).
 
 from __future__ import annotations
 
+from functools import lru_cache
 import math
 
 import jax
+from jax import lax
 import jax.numpy as jnp
 import numpy as np
+
+HERMITE_UNIT_SIGMA = 2.0
+HERMITE_UNIT_EPS = 1e-12
 
 
 def _validate_degree(degree) -> int:
@@ -91,21 +96,79 @@ def effective_coefficients_numpy(factors, degree: int | None = None) -> np.ndarr
     return out
 
 
+@lru_cache(maxsize=32)
+def hermite_factor_matrices(degree: int, sigma: float = HERMITE_UNIT_SIGMA) -> tuple[np.ndarray, np.ndarray]:
+    """FP64 basis matrices (H1, H2) for orthonormal probabilists' Hermite functions He_j(s/sigma)/sqrt(j!).
+
+    Row j holds ascending monomial coefficients in s for degree j (H1 has shape [k+1, k+1] for q1,
+    H2 has shape [k, k] for q2, where degree = 2k). Under s ~ N(0, sigma^2), E[q1(s)^2 + q2(s)^2]
+    equals the squared L2 norm of the Hermite factor coordinates.
+    """
+    half = _validate_degree(degree)
+    if not isinstance(sigma, (int, float)) or isinstance(sigma, bool) or not math.isfinite(sigma) or sigma <= 0:
+        raise ValueError(f"Hermite score scale sigma must be finite and positive, got {sigma!r}")
+    sigma = float(sigma)
+    h1 = np.zeros((half + 1, half + 1), dtype=np.float64)
+    h1[0, 0] = 1.0
+    if half >= 1:
+        h1[1, 1] = 1.0 / sigma
+    for order in range(1, half):
+        h1[order + 1, 1:] = h1[order, :-1] / sigma
+        h1[order + 1] -= order * h1[order - 1]
+    for order in range(half + 1):
+        h1[order] /= math.sqrt(math.factorial(order))
+    h2 = h1[:half, :half].copy()
+    h1.setflags(write=False)
+    h2.setflags(write=False)
+    return h1, h2
+
+
+@lru_cache(maxsize=32)
+def hermite_unit_initial_factors(degree: int, sigma: float = HERMITE_UNIT_SIGMA) -> tuple[float, ...]:
+    """Unit-L2 Hermite factor coordinates whose squared sum equals T_degree(s) / ||theta_0||^2."""
+    half = _validate_degree(degree)
+    h1, h2 = hermite_factor_matrices(degree, sigma)
+    taylor = np.asarray(taylor_square_factors(degree), dtype=np.float64)
+    a0 = np.linalg.solve(h1.T, taylor[:half + 1])
+    b0 = np.linalg.solve(h2.T, taylor[half + 1:])
+    combined = np.concatenate([a0, b0])
+    norm = float(np.linalg.norm(combined))
+    unit = combined / norm
+    reconstructed = np.concatenate([unit[:half + 1] @ h1, unit[half + 1:] @ h2])
+    expected = np.array([1.0 / math.factorial(order) for order in range(degree + 1)], dtype=np.float64) / (norm * norm)
+    if not np.allclose(effective_coefficients_numpy(reconstructed, degree), expected, rtol=1e-10, atol=1e-12):
+        raise AssertionError(f"Unit Hermite factors do not reproduce T_{degree}")
+    return tuple(float(value) for value in unit)
+
+
 def static_square_factors(stored: jax.Array, degree: int, *, parameterization: str = "direct") -> jax.Array:
     """Resolve stored static factors, retaining the historical direct parameterization.
 
     ``relative_taylor`` stores b initialized to one and represents F_j=f_j(1+b_j)/2,
     exactly the query generator's factor map with its input-dependent branch removed.
     This preserves the query bias's optimizer scale even for tiny high-order factors.
+    ``hermite_unit`` stores unconstrained coordinates in the orthonormal probabilists'
+    Hermite basis at sigma=2.0, normalizes them to unit L2 norm (fixing E[p(s)]=1 under
+    N(0, sigma^2) and removing the scale-gauge mode under head RMSNorm), and transforms
+    the normalized factors to monomial square factors.
     """
-    _validate_degree(degree)
+    half = _validate_degree(degree)
     if stored.shape[-1] != degree + 1:
         raise ValueError("Static square factors must have core_degree + 1 entries")
     if parameterization == "direct":
         return stored
-    if parameterization != "relative_taylor":
-        raise ValueError(f"Unknown static SoS parameterization: {parameterization}")
-    return jnp.asarray(taylor_square_factors(degree), jnp.float32) * (1 + stored.astype(jnp.float32)) / 2
+    if parameterization == "relative_taylor":
+        return jnp.asarray(taylor_square_factors(degree), jnp.float32) * (1 + stored.astype(jnp.float32)) / 2
+    if parameterization == "hermite_unit":
+        fp32 = stored.astype(jnp.float32)
+        unit = fp32 * lax.rsqrt(jnp.sum(jnp.square(fp32), axis=-1, keepdims=True) + HERMITE_UNIT_EPS)
+        h1, h2 = hermite_factor_matrices(degree)
+        q1 = jnp.einsum("...j,jk->...k", unit[..., :half + 1], jnp.asarray(h1, jnp.float32),
+                        precision=lax.Precision.HIGHEST)
+        q2 = jnp.einsum("...j,jk->...k", unit[..., half + 1:], jnp.asarray(h2, jnp.float32),
+                        precision=lax.Precision.HIGHEST)
+        return jnp.concatenate([q1, q2], axis=-1)
+    raise ValueError(f"Unknown static SoS parameterization: {parameterization}")
 
 
 def static_square_coefficients(factors: jax.Array, degree: int, *, input_power: int = 0) -> jax.Array:
@@ -235,10 +298,13 @@ def parameter_specs(*, degree: int, sharing: str, parameterization: str = "direc
     """One factor set per layer and head (or shared), initialized to reproduce T_m."""
     from scaffolds.transformer.attention.parameters import AttentionParameterSpec
 
-    initial = taylor_square_factors(degree)
-    if parameterization == "relative_taylor":
-        initial = (1.0,) * len(initial)
-    elif parameterization != "direct":
+    if parameterization == "direct":
+        initial = taylor_square_factors(degree)
+    elif parameterization == "relative_taylor":
+        initial = (1.0,) * (degree + 1)
+    elif parameterization == "hermite_unit":
+        initial = hermite_unit_initial_factors(degree)
+    else:
         raise ValueError(f"Unknown static SoS parameterization: {parameterization}")
     return (AttentionParameterSpec(
         name="polynomial_square_factors", argument="polynomial_square_factors",

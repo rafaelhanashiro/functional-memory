@@ -58,13 +58,15 @@ def rms_parameter_specs(*, qk_head_dim: int):
     ) for name in ("qk_norm_q_gain", "qk_norm_k_gain"))
 
 
-def rms_head_scale_specs():
-    """An independent positive score multiplier per layer/head, initially one."""
+def rms_head_scale_specs(*, initial_scale: float = 1.0):
+    """An independent positive score multiplier per layer/head, initially ``initial_scale`` (default one)."""
     from scaffolds.transformer.attention.parameters import AttentionParameterSpec
 
+    if not _positive_finite(initial_scale):
+        raise ValueError("QK RMS head scale requires a finite positive initial scale")
     return (AttentionParameterSpec(
         name="qk_norm_head_log_scale", argument="qk_norm_head_log_scale",
-        initial=(0.0,), sharing="per_head", weight_decay=False,
+        initial=(math.log(float(initial_scale)),), sharing="per_head", weight_decay=False,
     ),)
 
 

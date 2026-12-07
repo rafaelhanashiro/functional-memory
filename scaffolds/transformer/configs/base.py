@@ -258,7 +258,7 @@ class ModelConfig:
     # Three-parameter monotone log-hinge kernel (attention/log_hinge.py):
     # log W(s) = beta_- s + (beta_+ - beta_-) softplus(s - tau), beta_- = softplus(alpha_-),
     # beta_+ = softplus(alpha_+), row-max shifted into max-abs head RMSNorm.
-    attention_log_hinge: Literal["none", "static", "query"] = "none"
+    attention_log_hinge: Literal["none", "fixed", "static", "query"] = "none"
     attention_log_hinge_beta_neg_initial: float | None = None
     attention_log_hinge_beta_pos_initial: float | None = None
     attention_log_hinge_tau_initial: float | None = None
@@ -300,10 +300,16 @@ class ModelConfig:
     # algebraic nonnegativity does not exclude small negative values from cancellation near roots.
     # "rational" (row-normalized only) learns a numerator a_0..a_m and a denominator
     # 1 + b_1 s + ... + b_m s^m, so the weights are p_a(s) / sum_j p_b(s_j).
-    attention_coefficient_parameterization: Literal["direct", "sum_of_squares", "rational"] = "direct"
-    # Static SoS can store actual factors (historical default) or b with F=f*(1+b)/2,
-    # matching the query factor generator after removing its input-dependent branch.
-    attention_static_sos_parameterization: Literal["direct", "relative_taylor"] = "direct"
+    # "positive_taylor_mixture" and "bernstein_mixture" (unnormalized static learned polynomials,
+    # attention/static_positive_bases.py) map unconstrained per-head logits via softmax onto a
+    # nonnegative simplex basis (z^r/r! on z=softplus(s), or Bernstein on u=(1+cos)/2 in [0, 1]).
+    attention_coefficient_parameterization: Literal[
+        "direct", "sum_of_squares", "rational", "positive_taylor_mixture", "bernstein_mixture"
+    ] = "direct"
+    # Static SoS can store actual factors (historical default), b with F=f*(1+b)/2
+    # ("relative_taylor"), or unit-L2-normalized orthonormal probabilists' Hermite coordinates
+    # at sigma=2.0 ("hermite_unit").
+    attention_static_sos_parameterization: Literal["direct", "relative_taylor", "hermite_unit"] = "direct"
     # SoS: p(z) = z^power h(z), h a sum of two squares, z=softplus(s) for power 1.
     # attention_degree ALWAYS denotes p's total degree. The generator and Taylor square factors
     # have core degree attention_degree - power, which must be even. Power 1 fixes c_0 exactly at zero.
@@ -339,8 +345,10 @@ class ModelConfig:
     qk_norm_initial_scale: float | None = None
     qk_norm_eps: float = 1e-6
     # Add a positive scalar exp(gamma) per layer/head after RMSNorm's channel
-    # gains. gamma starts at zero; the existing channel gains remain per layer.
+    # gains. gamma starts at log(qk_norm_head_scale_initial) (default 1.0 -> gamma = 0);
+    # the existing channel gains remain per layer.
     qk_norm_head_scale: bool = False
+    qk_norm_head_scale_initial: float = 1.0
     # "cosine" multiplies each query's scale by exp(a_h cos(w_h, x_t)), a per-token log scale
     # bounded by |a_h| and read from the attention input x_t. a_h starts at zero, so the
     # model starts exactly at its static head scale; w_h is drawn N(0, 1/hidden_size) and
@@ -970,8 +978,37 @@ class ModelConfig:
         if sigmoid_bias == "logit_taylor" and (
                 not self.attention_coefficient_orders or self.attention_coefficient_orders[0] < 2):
             raise ValueError("Finite Taylor logits require explicit coefficient orders >= 2")
-        if self.attention_coefficient_parameterization not in ("direct", "sum_of_squares", "rational"):
+        if self.attention_coefficient_parameterization not in (
+                "direct", "sum_of_squares", "rational", "positive_taylor_mixture", "bernstein_mixture"):
             raise ValueError(f"Unknown coefficient parameterization: {self.attention_coefficient_parameterization}")
+        if self.attention_coefficient_parameterization in ("positive_taylor_mixture", "bernstein_mixture"):
+            if (self.attention_coefficients != "learned" or self.attention_normalization
+                    or self.attention_coefficient_conditioning != "static"
+                    or self.attention_coefficient_activation != "identity"
+                    or self.attention_coefficient_initialization != "taylor"
+                    or self.attention_coefficient_scale != "none"
+                    or self.attention_coefficient_orders is not None
+                    or self.attention_coefficient_gate != "none"
+                    or self.attention_coefficient_input_power != 0
+                    or self.attention_coefficient_zero_constant
+                    or self.attention_fixed_coefficients is not None
+                    or self.attention_fixed_square_factors is not None
+                    or self.attention_kernel_basis != "polynomial"
+                    or self.attention_forget_gate
+                    or self.attention_score_bias != "none"
+                    or self.attention_degree is None or self.attention_degree < 1):
+                raise ValueError(
+                    f"Parameterization {self.attention_coefficient_parameterization!r} requires an unnormalized "
+                    "learned static Taylor-initialized polynomial of degree >= 1 without scales, selected orders, "
+                    "gates, score biases, or zero-constant overrides"
+                )
+            if self.attention_coefficient_parameterization == "positive_taylor_mixture":
+                if self.attention_score_transform != "softplus" or self.attention_score_prefactor not in ("none", "exp", "softplus"):
+                    raise ValueError("positive_taylor_mixture requires attention_score_transform='softplus' and "
+                                     "attention_score_prefactor in ('none', 'exp', 'softplus')")
+            else:
+                if (self.attention_score_transform != "identity" or self.attention_score_prefactor != "none"):
+                    raise ValueError("bernstein_mixture requires untransformed unit-cosine scores without a prefactor")
         power = self.attention_coefficient_input_power
         if type(power) is not int or power not in (0, 1):
             raise ValueError("model.attention_coefficient_input_power must be the integer 0 or 1")
@@ -981,13 +1018,13 @@ class ModelConfig:
                       or self.attention_score_transform != "softplus"):
             raise ValueError("An input power requires unnormalized static or query sum-of-squares coefficients "
                              "with softplus scores")
-        if self.attention_static_sos_parameterization not in ("direct", "relative_taylor"):
+        if self.attention_static_sos_parameterization not in ("direct", "relative_taylor", "hermite_unit"):
             raise ValueError("Unknown static SoS parameterization")
         if self.attention_static_sos_parameterization != "direct" and (
                 self.attention_coefficients != "learned"
                 or self.attention_coefficient_parameterization != "sum_of_squares"
                 or self.attention_coefficient_conditioning != "static" or self.attention_normalization):
-            raise ValueError("The relative Taylor factor map applies only to unnormalized learned static SoS coefficients")
+            raise ValueError("Static SoS factor parameterizations apply only to unnormalized learned static SoS coefficients")
         if self.attention_coefficient_initialization not in ("taylor", "linear", "hermite", "affine", "polynomial"):
             raise ValueError(f"Unknown coefficient initialization: {self.attention_coefficient_initialization}")
         if self.attention_coefficient_initialization != "taylor":
@@ -1084,6 +1121,17 @@ class ModelConfig:
                 not self.qk_norm or self.qk_norm_type != "rms_norm"
                 or self.attention_mechanism != "dot_product"):
             raise ValueError("QK head scaling requires enabled dot-product QK RMSNorm")
+        if (not isinstance(self.qk_norm_head_scale_initial, (int, float))
+                or isinstance(self.qk_norm_head_scale_initial, bool)
+                or not math.isfinite(self.qk_norm_head_scale_initial)
+                or self.qk_norm_head_scale_initial <= 0):
+            raise ValueError("model.qk_norm_head_scale_initial must be finite and positive")
+        self.qk_norm_head_scale_initial = float(self.qk_norm_head_scale_initial)
+        if self.qk_norm_head_scale_initial != 1.0 and not self.qk_norm_head_scale:
+            raise ValueError("model.qk_norm_head_scale_initial != 1.0 requires qk_norm_head_scale=True")
+        if self.attention_coefficient_parameterization == "bernstein_mixture" and (
+                not self.qk_norm or self.qk_norm_type != "rms_norm_cosine"):
+            raise ValueError("bernstein_mixture requires qk_norm=True with qk_norm_type='rms_norm_cosine'")
         if self.qk_norm_token_scale not in ("none", "cosine"):
             raise ValueError(f"Unknown QK token scale: {self.qk_norm_token_scale}")
         if self.qk_norm_token_scale != "none" and not self.qk_norm_head_scale:
@@ -1200,7 +1248,8 @@ def _blocked_polynomial(model) -> bool:
             and (model.attention_coefficient_conditioning in ("query", "query_key")
                  and model.attention_coefficient_activation != "identity"
                  or model.attention_coefficient_conditioning == "static"
-                 and model.attention_coefficient_parameterization == "direct"))
+                 and model.attention_coefficient_parameterization in (
+                     "direct", "positive_taylor_mixture", "bernstein_mixture")))
 
 
 def _score_bias_problem(model) -> str | None:
@@ -1209,7 +1258,7 @@ def _score_bias_problem(model) -> str | None:
 
     if (model.attention_mechanism != "dot_product" or model.attention_normalization
             or model.quadratic_mode != "fixed" or model.attention_coefficients != "learned"
-            or model.attention_coefficient_parameterization != "direct"
+            or model.attention_coefficient_parameterization not in ("direct", "positive_taylor_mixture")
             or model.attention_coefficient_sharing != "per_head"
             or model.attention_coefficient_initialization != "taylor"
             or model.attention_coefficient_conditioning != "query"
@@ -1315,7 +1364,7 @@ def _static_direct_problem(model) -> str | None:
     on identity or softplus scores."""
     if (model.attention_mechanism != "dot_product" or model.attention_normalization
             or model.quadratic_mode != "fixed" or model.attention_coefficients != "learned"
-            or model.attention_coefficient_parameterization != "direct"
+            or model.attention_coefficient_parameterization not in ("direct", "positive_taylor_mixture")
             or model.attention_coefficient_sharing != "per_head"
             or model.attention_coefficient_conditioning != "static"
             or model.attention_coefficient_activation != "identity"
@@ -1399,8 +1448,8 @@ def _transformed_coefficient_problem(model) -> str | None:
     if _fixed_pointwise_attention(model):
         return None
     if model.attention_coefficient_conditioning == "static":
-        if model.attention_coefficient_parameterization == "direct":
-            # Static direct coefficients run as every query's equal coefficients on the transformed-query kernels.
+        if model.attention_coefficient_parameterization in ("direct", "positive_taylor_mixture"):
+            # Static direct/simplex coefficients run as every query's equal coefficients on the transformed-query kernels.
             return _static_direct_problem(model)
         return _static_sos_problem(model)
     return _query_coefficient_problem(model)

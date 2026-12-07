@@ -166,6 +166,14 @@ def attention_parameter_specs(config) -> tuple[AttentionParameterSpec, ...]:
                     denominator_degree=getattr(config, "attention_denominator_degree", None),
                     denominator_parameterization=getattr(config, "attention_denominator_parameterization", "direct"),
                     denominator_constant=getattr(config, "attention_denominator_constant", "fixed"))
+            elif parameterization in ("positive_taylor_mixture", "bernstein_mixture"):
+                from scaffolds.transformer.attention.static_positive_bases import parameter_specs
+
+                specs = parameter_specs(
+                    degree=config.attention_degree,
+                    sharing=config.attention_coefficient_sharing,
+                    parameterization=parameterization,
+                )
             else:
                 from scaffolds.transformer.attention.unnormalized import parameter_specs
 
@@ -243,7 +251,7 @@ def attention_parameter_specs(config) -> tuple[AttentionParameterSpec, ...]:
                   if config.qk_norm_type in ("rms_norm", "rms_norm_cosine") else
                   qk_norm_specs(initial_scale=initial_scale(config), sharing=config.qk_norm_sharing))
         if config.qk_norm_head_scale:
-            specs += rms_head_scale_specs()
+            specs += rms_head_scale_specs(initial_scale=getattr(config, "qk_norm_head_scale_initial", 1.0))
         if getattr(config, "qk_norm_token_scale", "none") == "cosine":
             specs += token_scale_specs(
                 hidden_size=config.hidden_size,

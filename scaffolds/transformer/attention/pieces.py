@@ -208,7 +208,8 @@ def mosaic_supported(model) -> bool:
     # with a distance gate they run on the decay kernels instead (mosaic_decay_supported).
     static = (not model.attention_normalization and model.attention_coefficient_conditioning == "static"
               and model.quadratic_mode == "fixed"
-              and model.attention_coefficient_parameterization in ("direct", "sum_of_squares")
+              and model.attention_coefficient_parameterization in (
+                  "direct", "sum_of_squares", "positive_taylor_mixture", "bernstein_mixture")
               and model.attention_fixed_square_factors is None and integer_degree
               and not model.attention_forget_gate
               and query_degree_supported(degree, model.qk_head_dim, model.max_seq_len))

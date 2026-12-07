@@ -99,6 +99,9 @@ def attention_from_config(config, *, rngs: nnx.Rngs):
         score_mlp_form=getattr(config, "attention_score_mlp_form", "kernel"),
         score_mlp_activation=getattr(config, "attention_score_mlp_activation", "silu"),
         log_hinge_mode=getattr(config, "attention_log_hinge", "none"),
+        log_hinge_beta_neg_initial=getattr(config, "attention_log_hinge_beta_neg_initial", None),
+        log_hinge_beta_pos_initial=getattr(config, "attention_log_hinge_beta_pos_initial", None),
+        log_hinge_tau_initial=getattr(config, "attention_log_hinge_tau_initial", None),
         attention_exp_shift=getattr(config, "attention_exp_shift", "none"),
         attention_head_rms_prescale=getattr(config, "attention_head_rms_prescale", "none"),
         attention_polynomial_shift=getattr(config, "attention_polynomial_shift", "none"),
@@ -165,6 +168,9 @@ class MultiHeadAttention(nnx.Module):
         score_mlp_form: str = "kernel",
         score_mlp_activation: str = "silu",
         log_hinge_mode: str = "none",
+        log_hinge_beta_neg_initial: float | None = None,
+        log_hinge_beta_pos_initial: float | None = None,
+        log_hinge_tau_initial: float | None = None,
         attention_exp_shift: str = "none",
         attention_head_rms_prescale: str = "none",
         attention_polynomial_shift: str = "none",
@@ -227,6 +233,9 @@ class MultiHeadAttention(nnx.Module):
             if positional_encoding not in ("rope", "none"):
                 raise ValueError("Log-hinge attention supports RoPE or no positional encoding")
         self.log_hinge_mode = log_hinge_mode
+        self.log_hinge_beta_neg_initial = log_hinge_beta_neg_initial
+        self.log_hinge_beta_pos_initial = log_hinge_beta_pos_initial
+        self.log_hinge_tau_initial = log_hinge_tau_initial
         if positional_encoding == "path" and backend not in ("auto", "blocked", "fused"):
             raise ValueError("PaTH attention runs on backend 'blocked' (JAX) or 'fused' (FLA's Triton kernels)")
         self.positional_encoding = positional_encoding
@@ -461,13 +470,13 @@ class MultiHeadAttention(nnx.Module):
                 or attention_normalization or attention_score_transform != "softplus"):
             raise ValueError("An input power requires unnormalized static or query sum-of-squares coefficients "
                              "with softplus scores")
-        if attention_static_sos_parameterization not in ("direct", "relative_taylor"):
+        if attention_static_sos_parameterization not in ("direct", "relative_taylor", "hermite_unit"):
             raise ValueError("Unknown static SoS parameterization")
         if attention_static_sos_parameterization != "direct" and (
                 attention_coefficient_parameterization != "sum_of_squares"
                 or attention_coefficient_conditioning != "static" or attention_fixed_square_factors is not None
                 or attention_normalization):
-            raise ValueError("The relative Taylor factor map applies only to unnormalized learned static SoS coefficients")
+            raise ValueError("Static SoS factor parameterizations apply only to unnormalized learned static SoS coefficients")
         self.attention_static_sos_parameterization = attention_static_sos_parameterization
         static_sos = (attention_coefficient_parameterization == "sum_of_squares"
                       and attention_coefficient_conditioning == "static" and not attention_normalization)
@@ -574,7 +583,9 @@ class MultiHeadAttention(nnx.Module):
             and attention_kernel_basis == "polynomial" and score_mlp_width is None
             and attention_fixed_square_factors is None
             and (attention_coefficient_conditioning in ("query", "query_key") and attention_coefficient_activation != "identity"
-                 or attention_coefficient_conditioning == "static" and attention_coefficient_parameterization == "direct"))
+                 or attention_coefficient_conditioning == "static"
+                 and attention_coefficient_parameterization in (
+                     "direct", "positive_taylor_mixture", "bernstein_mixture")))
         if attention_score_bias != "none" and not blocked_polynomial:
             from scaffolds.transformer.attention.backends.mosaic.api import MAX_QUERY_DEGREE
 
@@ -610,7 +621,7 @@ class MultiHeadAttention(nnx.Module):
         # Static direct coefficients (learned; the structural zero constant optional) run per query on the
         # transformed kernels (_coefficients_per_query).
         static_transformed = (attention_coefficient_conditioning == "static"
-                              and attention_coefficient_parameterization == "direct"
+                              and attention_coefficient_parameterization in ("direct", "positive_taylor_mixture")
                               and attention_coefficient_activation == "identity"
                               and attention_fixed_coefficients is None and attention_fixed_square_factors is None
                               and attention_coefficient_input_power == 0)
@@ -878,6 +889,16 @@ class MultiHeadAttention(nnx.Module):
                 query_bias = factorial_scale(query_bias, self.attention_coefficient_orders)
             else:
                 parameters["polynomial_coefficients"] = factorial_scale(parameters["polynomial_coefficients"])
+        if self.attention_coefficient_parameterization in ("positive_taylor_mixture", "bernstein_mixture"):
+            from scaffolds.transformer.attention.static_positive_bases import effective_coefficients
+
+            if "polynomial_coefficients" not in parameters:
+                raise ValueError("Positive static polynomial bases require model-owned polynomial_coefficients logits")
+            parameters["polynomial_coefficients"] = effective_coefficients(
+                parameters["polynomial_coefficients"],
+                self.attention_degree,
+                parameterization=self.attention_coefficient_parameterization,
+            )
         if spline:
             # theta per layer/head, or theta_j(x_t) = b_j + a_j tanh(w_j^T x_t) from the monomial
             # query generator's own FP32 projection; the kernel is attention/spline.py's.
@@ -973,7 +994,15 @@ class MultiHeadAttention(nnx.Module):
                 or any(value is not None for name, value in hinge_parameters.items() if name not in hinge_names)):
             raise ValueError("Log-hinge attention requires exactly its model-owned parameters")
         if self.log_hinge_mode != "none":
-            beta_neg, beta_pos, tau = log_hinge.project_parameters(x, hinge_parameters, self.log_hinge_mode)
+            beta_neg, beta_pos, tau = log_hinge.project_parameters(
+                x,
+                hinge_parameters,
+                self.log_hinge_mode,
+                num_heads=self.num_heads,
+                beta_neg_initial=self.log_hinge_beta_neg_initial,
+                beta_pos_initial=self.log_hinge_beta_pos_initial,
+                tau_initial=self.log_hinge_tau_initial,
+            )
             parameters["log_hinge_beta_neg"] = beta_neg
             parameters["log_hinge_beta_pos"] = beta_pos
             parameters["log_hinge_tau"] = tau

@@ -736,9 +736,15 @@ def attention_identity(config) -> dict:
         core_degree = degree - power
         transform = getattr(config.model, "attention_score_transform", "identity")
         stored_form = getattr(config.model, "attention_static_sos_parameterization", "direct")
-        factor_map = (f"F_j = f_j (1+b_j)/2, b initially 1, fixed f factorizes T_{core_degree}"
-                      if stored_form == "relative_taylor" else
-                      f"F_j learned directly, initially the square factors of T_{core_degree}")
+        factor_map = (
+            f"F_j = f_j (1+b_j)/2, b initially 1, fixed f factorizes T_{core_degree}"
+            if stored_form == "relative_taylor"
+            else (
+                f"unit-L2 orthonormal probabilists' Hermite coordinates at sigma=2.0, initially T_{core_degree}"
+                if stored_form == "hermite_unit"
+                else f"F_j learned directly, initially the square factors of T_{core_degree}"
+            )
+        )
         formula = (f"sum_(i<=t) p(z_ti) v_i; p(z) = {'z h(z)' if power else 'h(z)'}; "
                    f"h(z) = A(z)^2 + B(z)^2, deg A = {core_degree // 2}, deg B = {core_degree // 2 - 1}; "
                    f"static factors {factor_map}, sharing {sharing}; "
@@ -804,6 +810,22 @@ def attention_identity(config) -> dict:
             identity["attention_coefficient_factor_count"] = len(coordinates)
     from scaffolds.transformer.configs.base import _exponential_kernel
 
+    if config.model.attention_coefficient_parameterization in ("positive_taylor_mixture", "bernstein_mixture"):
+        param = config.model.attention_coefficient_parameterization
+        if param == "positive_taylor_mixture":
+            identity.update(
+                attention_kernel="static_positive_taylor_mixture_unnormalized",
+                attention_coefficient_parameterization=param,
+                attention_formula=identity["attention_formula"]
+                + "; c_r = softmax(alpha)_r / r!, alpha initially 0 (exact T_m up to scale)",
+            )
+        else:
+            identity.update(
+                attention_kernel="static_bernstein_mixture_unnormalized",
+                attention_coefficient_parameterization=param,
+                attention_formula=identity["attention_formula"]
+                + "; p((1+c)/2) = sum_r softmax(alpha)_r C(m,r) u^r (1-u)^(m-r), u=(1+c)/2, alpha_r initially 2r/m",
+            )
     if getattr(config.model, "attention_score_prefactor", "none") != "none" and not _exponential_kernel(config.model):
         # A final pass over the complete polynomial formula (the exponential records its own above).
         identity.update(_polynomial_prefactor_identity(config.model, identity["attention_formula"]))
@@ -1181,14 +1203,19 @@ def qk_norm_identity(model) -> dict:
                 ),
             )
         if model.qk_norm_head_scale:
+            head_init = float(getattr(model, "qk_norm_head_scale_initial", 1.0))
+            init_clause = (
+                "; gamma_h learned independently per layer/head, initially zero"
+                if head_init == 1.0
+                else f"; gamma_h learned independently per layer/head, initially log({head_init:g})"
+            )
             identity.update(
                 qk_norm_head_scale=True,
                 qk_norm_head_scale_sharing="per_head",
                 qk_norm_head_scale_shape=[model.num_layers, model.num_heads, 1],
-                qk_norm_head_scale_initial=1.0,
+                qk_norm_head_scale_initial=head_init,
                 qk_norm_parameter_count=identity["qk_norm_parameter_count"] + model.num_layers * model.num_heads,
-                attention_score_formula="exp(gamma_h) * " + identity["attention_score_formula"]
-                                        + "; gamma_h learned independently per layer/head, initially zero",
+                attention_score_formula="exp(gamma_h) * " + identity["attention_score_formula"] + init_clause,
             )
             if getattr(model, "qk_norm_token_scale", "none") == "cosine":
                 gate_count = model.num_layers * model.num_heads * (model.hidden_size + 1)
@@ -1271,6 +1298,8 @@ def polynomial_coefficient_report(params, config) -> dict:
             stored, core_degree, parameterization=parameterization)), dtype=np.float64)
         if parameterization == "relative_taylor":
             raw_names = [f"relative_{name}" for name in raw_names]
+        elif parameterization == "hermite_unit":
+            raw_names = [f"hermite_{name}" for name in raw_names]
         effective = effective_coefficients_numpy(factors, core_degree)
         if power:
             effective = np.concatenate((np.zeros((*effective.shape[:-1], 1)), effective), axis=-1)
@@ -1291,6 +1320,23 @@ def polynomial_coefficient_report(params, config) -> dict:
                      + denominator_names(denominator_degree(config.model), form, constant))
         expanded = np.asarray(expanded_denominator(jnp.asarray(stored), form, constant), dtype=np.float64)
         effective = np.concatenate([numerator, expanded if constant == "learned" else expanded[..., 1:]], axis=-1)
+    elif config.model.attention_coefficient_parameterization in ("positive_taylor_mixture", "bernstein_mixture"):
+        from scaffolds.transformer.attention.static_positive_bases import effective_coefficients_numpy as positive_effective
+
+        raw = np.asarray(jax.device_get(params["polynomial_coefficients"][...]), dtype=np.float64)
+        raw_names = [f"logit_{order}" for order in range(raw.shape[-1])]
+        weights, effective = positive_effective(
+            raw, config.model.attention_degree, parameterization=config.model.attention_coefficient_parameterization,
+        )
+        names = [_coefficient_name(order) for order in range(effective.shape[-1])]
+        return {
+            "raw_parameter_names": raw_names,
+            "raw": _serializable(raw),
+            "simplex_weights": _serializable(weights),
+            "effective_coefficient_names": names,
+            "effective": _serializable(effective),
+            "finite": bool(np.all(np.isfinite(raw)) and np.all(np.isfinite(weights)) and np.all(np.isfinite(effective))),
+        }
     else:
         raw = np.asarray(jax.device_get(params["polynomial_coefficients"][...]), dtype=np.float64)
         from scaffolds.transformer.attention.parameters import coefficient_coordinates
@@ -1433,11 +1479,15 @@ def log_hinge_identity(model) -> dict:
     from scaffolds.transformer.attention.log_hinge import KERNEL_NAMES
 
     mode = model.attention_log_hinge
-    per_head = 3 + (3 * model.hidden_size if mode == "query" else 0)
+    per_head = 0 if mode == "fixed" else 3 + (3 * model.hidden_size if mode == "query" else 0)
     query_clause = (
         "; (alpha_-, alpha_+, tau)(x_t) = b + (x_t W) / sqrt(d) from pre-attention RMSNorm input x_t, W=0 init with WD"
         if mode == "query"
-        else "; per-head static (alpha_-, alpha_+, tau) without weight decay"
+        else (
+            "; fixed (beta_-, beta_+, tau) without trainable kernel parameters"
+            if mode == "fixed"
+            else "; per-head static (alpha_-, alpha_+, tau) without weight decay"
+        )
     )
     return {
         "attention_kernel": KERNEL_NAMES[mode],
@@ -1457,14 +1507,24 @@ def log_hinge_identity(model) -> dict:
 
 
 def log_hinge_report(params, raw_layers, model) -> dict:
-    from scaffolds.transformer.attention.log_hinge import ALPHA_NEG, ALPHA_POS, QUERY_KERNEL, TAU
+    from scaffolds.transformer.attention.log_hinge import (
+        ALPHA_NEG, ALPHA_POS, QUERY_KERNEL, TAU, inverse_softplus,
+    )
 
-    get = lambda name: np.asarray(jax.device_get(params[name][...]), dtype=np.float64)
-    alpha_neg = get(ALPHA_NEG)[..., 0]
-    alpha_pos = get(ALPHA_POS)[..., 0]
-    tau = get(TAU)[..., 0]
-    beta_neg_bias = np.logaddexp(0.0, alpha_neg)
-    beta_pos_bias = np.logaddexp(0.0, alpha_pos)
+    if model.attention_log_hinge == "fixed":
+        shape = (model.num_layers, model.num_heads)
+        beta_neg_bias = np.full(shape, float(model.attention_log_hinge_beta_neg_initial), dtype=np.float64)
+        beta_pos_bias = np.full(shape, float(model.attention_log_hinge_beta_pos_initial), dtype=np.float64)
+        tau = np.full(shape, float(model.attention_log_hinge_tau_initial), dtype=np.float64)
+        alpha_neg = np.full(shape, inverse_softplus(model.attention_log_hinge_beta_neg_initial), dtype=np.float64)
+        alpha_pos = np.full(shape, inverse_softplus(model.attention_log_hinge_beta_pos_initial), dtype=np.float64)
+    else:
+        get = lambda name: np.asarray(jax.device_get(params[name][...]), dtype=np.float64)
+        alpha_neg = get(ALPHA_NEG)[..., 0]
+        alpha_pos = get(ALPHA_POS)[..., 0]
+        tau = get(TAU)[..., 0]
+        beta_neg_bias = np.logaddexp(0.0, alpha_neg)
+        beta_pos_bias = np.logaddexp(0.0, alpha_pos)
     summaries = {
         stat: np.stack(
             [

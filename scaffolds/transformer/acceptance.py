@@ -89,6 +89,7 @@ SCORE_MLP_OFF = {"attention_score_mlp_architecture": "dynamic_readout", "attenti
 LOG_HINGE_TESTS = "scaffolds/transformer/tests/test_log_hinge_attention.py"
 LOG_HINGE_OFF = {"attention_log_hinge": "none", "attention_log_hinge_beta_neg_initial": None,
                  "attention_log_hinge_beta_pos_initial": None, "attention_log_hinge_tau_initial": None}
+STATIC_POSITIVE_BASES_TESTS = "scaffolds/transformer/tests/test_static_positive_bases.py"
 DENSE_MIXING_SCALE_TESTS = "scaffolds/transformer/tests/test_dense_mixing_scale.py"
 QK_HEAD_SCALE_TESTS = "scaffolds/transformer/tests/test_qk_head_scale.py"
 QK_HEAD_SCALE_BACKEND_TESTS = (
@@ -448,12 +449,27 @@ def test_paths(spec: AcceptanceSpec, config: dict, *, resolved_backend: str, cpu
             elif resolved_backend == "fused":
                 paths.append(CUBIC_GDN_KERNEL_TESTS)
     conditioning = model.get("attention_coefficient_conditioning", "static")
+    param_kind = model.get("attention_coefficient_parameterization", "direct")
+    sos_kind = model.get("attention_static_sos_parameterization", "direct")
+    head_init = model.get("qk_norm_head_scale_initial", 1.0)
+    if param_kind in ("positive_taylor_mixture", "bernstein_mixture") or sos_kind == "hermite_unit" or head_init != 1.0:
+        if cpu:
+            paths.append(STATIC_POSITIVE_BASES_TESTS)
+        else:
+            if head_init != 1.0:
+                paths.append(f"{STATIC_POSITIVE_BASES_TESTS}::test_gpu_qk_head_scale_initial_two")
+            if param_kind == "positive_taylor_mixture":
+                paths.append(f"{STATIC_POSITIVE_BASES_TESTS}::test_gpu_mosaic_positive_taylor_m8")
+            elif param_kind == "bernstein_mixture":
+                paths.append(f"{STATIC_POSITIVE_BASES_TESTS}::test_gpu_mosaic_bernstein_m8")
+            elif sos_kind == "hermite_unit":
+                paths.append(f"{STATIC_POSITIVE_BASES_TESTS}::test_gpu_mosaic_hermite_unit_m12")
     if (conditioning == "static" and model.get("attention_coefficients", "fixed") == "learned"
-            and model.get("attention_coefficient_parameterization", "direct") == "sum_of_squares"
+            and param_kind == "sum_of_squares"
             and not model.get("attention_normalization", True)):
         if cpu:
             paths.append("scaffolds/transformer/tests/test_static_sos.py")
-        elif resolved_backend == "mosaic":
+        elif resolved_backend == "mosaic" and sos_kind != "hermite_unit":
             paths.append("scaffolds/transformer/tests/test_mosaic_static_sos.py")
     if conditioning in ("query", "query_key"):
         paths.append(INPUT_DEPENDENT_COEFFICIENT_TESTS)
@@ -1099,6 +1115,7 @@ def matches_softmax_backbone_initialization(config) -> dict:
         attention_denominator_degree=None, attention_denominator_parameterization="direct",
         attention_denominator_constant="fixed", qk_norm=False, qk_norm_type="cosine_log_scale",
         qk_norm_sharing="global", qk_norm_initial_scale=None, qk_norm_head_scale=False,
+        qk_norm_head_scale_initial=1.0,
         qk_norm_token_scale="none", qk_norm_token_scale_kernel_weight_decay=False,
         attention_kernel_basis="polynomial", attention_spline_knots=None,
         attention_spline_initial_intercept=None, attention_spline_initial_slope=None,

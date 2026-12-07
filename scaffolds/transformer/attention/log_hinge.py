@@ -31,7 +31,7 @@ import jax
 from jax import lax
 import jax.numpy as jnp
 
-MODES = ("none", "static", "query")
+MODES = ("none", "fixed", "static", "query")
 ALPHA_NEG = "log_hinge_alpha_neg"
 ALPHA_POS = "log_hinge_alpha_pos"
 TAU = "log_hinge_tau"
@@ -39,7 +39,11 @@ QUERY_KERNEL = "log_hinge_query_kernel"
 STATIC_PARAMETERS = (ALPHA_NEG, ALPHA_POS, TAU)
 QUERY_PARAMETERS = (ALPHA_NEG, ALPHA_POS, TAU, QUERY_KERNEL)
 ALL_PARAMETERS = QUERY_PARAMETERS
-KERNEL_NAMES = {"static": "log_hinge_unnormalized", "query": "query_log_hinge_unnormalized"}
+KERNEL_NAMES = {
+    "fixed": "fixed_log_hinge_unnormalized",
+    "static": "log_hinge_unnormalized",
+    "query": "query_log_hinge_unnormalized",
+}
 
 
 def parameter_names(mode: str) -> tuple[str, ...]:
@@ -47,7 +51,7 @@ def parameter_names(mode: str) -> tuple[str, ...]:
         return STATIC_PARAMETERS
     if mode == "query":
         return QUERY_PARAMETERS
-    if mode == "none":
+    if mode in ("none", "fixed"):
         return ()
     raise ValueError(f"Unknown log-hinge attention mode: {mode!r}")
 
@@ -71,12 +75,14 @@ def parameter_specs(
     """Per-head FP32 log-hinge biases (decay-exempt) and, for query mode, zero-initialized kernel."""
     from scaffolds.transformer.attention.parameters import AttentionParameterSpec
 
-    if mode not in ("static", "query"):
-        raise ValueError(f"Log-hinge parameters require mode 'static' or 'query', got {mode!r}")
+    if mode not in ("fixed", "static", "query"):
+        raise ValueError(f"Log-hinge parameters require mode 'fixed', 'static' or 'query', got {mode!r}")
     alpha_neg = inverse_softplus(beta_neg_initial)
     alpha_pos = inverse_softplus(beta_pos_initial)
     if isinstance(tau_initial, bool) or not isinstance(tau_initial, (int, float)) or not math.isfinite(tau_initial):
         raise ValueError(f"Log-hinge tau_initial must be finite, got {tau_initial!r}")
+    if mode == "fixed":
+        return ()
     specs = (
         AttentionParameterSpec(ALPHA_NEG, ALPHA_NEG, (alpha_neg,), "per_head", weight_decay=False),
         AttentionParameterSpec(ALPHA_POS, ALPHA_POS, (alpha_pos,), "per_head", weight_decay=False),
@@ -116,9 +122,25 @@ def project_parameters(
     x: jax.Array,
     parameters: dict[str, jax.Array | None],
     mode: str,
+    *,
+    num_heads: int | None = None,
+    beta_neg_initial: float | None = None,
+    beta_pos_initial: float | None = None,
+    tau_initial: float | None = None,
 ) -> tuple[jax.Array, jax.Array, jax.Array]:
     """Produce FP32 per-query [B, T, H] tensors (beta_neg, beta_pos, tau) from model parameters."""
     batch, seq_len, hidden = x.shape
+    if mode == "fixed":
+        if any(value is not None for value in parameters.values()):
+            raise ValueError("Fixed log-hinge attention does not take trainable log-hinge parameters")
+        if num_heads is None or beta_neg_initial is None or beta_pos_initial is None or tau_initial is None:
+            raise ValueError("Fixed log-hinge attention requires num_heads and initial (beta_neg, beta_pos, tau)")
+        shape = (batch, seq_len, num_heads)
+        return (
+            jnp.full(shape, float(beta_neg_initial), dtype=jnp.float32),
+            jnp.full(shape, float(beta_pos_initial), dtype=jnp.float32),
+            jnp.full(shape, float(tau_initial), dtype=jnp.float32),
+        )
     alpha_neg_bias = parameters[ALPHA_NEG]
     alpha_pos_bias = parameters[ALPHA_POS]
     tau_bias = parameters[TAU]
