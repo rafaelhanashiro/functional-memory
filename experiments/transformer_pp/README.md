@@ -823,6 +823,50 @@ for run in re79937fe4773 rb2291a64bd75 r31455b1aff9b r5c251173cc80 r95245f5f58ce
 done
 ```
 
+### Query-dependent temperature at key width 64
+
+Requested on ORCD on 2026-12-07: does a query-dependent temperature help polynomial attention? Six runs at the reference
+shape and 1x budget add QK RMSNorm's per-token query scale (`model.qk_norm_token_scale: cosine`) to six Mosaic kernels
+at degree eight: after RMSNorm and its gains, and before RoPE, each query is multiplied by
+`exp(gamma_h + a_h cos(w_h, x_t))`, with `x_t` the attention input, so every score in query t's row takes a per-token,
+per-head temperature between `e^(gamma_h - |a_h|)` and `e^(gamma_h + |a_h|)`. The amplitude `a_h` starts at zero, so
+each run starts at its control's model (below); AdamW decays the direction `w_h` alone
+(`model.qk_norm_token_scale_kernel_weight_decay: true`). The Plan page's temperature sweep (Kennel) holds the head-scale
+starts these runs build on.
+
+| # | Run | Kernel, m = 8 | Rate | Initial head scale | Partner (best PPL) | Control without the token scale |
+| ---: | --- | --- | --- | ---: | --- | --- |
+| 1 | `r414a5cec9cef` | static `e^s h(z)`, `z = softplus(s)` | 2x | 1 | `r5373bdd75d07` (14.053) | the partner |
+| 2 | `r863e2d890568` | tanh query `e^s h_t(z)`, W decay | 2x | 1 | `r39d0469cc122` (14.001) | the partner |
+| 3 | `r22f47442a482` | static `h(z)` | 2x | 2 | `r5373bdd75d07` | Kennel's `r95e8d1e6374f` |
+| 4 | `r429be5b94855` | tanh query `h_t(z)`, W decay | 2x | 2 | `r39d0469cc122` | Kennel's `r6de407844e3a` |
+| 5 | `r79751bcd40fb` | static direct, raw scores | 1x | 1 | `r9c69dd7cfc8d` (14.294) | the partner |
+| 6 | `rf9362e573e4f` | tanh query direct, W decay | 1x | 1 | `r25fffc16c2f3` (14.323) | the partner |
+
+- **Recipe.** Each is its partner's recipe (`query_temperature_acceptance.recipe`) with the two token-scale settings,
+  head RMSNorm's max-abs prescale (new for 5 and 6, the same function) and ORCD's copies of the dataset manifests; 3
+  and 4 also drop the exp prefactor and start the head scales at 2 (`qk_norm_head_scale_initial: 2.0`, gamma_h = log 2).
+  The partners of 1 to 4 trained at twice the recipe's rate (peak 0.002, floor 0.0002) and those of 5 and 6 at its rate
+  (0.001, 0.0001), so every rate is the partner's. Every other setting is the partner's, gradient-event capture
+  included (on for 1 to 4, off for 5 and 6). Runs 3 and 4 are also the core runs `r54f771e54722` (static `h(z)`, 14.354)
+  and `r41a4c74c5f58` (query `h_t(z)`, 14.339) at twice their rate, with the head scales starting at 2, the token scale,
+  the prescale and ORCD's manifests.
+- **Acceptance.** The [adapter](query_temperature_acceptance.py) refuses any other difference. Its initialization check
+  requires every initial array of the partner's, bit for bit, but the head log scales where 3 and 4 start them at
+  log 2; the two token-scale arrays (`qk_norm_token_scale_kernel`, `w_h` drawn N(0, 1/896) from the mechanism stream,
+  and `qk_norm_token_scale_amplitude`, zero: 188,370 parameters) at their declared starts; and the softmax backbone.
+  The token scale multiplies q before any kernel, so Mosaic sees scaled queries; the CPU stage adds the token-scale
+  suites. The runs train on one ORCD H200 each, and each run's acceptance qualifies its kernels on its allocated GPU
+  before its pilot and resume, the first H200 runs of the Mosaic transformed, prefactor and static-SoS kernels.
+- **Numerical risk.** On Mosaic, `e^s h(z)` computes its exp prefactor unshifted, so a score above about 65 makes its row
+  NaN, a recorded numerical failure. QK normalization kept the partners' validation scores at or below 21.9 (static)
+  and 17.6 (query), but the token scale can raise a row's scores by up to `e^|a_h|`, and `a_h` is neither bounded nor
+  decayed. This affects runs 1 and 2.
+- **Confounds.** Partners 1, 5 and 6 trained on Kennel (a B200, an H100 PCIe and a B300) and partner 2 on an ORCD H100,
+  with the plain head-RMS arithmetic for 5 and 6: the same functions. The controls of 3 and 4 (head scales starting at
+  2, no token scale) are training on Kennel's B200s at launch, on branches not yet on origin (`ag/temperature-sweep`,
+  `ag/static-sos-sp-hs2`), so their recipes have not been compared with these yet.
+
 ## Teacher-activation coefficient distillation
 
 The open [coefficient-oracle topic](results/diagnostics/overfitting/coefficient_oracle/README.md#dense-distillation-from-the-free-teacher)
