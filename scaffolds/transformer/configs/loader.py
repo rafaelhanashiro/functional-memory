@@ -104,6 +104,7 @@ def config_dicts_equal(left: dict, right: dict) -> bool:
         # Runs recorded before QK-norm existed trained without it, whatever the current default.
         value["model"].setdefault("qk_norm", False)
         value["model"].setdefault("qk_norm_head_scale", False)
+        value["model"].setdefault("qk_norm_head_scale_initial", 1.0)
         value["model"].setdefault("qk_norm_token_scale", "none")
         value["model"].setdefault("qk_norm_token_scale_kernel_weight_decay", False)
         value["continuation"].setdefault("new_parameter_learning_rate", None)
