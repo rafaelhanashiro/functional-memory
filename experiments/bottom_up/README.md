@@ -56,3 +56,13 @@ py=scaffolds/transformer/.venv/bin/python
 sbatch -p "$partition" --job-name="$run_id" --output="experiments/bottom_up/runs/$run_id/training.log" \
   experiments/bottom_up/bit_pattern_games.sbatch "experiments/bottom_up/runs/$run_id" "$(git rev-parse HEAD)"
 ```
+
+## Continuous state tracking (LDS) and in-context regression
+
+This sweep tests scaled-down Transformer++ models (`num_layers = 4`, `qk_head_dim = value_head_dim = 64`, `num_heads ∈ {1, 2, 4}` with widths `{64, 128, 256}` and SwiGLU `{192, 384, 640}`, RoPE `theta = 10000`, QK RMSNorm with learned per-head scale, `transformer_truncated_reference` init) with linear continuous input/output projections and MSE loss across six tasks (`lds`, `switching_lds`, `icl_linear`, `icl_quadratic`, `icl_rbf`, `icl_mixed`), four mechanisms (`static` degree-4, `query` tanh degree-4, unnormalized `exp` with `head_rms_norm`, and normalized `softmax`), and two seeds (`11`, `23`). Every run trains for 15,000 AdamW updates of 64 fresh sequences (`lr = 1e-3 → 1e-4`, `warmup = 300`, `wd = 0.01`, `T = 64`, FP32 on blocked causal strips) and evaluates ID (`T = 64`), OOD length (`T = 128`), and OOD `2×` scale extrapolation. [Results and selection](../../results/bottom_up/continuous_icl_lds/README.md)
+
+```bash
+sbatch -p "$partition" --exclude=collie,mastiff,dogo,doodle,akita,shiba \
+  --job-name="$run_id" --output="experiments/bottom_up/runs/$run_id/training.log" \
+  experiments/bottom_up/continuous_icl.sbatch "experiments/bottom_up/runs/$run_id" "$(git rev-parse HEAD)"
+```
