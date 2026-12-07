@@ -1,6 +1,6 @@
 ### Temperature sweep
 
-*Updated 2026-12-07 at 12:45 EST.*
+*Updated 2026-12-07 at 15:59 EST.*
 
 Sweeping initial QK RMSNorm per-head scale (`qk_norm_head_scale_initial`, i.e., $\gamma_h(0) = \log c$ on $s' = \exp(\gamma_h)\, s$) and query-dependent temperature (`qk_norm_token_scale: cosine`), at $d_K = 64$, learning rate ×2 (branch `ag/temperature-sweep`). Motivated by plain `exp` jumping from 14.212 to 14.068 when initialized at `head_scale = 2.0`.
 
@@ -11,6 +11,7 @@ Sweeping initial QK RMSNorm per-head scale (`qk_norm_head_scale_initial`, i.e., 
   - Query $\mathrm{sp}(s)\,h_t(\mathrm{sp}(s))$: initial `head_scale` 2.0 (`r9862822c2e13`) *(baseline @ 1.0: 14.168)*
   - Static $e^s\,h(\mathrm{sp}(s))$: initial `head_scale` 1.5 (`rd9519424237f`) *(baseline @ 1.0: 14.053)*
   - Query $h_t(\mathrm{sp}(s))$, no prefactor: initial `head_scale` 2.0 (`r6de407844e3a`)
+  - Static $h(\mathrm{sp}(s))$, no prefactor: initial `head_scale` 2.0 (`r95e8d1e6374f`, queued on Kennel; branch `ag/static-sos-sp-hs2`)
   - Query $\mathrm{sp}(s)\,h_t(s)$, raw scores + softplus prefactor: initial `head_scale` 2.0 (`rad6cb202a983`) *(baseline @ 1.0: 14.166)*
   - Query $e^s\,h_t(s)$, raw scores + exp prefactor: initial `head_scale` 1.5 (`r665f01cb4b89`) *(baseline @ 1.0: 14.063)*
 - **Exp temperature sweep and query-dependent temperature** (`fused`, learning rate ×2, $d_K = 64$)
