@@ -2,6 +2,8 @@
 
 How do attention coefficients and the backbone adapt to each other during training? These Transformer++ diagnostics use degree eight and $d_K=64$. [Runs and measurements](https://github.com/rafaelhanashiro/functional-memory/tree/main/experiments/transformer_pp/staging/polynomial_gradient_dynamics)
 
+The main site now covers [gradient spikes](diagnostics-gradient-spikes.html), [first-token sign flips](diagnostics-sign-flips.html) and [adding or multiplying by exp](diagnostics-coefficient-plots.html#exp-residuals).
+
 #### Matched-initialization runs submitted on November 30
 
 Four degree-eight models start with the same attention weight $T_4(s/2)^2$ and learn it with different parameterizations. Each run counts first-token heads below the RMSNorm floor at every update and measures coefficient gradients on sampled batches.

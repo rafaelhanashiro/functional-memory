@@ -1,0 +1,1 @@
+Three of the four largest post-warmup spikes in the signed static and query runs were traced to the first token. At that position each head sees only one key. A polynomial weight close to zero can put the head output below the RMSNorm floor, where a small change in weight has a large effect.

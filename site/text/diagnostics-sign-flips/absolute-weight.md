@@ -1,0 +1,1 @@
+We trained degree-eight static and query models with $\lvert w\rvert$ at the first token in every head. All later query positions kept signed weights. The controls used signed weights throughout. We compare the best validation PPL over 7,570 updates.

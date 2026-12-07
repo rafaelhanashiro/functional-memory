@@ -1,0 +1,3 @@
+For a coefficient $b$ of $p$, squaring changes the sensitivity of the weight from $\partial p/\partial b$ to $2p\,\partial p/\partial b$. The extra factor vanishes at a root and damps the coefficient gradient nearby. With $w=p_1^2+p_2^2$, a small weight requires both factors to be small. With $w=p_1+p_2$, the sum can vanish while either branch still has a large derivative.
+
+All four query models began with the same score-to-weight function, $T_4(s/2)^2$, where $T_4$ is the fourth-degree Taylor approximation to exp. All used raw scores without a prefactor. Here and below, we compare validation-best PPL and the maximum pre-clip global gradient norm over updates 501–7,570.

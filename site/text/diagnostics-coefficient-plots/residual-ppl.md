@@ -1,0 +1,1 @@
+The table compares best validation PPL on one seed. A fixed constant holds the degree-zero term of $R_t$ at zero. A learned constant lets that term depend on the query. $T_8$ is the degree-eight Taylor polynomial for exp.

@@ -1,0 +1,1 @@
+The static and query models kept signed weights. Each visible query–key pair contributed $\lambda\max(0,\delta-|w|)^2/(2\delta)$ to the auxiliary loss, averaged over visible keys within each query and then over queries, heads, layers and sequences. The strength $\lambda$ and per-head threshold $\delta$ stayed fixed during training.
