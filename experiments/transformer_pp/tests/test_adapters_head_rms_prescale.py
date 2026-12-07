@@ -60,7 +60,8 @@ CONSTRUCTED = ("coefficient_gate_acceptance",)
 # The width-4 even-gate and unscaled-cosine adapters pin their recipes, the prescale included.
 PRESCALED_ONLY = {"shifted_sos_acceptance": ("r2e7f5617fdf2",),
                   "plain_qk_acceptance": ("re79937fe4773", "rb2291a64bd75", "r31455b1aff9b", "r5c251173cc80",
-                                          "r95245f5f58ce", "rd177a4600b08", "rb5bb8108531a", "re3780dce6dd6"),
+                                          "r95245f5f58ce", "rd177a4600b08", "rb5bb8108531a", "re3780dce6dd6",
+                                          "rd312f6714da3", "ra3d7d55fd30d"),
                   "terminal_fork_acceptance": ("rda011906861b", "r68f1cbfed2ef"),
                   "shifted_polynomial_acceptance": ("raec1c513a51b", "rca649583af62"),
                   "pure_tanh_prefactor_acceptance": ("rfd18b16513a0", "rfa8c0b2f748f", "r6621b4589a3b"),

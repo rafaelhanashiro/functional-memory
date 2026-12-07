@@ -1,7 +1,7 @@
 """Qualify learning-rate scalings of completed recipes: at Q/K width 4 the exponential and z h_t(z) with a
 degree-sixteen or degree-eight SoS core, and at Q/K width 64 the exponential, softplus(s) exp(s), the tanh query
-polynomial, z h_t(z) with a degree-eight core and that core under a prefactor of the raw score, on the raw score or on
-z = softplus(s).
+polynomial, static coefficients, z h_t(z) with a degree-eight core and that core under a prefactor of the raw score, on
+the raw score or on z = softplus(s).
 
 Each run is a completed run's recipe with ``optim.learning_rate`` and ``optim.min_learning_rate`` multiplied by one of
 its partner's scales (SCALES): the unnormalized exponential at width 4 (r2739c80cc032, key_width_acceptance) at half,
@@ -14,7 +14,9 @@ and at width 64 the exponential (r6a76e7fbde45, the shared acceptance) and z h_t
 (r841f35a24241, softplus_sos_acceptance) at half, double and four times. Also at width 64, at double and four times on
 ORCD's H100s: the tanh query polynomial at degree eight with W decay (r25fffc16c2f3) and softplus(s) exp(s)
 (rbd24b948a240), both under the shared acceptance, and the degree-eight SoS core on z = softplus(s) under the exp
-and sigmoid prefactors, f(s) h_t(z) (raeaa47865867, r5d578a29f080; softplus_sos_acceptance). A partner may also take
+and sigmoid prefactors, f(s) h_t(z) (raeaa47865867, r5d578a29f080; softplus_sos_acceptance); and at double on ORCD's
+H100s, static coefficients at degree eight (r9c69dd7cfc8d, the shared acceptance), the QK-norm partner of the
+plain-score static run at that rate (plain_qk_acceptance). A partner may also take
 a newer run's settings of the same function (PARTNER_CHANGES): the exponential at width 64 its row-maximum shift. A
 run on another cluster reads byte copies of its partner's dataset manifests (MANIFEST_SHA256), which the partner's
 adapter sees at the partner's paths.
@@ -100,6 +102,9 @@ PARTNERS = {
     "sigmoid_prefactor_softplus_sos": ("r5d578a29f080",
                                        "c127b0f3d79625d844d8b0e1c8ddec7028cf3cb703d393e038516e9d2266f9c7",
                                        softplus_sos_acceptance),
+    # At Q/K width 64, on ORCD: static coefficients at degree eight, on the Mosaic kernel.
+    "static_dk64": ("r9c69dd7cfc8d", "f17be1f96b471b36d6c0369b4e4e7dc1ac93b0960376c920b8b40972760c9b8f",
+                    SharedPartner("r9c69dd7cfc8d")),
 }
 # A newer run's settings of the partner's function, as every new run takes them (scaffolds.records create).
 PARTNER_CHANGES = {"exponential_dk64": {"attention_exp_shift": "row_max"}}
@@ -110,10 +115,11 @@ SCALES = {"exponential": (0.5, 2.0, 3.0, 4.0, 5.0, 6.0), "shifted_sos": (0.5, 2.
           "softplus_prefactor_sos": (2.0, 4.0), "sigmoid_prefactor_sos": (2.0, 4.0),
           "exponential_dk64": (0.5, 2.0, 4.0), "softplus_sos_dk64": (0.5, 2.0, 4.0), "softplus_sos_m8": (2.0, 4.0, 8.0),
           "query_dk64": (2.0, 4.0), "softplus_exp_dk64": (2.0, 4.0), "exp_prefactor_softplus_sos": (2.0, 4.0),
-          "sigmoid_prefactor_softplus_sos": (2.0, 4.0)}
+          "sigmoid_prefactor_softplus_sos": (2.0, 4.0), "static_dk64": (2.0,)}
 # The Mosaic transformed query-polynomial kernels of the prefactor partners admit these GPUs alone.
 MOSAIC_TRANSFORMED_GPUS = ("H100", "B200")
-# The tanh query polynomial and softplus(s) exp(s) at width 64 are qualified for these runs on ORCD's H100s.
+# The tanh query polynomial, softplus(s) exp(s) and static coefficients at width 64 are qualified for these runs on
+# ORCD's H100s.
 ORCD_GPU_TYPES = ("H100",)
 # The partners read Kennel's manifests; another cluster's runs read byte copies of them.
 MANIFEST_SHA256 = {
@@ -132,7 +138,8 @@ EXECUTION_KEYS = ("workdir", "checkpoint_dir", "source_commit", "wandb_run_name"
 def partner_key(config) -> str:
     """The exponential has no degree, and at width 64 the softplus prefactor marks softplus(s) exp(s). The query SoS
     core is z h_t(z) without a prefactor, and a prefactor of the raw score names its partner by the core's input: the
-    raw score, or z = softplus(s). The direct (tanh) query polynomial is the width-64 degree-eight partner. The Q/K
+    raw score, or z = softplus(s). The direct polynomials at width 64 are the degree-eight tanh query polynomial and
+    static coefficients. The Q/K
     width tells the exponential and z h_t(z) at 4 from those at 64, and at 4 the degree tells z h_t(z)'s cores apart
     (17 for sixteen, 9 for eight)."""
     model = config.model
@@ -142,7 +149,8 @@ def partner_key(config) -> str:
         key = ({"none": "exponential_dk64", "softplus": "softplus_exp_dk64"}.get(prefactor) if wide
                else "exponential" if prefactor == "none" else None)
     elif model.attention_coefficient_parameterization != "sum_of_squares":
-        key = "query_dk64" if wide and prefactor == "none" else None
+        direct = "static_dk64" if model.attention_coefficient_conditioning == "static" else "query_dk64"
+        key = direct if wide and prefactor == "none" else None
     elif prefactor == "none":
         key = "softplus_sos_dk64" if wide else "softplus_sos_m8" if model.attention_degree == 9 else "shifted_sos"
     else:
@@ -222,7 +230,7 @@ def gpu_types(config) -> tuple:
     if key == "exponential_dk64":
         # The fused exponential, as at the narrower widths.
         return key_width_acceptance.PARTNERS["exponential"]["gpu_types"][4]
-    if key in ("query_dk64", "softplus_exp_dk64"):
+    if key in ("query_dk64", "softplus_exp_dk64", "static_dk64"):
         return ORCD_GPU_TYPES
     return shifted_sos_acceptance.GPU_TYPES if key == "shifted_sos" else MOSAIC_TRANSFORMED_GPUS
 
