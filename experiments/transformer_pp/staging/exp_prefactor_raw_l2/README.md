@@ -3,7 +3,7 @@
 Opened 2026-11-26. Does the raw-input L2 coefficient normalization help `e^s h_t(z)`, `z = softplus(s)`, with the
 degree-eight affine tanh SoS core, the best RoPE polynomial at `d_K` 64, at the recipe's learning rate or a larger
 one? With the factor `z` it did not at the recipe's rate (`z h_t(z)`: 14.131 with it, `r35805940a380`, against 14.095,
-`r841f35a24241`; [coefficient_input_norm](../../results/pretraining/other/coefficient_input_norm/README.md)). Each run
+`r841f35a24241`; [coefficient_input_norm](../../results/pretraining/parametrizations/activations/coefficient_input_norm/README.md)). Each run
 is the plain-input run at its rate with the coefficient generator reading the raw attention input at unit L2 norm
 in place of the gain-applied pre-attention RMSNorm activation, from the same initial parameters
 ([methods and launch](../../README.md#raw-input-l2-for-es-h_tz)). Home cluster: Kennel; the plain-input runs at two

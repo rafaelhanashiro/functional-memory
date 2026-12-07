@@ -88,7 +88,7 @@ one, which the Runs page says once (its text) rather than every table or plot; a
 change is labeled minimally, as (% vs exp); RoPE is assumed and never named, while runs without
 it say NoPE; the overfitting fits report perplexity on the batch they fit. Every figure in
 `figures/` is copied byte for byte, by a generator here, from the result collection that draws
-it; the Other runs page's saturation figure is shown by that page's L2 notes text. The Input
+it; the Activations page's saturation figure is shown by that page's L2 notes text. The Input
 dependence page reads its table from the [matched calibration-mean and Taylor evaluations](../experiments/transformer_pp/results/diagnostics/input_dependence/matched_calibration_mean/README.md).
 
 The Plan tab (`queue.html`) starts with the user's notes (`text/queue/notes.md`, edited with the

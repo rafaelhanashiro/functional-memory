@@ -25,7 +25,7 @@ seed 42, global batch 256, 2,048 prediction tokens per sequence, 7,570 updates,
 and the controls' reference initialization are retained. All use native Mosaic.
 
 The [explicit selection](selection.yaml) pins the matched runs and controls.
-The [study README](../../../../README.md#coefficient-input-l2-experiment) gives
+The [study README](../../../../../README.md#coefficient-input-l2-experiment) gives
 execution commands and acceptance requirements. Configurations and compact
 measurements live only in the selected runs.
 
@@ -255,7 +255,7 @@ The PNG, matching PDF, and [coordinate table](saturation_by_coordinate.csv)
 regenerate from committed measurements without checkpoints, data, or a GPU:
 
 ```bash
-python experiments/transformer_pp/results/pretraining/other/coefficient_input_norm/saturation_plot.py
+python experiments/transformer_pp/results/pretraining/parametrizations/activations/coefficient_input_norm/saturation_plot.py
 ```
 
 ## Measurements and limits
@@ -290,5 +290,5 @@ very small quality differences.
 Refresh the selected scientific inputs after new measurements:
 
 ```bash
-python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/other/coefficient_input_norm
+python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/parametrizations/activations/coefficient_input_norm
 ```

@@ -2424,7 +2424,7 @@ is `u h(u)`, where `u = softplus(s)` and `h` is a query-conditioned SoS core
 of degree 8 or 12 (total degree 9 or 13). The probe captures the factor
 generators before expansion and checks the raw parameters against training
 measurements. Parent parameters remain unchanged; there are no optimizer updates.
-The [coefficient-input exploration](results/pretraining/other/coefficient_input_norm/README.md)
+The [coefficient-input exploration](results/pretraining/parametrizations/activations/coefficient_input_norm/README.md)
 owns the saturation figure and its explicit selections.
 
 From the isolated worktree after committing its execution inputs:
@@ -2452,7 +2452,7 @@ m=8 and m=12 runs use the 15-layer width-896 shape with RoPE,
 canonical QK RMSNorm/head scales, native Mosaic, per-head output RMSNorm,
 seed 42, W decay 0.1, and each control's complete initialization/optimizer/data
 recipe. W remains trainable without normalization; a and b retain no decay.
-The [exploration](results/pretraining/other/coefficient_input_norm/README.md) owns the
+The [exploration](results/pretraining/parametrizations/activations/coefficient_input_norm/README.md) owns the
 explicit run/control selection, completed m=8/m=12 findings, and open question.
 
 The m=12 query run `r7e34dec9dbd5` is paired with `r0fceea0627c8`; the m=12 SoS
@@ -2534,7 +2534,7 @@ source `pre_rmsnorm`. The coefficient projection receives the raw attention inpu
 divided by `max(||input||_2, 1e-6)` in FP32; Q/K/V retain the RMSNorm path.
 Both retain their parent's complete 15-layer width-896 recipe, including RoPE,
 native Mosaic, initial parameters, W decay 0.1, no a/b decay, seed 42, optimizer,
-data, and 7,570 updates. The [exploration](results/pretraining/other/coefficient_input_norm/README.md)
+data, and 7,570 updates. The [exploration](results/pretraining/parametrizations/activations/coefficient_input_norm/README.md)
 owns the parent PPL comparisons and open question. Both completed all 7,570
 updates and retained the validation-best checkpoint at 7,500. Raw L2 gives best
 PPL 14.1313 and 14.0967, versus 14.0953 and 14.0934 in the original-input parents;
