@@ -24,5 +24,5 @@ Validation-best perplexity, all at update 7,500:
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/parametrizations/sos/raw_score_prefactors
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/parametrizations/prefactors/raw_score_prefactors
 ```

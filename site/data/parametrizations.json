@@ -468,13 +468,12 @@
       ]
     }
   ],
-  "sos": [
+  "prefactors": [
     {
-      "key": "sos",
-      "title": "SoS and softplus",
+      "key": "query",
+      "title": "Query coefficients · <var>W</var> decay",
       "tables": [
         {
-          "title": "Query coefficients · <var>W</var> decay",
           "head": [
             "Attention weight",
             "<var>m</var> = 4",
@@ -810,9 +809,14 @@
             }
           ],
           "caption": "PPL (% vs exp) at core degree <var>m</var>: <var>p</var> a polynomial, <var>h</var> an SoS; <var>z</var> = softplus(<var>s</var>); swish(<var>s</var>) = <var>s</var> sigmoid(<var>s</var>). * Total degree <var>m</var> + 1. <var>m</var> = 16 ran on the blocked kernel."
-        },
+        }
+      ]
+    },
+    {
+      "key": "static",
+      "title": "Static coefficients",
+      "tables": [
         {
-          "title": "Static coefficients",
           "head": [
             "Attention weight",
             "<var>m</var> = 4",
@@ -949,9 +953,14 @@
             }
           ],
           "caption": "PPL (% vs exp) at core degree <var>m</var>. * Total degree <var>m</var> + 1."
-        },
+        }
+      ]
+    },
+    {
+      "key": "fixed-kernels",
+      "title": "Fixed kernels",
+      "tables": [
         {
-          "title": "Fixed kernels",
           "head": [
             "Kernel",
             "PPL"

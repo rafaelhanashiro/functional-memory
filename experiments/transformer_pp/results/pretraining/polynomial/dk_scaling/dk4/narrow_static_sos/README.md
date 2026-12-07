@@ -2,7 +2,7 @@
 
 Opened 2026-11-22. Does `z h(z)`, `z = softplus(s)`, with a degree-eight SoS core benefit from query-conditioned
 factors when the key width is four? At `d_K` 64 static factors trail query ones by 0.37% under this prefactor
-([static_sos](../../../../parametrizations/sos/static_sos/README.md)). Static run `r6a0b400f4c68` uses the
+([static_sos](../../../../parametrizations/prefactors/static_sos/README.md)). Static run `r6a0b400f4c68` uses the
 narrow query control `rabfbab32a594`: both use the same initial kernel and backbone, RoPE, the max-abs head RMSNorm
 implementation and 7,570 updates. The static variant removes the query projection and amplitude and learns one set
 of factors per head and layer, so it has fewer parameters

@@ -19,7 +19,7 @@ coefficients, exp's 198,453,586 initial parameters and decay mask, FP32 embeddin
   in 27 of its 28 evaluation windows (exp: 7).
 - As a prefactor on a query sum-of-squares polynomial it fails the same way: `swish(s) h_t(s)` 16.494 and
   `swish(s) h_t(z)` 16.525, 16% behind exp
-  ([softplus_sos](../../results/pretraining/parametrizations/sos/sos_score_prefactors/README.md)), where
+  ([softplus_sos](../../results/pretraining/parametrizations/prefactors/sos_score_prefactors/README.md)), where
   softplus, exp and sigmoid prefactors reach 14.07–14.27, beside this topic's softplus(s) exp(s) and
   sigmoid(s) exp(s).
 - Limits: one seed.

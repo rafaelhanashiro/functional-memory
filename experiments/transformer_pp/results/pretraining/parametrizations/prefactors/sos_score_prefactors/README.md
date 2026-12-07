@@ -41,5 +41,5 @@ and gradient-event capture, from its exact initial parameters, so `h_t` starts a
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/parametrizations/sos/sos_score_prefactors
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/parametrizations/prefactors/sos_score_prefactors
 ```

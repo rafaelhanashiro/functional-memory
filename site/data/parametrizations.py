@@ -1,4 +1,4 @@
-"""Write parametrizations.json, the tables of the Activations, Dense and SoS / Softplus pages, from the
+"""Write parametrizations.json, the tables of the Activations, Dense and Prefactors pages, from the
 runs' records, and copy the Activations page's saturation figure from the collection that generates it.
 
     python3 site/data/parametrizations.py
@@ -81,11 +81,11 @@ L2_GROUPS = (
 SATURATION = RESULTS / "pretraining/parametrizations/activations/coefficient_input_norm/saturation_by_coordinate.png"
 
 
-# SoS and softplus, one table per coefficient type: rows grouped by input, the raw score s and then z = softplus(s),
+# Prefactors, one table per coefficient type: rows grouped by input, the raw score s and then z = softplus(s),
 # each (attention weight, runs at core degree m; None: not run). A prefactor z (*) raises the total degree to m + 1.
 S, Z, P, H = "<var>s</var>", "<var>z</var>", "<var>p</var>", "<var>h</var>"
 EXP_S = "<var>e</var><sup><var>s</var></sup>"
-SOS_QUERY = (
+QUERY_KERNELS = (
     ((f"{H}({S})", ("r016b914d927a", "reeefbcc19abf", "r3d52b7ab43d1", "rdfc61c988309")),
      (f"softplus({S}) {H}({S})", (None, "r41662adb22fa", None, None)),
      (f"{EXP_S} {H}({S})", (None, "r6525664e6696", None, None)),
@@ -101,7 +101,7 @@ SOS_QUERY = (
      (f"sigmoid({S}) {H}({Z})", (None, "r5d578a29f080", None, None)),
      (f"swish({S}) {H}({Z})", (None, "r50c893fe159c", None, None))),
 )
-SOS_STATIC = (
+STATIC_KERNELS = (
     ((f"{H}({S})", (None, "r0e32dd2bd3f7", "rdc8b04b223af")),),
     ((f"{P}({Z})", (None, "r2026eaa99f9a", None)),
      (f"{Z} {P}({Z})*", (None, "rd00848e00f1d", None)),
@@ -153,7 +153,7 @@ def versus_exp(cell: dict) -> dict:
     return cell
 
 
-def polynomial_table(title: str, groups: tuple, degrees: tuple, caption: str) -> dict:
+def polynomial_table(groups: tuple, degrees: tuple, caption: str) -> dict:
     """Bold marks the table's lowest perplexity; a rule separates the inputs."""
     rows = [{"cells": [text(weight), *(perplexity(run_id) for run_id in runs)],
              "className": "divider" if index and not position else ""}
@@ -162,29 +162,31 @@ def polynomial_table(title: str, groups: tuple, degrees: tuple, caption: str) ->
     for row in rows:
         for cell in row["cells"][1:]:
             versus_exp(cell)
-    return {"title": title, "head": ["Attention weight", *(f"<var>m</var> = {degree}" for degree in degrees)],
+    return {"head": ["Attention weight", *(f"<var>m</var> = {degree}" for degree in degrees)],
             "rows": rows, "caption": caption}
 
 
-def sos() -> list[dict]:
+def prefactors() -> list[dict]:
     """The query and static polynomials, then the fixed kernels; every value shows its change from exp."""
     total = "* Total degree <var>m</var> + 1."
-    return [{"key": "sos", "title": "SoS and softplus", "tables": [
-        polynomial_table("Query coefficients · <var>W</var> decay", SOS_QUERY, (4, 8, 12, 16),
+    query, static, fixed = [
+        polynomial_table(QUERY_KERNELS, (4, 8, 12, 16),
                          f"PPL (% vs exp) at core degree <var>m</var>: {P} a polynomial, {H} an SoS; {Z} = "
                          f"softplus({S}); swish({S}) = {S} sigmoid({S}). {total} <var>m</var> = 16 ran on the "
                          "blocked kernel."),
-        polynomial_table("Static coefficients", SOS_STATIC, (4, 8, 12),
-                         f"PPL (% vs exp) at core degree <var>m</var>. {total}"),
-        {"title": "Fixed kernels", "head": ["Kernel", "PPL"], "compact": True, "caption": "PPL (% vs exp).",
+        polynomial_table(STATIC_KERNELS, (4, 8, 12), f"PPL (% vs exp) at core degree <var>m</var>. {total}"),
+        {"head": ["Kernel", "PPL"], "compact": True, "caption": "PPL (% vs exp).",
          "rows": [{"cells": [text(label), versus_exp(perplexity(run_id))],
                    "className": "divider" if index and not position else ""}
                   for index, group in enumerate(FIXED_KERNELS) for position, (label, run_id) in enumerate(group)]},
-    ]}]
+    ]
+    return [{"key": "query", "title": "Query coefficients · <var>W</var> decay", "tables": [query]},
+            {"key": "static", "title": "Static coefficients", "tables": [static]},
+            {"key": "fixed-kernels", "title": "Fixed kernels", "tables": [fixed]}]
 
 
 def main() -> None:
-    data = {"activations": [forms(), pure_sigmoid(), input_norm()], "dense": dense(), "sos": sos()}
+    data = {"activations": [forms(), pure_sigmoid(), input_norm()], "dense": dense(), "prefactors": prefactors()}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     figures = Path(__file__).resolve().parents[1] / "figures" / "activations"

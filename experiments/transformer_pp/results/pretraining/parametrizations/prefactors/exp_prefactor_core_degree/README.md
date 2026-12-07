@@ -45,5 +45,5 @@ Validation perplexity, best with terminal in parentheses.
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/parametrizations/sos/exp_prefactor_core_degree
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/parametrizations/prefactors/exp_prefactor_core_degree
 ```

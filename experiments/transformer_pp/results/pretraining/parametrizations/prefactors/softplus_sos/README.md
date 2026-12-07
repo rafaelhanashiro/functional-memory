@@ -90,7 +90,7 @@ describes this fixed head, not a whole-model parameter average or saturation rat
 Regenerate both formats from the pinned, committed measurements:
 
 ```bash
-scaffolds/transformer/.venv/bin/python experiments/transformer_pp/results/pretraining/parametrizations/sos/softplus_sos/plot_head_parameters.py
+scaffolds/transformer/.venv/bin/python experiments/transformer_pp/results/pretraining/parametrizations/prefactors/softplus_sos/plot_head_parameters.py
 ```
 
 ## Open question
@@ -105,7 +105,7 @@ mechanism causes the improvement.
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/parametrizations/sos/softplus_sos
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/parametrizations/prefactors/softplus_sos
 ```
 
 The same polynomials with structurally zero constants, on softplus inputs and on raw scores:

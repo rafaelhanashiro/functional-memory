@@ -52,7 +52,7 @@ FIGURES = {
         (RESULTS.parent / "staging/polynomial_gradient_dynamics/static_quiet_update.png", "sign-flips-predictions.png"),
         (LEARNING / "query_parameter_dynamics/head_parameters_combined.png", "query.png"),
         (LEARNING / "sos_training_dynamics/head_parameters_combined.png", "sos.png"),
-        (RESULTS / "pretraining/parametrizations/sos/softplus_sos/head_parameters_combined.png", "sos-softplus-prefactor.png"),
+        (RESULTS / "pretraining/parametrizations/prefactors/softplus_sos/head_parameters_combined.png", "sos-softplus-prefactor.png"),
     ),
     "fixed-poly-teachers": (
         (RANDOM_TEACHER / "narrow_l2_fixed_poly_teacher_kl.png", "learning-curves.png"),

@@ -58,7 +58,7 @@ Validation perplexity, best with terminal in parentheses; exp `r6a76e7fbde45` re
 the gap to exp at the same update. Spikes counts gradient spikes over the whole run; the control's trainer predates
 the counter (–). The last column is the largest share of updates clipped in one validation window after update 500,
 with the largest pre-clip gradient norm. `rbb09d696a5b0` also fills the degree-sixteen query-coefficients cell of the
-placed [sum of squares table](../../../../parametrizations/sos/sum_of_squares/README.md#findings).
+placed [sum of squares table](../../../../parametrizations/prefactors/sum_of_squares/README.md#findings).
 
 | Run | Weight | `m` | Best (terminal) | vs exp | vs exp at update 1,000 | at 3,000 | Spikes | Clipped, largest norm |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

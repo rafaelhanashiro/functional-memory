@@ -1918,7 +1918,7 @@ Softplus cleared the topic's 0.5% bar at the 12-layer width-640 shape; abs did n
 softplus fell short of it at degree eight (0.42% below its control, level with exp) and at degree twelve
 (0.02% below its control). Question, roles, decision rule, findings and diagnostics:
 [score_transforms](results/pretraining/scalings/l12_d640/score_transforms/README.md) at the 12-layer width-640 shape and
-[softplus_inputs](results/pretraining/parametrizations/sos/softplus_inputs/README.md) at the reference shape.
+[softplus_inputs](results/pretraining/parametrizations/prefactors/softplus_inputs/README.md) at the reference shape.
 
 With `s_ti = Q_t K_i^T / sqrt(d_K)` (after QK RMSNorm, the head scale and RoPE) and the control's
 coefficient generator `c_r(x_t)` (factorial scales unchanged), every order reads `z_ti = phi(s_ti)`:
@@ -2078,7 +2078,7 @@ Added 2026-11-12 at the user's request: `r9eb845aae5bb` (`query-m12-dk64-w-decay
 run at degree twelve, against the RoPE query control at that degree, `r0fceea0627c8` (validation-best 14.226;
 exp 14.257, fixed Taylor at degree twelve 14.309, sum of squares at degree twelve 14.165). It reached
 validation-best 14.222 at update 7,500 (terminal 14.226), 0.02% below its control, short of the 0.5% bar
-(14.155); results in [softplus_inputs](results/pretraining/parametrizations/sos/softplus_inputs/README.md).
+(14.155); results in [softplus_inputs](results/pretraining/parametrizations/prefactors/softplus_inputs/README.md).
 
 - Recipe: `ra3b54e2489f8`'s with `attention_degree: 12`, so the control's with the transform, the zero
   constant start and gradient-event capture. 200,905,126 parameters; every initial array is the control's but
@@ -2169,7 +2169,7 @@ submit r6adefb42f443 coefficient_forms_acceptance
 
 The degree-four run is complete, trained on one H100 SXM; its record holds its launch commit, attempt, and the
 artifact-root locations of its validation-best checkpoint and log. Its results are in the
-[sum_of_squares topic](results/pretraining/parametrizations/sos/sum_of_squares/README.md). Its launch command, from `claude/sos-m4`
+[sum_of_squares topic](results/pretraining/parametrizations/prefactors/sum_of_squares/README.md). Its launch command, from `claude/sos-m4`
 on `long` with a 16-hour limit (degree-four query runs on an H100 PCIe have taken 7.6–10.3 hours, up to 26%
 above their pilots' projections):
 
@@ -2396,7 +2396,7 @@ The native Mosaic forward is preserved. The capture measures the factor generato
 `g_j = b_j + a_j tanh(W_j^T x)` before expansion into polynomial coefficients;
 raw parameters are checked against the saved training diagnostics. Historical
 expanded-coefficient moments are not compared with factor-generator moments.
-The [SoS exploration](results/pretraining/parametrizations/sos/sum_of_squares/README.md) owns this comparison.
+The [SoS exploration](results/pretraining/parametrizations/prefactors/sum_of_squares/README.md) owns this comparison.
 
 From its isolated worktree after committing the execution inputs:
 
@@ -2609,7 +2609,7 @@ done
 The two runs opened on 2026-11-13 test query-conditioned degree-eight sum-of-squares
 cores with softplus inputs, on the 15-layer width-896 Transformer++ recipe with
 RoPE and coefficient-projection W decay. Their home cluster is Kennel. The
-[softplus_sos results](results/pretraining/parametrizations/sos/softplus_sos/README.md) own the explicit
+[softplus_sos results](results/pretraining/parametrizations/prefactors/softplus_sos/README.md) own the explicit
 controls, findings, limitations, and open question.
 
 Write `z = softplus(Q_t K_i^T / sqrt(d_K))`. Both cores use generated factors
@@ -2711,7 +2711,7 @@ sbatch --partition="$partition" --exclude=akita,mastiff,collie,samoyed,doodle,te
   "experiments/transformer_pp/runs/$run/config.yaml" "$(git rev-parse HEAD)" 1 H100,B200
 ```
 
-The existing [softplus–SoS topic](results/pretraining/parametrizations/sos/softplus_sos/README.md)
+The existing [softplus–SoS topic](results/pretraining/parametrizations/prefactors/softplus_sos/README.md)
 contains the explicit degree-matched controls and the open comparison.
 
 ### The 12-layer width-640 shape at 1x, 2x and 4x
@@ -2860,7 +2860,7 @@ fresh-process checkpoint resume in each allocation before production.
 ## Static sum-of-squares comparison
 
 Six runs opened on 2026-11-17 compare static SoS with the corresponding query SoS
-models on Kennel. The [static_sos results](results/pretraining/parametrizations/sos/static_sos/README.md)
+models on Kennel. The [static_sos results](results/pretraining/parametrizations/prefactors/static_sos/README.md)
 record the question, all run/control IDs, parameterization and open question.
 Each recipe preserves its query partner's model, data, seed and 7,570-update budget.
 Only the coefficient generator is replaced by per-layer/head static factors:
@@ -2944,7 +2944,7 @@ squares per head for every query.
 - **Acceptance.** The [adapter](static_exp_prefactor_sos_acceptance.py) pins both partners, admits each core at each
   rate alone and checks the initial arrays. The partners trained at 2.9 s per update on an H100 (degree eight) and
   3.5 s on a B200 (degree twelve), so 12 hours leave acceptance's reserve.
-- [Results](results/pretraining/parametrizations/sos/static_exp_prefactor_sos/README.md).
+- [Results](results/pretraining/parametrizations/prefactors/static_exp_prefactor_sos/README.md).
 
 Submit from the study's worktree after committing the frozen execution set and checking the live allowances,
 `squeue -u lucastor` and node `AllocTRES`, without a [driver-library override](../../CLUSTERS.md):
@@ -3069,13 +3069,13 @@ decay are the partner's.
   `c_r = 1/r!` including `c_0 = 1`, so `p` starts at `T_8(z)`, about `1 + e^s`; a zero-start static control would
   need a new scaffold option); static `z p(z)` and query `z p_t(z)` multiply by the prefactor `f = softplus` on
   `phi = softplus`, the latter from `ra3b54e2489f8`'s exact start `z (T_8(z) - 1)`, about `softplus(s) e^s`.
-  Results: [softplus_input_prefactors](results/pretraining/parametrizations/sos/softplus_input_prefactors/README.md).
+  Results: [softplus_input_prefactors](results/pretraining/parametrizations/prefactors/softplus_input_prefactors/README.md).
 - **D, prefactor times SoS.** `W = f(s) h_t(g(s))` with input power zero, `f` a parameter-free prefactor of the raw
   score and `g` the identity or softplus, from `reeefbcc19abf`'s recipe and exact initial parameters (`h_t(s)`,
   14.196). The control `softplus(s) h_t(softplus(s))` is `r841f35a24241` itself, trained through the input power
   (degree nine with a structural zero); the general prefactor computes the same function in exact arithmetic and
   differs only by FP32 rounding (`tests/test_mosaic_score_prefactor.py` compares the two kernels). Results:
-  [sos_score_prefactors](results/pretraining/parametrizations/sos/sos_score_prefactors/README.md), beside softplus(s) exp(s)
+  [sos_score_prefactors](results/pretraining/parametrizations/prefactors/sos_score_prefactors/README.md), beside softplus(s) exp(s)
   (`rbd24b948a240`, 14.132) and sigmoid(s) exp(s) (`rd7c9f610e9dc`, 14.186).
 
 Home cluster: Kennel; every record states it.
@@ -3154,7 +3154,7 @@ done
 SoS core: the raw-score degree-four query SoS run `r016b914d927a` (14.642) with `z = softplus(s)`, the `exp`
 prefactor and gradient-event capture, and its exact initial parameters. It completes the
 [Learned polynomials](results/diagnostics/learning_dynamics/learned_polynomials/README.md) degree-four row and the
-[core-degree results](results/pretraining/parametrizations/sos/exp_prefactor_core_degree/README.md).
+[core-degree results](results/pretraining/parametrizations/prefactors/exp_prefactor_core_degree/README.md).
 The softplus-SoS adapter pins `r016b914d927a` as its degree-four control and admits prefactors at the degree-four
 and degree-eight controls. Degree four is in the Mosaic prefactor kernels' qualified range (`test_mosaic_score_prefactor.py`
 covers degrees 1, 4 and 8). It trains on `shiba`, since `dogo` and `mastiff` refuse `scontrol` inside jobs (CLUSTERS.md):
@@ -3771,7 +3771,7 @@ query polynomial (`r25fffc16c2f3`, best 14.323) with `W = f(s) p_t(s)` over the 
 softplus of the raw score. The split-score query runs apply `e^s` to negative scores alone; on the degree-eight SoS
 core, `e^s` over the whole range (`r6525664e6696`, 14.089) beat every such split (14.196-14.205), which tied the plain
 core (14.196). Do the query polynomial's splits (14.258 and below) trail its whole-range prefactors the same way?
-[Results](results/pretraining/parametrizations/sos/raw_score_prefactors/README.md).
+[Results](results/pretraining/parametrizations/prefactors/raw_score_prefactors/README.md).
 
 | Run | Label | Kernel | Partner |
 | --- | --- | --- | --- |
@@ -3970,7 +3970,7 @@ Two runs at the reference shape and 1x budget (7,570 updates), requested 2026-11
 rate. Its degree-eight core is the best RoPE polynomial at this shape (`raeaa47865867`, 14.067; 14.001 at twice the
 rate, on ORCD). With the factor `z` in exp's place, the degree-twelve core tied the degree-eight one (`rf637de9b65b1`
 14.093, `r841f35a24241` 14.095): does exp of the raw score gain from the higher degree?
-[Results](results/pretraining/parametrizations/sos/exp_prefactor_core_degree/README.md).
+[Results](results/pretraining/parametrizations/prefactors/exp_prefactor_core_degree/README.md).
 
 | Run | Label | Peak, floor rate | Partner |
 | --- | --- | --- | --- |
