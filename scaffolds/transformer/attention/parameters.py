@@ -233,7 +233,7 @@ def attention_parameter_specs(config) -> tuple[AttentionParameterSpec, ...]:
                   if config.qk_norm_type in ("rms_norm", "rms_norm_cosine") else
                   qk_norm_specs(initial_scale=initial_scale(config), sharing=config.qk_norm_sharing))
         if config.qk_norm_head_scale:
-            specs += rms_head_scale_specs()
+            specs += rms_head_scale_specs(initial_scale=getattr(config, "qk_norm_head_scale_initial", 1.0))
         if getattr(config, "qk_norm_token_scale", "none") == "cosine":
             specs += token_scale_specs(
                 hidden_size=config.hidden_size,

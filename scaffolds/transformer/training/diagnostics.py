@@ -1184,14 +1184,19 @@ def qk_norm_identity(model) -> dict:
                 ),
             )
         if model.qk_norm_head_scale:
+            head_init = float(getattr(model, "qk_norm_head_scale_initial", 1.0))
+            init_clause = (
+                "; gamma_h learned independently per layer/head, initially zero"
+                if head_init == 1.0
+                else f"; gamma_h learned independently per layer/head, initially log({head_init:g})"
+            )
             identity.update(
                 qk_norm_head_scale=True,
                 qk_norm_head_scale_sharing="per_head",
                 qk_norm_head_scale_shape=[model.num_layers, model.num_heads, 1],
-                qk_norm_head_scale_initial=1.0,
+                qk_norm_head_scale_initial=head_init,
                 qk_norm_parameter_count=identity["qk_norm_parameter_count"] + model.num_layers * model.num_heads,
-                attention_score_formula="exp(gamma_h) * " + identity["attention_score_formula"]
-                                        + "; gamma_h learned independently per layer/head, initially zero",
+                attention_score_formula="exp(gamma_h) * " + identity["attention_score_formula"] + init_clause,
             )
             if getattr(model, "qk_norm_token_scale", "none") == "cosine":
                 gate_count = model.num_layers * model.num_heads * (model.hidden_size + 1)

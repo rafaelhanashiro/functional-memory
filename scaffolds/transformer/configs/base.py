@@ -335,8 +335,10 @@ class ModelConfig:
     qk_norm_initial_scale: float | None = None
     qk_norm_eps: float = 1e-6
     # Add a positive scalar exp(gamma) per layer/head after RMSNorm's channel
-    # gains. gamma starts at zero; the existing channel gains remain per layer.
+    # gains. gamma starts at log(qk_norm_head_scale_initial) (default 1.0 -> gamma = 0);
+    # the existing channel gains remain per layer.
     qk_norm_head_scale: bool = False
+    qk_norm_head_scale_initial: float = 1.0
     # "cosine" multiplies each query's scale by exp(a_h cos(w_h, x_t)), a per-token log scale
     # bounded by |a_h| and read from the attention input x_t. a_h starts at zero, so the
     # model starts exactly at its static head scale; w_h is drawn N(0, 1/hidden_size) and
@@ -1049,6 +1051,14 @@ class ModelConfig:
                 not self.qk_norm or self.qk_norm_type != "rms_norm"
                 or self.attention_mechanism != "dot_product"):
             raise ValueError("QK head scaling requires enabled dot-product QK RMSNorm")
+        if (not isinstance(self.qk_norm_head_scale_initial, (int, float))
+                or isinstance(self.qk_norm_head_scale_initial, bool)
+                or not math.isfinite(self.qk_norm_head_scale_initial)
+                or self.qk_norm_head_scale_initial <= 0):
+            raise ValueError("model.qk_norm_head_scale_initial must be finite and positive")
+        self.qk_norm_head_scale_initial = float(self.qk_norm_head_scale_initial)
+        if self.qk_norm_head_scale_initial != 1.0 and not self.qk_norm_head_scale:
+            raise ValueError("model.qk_norm_head_scale_initial != 1.0 requires qk_norm_head_scale=True")
         if self.qk_norm_token_scale not in ("none", "cosine"):
             raise ValueError(f"Unknown QK token scale: {self.qk_norm_token_scale}")
         if self.qk_norm_token_scale != "none" and not self.qk_norm_head_scale:
