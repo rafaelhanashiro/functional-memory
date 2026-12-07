@@ -4573,7 +4573,7 @@ the B200 node, unless `--exclude` replaces its list:
 ```sh
 for run in r241d84b3b149 r56617bc95cc7; do
   d="experiments/transformer_pp/runs/$run"
-  sbatch --parsable --partition=long --time=16:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+  sbatch --parsable --partition=long --time=20:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
     --exclude=collie,samoyed,doodle,terrier,dogo,mastiff --nice=2147483645 \
     --export=ALL,TRANSFORMER_STALL_MINUTES=60 \
     --job-name="$run" --output="$d/training.log" --error="$d/training.log" \
