@@ -515,6 +515,7 @@ def _attention_family(model: Mapping[str, Any], record: Mapping[str, Any], kerne
         "fixed_polynomial_sum_of_squares": "polynomial",
         "learned_spline_unnormalized": "spline", "query_spline_unnormalized": "spline",
         "score_mlp_unnormalized": "score_mlp", "exp_score_mlp_residual_unnormalized": "score_mlp",
+        "log_hinge_unnormalized": "log_hinge", "query_log_hinge_unnormalized": "log_hinge",
     }
     if kernel in families:
         return families[kernel]
@@ -522,6 +523,8 @@ def _attention_family(model: Mapping[str, Any], record: Mapping[str, Any], kerne
         return "spline"
     if model.get("attention_score_mlp_width") is not None:
         return "score_mlp"
+    if model.get("attention_log_hinge", "none") != "none":
+        return "log_hinge"
     if model.get("attention_fixed_coefficients") is not None or model.get("attention_fixed_square_factors") is not None:
         return "polynomial"
     if model.get("attention_coefficients") == "learned" or model.get("quadratic_mode") in {"positive", "unrestricted"}:

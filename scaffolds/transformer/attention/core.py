@@ -44,6 +44,9 @@ def attention_core(
     score_mlp_slope: jax.Array | None = None,
     score_mlp_form: str = "kernel",
     score_mlp_output_bias: jax.Array | None = None,
+    log_hinge_beta_neg: jax.Array | None = None,
+    log_hinge_beta_pos: jax.Array | None = None,
+    log_hinge_tau: jax.Array | None = None,
     return_diagnostics: bool = False,
     dropout=None,
     deterministic: bool = True,
@@ -114,7 +117,8 @@ def attention_core(
                    and query_polynomial_coefficients is None and key_polynomial_factors is None and not denominators
                    and spline_knots is None and spline_coefficients is None and query_spline_coefficients is None
                    and all(array is None for array in (score_mlp_amplitude, score_mlp_offset, score_mlp_slope,
-                                                       score_mlp_output_bias)))
+                                                       score_mlp_output_bias, log_hinge_beta_neg,
+                                                       log_hinge_beta_pos, log_hinge_tau)))
     functions = {} if ScoreFunction(score_transform, score_prefactor).identity else dict(
         score_transform=score_transform, score_prefactor=score_prefactor)
     from scaffolds.transformer.attention.pieces import EXP_SHIFTS
@@ -129,6 +133,23 @@ def attention_core(
     decay = query_log_decay is not None or endpoint_operands
     per_order = ((query_log_decay is not None and query_log_decay.ndim == 4)
                  or (query_gate_input is not None and query_gate_input.ndim == 4))
+    log_hinge_arrays = (log_hinge_beta_neg, log_hinge_beta_pos, log_hinge_tau)
+    if any(array is not None for array in log_hinge_arrays):
+        from scaffolds.transformer.attention.log_hinge import log_hinge_attention
+
+        if (any(array is None for array in log_hinge_arrays) or attention_normalization
+                or attention_degree is not None or quadratic_mode != "fixed"
+                or coefficients is not None or polynomial_coefficients is not None
+                or polynomial_square_factors is not None or query_polynomial_coefficients is not None
+                or query_exp_gate is not None or key_polynomial_factors is not None or decay or score_bias
+                or score_transform != "identity" or score_prefactor != "none" or exp_shift != "none"
+                or polynomial_shift != "none" or square_factor_input_power or bool(denominators)
+                or any(x is not None for x in (score_mlp_amplitude, score_mlp_offset, score_mlp_slope,
+                                               score_mlp_output_bias, spline_knots, spline_coefficients,
+                                               query_spline_coefficients))):
+            raise ValueError("Log-hinge attention takes only (beta_neg, beta_pos, tau) on unnormalized attention")
+        return log_hinge_attention(q, k, v, log_hinge_beta_neg, log_hinge_beta_pos, log_hinge_tau,
+                                   backend=backend, return_diagnostics=return_diagnostics)
     if query_exp_gate is not None:
         from scaffolds.transformer.attention.even_gate_exp import DEGREES, even_gate_exp_attention
 

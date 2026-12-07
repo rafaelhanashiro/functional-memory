@@ -86,6 +86,9 @@ SCORE_MLP_OFF = {"attention_score_mlp_architecture": "dynamic_readout", "attenti
                  "attention_score_mlp_activation": "silu", "attention_score_mlp_amplitude_initial": None,
                  "attention_score_mlp_slope_initial": None, "attention_score_mlp_offset_initial": None,
                  "attention_score_mlp_kernel_weight_decay": False}
+LOG_HINGE_TESTS = "scaffolds/transformer/tests/test_log_hinge_attention.py"
+LOG_HINGE_OFF = {"attention_log_hinge": "none", "attention_log_hinge_beta_neg_initial": None,
+                 "attention_log_hinge_beta_pos_initial": None, "attention_log_hinge_tau_initial": None}
 DENSE_MIXING_SCALE_TESTS = "scaffolds/transformer/tests/test_dense_mixing_scale.py"
 QK_HEAD_SCALE_TESTS = "scaffolds/transformer/tests/test_qk_head_scale.py"
 QK_HEAD_SCALE_BACKEND_TESTS = (
@@ -356,6 +359,12 @@ def test_paths(spec: AcceptanceSpec, config: dict, *, resolved_backend: str, cpu
         # Static coefficients under the shared cumulative input gate (static FoX): CPU references against an
         # independent FP64 oracle, and on the GPU the full-context BF16 forward and gradients.
         paths.append(STATIC_FORGET_GATE_TESTS)
+    if model.get("attention_log_hinge", "none") != "none":
+        paths.append(LOG_HINGE_TESTS)
+        if not cpu:
+            if resolved_backend != "fused":
+                raise ValueError("Log-hinge attention trains on the fused row-max-shifted kernel")
+            return tuple(dict.fromkeys(paths))
     if model.get("attention_score_mlp_width") is not None:
         # CPU stages run its exact checks; GPU stages its production-shape BF16 qualification.
         paths.append(SCORE_MLP_TESTS)
@@ -521,8 +530,8 @@ def _runtime_test_paths(config, resolved_backend: str) -> tuple[str, ...]:
 def attention_test_paths(config: dict, resolved_backend: str, cpu: bool) -> tuple[str, ...]:
     """Qualify the recipe's mechanism without depending on study names or past sweeps."""
     model = config["model"]
-    if model.get("attention_coefficient_exp_gate", False) and not cpu:
-        # The hybrid uses its own fused kernel; the generic polynomial kernel is outside this execution path.
+    if (model.get("attention_coefficient_exp_gate", False) or model.get("attention_log_hinge", "none") != "none") and not cpu:
+        # Uses its own fused row-shifted kernel; generic exponential/polynomial kernels are outside this execution path.
         return tuple(f"scaffolds/transformer/tests/test_head_rms_prescale.py::{name}" for name in HEAD_RMS_GPU_TESTS)
     fused = resolved_backend == "fused"
     tests = []
@@ -1025,7 +1034,8 @@ def matches_softmax_initialization(config) -> dict:
                                            attention_denominator_constant="fixed",
                                            attention_kernel_basis="polynomial", attention_spline_knots=None,
                                            attention_spline_initial_intercept=None, attention_spline_initial_slope=None,
-                                           attention_spline_initial_power_coefficients=None, **SCORE_MLP_OFF))
+                                           attention_spline_initial_power_coefficients=None, **SCORE_MLP_OFF,
+                                           **LOG_HINGE_OFF))
     expected = initialization_facts(control)
     if actual != expected:
         raise RuntimeError(f"Initialization differs from the exact-softmax counterpart: {actual} != {expected}")
@@ -1092,7 +1102,7 @@ def matches_softmax_backbone_initialization(config) -> dict:
         qk_norm_token_scale="none", qk_norm_token_scale_kernel_weight_decay=False,
         attention_kernel_basis="polynomial", attention_spline_knots=None,
         attention_spline_initial_intercept=None, attention_spline_initial_slope=None,
-        attention_spline_initial_power_coefficients=None, **SCORE_MLP_OFF))
+        attention_spline_initial_power_coefficients=None, **SCORE_MLP_OFF, **LOG_HINGE_OFF))
     actual, expected = flat_parameters(replace(config, model=replace(config.model))), flat_parameters(control)
     added = {(spec.name,) for spec in specs}
     if set(actual) - set(expected) != added or set(expected) - set(actual):

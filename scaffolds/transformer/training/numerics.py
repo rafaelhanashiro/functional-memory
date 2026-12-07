@@ -39,6 +39,11 @@ def has_score_mlp(model) -> bool:
     return getattr(model, "attention_score_mlp_width", None) is not None
 
 
+def has_log_hinge(model) -> bool:
+    """A three-parameter monotone log-hinge kernel replaces the exponential (attention/log_hinge.py)."""
+    return getattr(model, "attention_log_hinge", "none") != "none"
+
+
 def is_signed_kernel(model) -> bool:
     """Kernels whose weights may be negative or zero by design or expanded-polynomial rounding.
 

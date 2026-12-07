@@ -255,6 +255,13 @@ class ModelConfig:
     attention_score_mlp_offset_initial: tuple[float, ...] | None = None
     # Apply optim.weight_decay to A and B; alpha, beta, and w never decay.
     attention_score_mlp_kernel_weight_decay: bool = False
+    # Three-parameter monotone log-hinge kernel (attention/log_hinge.py):
+    # log W(s) = beta_- s + (beta_+ - beta_-) softplus(s - tau), beta_- = softplus(alpha_-),
+    # beta_+ = softplus(alpha_+), row-max shifted into max-abs head RMSNorm.
+    attention_log_hinge: Literal["none", "static", "query"] = "none"
+    attention_log_hinge_beta_neg_initial: float | None = None
+    attention_log_hinge_beta_pos_initial: float | None = None
+    attention_log_hinge_tau_initial: float | None = None
     # Dot-product position encoding: "rope" rotates queries and keys; "path" replaces it with
     # PaTH (arXiv:2505.16381), scores transported through token Householder products
     # I - beta_t w_t w_t^T. w_t comes from a rank-path_w_rank projection, a width-path_conv_size
@@ -453,6 +460,49 @@ class ModelConfig:
                 raise ValueError(f"model.attention_score_mlp_{name}_initial must hold {width} finite numbers")
             setattr(self, f"attention_score_mlp_{name}_initial", tuple(float(value) for value in values))
 
+    def _validate_log_hinge(self) -> None:
+        """Log-hinge settings: all at defaults when off; finite positive slopes and finite tau when on."""
+        from scaffolds.transformer.attention.log_hinge import MODES
+
+        mode = self.attention_log_hinge
+        if mode not in MODES:
+            raise ValueError(f"Unknown log-hinge attention mode: {mode!r}")
+        initials = (
+            self.attention_log_hinge_beta_neg_initial,
+            self.attention_log_hinge_beta_pos_initial,
+            self.attention_log_hinge_tau_initial,
+        )
+        if mode == "none":
+            if any(value is not None for value in initials):
+                raise ValueError("Log-hinge initial values require model.attention_log_hinge != 'none'")
+            return
+        if (self.attention_mechanism != "dot_product" or self.attention_normalization
+                or self.attention_degree is not None or self.attention_coefficients != "fixed"
+                or self.attention_fixed_coefficients is not None or self.attention_fixed_square_factors is not None
+                or self.attention_coefficient_conditioning != "static" or self.quadratic_mode != "fixed"
+                or self.attention_kernel_basis != "polynomial" or self.attention_score_bias != "none"
+                or self.attention_score_transform != "identity" or self.attention_score_prefactor != "none"
+                or self.attention_score_mlp_width is not None or self.attention_forget_gate
+                or self.attention_exp_shift != "none" or self.attention_polynomial_shift != "none"):
+            raise ValueError("Log-hinge attention replaces the kernel of unnormalized dot-product attention: "
+                             "requires attention_normalization false, attention_degree null, fixed static "
+                             "coefficients, quadratic_mode fixed, no score MLP/transforms/prefactors/gates/shifts")
+        if self.attention_output_scaling != "head_rms_norm" or self.attention_head_rms_prescale != "max_abs":
+            raise ValueError("Log-hinge attention requires head_rms_norm with max_abs prescale for its row shift")
+        if self.positional_encoding not in ("rope", "none"):
+            raise ValueError("Log-hinge attention supports RoPE or no positional encoding")
+        if self.attention_backend not in ("auto", "blocked", "fused"):
+            raise ValueError("Log-hinge attention runs on model.attention_backend blocked, fused, or auto")
+        for name in ("beta_neg", "beta_pos"):
+            value = getattr(self, f"attention_log_hinge_{name}_initial")
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
+                raise ValueError(f"model.attention_log_hinge_{name}_initial must be finite and positive")
+            setattr(self, f"attention_log_hinge_{name}_initial", float(value))
+        tau = self.attention_log_hinge_tau_initial
+        if isinstance(tau, bool) or not isinstance(tau, (int, float)) or not math.isfinite(tau):
+            raise ValueError("model.attention_log_hinge_tau_initial must be a finite number")
+        self.attention_log_hinge_tau_initial = float(tau)
+
     def __post_init__(self):
         if self.kind != "transformer":
             raise ValueError("The shared scaffold supports only kind=transformer")
@@ -491,6 +541,7 @@ class ModelConfig:
             if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
                 raise ValueError(f"model.{name} must be a positive integer")
         self._validate_score_mlp()
+        self._validate_log_hinge()
         if self.positional_encoding == "path":
             # Softmax, or the unnormalized exponential.
             exponential = (self.attention_degree is None and self.attention_coefficients == "fixed"
@@ -1363,6 +1414,7 @@ def _exponential_kernel(model) -> bool:
             and model.attention_coefficient_conditioning == "static"
             and model.attention_kernel_basis == "polynomial"
             and getattr(model, "attention_score_mlp_width", None) is None
+            and getattr(model, "attention_log_hinge", "none") == "none"
             and model.attention_score_bias == "none")
 
 

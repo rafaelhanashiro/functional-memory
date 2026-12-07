@@ -163,7 +163,11 @@ def config_dicts_equal(left: dict, right: dict) -> bool:
         for key, default in (("attention_score_mlp_width", None), ("attention_score_mlp_form", "kernel"),
                              ("attention_score_mlp_activation", "silu"),
                              ("attention_score_mlp_architecture", "dynamic_readout"),
-                             ("attention_score_mlp_kernel_weight_decay", False)):
+                             ("attention_score_mlp_kernel_weight_decay", False),
+                             ("attention_log_hinge", "none"),
+                             ("attention_log_hinge_beta_neg_initial", None),
+                             ("attention_log_hinge_beta_pos_initial", None),
+                             ("attention_log_hinge_tau_initial", None)):
             value["model"].setdefault(key, default)
         for key in SCORE_MLP_CONSTANTS:
             constants = value["model"].setdefault(key, None)
