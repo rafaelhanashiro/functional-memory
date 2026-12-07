@@ -1,0 +1,113 @@
+{
+  "artifacts": [
+    {
+      "path": "experiments/transformer_pp/runs/r71b746c5d3ee/completion.json",
+      "sha256": "240b38ad3e815624e8e427e1247ffbe6b7bc57c4f1350d7ff786dde003bf8ff2",
+      "size_bytes": 100
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r71b746c5d3ee/metadata.json",
+      "sha256": "8916bc4803bd9e01952fe9c02cfa3656d2177ea298ea3d836a3bab79b50e78f5",
+      "size_bytes": 47131
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r71b746c5d3ee/metrics.jsonl",
+      "sha256": "4a34c6054ddff57786bd0e4d122cc1a0ca803f1ae1615364208362e7fcf47274",
+      "size_bytes": 281552
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r71b746c5d3ee/training.log",
+      "sha256": "6bc9e7823569a939f84e29d31cc590ab480d0e5ee7b7c88c9eba1e11814c8202",
+      "size_bytes": 68
+    }
+  ],
+  "attempts": [
+    {
+      "exit_code": 0,
+      "finished_utc": "2026-12-02T17:02:48.454178+00:00",
+      "frozen_execution_sha256": "33baa6fe13e3ede321d3d901e75539b45b3be19ca469886f3c6dcc5ccd36663d",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "node": "dogo.csail.mit.edu",
+      "optimizer_updates": 0,
+      "partition": "standard",
+      "resolved_attention_backend": "mosaic",
+      "slurm_job_id": "24071",
+      "source_commit": "26ecee341ce4de01c33770ce16dcefaa2f78a0c7",
+      "started_utc": "2026-12-02T16:57:16.823158+00:00"
+    }
+  ],
+  "comparison_evaluation": "r50200ac83292",
+  "completion": {
+    "path": "experiments/transformer_pp/runs/r71b746c5d3ee/completion.json",
+    "sha256": "240b38ad3e815624e8e427e1247ffbe6b7bc57c4f1350d7ff786dde003bf8ff2",
+    "size_bytes": 100
+  },
+  "condition": "input_dependence/calibration_mean_matched",
+  "config": {
+    "path": "experiments/transformer_pp/runs/r71b746c5d3ee/config.yaml",
+    "sha256": "c3f944c65f3aa147959f0786e7de327f481634ceec79f601be69c87b103aa519"
+  },
+  "frozen_execution_sha256": "33baa6fe13e3ede321d3d901e75539b45b3be19ca469886f3c6dcc5ccd36663d",
+  "home_cluster": "kennel",
+  "label": "matched-calibration-mean-regular-query",
+  "log": {
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r71b746c5d3ee/training.log",
+    "sha256": "6bc9e7823569a939f84e29d31cc590ab480d0e5ee7b7c88c9eba1e11814c8202",
+    "size_bytes": 68
+  },
+  "metadata": {
+    "path": "experiments/transformer_pp/runs/r71b746c5d3ee/metadata.json",
+    "sha256": "8916bc4803bd9e01952fe9c02cfa3656d2177ea298ea3d836a3bab79b50e78f5",
+    "size_bytes": 47131
+  },
+  "metrics": {
+    "path": "experiments/transformer_pp/runs/r71b746c5d3ee/metrics.jsonl",
+    "sha256": "4a34c6054ddff57786bd0e4d122cc1a0ca803f1ae1615364208362e7fcf47274",
+    "size_bytes": 281552
+  },
+  "name": "matched-calibration-mean-regular-query",
+  "receipt": {
+    "error": "ValueError: Unknown config key <recipe>.schema_version"
+  },
+  "record_schema_version": 1,
+  "run_id": "r71b746c5d3ee",
+  "runtime": {
+    "frozen_execution_sha256": "33baa6fe13e3ede321d3d901e75539b45b3be19ca469886f3c6dcc5ccd36663d",
+    "gpu_count": 1,
+    "gpu_type": "NVIDIA H100 80GB HBM3",
+    "node": "dogo.csail.mit.edu",
+    "optimizer_updates": 0,
+    "partition": "standard",
+    "resolved_attention_backend": "mosaic",
+    "slurm_job_id": "24071",
+    "source_commit": "26ecee341ce4de01c33770ce16dcefaa2f78a0c7",
+    "started_utc": "2026-12-02T16:57:16.823158+00:00"
+  },
+  "source_commit": "26ecee341ce4de01c33770ce16dcefaa2f78a0c7",
+  "status": "complete",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=standard,long",
+      "--gres=gpu:h100:1",
+      "--nodelist=dogo",
+      "--cpus-per-task=8",
+      "--mem=64G",
+      "--time=03:00:00",
+      "--export=ALL,LD_LIBRARY_PATH=",
+      "--job-name=r71b746c5d3ee",
+      "--output=experiments/transformer_pp/runs/r71b746c5d3ee/training.log",
+      "experiments/transformer_pp/evaluate_calibration_mean.sbatch",
+      "/data/cl/u/rafah/home/projects/functional-memory/worktrees/calibration-mean-matched",
+      "26ecee341ce4de01c33770ce16dcefaa2f78a0c7",
+      "r71b746c5d3ee"
+    ],
+    "launch_commit": "26ecee341ce4de01c33770ce16dcefaa2f78a0c7",
+    "partition": "standard,long",
+    "requested_gpus": "h100:1",
+    "slurm_job_id": "24071",
+    "submitted_utc": "2026-12-02T16:56:03.938841+00:00"
+  }
+}

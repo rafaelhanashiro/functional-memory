@@ -386,7 +386,7 @@ at degree twelve: the shared-gate run starts from exactly the parameters of the 
 copies that gate to all thirteen orders (203,356,666 parameters). The shared-gate run
 compares against the degree-eight shared gate, and the per-order run against the shared-gate
 run. The closest completed degree-twelve run, the query polynomial + W decay with RoPE and no
-forget gate (`r0fceea0627c8`, [query_width_degree](../../polynomial/query_width_degree/README.md)), reached
+forget gate (`r0fceea0627c8`, [query_width_degree](../../polynomial/dk_scaling/query_width_degree/README.md)), reached
 best PPL 14.226.
 
 Both use the Mosaic decay kernels (`query_decay`, `per_order_query_decay`) on one H100 each.

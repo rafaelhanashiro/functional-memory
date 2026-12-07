@@ -1,0 +1,179 @@
+question: How do additive and multiplicative exponential weights change which scores
+  drive the query polynomial’s coefficient gradients?
+settings:
+  score: -4
+  probe_updates:
+  - 1
+  - 2
+  - 10
+  - 25
+  - 50
+  - 100
+  - 200
+  - 455
+  - 1000
+  - 1500
+  - 2000
+  - 4000
+  - 6376
+  - 7500
+runs:
+- study: transformer_pp
+  run_id: rbda53543dfea
+  role: taylor_add_fixed
+  form: taylor_add
+  constant: fixed
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/rbda53543dfea/config.yaml
+      sha256: 9f9bec335eb0a5170a9ebbb61b4c0e3f40814855efed70399f9c60396018cf45
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/rbda53543dfea/metrics.jsonl
+      sha256: 7bfb2a7e4dbee97f74bd05803bbe1990d773ff6075090d677887e814baa155b1
+    completion.json:
+      path: experiments/transformer_pp/runs/rbda53543dfea/completion.json
+      sha256: 8a0135f0649774a5b0008ed43b6102b1903e4752e79c3ac8d60a5f7c95bc7c25
+    metadata.json:
+      path: experiments/transformer_pp/runs/rbda53543dfea/metadata.json
+      sha256: fe6e9ea7e7a734742bc915375c3f5e5cc145000946966a666f11e8598267bea6
+    best_validation.json:
+      path: experiments/transformer_pp/runs/rbda53543dfea/best_validation.json
+      sha256: f287517c4b8a123ce49489a70c55ea4a2cbb78eef656c25ffc9ad579ee21ca93
+- study: transformer_pp
+  run_id: r093a573c3273
+  role: taylor_add_learned
+  form: taylor_add
+  constant: learned
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r093a573c3273/config.yaml
+      sha256: 6df46c0fa1b59c6ba2a93d3cd6c348056f72831e2042bc2549018e968a5e91e8
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r093a573c3273/metrics.jsonl
+      sha256: 19ac8e9f558c54b7aee05bfdc4542139c1b51b2cc96051a0272c47b42e079d60
+    completion.json:
+      path: experiments/transformer_pp/runs/r093a573c3273/completion.json
+      sha256: 9d637a6646ffc2b5a6e536bc78eb2b340c83a92b133b8e75a3ae1aedfb1448ec
+    metadata.json:
+      path: experiments/transformer_pp/runs/r093a573c3273/metadata.json
+      sha256: a741f90929a362d7889767ddc9e5af4121c61543af292939105ecfb039615c0f
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r093a573c3273/best_validation.json
+      sha256: 88b65a109edf9abc94f8ef9f19868f685f259b71ec5e722c6c45bf4ec79d814a
+- study: transformer_pp
+  run_id: r22d96f7bc1f9
+  role: exp_add_fixed
+  form: exp_add
+  constant: fixed
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r22d96f7bc1f9/config.yaml
+      sha256: cbf767fd1f8f04a19b84c0ada696186adccf3b583b3d9238abc55c0505e4ae5f
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r22d96f7bc1f9/metrics.jsonl
+      sha256: fcb0e7cce5551f298ce3e077083d7d3fea26c66244a92d5d80847bceed3d6275
+    completion.json:
+      path: experiments/transformer_pp/runs/r22d96f7bc1f9/completion.json
+      sha256: fda99e0852e3c649fc35fb48bc51bc4c3b6e75253d062bfd37581fb37c7c54ea
+    metadata.json:
+      path: experiments/transformer_pp/runs/r22d96f7bc1f9/metadata.json
+      sha256: df2af7bea03e1fb0f4077a797788598b513417a2a7028b15544570273637ee69
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r22d96f7bc1f9/best_validation.json
+      sha256: 0340e663ab62fe3ac8aab6c768525c2fa984e28268daffae3a2b258985c3bd37
+- study: transformer_pp
+  run_id: r88183b116ac0
+  role: exp_add_learned
+  form: exp_add
+  constant: learned
+  probes:
+    1: 9904f41d038e3914adb8fa97d34f2e737b951516ebea5f9f31e3099844dde186
+    2: 4560c6d2b70d02367a408649d2db1cf9f38c8fd20ec0048cef12374d67187bcd
+    10: 9e1bf8f042192846c7570e7293c79746c7c27e72c5d7d1f5b16874f299dc0e73
+    25: 6d6a26a249e1f688e4ed98bbdbd33e5cc490d995e14aa37c01538ec60ab7f811
+    50: e9d0bebc3c9b15afc555b1f42cf020c726ad41f2cbf1942d08efe2cfc10a09cb
+    100: 3358f96455d3467ec13a3b57fc6a403bc2f4707d2b3a2037cf649fd0cc2fd40f
+    200: 8bba21d454a53e4aaf139b5cdb9d8232a57e9ee85df6fe220b1d57ac8ebd8538
+    455: 74ba0169de8a2a1edd2c3a96559eb026bc1240b1a61b4cc799c7ff682ef008c8
+    1000: bd6b3e8e189ebc4dd94292865abe9e3130ee0c073508b841563f6448cb4d2b8f
+    1500: 16fe778aab11ae3acb1c2e5945d2ba4e6f9e366a305473ba3422e4d6557b0116
+    2000: d29c99734c478bd6208fc19fb2271c5b86b1664c25f0edd4549ed6a17452c743
+    4000: 76d47ae3f0c1a73cae063a49c1440141f2ba3d6b0965db0cf1ce3fe71bd1f3a9
+    6376: ea2b6b5a007e086b24ecd8dac2ad4e46053fdeddf90f44b8d3ceb861404f098e
+    7500: 89b9524b47ab54214355eb4c862fd55798bee643976f02ce34e2b5ee33b5b893
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r88183b116ac0/config.yaml
+      sha256: 7e6d30eb0d8cf674b936afafe837ed99cef04b850dc83e42be0a32c05f5b1db7
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r88183b116ac0/metrics.jsonl
+      sha256: 96fdd6b1be4352679fbf47449528066e7a998b031d978567f60b336260858c86
+    completion.json:
+      path: experiments/transformer_pp/runs/r88183b116ac0/completion.json
+      sha256: 3ee8a38c8f3af5f7be9027b4a8c8fca8c475dfc574d69d9d895b668e462303b8
+    metadata.json:
+      path: experiments/transformer_pp/runs/r88183b116ac0/metadata.json
+      sha256: b1efb9fcd950c91e0a727f644c6462eca3aed0ba238c72ee00518e891d2e46bf
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r88183b116ac0/best_validation.json
+      sha256: 5dc6700e089ed2305747816e6d22c1f921027755c87ff76aa4669964bd6ed5b1
+- study: transformer_pp
+  run_id: r8c7a76814dc0
+  role: exp_product_fixed
+  form: exp_product
+  constant: fixed
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r8c7a76814dc0/config.yaml
+      sha256: a6dc05348a3030dc45700964395bcd58c2f1c2cbf907b50900c662eee3b7b53c
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r8c7a76814dc0/metrics.jsonl
+      sha256: 961af0dba27758d881e5da29506937b7888070ab9a1f5f8dbc1db4a4d25870cb
+    completion.json:
+      path: experiments/transformer_pp/runs/r8c7a76814dc0/completion.json
+      sha256: 0e356e0a0e1d1501f7abf81e33230f72d138886c9078e256c871a04fa3460a24
+    metadata.json:
+      path: experiments/transformer_pp/runs/r8c7a76814dc0/metadata.json
+      sha256: 8619c94e245710714601a19ce2774d7105bdb870d622978b9bb5eac6f50fbe3c
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r8c7a76814dc0/best_validation.json
+      sha256: 55f58316b897bc49fefec8239339f368f706af89b74ee0fdb1ad8dc8e97daa22
+- study: transformer_pp
+  run_id: rfa8c7e41d477
+  role: exp_product_learned
+  form: exp_product
+  constant: learned
+  probes:
+    1: 3f6bebc58a817fc8ea6fd7fdaaf9f68ebccb3993a3155136495962b6fde09d78
+    2: 80962a2e4a0df4879218d96ce7afb00fdfbcf189e65a3c0a8dc8218e954edb31
+    10: 288b5507842e466f475acfffece878c689e4c64f491ee6a4500f1e38976ba435
+    25: 8f47c7b78ad6911af9f2219191114a173688075b7adb6436675d146d6c1c2645
+    50: 2305b4d2b973d26f129688a598dbdda6d6fb18fd5dd0f1419242d27915fac9b5
+    100: 5e8f9a53f48a596f272f5b1453408ed2d8eaf7c1477aab5a69916031303ad3ee
+    200: d44dec59e8afd9f4fb56c3fdfb0e450d6911ead47fcaeda6b6c026d1ded34bf1
+    455: 00b179146c1d036bcaba70f590aaf74a6402a122b7e0230d9a66471a52ba4de9
+    1000: 601b5bc11fedbdcfdf2cf4fccf4385f66aff66cd0d1391b516c1c92415a5a933
+    1500: d33c816dbdc72c445d965d66fc032bdf518f9f63541f3f2ac643824157cd9124
+    2000: aa6181d0947f2abff6e6d39e3162d8cd640c50b0bbc38ed495d4b0dc42f4d137
+    4000: e9014526365e1d9df095b0558b7770ddfe9e0e7f71ad78f9cd51b27ad3b8d71d
+    6376: 39c778fd82a89fcb40649be0e3c03074defc16fcb80a0a95d857f003c6de7b45
+    7500: 731b3b407fa69a44a3df976b7bb82040b409a85ceb1045d8f86aca2087f3c0c1
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/rfa8c7e41d477/config.yaml
+      sha256: 5238610d9398e1331c92dfe67bf588899ab23dc4aba96f716a342ae19b1b16cc
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/rfa8c7e41d477/metrics.jsonl
+      sha256: ccf112e7b2074e2c1852ceff9fa719bfb5ec660b74d5607fd0c60cb7fee3907f
+    completion.json:
+      path: experiments/transformer_pp/runs/rfa8c7e41d477/completion.json
+      sha256: 963fcdf374de9f9affdf2359600414df8b8bbba318bcfa0e153280ac26ca1bfd
+    metadata.json:
+      path: experiments/transformer_pp/runs/rfa8c7e41d477/metadata.json
+      sha256: ee1db13b189f66caee1cf846aab7b496e77b98e7519e199d0daa70a06dbdacf5
+    best_validation.json:
+      path: experiments/transformer_pp/runs/rfa8c7e41d477/best_validation.json
+      sha256: 7214db556c27c17891e3716731439c19ee253a9bafc6e4dba9b31f56169d8a62
+derived_tables:
+  perplexity.csv: 6b79f6ebf2a3a717b1ada36c2abaa956aed791cf600823dceb42f7890b2a820b
+  probe_summary.csv: 10b8d756adf9597e3f1d2a69925eaa8af7e5617939b79b4798bfe1652fcb57c7

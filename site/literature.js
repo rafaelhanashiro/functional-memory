@@ -2,12 +2,14 @@
 // categories (literature/categories.json, in their order), each split into seen and not seen yet;
 // resources under no category come last, under no heading while there are no categories. A new
 // link goes to the top of the category picked beside it. The grip on each card drags it within its
-// list, into the other half, or into another category (the arrow keys move it within its list). A
-// category's name renames in place, its arrows move it, and deleting it leaves its resources under
-// no category. The chevron before a name hides that category down to its heading, in this browser
-// only. Adding, moving, renaming, and saving a write-up (literature/<id>.md, shown when its
+// list, into the other half, or into another category (the arrow keys move it within its list); the
+// folder beside its check files it under another category picked from a list, and the bin removes
+// it, write-up and all, after asking. A category's name renames in place, its arrows move it, and deleting it leaves its resources under
+// no category; its lines icon opens the editor for a short description, Markdown shown under the
+// name (kept in categories.json). The chevron before a name hides that category down to its heading, in this browser
+// only. Adding, moving, renaming, describing, and saving a write-up (literature/<id>.md, shown when its
 // card opens) all go through serve.py.
-import {dirty, element, failure, saveText, showEditor, showView} from "./editor.js";
+import {dirty, element, failure, render as markdown, saveText, showEditor, showView} from "./editor.js";
 
 const EMPTY = '<p class="empty">No write-up yet.</p>';
 const API = "api/literature";
@@ -18,6 +20,9 @@ const GRIP = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="7.5" cy="5
 const UP = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 15V5M5.5 9.5L10 5l4.5 4.5"/></svg>';
 const DOWN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 5v10M5.5 10.5L10 15l4.5-4.5"/></svg>';
 const CROSS = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>';
+const LINES = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6h12M4 10h12M4 14h7"/></svg>';
+const FOLDER = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h3.1a1.5 1.5 0 0 1 1.1.5L10 7h5.5A1.5 1.5 0 0 1 17 8.5v5.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 14z"/></svg>';
+const BIN = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 6h11M8 6V4.5h4V6M6 6l.7 9.2a1.5 1.5 0 0 0 1.5 1.3h3.6a1.5 1.5 0 0 0 1.5-1.3L14 6M8.6 9v4.4M11.4 9v4.4"/></svg>';
 const HALVES = [["seen", "Seen"], ["unseen", "Not seen yet"]];
 const PICKED = "literature-category";  // this browser's last pick for new links
 const FOLDED = "literature-hidden";  // the categories this browser hides
@@ -46,8 +51,19 @@ function writeupPath(paper) {
   return `literature/${paper.id}.md`;
 }
 
+// A card's link: an arXiv resource's opens its PDF, whichever of its pages was added (at the
+// version that link names, if any).
+function linkOf(paper) {
+  if (!paper.arxiv) return paper.url;
+  const version = paper.url.split(paper.arxiv)[1]?.match(/^v\d+/)?.[0] ?? "";
+  return `https://arxiv.org/pdf/${paper.arxiv}${version}`;
+}
+
 // A resource's category, or "" when it has none or names one that no longer exists.
 const categoryOf = (paper) => categories.some((category) => category.id === paper.category) ? paper.category : "";
+
+// The choices of a category picker: the categories in order, then none.
+const categoryOptions = () => [...categories.map((category) => new Option(category.name, category.id)), new Option("No category", "")];
 
 async function request(method, url, body) {
   const response = await fetch(url, {
@@ -65,7 +81,7 @@ function openWriteup(card, paper, text) {
 
 function editWriteup(card, paper, text) {
   showEditor(card.querySelector(".writeup"), {
-    key: card, text, title: paper.title, empty: EMPTY,
+    key: card, text, title: paper.title, empty: EMPTY, imagesFor: "literature",
     save: async ({text: next, title}) => {
       if (title !== paper.title) {
         await request("PATCH", `${API}/${encodeURIComponent(paper.id)}`, {title});
@@ -90,7 +106,7 @@ function createCard(paper) {
     if (part) meta.append(part, " · ");
   }
   const link = element("a", "", paper.source || "Link");
-  link.href = paper.url;
+  link.href = linkOf(paper);
   link.target = "_blank";
   link.rel = "noopener";
   meta.append(link);
@@ -110,10 +126,34 @@ function createCard(paper) {
   handle.addEventListener("click", (event) => event.preventDefault());
   handle.addEventListener("pointerdown", (event) => drag(event, card, handle));
   handle.addEventListener("keydown", (event) => nudge(event, card, handle));
-  summary.append(handle, head, toggle);
+  // The folder: a native picker, unseen over the icon, filled with the categories as they are when
+  // it opens.
+  const folder = element("span", "move-category");
+  folder.innerHTML = FOLDER;
+  const menu = element("select");
+  menu.title = "Move to another category";
+  menu.setAttribute("aria-label", "Move to another category");
+  for (const type of ["pointerdown", "focus"]) {
+    menu.addEventListener(type, () => {
+      menu.replaceChildren(...categoryOptions());
+      menu.value = categoryOf(paper);
+    });
+  }
+  menu.addEventListener("change", () => moveTo(paper, menu.value));
+  folder.append(menu);
+  const bin = element("button", "remove-resource");
+  bin.type = "button";
+  bin.innerHTML = BIN;
+  bin.title = "Remove from the list";
+  bin.setAttribute("aria-label", "Remove from the list");
+  bin.addEventListener("click", (event) => {
+    event.preventDefault();
+    removeResource(paper);
+  });
+  summary.append(handle, head, bin, folder, toggle);
   summary.insertAdjacentHTML("beforeend", CHEVRON);
   summary.addEventListener("click", (event) => {
-    if (event.target.closest("a, button") || !card.open || !dirty.has(card)) return;
+    if (event.target.closest("a, button, select") || !card.open || !dirty.has(card)) return;
     if (confirm("Discard unsaved changes?")) dirty.delete(card);
     else event.preventDefault();
   });
@@ -162,6 +202,7 @@ function createSection(id) {
     });
     const actions = element("span", "category-actions");
     actions.append(
+      icon("Describe this category", LINES, () => describeCategory(id), "describe"),
       icon("Move up", UP, () => moveCategory(id, -1), "up"),
       icon("Move down", DOWN, () => moveCategory(id, 1), "down"),
       icon("Delete this category", CROSS, () => deleteCategory(id), "delete"),
@@ -169,6 +210,7 @@ function createSection(id) {
     head.append(actions);
   }
   section.append(head);
+  if (id) section.append(element("div", "category-description"));
   for (const [half, label] of HALVES) {
     const group = element("div", "resource-group");
     group.dataset.group = half;
@@ -207,6 +249,7 @@ function render() {
     if (id) {
       const name = section.querySelector(".category-name");
       if (!name.querySelector("input")) name.textContent = categories[index].name;
+      showDescription(section, categories[index]);
       section.querySelector(".up").disabled = index === 0;
       section.querySelector(".down").disabled = index === categories.length - 1;
     }
@@ -256,7 +299,7 @@ function fillPicker() {
   if (!picker.options.length) {
     try { chosen = localStorage.getItem(PICKED) ?? ""; } catch { chosen = ""; }
   }
-  picker.replaceChildren(...categories.map((category) => new Option(category.name, category.id)), new Option("No category", ""));
+  picker.replaceChildren(...categoryOptions());
   picker.value = categories.some((category) => category.id === chosen) ? chosen : "";
   picker.hidden = categories.length === 0;
 }
@@ -333,6 +376,41 @@ function renameCategory(id) {
     heading.textContent = renamed.name;
     fillPicker();
   }, () => { heading.textContent = category.name; });
+}
+
+// A category's description, rendered under its heading; nothing while it has none.
+function showDescription(section, category) {
+  const slot = section.querySelector(".category-description");
+  if (slot.querySelector(".editor")) return;  // being written
+  const text = category.description ?? "";
+  slot.hidden = !text;
+  const view = element("div", "writeup-view");
+  view.innerHTML = text ? markdown(text) : "";
+  slot.replaceChildren(...(text ? [view] : []));
+}
+
+// The lines icon opens the shared editor under the heading; saving it empty removes the description.
+function describeCategory(id) {
+  const category = categories.find((other) => other.id === id);
+  const section = sections.get(id);
+  const slot = section?.querySelector(".category-description");
+  if (!category || !slot || slot.querySelector(".editor")) return;
+  if (folded.has(id)) fold(id, false);
+  const before = category.description ?? "";
+  slot.hidden = false;
+  showEditor(slot, {
+    key: slot, text: before, empty: '<p class="empty">No description yet.</p>', imagesFor: "literature",
+    save: async ({text}) => {
+      if (text.trim() === before) return;
+      const changed = await request("PATCH", `${CATEGORIES}/${encodeURIComponent(id)}`, {description: text});
+      if (changed.description) category.description = changed.description;
+      else delete category.description;
+    },
+    close: () => {
+      slot.replaceChildren();
+      showDescription(section, category);
+    },
+  });
 }
 
 async function moveCategory(id, step) {
@@ -476,6 +554,35 @@ function drop(card, category, seen) {
   layout();
 }
 
+// A card's folder files it under the category picked there, at the top of its half, where a new
+// link would go; it is saved as if dragged there.
+function moveTo(paper, category) {
+  const card = cards.get(paper.id);
+  sections.get(category).querySelector(`[data-group="${paper.seen ? "seen" : "unseen"}"] .papers`).prepend(card);
+  drop(card, category, paper.seen);
+}
+
+// A card's bin removes its resource after asking, and its write-up with it (the question says so
+// when there is one).
+async function removeResource(paper) {
+  const text = await fetch(writeupPath(paper), {cache: "no-store"}).then((response) => (response.ok ? response.text() : ""), () => "");
+  if (!confirm(`Remove "${paper.title}" from the list?${text.trim() ? " Its write-up is deleted too." : ""}`)) return;
+  saving = saving.then(async () => {
+    try {
+      await request("DELETE", `${API}/${encodeURIComponent(paper.id)}`);
+      const card = cards.get(paper.id);
+      papers = papers.filter((other) => other !== paper);
+      cards.delete(paper.id);
+      dirty.delete(card);
+      card.remove();
+      layout();
+      status.textContent = "";
+    } catch (error) {
+      status.textContent = `Not removed: ${error.message}`;
+    }
+  });
+}
+
 function nudge(event, card, handle) {
   const up = event.key === "ArrowUp";
   if (!up && event.key !== "ArrowDown") return;
@@ -530,26 +637,36 @@ async function setSeen(paper, seen) {
   }
 }
 
+// The links in the field: one, or several separated by spaces or commas (a pasted list's line
+// breaks arrive as spaces).
+const linksIn = (text) => text.split(/\s+|[,;](?=https?:\/\/)/i).map((link) => link.replace(/[,;]+$/, "")).filter(Boolean);
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
-  let url = form.elements.url.value.trim();
-  if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+  const links = linksIn(form.elements.url.value);
   const category = picker.hidden ? "" : picker.value;
+  const failed = [], errors = [];
   for (const control of form.elements) control.disabled = true;
-  status.textContent = "Adding…";
-  try {
-    const paper = await request("POST", API, category ? {url, category} : {url});
-    papers.unshift(paper);
-    layout();
-    settle(cards.get(paper.id));
-    form.elements.url.value = "";
-    status.textContent = "";
-  } catch (error) {
-    status.textContent = error.message;
-  } finally {
-    for (const control of form.elements) control.disabled = false;
-    form.elements.url.focus();
+  // Added last to first, so that they keep their pasted order at the top of the list.
+  for (const [count, link] of [...links].reverse().entries()) {
+    status.textContent = links.length > 1 ? `Adding ${count + 1} of ${links.length}…` : "Adding…";
+    const url = /^https?:\/\//i.test(link) ? link : `https://${link}`;
+    try {
+      const paper = await request("POST", API, category ? {url, category} : {url});
+      papers.unshift(paper);
+      layout();
+      settle(cards.get(paper.id));
+    } catch (error) {
+      failed.unshift(link);
+      errors.unshift(error.message);
+    }
   }
+  // The links not added stay in the field, with the reasons.
+  form.elements.url.value = failed.join(" ");
+  const tally = links.length > 1 && failed.length ? `Added ${links.length - failed.length} of ${links.length}. ` : "";
+  status.textContent = tally + [...new Set(errors)].join("; ");
+  for (const control of form.elements) control.disabled = false;
+  form.elements.url.focus();
 });
 
 (async () => {

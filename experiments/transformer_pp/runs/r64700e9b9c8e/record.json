@@ -1,0 +1,163 @@
+{
+  "acceptance": {
+    "original_batches_and_rng_matched": true,
+    "target_comparisons_to_archived_attribution": [
+      {
+        "archived_gradient_norm": 21.981586456298828,
+        "attribution": {
+          "archived_driver_rms_reproduced": true,
+          "native_weight_changed_sign": true
+        },
+        "attribution_winner_before_matches_original_position": true,
+        "attribution_winner_before_matches_original_rms": true,
+        "forward": {
+          "archived_driver_rms_reproduced": false,
+          "native_weight_changed_sign": true
+        },
+        "replay_gradient_norm": 21.98149299621582,
+        "update": 1676
+      },
+      {
+        "archived_gradient_norm": 4.7282023429870605,
+        "attribution": {
+          "archived_driver_rms_reproduced": true,
+          "native_weight_changed_sign": false
+        },
+        "attribution_winner_before_matches_original_position": true,
+        "attribution_winner_before_matches_original_rms": true,
+        "forward": {
+          "archived_driver_rms_reproduced": true,
+          "native_weight_changed_sign": false
+        },
+        "replay_gradient_norm": 4.728203296661377,
+        "update": 4279
+      }
+    ],
+    "target_weight_rms_cosine_verified_from_archived_vectors": true
+  },
+  "artifacts": [
+    {
+      "path": "experiments/transformer_pp/runs/r64700e9b9c8e/completion.json",
+      "sha256": "71e5f9e5473d017722d266ad31c1d76db1fe528a50965662fa6163d3a1bd065d",
+      "size_bytes": 158
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r64700e9b9c8e/metrics.jsonl",
+      "sha256": "25616eac74e1bb82206a77b49e797636ca8dc60398aea10675181c35204c7bf0",
+      "size_bytes": 2953
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r64700e9b9c8e/training.log",
+      "sha256": "596c8aece8e3b503b598c6450fee0294af12adfbbb2104c179868f6cf6e6af53",
+      "size_bytes": 1532
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r64700e9b9c8e/target_001676.npz",
+      "sha256": "514c860dd6a8563934fec765c08b4a1c38a43631ce3d0bb029cf2ab237f6ff9c",
+      "size_bytes": 4710
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r64700e9b9c8e/target_004279.npz",
+      "sha256": "9c59b144be9c3fbc519637a6c13ce3ab28b81f3c17838028d0ddc92b4ec55068",
+      "size_bytes": 4772
+    }
+  ],
+  "attempts": [
+    {
+      "device_uuid": "GPU-6ba0d532-b7aa-afda-fee3-8412d43350bb",
+      "driver_version": "620.70.10",
+      "elapsed_seconds": 131,
+      "exit_code": 0,
+      "finished_utc": "2026-12-01T19:13:03+00:00",
+      "frozen_execution_sha256": "fac50a39ad5020bc960c2f4953118ccd5e5be4e9c312bc4561e13065d9a607c0",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "node": "dogo",
+      "partition": "standard",
+      "slurm_job_id": "22957",
+      "slurm_state": "COMPLETED",
+      "source_commit": "61d963fcfcd7bf0805e3a645da3726509e81bec7",
+      "started_utc": "2026-12-01T19:10:52+00:00"
+    }
+  ],
+  "completion": {
+    "path": "experiments/transformer_pp/runs/r64700e9b9c8e/completion.json",
+    "sha256": "71e5f9e5473d017722d266ad31c1d76db1fe528a50965662fa6163d3a1bd065d",
+    "size_bytes": 158
+  },
+  "condition": "learning_dynamics/static_attributed_weight_signs",
+  "config": {
+    "path": "experiments/transformer_pp/runs/r64700e9b9c8e/config.yaml",
+    "sha256": "07841c70b015d5c9ab69f7ad3b1cef5423784f817811366ef233ab02534775de"
+  },
+  "diagnostic_checkpoints": [],
+  "experiment_kind": "static_attributed_weight_signs",
+  "frozen_execution_sha256": "fac50a39ad5020bc960c2f4953118ccd5e5be4e9c312bc4561e13065d9a607c0",
+  "home_cluster": "kennel",
+  "label": "static-signs-at-attributed-first-token-rows",
+  "log": {
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r64700e9b9c8e/training.log",
+    "sha256": "596c8aece8e3b503b598c6450fee0294af12adfbbb2104c179868f6cf6e6af53",
+    "size_bytes": 1532
+  },
+  "log_path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r64700e9b9c8e/training.log",
+  "metrics": {
+    "path": "experiments/transformer_pp/runs/r64700e9b9c8e/metrics.jsonl",
+    "sha256": "25616eac74e1bb82206a77b49e797636ca8dc60398aea10675181c35204c7bf0",
+    "size_bytes": 2953
+  },
+  "name": "static-signs-at-attributed-first-token-rows",
+  "record_schema_version": 1,
+  "run_id": "r64700e9b9c8e",
+  "runtime": {
+    "compute_environment": "cuda12",
+    "dataset_manifest_sha256": "9de775ed836ab7c61857207335a981c09630caa3226d2dc0ee0b799cdcb2f4f4",
+    "device_uuid": "GPU-6ba0d532-b7aa-afda-fee3-8412d43350bb",
+    "driver_version": "620.70.10",
+    "dtype": "bfloat16",
+    "elapsed_seconds": 131,
+    "exit_code": 0,
+    "finished_utc": "2026-12-01T19:13:03+00:00",
+    "frozen_execution_sha256": "fac50a39ad5020bc960c2f4953118ccd5e5be4e9c312bc4561e13065d9a607c0",
+    "gpu_count": 1,
+    "gpu_type": "NVIDIA H100 80GB HBM3",
+    "independent_optimizer_updates_replayed": 2,
+    "node": "dogo",
+    "parent_run_id": "r6f55fe172f41",
+    "partition": "standard",
+    "resolved_backend": "mosaic",
+    "slurm_job_id": "22957",
+    "slurm_state": "COMPLETED",
+    "source_commit": "61d963fcfcd7bf0805e3a645da3726509e81bec7",
+    "started_utc": "2026-12-01T19:10:52+00:00",
+    "training_continuation_updates": 0
+  },
+  "source_commit": "61d963fcfcd7bf0805e3a645da3726509e81bec7",
+  "status": "complete",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=standard",
+      "--nodelist=dogo",
+      "--gres=gpu:h100:1",
+      "--cpus-per-task=12",
+      "--mem=96G",
+      "--time=00:20:00",
+      "--job-name=r64700e9b9c8e",
+      "--output=/data/cl/u/rafah/home/.cache/functional-memory-replays/static-first-token-targets/source/experiments/transformer_pp/runs/r64700e9b9c8e/training.log",
+      "--error=/data/cl/u/rafah/home/.cache/functional-memory-replays/static-first-token-targets/source/experiments/transformer_pp/runs/r64700e9b9c8e/training.log",
+      "experiments/transformer_pp/evaluate_static_first_token_targets.sbatch",
+      "/data/cl/u/rafah/home/.cache/functional-memory-replays/static-first-token-targets/source",
+      "61d963fcfcd7bf0805e3a645da3726509e81bec7",
+      "/data/cl/u/rafah/home/.cache/functional-memory-replays/static-first-token-targets/source/experiments/transformer_pp/runs/r64700e9b9c8e",
+      "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r6f55fe172f41"
+    ],
+    "gpu_count": 1,
+    "gpu_type": "h100",
+    "partition": "standard",
+    "slurm_job_id": "22957",
+    "source_commit": "61d963fcfcd7bf0805e3a645da3726509e81bec7",
+    "submitted_utc": "2026-12-01T19:10:51+00:00"
+  }
+}

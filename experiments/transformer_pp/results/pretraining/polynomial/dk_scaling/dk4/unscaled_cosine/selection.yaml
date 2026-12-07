@@ -1,0 +1,126 @@
+schema_version: 1
+opened: '2026-11-23'
+question: At Q/K width 4, how much do exp, the query polynomial and the softplus-prefactor
+  SoS kernel depend on the learned score scale, against unscaled cosine scores?
+study: transformer_pp
+settings:
+  metric: validation perplexity
+  report:
+  - validation-best
+  - terminal
+  qk_head_dim: 4
+runs:
+- study: transformer_pp
+  run_id: r15f803273258
+  role: exp_cosine
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r15f803273258/config.yaml
+      sha256: ef81efe9f62f8a7c2f16472de543fdbf112e493087005c52a95b1393ccd09ebc
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r15f803273258/metrics.jsonl
+      sha256: a0ad82307c2c0aa4eb467d544eaeff28fe8f32fb8d653fdf6681d0fdd69dd376
+    completion.json:
+      path: experiments/transformer_pp/runs/r15f803273258/completion.json
+      sha256: 44fb4474fcc4fdadfdf6ef3fa60d782b4c1a5fb881e8f9cf8620427c0e8c5dc6
+    metadata.json:
+      path: experiments/transformer_pp/runs/r15f803273258/metadata.json
+      sha256: 0b4c8ac22024e0982ef9fa082ed04060caac98c5a0a5af258b727bcb6fd7fb32
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r15f803273258/best_validation.json
+      sha256: 29e34d620bea7fa7a759b664dcd62bf2fc845242aa3205a8f2924bfbcae857a7
+- study: transformer_pp
+  run_id: r46c9b99d3338
+  role: query_cosine
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r46c9b99d3338/config.yaml
+      sha256: 075b2d0447ae88f43b398f2a23ad5d164e11f1f3be16098b4bc0adcda4a9f086
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r46c9b99d3338/metrics.jsonl
+      sha256: c67da011fd08822094e51c9e5d853ffcb5321f5c2ca429f5d4430900b79a748b
+    completion.json:
+      path: experiments/transformer_pp/runs/r46c9b99d3338/completion.json
+      sha256: c853b13a185ccd7810cfb8750ef885a0cffba5317e59242196fbe13889253827
+    metadata.json:
+      path: experiments/transformer_pp/runs/r46c9b99d3338/metadata.json
+      sha256: 82588164f96d408940743946b8b2247da05b941a75ab8c1487f546a8b70a6c20
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r46c9b99d3338/best_validation.json
+      sha256: 74aecfa2c1d903330a82b3867b6f3a6591a4572a98626d0ebe87e50db96f23b0
+- study: transformer_pp
+  run_id: r1571399b4f27
+  role: softplus_prefactor_sos_cosine
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r1571399b4f27/config.yaml
+      sha256: e81e56ac72026e807de6de6929508a0bf7c45cd72689396a8315c34ac3f62603
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r1571399b4f27/metrics.jsonl
+      sha256: 9a4e33b19f02f9f1816be22e6b531cda55d9dab3d69fdc5b93c969a7cf901339
+    completion.json:
+      path: experiments/transformer_pp/runs/r1571399b4f27/completion.json
+      sha256: eb95ba49aa7cffbdbda0d78151db1873753711fb44733e9facba8d3f4f3e025d
+    metadata.json:
+      path: experiments/transformer_pp/runs/r1571399b4f27/metadata.json
+      sha256: a8223e3ac1dfb996ac16174f77c0d012847b8dae59d493a850bd5294f4ac6e45
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r1571399b4f27/best_validation.json
+      sha256: 5d21256e9002c0eab4c5de7d9591000e46aedc8f2c050cdd1fc7509a2f759c89
+- study: transformer_pp
+  run_id: r2739c80cc032
+  role: exp
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r2739c80cc032/config.yaml
+      sha256: 73ecd43b5132131762344ef4aba26c9b84d688f5d96dd8354f9b28646aefa4e1
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r2739c80cc032/metrics.jsonl
+      sha256: 1615cb6c970a61e92bdf5a7c78aeb8381dbac1c38bb8cbbd8f4b5087173bb04a
+    completion.json:
+      path: experiments/transformer_pp/runs/r2739c80cc032/completion.json
+      sha256: 5cf7b7395a74576c5878d1807bbab0e1d638f679b64af67fffbb9a74aad19056
+    metadata.json:
+      path: experiments/transformer_pp/runs/r2739c80cc032/metadata.json
+      sha256: df983c0b7e6e0c5c247ce7d76dab7496394d41ae97de65587f7e2f99e658065c
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r2739c80cc032/best_validation.json
+      sha256: b0137405bcddae27773119370478537282f40042f6428daccabe13c92d562ca8
+- study: transformer_pp
+  run_id: rd5e3ec5a4f02
+  role: query
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/rd5e3ec5a4f02/config.yaml
+      sha256: f0126846c2326b3e3c4cc74ef4c9151f442ef39452e950d41f3d82dcacb7a34d
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/rd5e3ec5a4f02/metrics.jsonl
+      sha256: 065759a1ae437ced10969266c10c20f15bc5ff2958811991380644cb10299be6
+    completion.json:
+      path: experiments/transformer_pp/runs/rd5e3ec5a4f02/completion.json
+      sha256: d456bdeed4eb11f18e43daf6993d114d61eb5f6625c9c75037adfc000430347d
+    metadata.json:
+      path: experiments/transformer_pp/runs/rd5e3ec5a4f02/metadata.json
+      sha256: 3f1a71d8180442660113df3144902450ee967a8223c47eb95a44d7c036bc4473
+    best_validation.json:
+      path: experiments/transformer_pp/runs/rd5e3ec5a4f02/best_validation.json
+      sha256: d36fe88cd4977cc50df65819ff9145c8bf85ab095247986df35324fcc25252c0
+- study: transformer_pp
+  run_id: rabfbab32a594
+  role: softplus_prefactor_sos
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/rabfbab32a594/config.yaml
+      sha256: 77f89f17c19a9f29d154807c3824586064d29491a6c9f814e7d973dbcadfd543
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/rabfbab32a594/metrics.jsonl
+      sha256: aa2f9150a4916849be0c2328597ea2ced62021c796d317c809cab868f16d93b8
+    completion.json:
+      path: experiments/transformer_pp/runs/rabfbab32a594/completion.json
+      sha256: bf95d19986d9e4622d33a981622b6381aa9f79a00b0e0ff9a525b1e531221819
+    metadata.json:
+      path: experiments/transformer_pp/runs/rabfbab32a594/metadata.json
+      sha256: 87ffc8e6d149a8c4187303423ce5b877fc1be3bffa96fa0efd82568b609ed295
+    best_validation.json:
+      path: experiments/transformer_pp/runs/rabfbab32a594/best_validation.json
+      sha256: db6eb4aa93f3972e7dbf4cd79155f819ee8bad440a2be48d46f9c93230c9610a

@@ -1,0 +1,34 @@
+schema_version: 1
+experiment_kind: query_checkpoint_sign_crossing
+condition: learning_dynamics/ordinary_query_signs
+output_directory: experiments/transformer_pp/runs/r19b266ac9624
+evaluation:
+  parent_run_id: r119a33436bf9
+  parent_config_sha256: 2034f8fbe5104bbafba2f99ad0f8c7892d67b0dce23ec1a2182908a031513b0f
+  checkpoint_replays:
+  - update: 7500
+    training_batch_sha256: e50e290c621b36cd3aa5c28449faeaa4aaa57eec4638554acb08886a59d250e9
+    probe_archive: query_dynamics_queries_007500.npz
+    probe_archive_sha256: d480ec089637118c548817ca08846ed430865e609a86a4f3508b66654c525a4c
+    post_checkpoint: checkpoints/7500
+    checkpoint_tree: checkpoints/7500
+    checkpoint_tree_sha256: faacbad357b4a606fa4f7ec8e68a45a8ac04947a4e370972ccea922e075879e2
+  - update: 6376
+    training_batch_sha256: b8daac0b1f76c54c4fb0502de6a55b87cb15005aef59b07a75c9a77851ba3f21
+    probe_archive: query_dynamics_queries_006376.npz
+    probe_archive_sha256: ee154f62818f61c9f9a4cb83ccee0af5c28bcbb1187b0e856f92a4a66491adbc
+    post_checkpoint: checkpoints/gradient_events/6376/6375
+    checkpoint_tree: checkpoints/gradient_events/6376
+    checkpoint_tree_sha256: 7f2aca3ee18d1206bd5e75cd16b21406fc1758c975427ca61f6b4e28d10f4f9e
+  training_updates_archive: query_dynamics_updates_007500.npz
+  training_updates_archive_sha256: c884f1bc18d0bd44949a58c38fb489c909872aa0a1e44f1e15b170c287256b4a
+  train_manifest_sha256: 9de775ed836ab7c61857207335a981c09630caa3226d2dc0ee0b799cdcb2f4f4
+  microbatch_size: 4
+  batch_size: 256
+  sequence_length: 2049
+  visible_keys: 1
+  saturation_floor_multiple: 10
+  rms_norm_eps: 1.0e-06
+  source_checksums:
+    measure.py: ad3d6439cab4b590cc3d7bdf6c58c71662520569167df26d4d4a3013696af7a6
+    launch.sh: d24c9a101cebda1b0245133cd7bac6cb862a1fdd39277bfa1f1fd349b067605e

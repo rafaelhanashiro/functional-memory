@@ -1,5 +1,6 @@
-"""Write diagnostics.json from the run records and the Input dependence result table, and copy
-the figures the Diagnostics pages show from the result collections that generate them into figures/.
+"""Write diagnostics.json from the run records and the Input dependence result table, and copy the figures the
+Diagnostics pages show from the result collections that generate them into figures/. The Learned polynomials page
+has its own generator, learned_polynomials.py.
 
     python3 site/data/diagnostics.py
 
@@ -11,10 +12,10 @@ import json
 import math
 import shutil
 from pathlib import Path
+import yaml
 
 from cells import bold_lowest, number, text
 from polynomial import RESULTS, ROOT, RUNS, best, rows as read_rows
-from scaling import change
 
 # (fit, batch size, start checkpoint, run)
 FITS = (
@@ -39,19 +40,28 @@ CONTINUATIONS = (
 # {folder in figures/: ((source, name), ...)}.
 EXTRAPOLATION = RESULTS / "diagnostics/length_extrapolation/extrapolation_ablation"
 LEARNING = RESULTS / "diagnostics/learning_dynamics"
+RANDOM_TEACHER = ROOT / "results/bottom_up/random_teacher"
+BOTTOM_UP_RUNS = ROOT / "experiments/bottom_up/runs"
 FIGURES = {
     "length-extrapolation": tuple((EXTRAPOLATION / name, name) for name in (
         "long_documents_16k.png", "long_documents_16k_zoom.png", "long_documents_16k_ablations.png",
         "position_weights_long_documents.png")),
-    "learned-polynomials": (
-        (RESULTS / "diagnostics/overfitting/coefficient_oracle/learned_polynomials.png", "layer8.png"),
-    ),
     "learning-dynamics": (
+        (LEARNING / "static_coefficient_dynamics/static_coefficient_dynamics.png", "static-coefficient-dynamics.png"),
+        (LEARNING / "query_residual_dynamics/residual_dynamics.png", "query-residual-dynamics.png"),
+        (RESULTS.parent / "staging/polynomial_gradient_dynamics/static_quiet_update.png", "sign-flips-predictions.png"),
         (LEARNING / "query_parameter_dynamics/head_parameters_combined.png", "query.png"),
         (LEARNING / "sos_training_dynamics/head_parameters_combined.png", "sos.png"),
-        (RESULTS / "pretraining/parametrizations/sos/softplus_sos/head_parameters_combined.png", "sos-softplus-prefactor.png"),
+        (RESULTS / "pretraining/parametrizations/prefactors/softplus_sos/head_parameters_combined.png", "sos-softplus-prefactor.png"),
+    ),
+    "fixed-poly-teachers": (
+        (RANDOM_TEACHER / "narrow_l2_fixed_poly_teacher_kl.png", "learning-curves.png"),
     ),
 }
+
+
+# exp_query_fork: the trained exp run (twice the recipe's rate) forked at its last update, (branch, run).
+FORKS = (("Exp → exp", "rda011906861b"), ("Exp → query, <var>m</var> = 8", "r68f1cbfed2ef"))
 
 
 def record(run_id: str, name: str) -> dict:
@@ -106,21 +116,147 @@ def continued_pretraining() -> list[dict]:
         "title": "2k additional steps",
         "tables": [{"head": ["Attention during CPT", "Taylor start", "Exp start", "Same-model start"],
                     "rows": [[text(label), *(cell(run_id) for run_id in runs)] for label, *runs in CONTINUATIONS]}],
-    }]
+    }, forks()]
+
+
+def first_validation(run_id: str) -> float:
+    """A run's validation perplexity before its first update."""
+    for line in (RUNS / run_id / "metrics.jsonl").read_text().splitlines():
+        entry = json.loads(line)
+        if entry.get("step") == 0 and "validation_perplexity" in entry:
+            return entry["validation_perplexity"]
+    raise ValueError(f"{run_id} has no update-0 validation")
+
+
+def forks() -> dict:
+    """The query branch's best shows its change from the exp branch's."""
+    rows = [[text(label), number(first_validation(run_id), 4, run_id), number(best(run_id), 4, run_id)]
+            for label, run_id in FORKS]
+    exp, query = rows[0][2]["value"], rows[1][2]["value"]
+    rows[1][2]["text"] += f' <span class="change">({"+" if query >= exp else "−"}{abs(query / exp - 1):.2%})</span>'
+    return {"key": "forks", "title": "Forks of a trained exp model",
+            "tables": [{"head": ["Branch", "Update 0", "Best, update 7,570"], "compact": True, "rows": rows,
+                        "caption": "Both branches fork the trained exp run (<var>d</var><sub>K</sub> = 64, twice the "
+                                   "recipe's rate) at its last update and train 7,570 more updates on the same fresh "
+                                   "batches, with a fresh AdamW and the parent's schedule. The query branch keeps "
+                                   "every shared parameter and starts at Taylor, "
+                                   "<var>T</var><sub>8</sub>(<var>s</var>). Update 0: before the first update; % vs "
+                                   "the exp branch."}]}
 
 
 def input_dependence() -> list[dict]:
     rows = []
-    summary = RESULTS / "diagnostics/input_dependence/calibration_mean/summary.csv"
+    summary = RESULTS / "diagnostics/input_dependence/matched_calibration_mean/summary.csv"
     for row in read_rows(summary):
-        native, mean = float(row["native_ppl"]), float(row["mean_ppl"])
-        cell = number(mean, 3, row["run_id"])
-        cell["text"] += f' <span class="change">({change(mean, native)})</span>'
-        rows.append([text(row["model"]), cell])
+        # Paired bounds are in nats per token. Convert them to relative PPL change.
+        low = math.expm1(float(row["nll_ci_low"]))
+        high = math.expm1(float(row["nll_ci_high"]))
+        rows.append([text(row["model"]), text(row["intervention"]),
+                     number(float(row["native_ppl"]), 3, row["run_id"]),
+                     number(float(row["modified_ppl"]), 3, row["run_id"]),
+                     text(f'{float(row["change_percent"]):+.2f}%'),
+                     text(f'{low:+.2%} to {high:+.2%}')])
     return [{"key": "calibration-means",
-             "tables": [{"head": ["Model", "Calibration means (% vs native)"], "compact": True, "rows": rows,
-                         "caption": "PPL on 256 validation sequences at update 7,500 of the degree-8 runs (prefactor: core "
-                                    "degree 8); native: the unchanged model."}]}]
+             "tables": [{"head": ["Model", "Replacement", "Native PPL", "Modified PPL", "PPL change", "Paired 95% CI"],
+                         "rows": rows,
+                         "caption": "Each model uses its validation-best checkpoint at step 7,500 and a degree-8 "
+                                    "polynomial core. Intervals show uncertainty in the relative PPL change across "
+                                    "the 4,800 paired sequences at each fixed checkpoint."}]}]
+
+
+def learning_dynamics() -> list[dict]:
+    diagnostic = "r2b0b5f27937c"
+    models = record(diagnostic, "metadata.json")["models"]
+    completion = record(diagnostic, "completion.json")
+    rows = []
+    ppl = {}
+    for role, label in (("prefix", "Shared checkpoint"), ("trainable", "Train all parameters"),
+                        ("frozen", "Freeze coefficients")):
+        model = models[role]
+        ppl[role] = number(math.exp(model["validation_nll"]), 3, model["parent_run_id"])
+        output_change = completion["summaries"][role]["overall"]["mean_post_rms_relative_change"]
+        rows.append([text(label), text(f'{model["checkpoint_step"]:,}'), ppl[role], text(f"{output_change:.2%}")])
+    bold_lowest([ppl["trainable"], ppl["frozen"]])
+    difference = ppl["frozen"]["value"] - ppl["trainable"]["value"]
+    ppl["frozen"]["text"] += f' <span class="change">({difference:+.3f} vs train all)</span>'
+    return [{"key": "freeze-or-continue", "tables": [{
+        "compact": True, "head": ["Checkpoint", "Step", "Validation PPL", "Mean head output change"],
+        "rows": rows, "caption": f'Mean relative change in head output over {completion["evaluation_sequences"]} '
+                                 'validation sequences.',
+    }]}]
+
+
+def fixed_poly_teachers() -> list[dict]:
+    def mean(values: list[float]) -> float:
+        return sum(values) / len(values)
+
+    def fmt_coeffs(values: list[float]) -> str:
+        scale = max(abs(v) for v in values) or 1.0
+        parts = [f"{(0.0 if abs(v / scale) < 0.005 else v / scale):.2f}" for v in values]
+        return "[" + ", ".join(parts) + "]"
+
+    setups = (
+        ("Fixed linear <var>p</var>(<var>s</var>) = <var>s</var>", "narrow_l2_linear", "poly"),
+        ("Fixed concave <var>p</var>(<var>s</var>) = 1 + <var>s</var> − <var>s</var><sup>2</sup>", "narrow_l2_concave", "poly"),
+        ("Exponential control <var>e</var><sup><var>s</var></sup>", "narrow_l2_linear", "exp"),
+    )
+    summary_rows = []
+    for label, sel_name, teacher_family in setups:
+        paired = [r for r in read_rows(RANDOM_TEACHER / f"{sel_name}_paired_terminal.csv")
+                  if r["teacher"] == teacher_family]
+        unif = mean([float(r["uniform_kl"]) for r in paired])
+        poly_kl = mean([float(r["poly_terminal_kl"]) for r in paired])
+        exp_kl = mean([float(r["exp_terminal_kl"]) for r in paired])
+        poly_gap = 1.0 - poly_kl / unif
+        exp_gap = 1.0 - exp_kl / unif
+        wins = sum(float(r["poly_terminal_kl"]) < float(r["exp_terminal_kl"]) for r in paired)
+        poly_cell = number(poly_kl, 4)
+        exp_cell = number(exp_kl, 4)
+        bold_lowest([poly_cell, exp_cell])
+        if teacher_family == "poly":
+            rel = (poly_kl - exp_kl) / exp_kl * 100.0
+            poly_cell["text"] += f' <span class="change">({rel:+.1f}% vs exp)</span>'
+        summary_rows.append([
+            text(label),
+            number(unif, 4),
+            poly_cell,
+            exp_cell,
+            text(f"{poly_gap:.1%} / {exp_gap:.1%}"),
+            text(f"{wins} / {len(paired)}"),
+        ])
+
+    coeff_rows = []
+    for group_index, (label, sel_name, teacher_family) in enumerate(setups):
+        selection = yaml.safe_load((RANDOM_TEACHER / f"{sel_name}.yaml").read_text())
+        entries = [e for e in selection["runs"] if e["teacher"] == teacher_family and e["student"] == "poly"]
+        for index, entry in enumerate(entries):
+            run_id = entry["run_id"]
+            last = json.loads((BOTTOM_UP_RUNS / run_id / "metrics.jsonl").read_text().splitlines()[-1])
+            eff = last["attention_diagnostics"]["coefficients"]["effective"]
+            kl = json.loads((BOTTOM_UP_RUNS / run_id / "teacher_kl.json").read_text())["evaluations"]["8192"]["kl_nats"]
+            cells = [
+                text(str(entry["teacher_seed"])),
+                text(f"<code>{fmt_coeffs(eff[0][0])}</code>"),
+                text(f"<code>{fmt_coeffs(eff[1][0])}</code>"),
+                number(kl, 4, run_id),
+            ]
+            if index == 0:
+                cells.insert(0, {**text(label), "rowspan": len(entries), "label": True})
+            coeff_rows.append({"cells": cells, "className": "shade"} if group_index % 2 else cells)
+
+    return [
+        {"key": "terminal-kl", "title": "Held-out KL at 16.78M tokens",
+         "tables": [{"head": ["Teacher", "Uniform KL", "Poly student", "Exp student", "Gap closed (poly / exp)", "Poly wins"],
+                     "rows": summary_rows,
+                     "caption": "Mean held-out KL in nats per token across seeds 11, 23 and 37 at update 8,192 "
+                                "(lower is better). Gap closed is 1 − KL / KL(teacher ‖ uniform)."}]},
+        {"key": "learned-coefficients", "title": "Learned polynomial coefficients",
+         "tables": [{"compact": True, "grouped": True,
+                     "head": ["Teacher", "Seed", "Layer 0", "Layer 1", "Terminal KL"],
+                     "rows": coeff_rows,
+                     "caption": "Normalized coefficients c / max|c| for (c₀, c₁, c₂, c₃, c₄) at update 8,192. "
+                                "All polynomial students start from Taylor [1.00, 1.00, 0.50, 0.17, 0.04]."}]},
+    ]
 
 
 def copy_figures() -> None:
@@ -133,7 +269,8 @@ def copy_figures() -> None:
 
 def main() -> None:
     data = {"overfitting": overfitting(), "continued_pretraining": continued_pretraining(),
-            "input_dependence": input_dependence()}
+            "input_dependence": input_dependence(), "learning_dynamics": learning_dynamics(),
+            "fixed_poly_teachers": fixed_poly_teachers()}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     copy_figures()

@@ -27,6 +27,8 @@ STATIC_CASES = tuple(
     for core_degree in (4, 8, 12)
     for transform, power in (VARIANTS[1:] if core_degree == 4 else VARIANTS)
 )
+# Static SoS times exp of the raw score on z = softplus(s) (e^s h(z), no input power), at its runs' cores.
+EXP_CASES = (pytest.param(8, id="m8-exp"), pytest.param(12, id="m12-exp"))
 
 
 def _config(core_degree=8, transform="identity", power=0, **changes):
@@ -38,13 +40,13 @@ def _config(core_degree=8, transform="identity", power=0, **changes):
                         **changes)
 
 
-def _operation(core_degree, transform, power, backend="blocked"):
+def _operation(core_degree, transform, power, backend="blocked", prefactor="none"):
     def operation(q, k, v, b):
         factors = static_square_factors(b, core_degree, parameterization="relative_taylor")
         return attention_core(q, k, v, backend=backend, attention_degree=core_degree + power,
                               attention_normalization=False, polynomial_square_factors=factors,
                               square_factor_input_power=power, score_transform=transform,
-                              blocked_implementation="strips")
+                              blocked_implementation="strips", score_prefactor=prefactor)
     return operation
 
 
@@ -56,7 +58,7 @@ def _inputs(core_degree, time=9, batch=2, heads=2, width=8, dtype=jnp.float32):
     return (q, k, v, b), cotangent
 
 
-def _numpy_fp64(core_degree, transform, power, operands, cotangent):
+def _numpy_fp64(core_degree, transform, power, operands, cotangent, score_prefactor="none"):
     """Independent factors, powers and analytic derivatives, including static gradient reduction."""
     q, k, v, b = (np.asarray(x.astype(jnp.float32), np.float64) for x in operands)
     do = np.asarray(cotangent.astype(jnp.float32), np.float64)
@@ -71,7 +73,7 @@ def _numpy_fp64(core_degree, transform, power, operands, cotangent):
     slopes = [sum(r * part[:, r][None, :, None, None] * z ** (r - 1)
                   for r in range(1, part.shape[-1])) for part in parts]
     square = values[0] ** 2 + values[1] ** 2
-    prefactor = z if power else np.ones_like(z)
+    prefactor = np.exp(score) if score_prefactor == "exp" else z if power else np.ones_like(z)
     derivative = 2 * prefactor * (values[0] * slopes[0] + values[1] * slopes[1])
     if power:
         derivative += square
@@ -79,6 +81,9 @@ def _numpy_fp64(core_degree, transform, power, operands, cotangent):
     weights = np.where(causal, prefactor * square, 0.)
     dp = np.where(causal, np.einsum("bthd,bshd->bhts", do, v, optimize=True), 0.)
     ds = dp * derivative * dz
+    if score_prefactor == "exp":
+        # e^s is a factor of the raw score, not of z: its own derivative enters without dz/ds.
+        ds = ds + dp * prefactor * square
     output = np.einsum("bhts,bshd->bthd", weights, v, optimize=True)
     dq = np.einsum("bhts,bshd->bthd", ds, k, optimize=True) / math.sqrt(q.shape[-1])
     dk = np.einsum("bhts,bthd->bshd", ds, q, optimize=True) / math.sqrt(q.shape[-1])
@@ -99,6 +104,38 @@ def test_static_forward_and_all_gradients_match_explicit_squares(core_degree, tr
     np.testing.assert_allclose(actual, expected, rtol=6e-5, atol=2e-5)
     for name, got, want in zip("qkvb", pullback(cotangent), expected_grads, strict=True):
         np.testing.assert_allclose(got, want, rtol=8e-5, atol=5e-5, err_msg=name)
+
+
+@pytest.mark.parametrize("core_degree", EXP_CASES)
+def test_static_exp_prefactor_forward_and_all_gradients_match_explicit_squares(core_degree):
+    operands, cotangent = _inputs(core_degree)
+    actual, pullback = jax.vjp(_operation(core_degree, "softplus", 0, prefactor="exp"), *operands)
+    expected, expected_grads = _numpy_fp64(core_degree, "softplus", 0, operands, cotangent, score_prefactor="exp")
+    np.testing.assert_allclose(actual, expected, rtol=6e-5, atol=2e-5)
+    for name, got, want in zip("qkvb", pullback(cotangent), expected_grads, strict=True):
+        np.testing.assert_allclose(got, want, rtol=8e-5, atol=5e-5, err_msg=name)
+
+
+@pytest.mark.parametrize("core_degree", EXP_CASES)
+def test_static_exp_prefactor_initial_model_matches_query(core_degree):
+    """At the Taylor start the static and query e^s h(z) models are one function and share every other array."""
+    static = _config(core_degree, "softplus", 0, attention_score_prefactor="exp")
+    query = query_config(0, core_degree=core_degree, attention_score_transform="softplus",
+                         attention_score_prefactor="exp")
+    first, second = build_model(static.model, 42), build_model(query.model, 42)
+    tokens = jnp.arange(16).reshape(2, 8) % 32
+    np.testing.assert_allclose(first(tokens), second(tokens), rtol=1e-4, atol=2e-5)
+    flat = lambda m: {p: np.asarray(v[...]) for p, v in nnx.to_flat_state(nnx.state(m, nnx.Param))}
+    a, b = flat(first), flat(second)
+    for path in set(a) & set(b):
+        np.testing.assert_array_equal(a[path], b[path], err_msg=str(path))
+
+
+def test_static_sos_takes_exp_of_the_raw_score_alone_without_an_input_power():
+    _config(8, "softplus", 0, attention_score_prefactor="exp")
+    for power, prefactor in ((1, "exp"), (0, "softplus"), (0, "sigmoid")):
+        with pytest.raises(ValueError):
+            _config(8, "softplus", power, attention_score_prefactor=prefactor)
 
 
 @pytest.mark.parametrize("core_degree,transform,power", STATIC_CASES)

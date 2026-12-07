@@ -1,0 +1,465 @@
+{
+  "learning_rate": [
+    {
+      "key": "baselines",
+      "title": "Baselines",
+      "tables": [
+        {
+          "head": [
+            "Attention",
+            "½×",
+            "1×",
+            "2×",
+            "4×"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Exp"
+              },
+              {
+                "text": "14.5734",
+                "value": 14.57343747475559,
+                "run_id": "rc44dc19a9972"
+              },
+              {
+                "text": "14.2572",
+                "value": 14.257176394334465,
+                "run_id": "r6a76e7fbde45",
+                "best": true
+              },
+              {
+                "text": "14.2117",
+                "value": 14.211678499227345,
+                "run_id": "r19dfa87cb7ed",
+                "best": true
+              },
+              {
+                "text": "14.3416",
+                "value": 14.34158364158702,
+                "run_id": "r530a1bce3597",
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Query + <var>W</var> decay, <var>m</var> = 8"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "14.3228 <span class=\"change\">(+0.46%)</span>",
+                "value": 14.322804520454994,
+                "run_id": "r25fffc16c2f3"
+              },
+              {
+                "text": "14.7422 <span class=\"change\">(+3.73%)</span>",
+                "value": 14.742222362724137,
+                "run_id": "r90776a5d4175"
+              },
+              {
+                "text": "14.7826 <span class=\"change\">(+3.08%)</span>",
+                "value": 14.78259917367986,
+                "run_id": "r9e36ee87aa7e"
+              }
+            ]
+          ],
+          "caption": "PPL (% vs exp at the same rate) at multiples of the recipe's learning rate (peak 10<sup>−3</sup>, floor scaled with it). Bold: the lowest at each rate. —: not run."
+        }
+      ]
+    },
+    {
+      "key": "fixed-kernels",
+      "title": "Prefactors on fixed kernels",
+      "tables": [
+        {
+          "head": [
+            "Attention",
+            "½×",
+            "1×",
+            "2×",
+            "4×"
+          ],
+          "rows": [
+            [
+              {
+                "text": "softplus(<var>s</var>) <var>e</var><sup><var>s</var></sup>"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "14.1323 <span class=\"change\">(−0.88%)</span>",
+                "value": 14.13227194425537,
+                "run_id": "rbd24b948a240",
+                "best": true
+              },
+              {
+                "text": "14.1178 <span class=\"change\">(−0.66%)</span>",
+                "value": 14.117842804884773,
+                "run_id": "r2118e3531d89",
+                "best": true
+              },
+              {
+                "text": "14.3589 <span class=\"change\">(+0.12%)</span>",
+                "value": 14.358910008139237,
+                "run_id": "re7d0d4e6a5b7"
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "Exp (baseline)"
+                },
+                {
+                  "text": "14.5734",
+                  "value": 14.57343747475559,
+                  "run_id": "rc44dc19a9972"
+                },
+                {
+                  "text": "14.2572",
+                  "value": 14.257176394334465,
+                  "run_id": "r6a76e7fbde45"
+                },
+                {
+                  "text": "14.2117",
+                  "value": 14.211678499227345,
+                  "run_id": "r19dfa87cb7ed"
+                },
+                {
+                  "text": "14.3416",
+                  "value": 14.34158364158702,
+                  "run_id": "r530a1bce3597",
+                  "best": true
+                }
+              ],
+              "className": "divider"
+            }
+          ],
+          "caption": "PPL (% vs exp at the same rate) at multiples of the recipe's learning rate (peak 10<sup>−3</sup>, floor scaled with it). Bold: the lowest at each rate. —: not run."
+        }
+      ]
+    },
+    {
+      "key": "sos",
+      "title": "Prefactors on SoS",
+      "tables": [
+        {
+          "head": [
+            "Attention",
+            "½×",
+            "1×",
+            "2×",
+            "4×"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "softplus(<var>s</var>) <var>h</var>(<var>z</var>)"
+                },
+                {
+                  "text": "14.5349 <span class=\"change\">(−0.26%)</span>",
+                  "value": 14.534853229502465,
+                  "run_id": "rd1baa331563c",
+                  "best": true
+                },
+                {
+                  "text": "14.0953 <span class=\"change\">(−1.14%)</span>",
+                  "value": 14.09530748722832,
+                  "run_id": "r841f35a24241"
+                },
+                {
+                  "text": "14.1682 <span class=\"change\">(−0.31%)</span>",
+                  "value": 14.168212955059216,
+                  "run_id": "r752878a0a030"
+                },
+                {
+                  "text": "14.3051 <span class=\"change\">(−0.25%)</span>",
+                  "value": 14.305089982048452,
+                  "run_id": "r7924001c42f1"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>)"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "14.0669 <span class=\"change\">(−1.33%)</span>",
+                  "value": 14.066851151520861,
+                  "run_id": "raeaa47865867",
+                  "best": true
+                },
+                {
+                  "text": "14.0014 <span class=\"change\">(−1.48%)</span>",
+                  "value": 14.001357630560802,
+                  "run_id": "r39d0469cc122",
+                  "best": true
+                },
+                {
+                  "text": "14.1787 <span class=\"change\">(−1.14%)</span>",
+                  "value": 14.178721977886525,
+                  "run_id": "r365f0c30f632",
+                  "best": true
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), raw-input L2"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "14.0883 <span class=\"change\">(−1.18%)</span>",
+                  "value": 14.088295263819235,
+                  "run_id": "rd5daec72b8e7"
+                },
+                {
+                  "text": "14.0498 <span class=\"change\">(−1.14%)</span>",
+                  "value": 14.049849378861527,
+                  "run_id": "r2c608f03d08c"
+                },
+                {
+                  "text": "14.1880 <span class=\"change\">(−1.07%)</span>",
+                  "value": 14.18796446047215,
+                  "run_id": "rdd827b2c2b7d"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "sigmoid(<var>s</var>) <var>h</var>(<var>z</var>)"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "14.2708 <span class=\"change\">(+0.10%)</span>",
+                  "value": 14.270774926819906,
+                  "run_id": "r5d578a29f080"
+                },
+                {
+                  "text": "14.3811 <span class=\"change\">(+1.19%)</span>",
+                  "value": 14.381123087869538,
+                  "run_id": "rf0053d2b3b45"
+                },
+                {
+                  "text": "14.3659 <span class=\"change\">(+0.17%)</span>",
+                  "value": 14.365854044230097,
+                  "run_id": "r101b6c157a6b"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), core 12"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "14.0858 <span class=\"change\">(−1.20%)</span>",
+                  "value": 14.085829939185086,
+                  "run_id": "r99fe75016666"
+                },
+                {
+                  "text": "14.0355 <span class=\"change\">(−1.24%)</span>",
+                  "value": 14.035470908227945,
+                  "run_id": "rafbba8d1794f"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), static"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "14.1411 <span class=\"change\">(−0.81%)</span>",
+                  "value": 14.141098605108088,
+                  "run_id": "ra27313ba785a"
+                },
+                {
+                  "text": "14.0531 <span class=\"change\">(−1.12%)</span>",
+                  "value": 14.053114194945326,
+                  "run_id": "r5373bdd75d07"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), static, core 12"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "14.0913 <span class=\"change\">(−1.16%)</span>",
+                  "value": 14.091263428742295,
+                  "run_id": "r7d2dd27b3efb"
+                },
+                {
+                  "text": "14.0383 <span class=\"change\">(−1.22%)</span>",
+                  "value": 14.038314531011585,
+                  "run_id": "r78b0c2ad4a69"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "softplus(<var>s</var>) <var>h</var>(<var>s</var>)"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "14.0970 <span class=\"change\">(−1.12%)</span>",
+                  "value": 14.09702473928856,
+                  "run_id": "r41662adb22fa"
+                },
+                {
+                  "text": "14.1658 <span class=\"change\">(−0.32%)</span>",
+                  "value": 14.16575526520431,
+                  "run_id": "rf93d2b71f731"
+                },
+                {
+                  "text": "14.2678 <span class=\"change\">(−0.51%)</span>",
+                  "value": 14.267757043885227,
+                  "run_id": "rb418110c763c"
+                }
+              ],
+              "className": "divider"
+            },
+            {
+              "cells": [
+                {
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>s</var>)"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "14.0892 <span class=\"change\">(−1.18%)</span>",
+                  "value": 14.089249381633099,
+                  "run_id": "r6525664e6696"
+                },
+                {
+                  "text": "14.0629 <span class=\"change\">(−1.05%)</span>",
+                  "value": 14.062911762058466,
+                  "run_id": "r76b9aa49fe23"
+                },
+                {
+                  "text": "14.2104 <span class=\"change\">(−0.91%)</span>",
+                  "value": 14.210444521445048,
+                  "run_id": "rbf850552cbba"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "sigmoid(<var>s</var>) <var>h</var>(<var>s</var>)"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "14.1476 <span class=\"change\">(−0.77%)</span>",
+                  "value": 14.147600396935204,
+                  "run_id": "r8f56a5b7e525"
+                },
+                {
+                  "text": "14.2806 <span class=\"change\">(+0.48%)</span>",
+                  "value": 14.280572887352161,
+                  "run_id": "r7d7504df667b"
+                },
+                {
+                  "text": "14.3785 <span class=\"change\">(+0.26%)</span>",
+                  "value": 14.37845161335519,
+                  "run_id": "rb6eeed222062"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (baseline)"
+                },
+                {
+                  "text": "14.5734",
+                  "value": 14.57343747475559,
+                  "run_id": "rc44dc19a9972"
+                },
+                {
+                  "text": "14.2572",
+                  "value": 14.257176394334465,
+                  "run_id": "r6a76e7fbde45"
+                },
+                {
+                  "text": "14.2117",
+                  "value": 14.211678499227345,
+                  "run_id": "r19dfa87cb7ed"
+                },
+                {
+                  "text": "14.3416",
+                  "value": 14.34158364158702,
+                  "run_id": "r530a1bce3597"
+                }
+              ],
+              "className": "divider"
+            }
+          ],
+          "caption": "PPL (% vs exp at the same rate) at multiples of the recipe's learning rate (peak 10<sup>−3</sup>, floor scaled with it). Bold: the lowest at each rate. —: not run. <var>h</var>: query SoS core of degree 8 unless noted, on <var>z</var> = softplus(<var>s</var>) or the raw score <var>s</var>; softplus(<var>s</var>) <var>h</var>(<var>z</var>) is <var>z</var> <var>h</var>(<var>z</var>); static: static SoS factors."
+        }
+      ]
+    }
+  ]
+}

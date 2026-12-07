@@ -1,5 +1,5 @@
-"""Write parametrizations.json, the tables of the Activations, Dense and SoS / Softplus pages, from the
-runs' records.
+"""Write parametrizations.json, the tables of the Activations, Dense and Prefactors pages, from the
+runs' records, and copy the Activations page's saturation figure from the collection that generates it.
 
     python3 site/data/parametrizations.py
 
@@ -8,10 +8,11 @@ Every value is a run's validation-best perplexity. Rerun only when the user asks
 from __future__ import annotations
 
 import json
+import shutil
 from pathlib import Path
 
 from cells import bold_lowest, number, text
-from polynomial import ROOT, best
+from polynomial import RESULTS, ROOT, best
 from scaling import change
 
 
@@ -69,28 +70,65 @@ def pure_sigmoid() -> dict:
                                    f"= σ({FEATURE}), divided by <var>r</var>! or not, from <var>W</var> = 0."}]}
 
 
-# SoS and softplus: per coefficient group, (variant, runs at core degree 4, 8, 12 and 16; None: not run). A
-# prefactor (*) raises the total degree to m + 1.
-SOS = (
-    ("Query coefficients · <var>W</var> decay", (
-        ("SoS", ("r016b914d927a", "reeefbcc19abf", "r3d52b7ab43d1", "rdfc61c988309")),
-        ("Softplus input", (None, "ra3b54e2489f8", "r9eb845aae5bb", None)),
-        ("SoS + softplus input", (None, "r41a4c74c5f58", "rc5aac8f37a2e", None)),
-        ("SoS + softplus input + prefactor*", (None, "r841f35a24241", "rf637de9b65b1", None)),
-    )),
-    ("Static coefficients", (
-        ("SoS", (None, "r0e32dd2bd3f7", "rdc8b04b223af", None)),
-        ("SoS + softplus input", ("r6d4217061453", "r54f771e54722", "r1b9e2e69f7f0", None)),
-        ("SoS + softplus input + prefactor*", ("r91e0c1bb8458", "ra3bffee9a528", "r28a991faed4f", None)),
-    )),
+# Coefficient-input L2: per variant, (total degree, (run after RMSNorm, run on the raw input)).
+L2_COLUMNS = ("L2 after RMSNorm", "L2 on raw input")
+L2_GROUPS = (
+    ("Query", ((8, ("r25a5f78841b2", None)), (12, ("r7e34dec9dbd5", "r1f30febd7de5")))),
+    ("SoS", ((8, ("r717267afcb78", None)), (12, ("r6b17c3463a60", "r2bf71d7b4831")))),
+    ("SoS + softplus input + exp prefactor", ((8, (None, "rd5daec72b8e7")),)),
+    ("SoS + softplus input + prefactor", ((9, (None, "r35805940a380")), (13, (None, "r5198d688e9d4")))),
 )
-SOS_DEGREES = (4, 8, 12, 16)
+# The saturation figure under the coefficient-input L2 table, as its collection generates it.
+SATURATION = RESULTS / "pretraining/parametrizations/activations/coefficient_input_norm/saturation_by_coordinate.png"
+
+
+# Prefactors, one table per coefficient type: rows grouped by input, the raw score s and then z = softplus(s),
+# each (attention weight, runs at core degree m; None: not run). A prefactor z (*) raises the total degree to m + 1.
+S, Z, P, H = "<var>s</var>", "<var>z</var>", "<var>p</var>", "<var>h</var>"
+EXP_S = "<var>e</var><sup><var>s</var></sup>"
+QUERY_KERNELS = (
+    ((f"{H}({S})", ("r016b914d927a", "reeefbcc19abf", "r3d52b7ab43d1", "rdfc61c988309")),
+     (f"softplus({S}) {H}({S})", (None, "r41662adb22fa", None, None)),
+     (f"{EXP_S} {H}({S})", (None, "r6525664e6696", None, None)),
+     (f"sigmoid({S}) {H}({S})", (None, "r8f56a5b7e525", None, None)),
+     (f"swish({S}) {H}({S})", (None, "re6846615ffe2", None, None)),
+     (f"softplus({S}) {P}({S})", (None, "r7aa6c853dafd", None, None)),
+     (f"{EXP_S} {P}({S})", (None, "rdb8deaab4c91", None, None))),
+    ((f"{P}({Z})", (None, "ra3b54e2489f8", "r9eb845aae5bb", None)),
+     (f"{Z} {P}({Z})*", (None, "r7f80334aafbd", None, None)),
+     (f"{H}({Z})", (None, "r41a4c74c5f58", "rc5aac8f37a2e", None)),
+     (f"{Z} {H}({Z})*", (None, "r841f35a24241", "rf637de9b65b1", None)),
+     (f"{EXP_S} {H}({Z})", ("r3729a38fe9bf", "raeaa47865867", "r99fe75016666", None)),
+     (f"sigmoid({S}) {H}({Z})", (None, "r5d578a29f080", None, None)),
+     (f"swish({S}) {H}({Z})", (None, "r50c893fe159c", None, None))),
+)
+STATIC_KERNELS = (
+    ((f"{H}({S})", (None, "r0e32dd2bd3f7", "rdc8b04b223af")),),
+    ((f"{P}({Z})", (None, "r2026eaa99f9a", None)),
+     (f"{Z} {P}({Z})*", (None, "rd00848e00f1d", None)),
+     (f"{H}({Z})", ("r6d4217061453", "r54f771e54722", "r1b9e2e69f7f0")),
+     (f"{Z} {H}({Z})*", ("r91e0c1bb8458", "ra3bffee9a528", "r28a991faed4f")),
+     (f"{EXP_S} {H}({Z})", (None, "ra27313ba785a", "r7d2dd27b3efb"))),
+)
 EXP = "r6a76e7fbde45"
-FIXED_KERNELS = (("Exp (baseline)", EXP), ("Sigmoid", "r88d8654a8a1d"), ("Softplus", "r266c5dd1f935"))
+# Fixed kernels: the pointwise score functions, then prefactors on exp.
+FIXED_KERNELS = (
+    (("Exp (baseline)", EXP), ("Sigmoid", "r88d8654a8a1d"), ("Softplus", "r266c5dd1f935")),
+    ((f"softplus({S}) {EXP_S}", "rbd24b948a240"), (f"sigmoid({S}) {EXP_S}", "rd7c9f610e9dc")),
+)
 
 
 def perplexity(run_id: str | None) -> dict:
     return number(best(run_id), 4, run_id) if run_id else text("—")
+
+
+def input_norm() -> dict:
+    rows = [{"className": "shade" if index % 2 else "",
+             "cells": [*([] if position else [{**text(label), "rowspan": len(entries), "label": True}]),
+                       text(f"<var>m</var> = {degree}"), *(perplexity(run_id) for run_id in runs)]}
+            for index, (label, entries) in enumerate(L2_GROUPS) for position, (degree, runs) in enumerate(entries)]
+    return {"key": "input-norm", "title": "Coefficient input L2",
+            "tables": [{"head": ["Variant", "Total degree", *L2_COLUMNS], "rows": rows, "grouped": True}]}
 
 
 def dense() -> list[dict]:
@@ -110,33 +148,51 @@ def dense() -> list[dict]:
     ]
 
 
-def sos() -> list[dict]:
-    """Bold marks the lowest polynomial perplexity; every value shows its change from exp."""
-    band = lambda label: {"className": "band", "cells": [{"text": label, "colspan": 1 + len(SOS_DEGREES)}]}
-    rows, polynomials = [], []
-    for group, variants in SOS:
-        rows.append(band(group))
-        for variant, runs in variants:
-            cells = [perplexity(run_id) for run_id in runs]
-            polynomials += cells
-            rows.append([text(variant), *cells])
-    bold_lowest(polynomials)
-    rows.append(band("Fixed kernels"))
-    rows += [[text(label), {**perplexity(run_id), "colspan": len(SOS_DEGREES)}] for label, run_id in FIXED_KERNELS]
+def versus_exp(cell: dict) -> dict:
+    if "value" in cell:
+        cell["text"] += f' <span class="change">({change(cell["value"], best(EXP))})</span>'
+    return cell
+
+
+def polynomial_table(groups: tuple, degrees: tuple, caption: str) -> dict:
+    """Bold marks the table's lowest perplexity; a rule separates the inputs."""
+    rows = [{"cells": [text(weight), *(perplexity(run_id) for run_id in runs)],
+             "className": "divider" if index and not position else ""}
+            for index, group in enumerate(groups) for position, (weight, runs) in enumerate(group)]
+    bold_lowest([cell for row in rows for cell in row["cells"][1:]])
     for row in rows:
-        for cell in row if isinstance(row, list) else []:
-            if "value" in cell:
-                cell["text"] += f' <span class="change">({change(cell["value"], best(EXP))})</span>'
-    return [{"key": "sos", "title": "SoS and softplus",
-             "tables": [{"head": ["Variant", *(f"<var>m</var> = {degree}" for degree in SOS_DEGREES)], "rows": rows,
-                         "caption": "PPL (% vs exp) at core degree <var>m</var>. * Total degree <var>m</var> + 1. "
-                                    "<var>m</var> = 16 ran on the blocked kernel."}]}]
+        for cell in row["cells"][1:]:
+            versus_exp(cell)
+    return {"head": ["Attention weight", *(f"<var>m</var> = {degree}" for degree in degrees)],
+            "rows": rows, "caption": caption}
+
+
+def prefactors() -> list[dict]:
+    """The query and static polynomials, then the fixed kernels; every value shows its change from exp."""
+    total = "* Total degree <var>m</var> + 1."
+    query, static, fixed = [
+        polynomial_table(QUERY_KERNELS, (4, 8, 12, 16),
+                         f"PPL (% vs exp) at core degree <var>m</var>: {P} a polynomial, {H} an SoS; {Z} = "
+                         f"softplus({S}); swish({S}) = {S} sigmoid({S}). {total} <var>m</var> = 16 ran on the "
+                         "blocked kernel."),
+        polynomial_table(STATIC_KERNELS, (4, 8, 12), f"PPL (% vs exp) at core degree <var>m</var>. {total}"),
+        {"head": ["Kernel", "PPL"], "compact": True, "caption": "PPL (% vs exp).",
+         "rows": [{"cells": [text(label), versus_exp(perplexity(run_id))],
+                   "className": "divider" if index and not position else ""}
+                  for index, group in enumerate(FIXED_KERNELS) for position, (label, run_id) in enumerate(group)]},
+    ]
+    return [{"key": "query", "title": "Query coefficients · <var>W</var> decay", "tables": [query]},
+            {"key": "static", "title": "Static coefficients", "tables": [static]},
+            {"key": "fixed-kernels", "title": "Fixed kernels", "tables": [fixed]}]
 
 
 def main() -> None:
-    data = {"activations": [forms(), pure_sigmoid()], "dense": dense(), "sos": sos()}
+    data = {"activations": [forms(), pure_sigmoid(), input_norm()], "dense": dense(), "prefactors": prefactors()}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    figures = Path(__file__).resolve().parents[1] / "figures" / "activations"
+    figures.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(SATURATION, figures / "saturation-layer8-head1.png")
     print(f"wrote {output.relative_to(ROOT)}")
 
 

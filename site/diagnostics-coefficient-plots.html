@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coefficient dynamics · Functional Memory</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/marked/marked.min.js"></script>
+<script defer src="vendor/katex/katex.min.js"></script>
+<script type="module" src="text.js"></script>
+<script type="module" src="results.js"></script>
+<script type="module" src="definitions.js"></script>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a class="brand" href="index.html">Functional Memory</a>
+    <nav>
+      <a href="runs.html">Runs</a>
+      <a href="diagnostics.html" aria-current="true">Diagnostics</a>
+      <a href="literature.html">Literature</a>
+      <a href="meeting.html">Meetings</a>
+      <a href="queue.html">Plan</a>
+      <a href="notes.html">Notes</a>
+    </nav>
+  </header>
+  <main>
+    <a class="back" href="diagnostics-learning-dynamics.html">← Polynomial learning dynamics</a>
+    <h1 class="page-title">Coefficient dynamics</h1>
+    <div class="text-block page-text" data-text="page"></div>
+    <section class="result">
+      <h2 data-title="static-polynomial">How the static polynomial changes during training</h2>
+      <a class="figure" href="figures/learning-dynamics/static-coefficient-dynamics.png"><img src="figures/learning-dynamics/static-coefficient-dynamics.png" alt="Degree-eight static polynomial. A heatmap shows the mean change from Taylor by degree. The median weight at score −4 falls from +0.53 to −2.19, while the weight at −1 stays positive."></a>
+      <div class="text-block note" data-text="static-polynomial-notes"></div>
+    </section>
+    <section class="result">
+      <h2 data-title="coefficients-and-backbone">How do the coefficients and backbone learn together?</h2>
+      <h3 data-title="freeze-or-continue">Freeze or continue learning the static coefficients</h3>
+      <div data-source="data/diagnostics.json" data-key="learning_dynamics"></div>
+      <div id="head-output-change" class="definition-popup text-block" popover role="tooltip" data-text="head-output-change-definition"></div>
+    </section>
+    <section class="result" id="exp-residuals">
+      <h2 data-title="exp-residuals">What changes when exp multiplies the learned polynomial?</h2>
+      <div class="text-block intro" data-text="exp-residuals-intro"></div>
+      <a class="figure" href="figures/learning-dynamics/query-residual-dynamics.png"><img src="figures/learning-dynamics/query-residual-dynamics.png" alt="At score −4 the median weight turns negative with addition and stays near zero with multiplication. Negative-score pairs contribute much less to the coefficient-bias gradients with multiplication." loading="lazy"></a>
+      <div class="text-block note" data-text="exp-residuals-notes"></div>
+      <div data-source="data/weight_dynamics.json" data-key="residual_ppl"></div>
+    </section>
+    <section class="result">
+      <h2 data-title="coefficient-trajectories">Coefficient trajectories by model</h2>
+      <div class="text-block intro" data-text="coefficient-trajectories"></div>
+      <h3 data-title="regular-query">Regular query polynomial</h3>
+      <a class="figure" href="figures/learning-dynamics/query.png"><img src="figures/learning-dynamics/query.png" alt="Learned a, b and W norms over training for the regular query polynomial at m = 8 and 12" loading="lazy"></a>
+      <div class="text-block note" data-text="query-notes"></div>
+      <h3 data-title="raw-sos">Raw sum of squares</h3>
+      <a class="figure" href="figures/learning-dynamics/sos.png"><img src="figures/learning-dynamics/sos.png" alt="Learned a, b and W norms over training for SoS at m = 8 and 12" loading="lazy"></a>
+      <div class="text-block note" data-text="sos-notes"></div>
+      <h3 data-title="softplus-sos">Sum of squares with softplus input and prefactor</h3>
+      <a class="figure" href="figures/learning-dynamics/sos-softplus-prefactor.png"><img src="figures/learning-dynamics/sos-softplus-prefactor.png" alt="Learned a, b and W norms over training for SoS + softplus + prefactor at m = 8 and 12" loading="lazy"></a>
+      <div class="text-block note" data-text="sos-softplus-prefactor-notes"></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

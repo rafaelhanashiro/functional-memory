@@ -285,6 +285,10 @@ def attention_identity(config) -> dict:
             from scaffolds.transformer.attention.rational_polynomial import denominator_constant, denominator_degree
 
             per_polynomial = degree + 1 + denominator_degree(config.model) + (denominator_constant(config.model) == "learned")
+        elif config.model.attention_coefficient_sigmoid_bias_initial != "none":
+            orders = config.model.attention_coefficient_orders
+            count = len(orders) if orders else degree + 1
+            per_polynomial = (count + int(config.model.attention_coefficient_exp_gate)) * (config.model.hidden_size + 1)
         elif config.model.attention_coefficient_orders is not None:
             per_polynomial = len(config.model.attention_coefficient_orders) * (
                 config.model.hidden_size + 2 + int(config.model.attention_coefficient_tanh_bias)
@@ -361,6 +365,11 @@ def attention_identity(config) -> dict:
             tanh_start = (f"W initially N(0, {spread:g}^2) per entry" if spread else "W initially zero") + (
                 ", V initially the identity" if dense else "") + (
                 f", beta initially {config.model.attention_coefficient_tanh_bias_initial:.9g}" if inner_bias else "")
+            bias_initial = config.model.attention_coefficient_sigmoid_bias_initial
+            if bias_initial != "none":
+                tanh_formula = "c_r(x_t) = sigmoid(x_t W_r + b_r)"
+                tanh_start += ", b_r initially " + ("0" if bias_initial == "zero" else "logit(1/r!)")
+                identity["attention_coefficient_sigmoid_bias_initial"] = bias_initial
         identity.update(
             attention_kernel="query_key_polynomial_unnormalized" if key_conditioned else "query_polynomial_unnormalized",
             attention_coefficient_conditioning=conditioning,
@@ -391,6 +400,8 @@ def attention_identity(config) -> dict:
                                 if coefficient_gate == "sigmoid"
                                 else f"sum_(i<=t) sum_(r<={degree}) alpha_r(x_t) c_r(x_t) s_ti^r v_i"
                                 if coefficient_gate == "gdn"
+                                else "sum_(i<=t) (g_exp(x_t) exp(s_ti) + sum_r c_r(x_t) s_ti^r) v_i"
+                                if config.model.attention_coefficient_exp_gate
                                 else f"sum_(i<=t) sum_(r<={degree}) c_r(x_t) s_ti^r v_i")
                                + ", s_ti = Q_t K_i^T / sqrt(d_k); "
                                + (f"{tanh_formula} per layer/head, {tanh_start}, b_r initially 1/r!; " if query_tanh
@@ -671,11 +682,20 @@ def attention_identity(config) -> dict:
         core_degree = degree - power
         transform = getattr(config.model, "attention_score_transform", "identity")
         polynomial = "z * h_t(z)" if power else "h_t(z)"
+        pure_factors = config.model.attention_coefficient_activation == "pure_tanh"
+        inner_bias = pure_factors and config.model.attention_coefficient_tanh_bias
+        # Pure tanh generates each factor's fraction of its Taylor factor; the affine generator its offset from it.
+        factors = ("F_j(x_t) = f_j tanh(W_j^T x_t" + (" + beta_j" if inner_bias else "") + "); fixed f factorizes T_"
+                   f"{core_degree}, W initially "
+                   + ("zero" if config.model.attention_coefficient_projection_initial_std == 0 else
+                      f"N(0, {config.model.attention_coefficient_projection_initial_std:g}^2)")
+                   + (f", beta initially {config.model.attention_coefficient_tanh_bias_initial:.9g}" if inner_bias else "")
+                   if pure_factors else
+                   "F_j(x_t) = f_j (1 + g_j(x_t))/2, g_j = b_j + a_j tanh(W_j^T x_t); fixed f factorizes T_"
+                   f"{core_degree}, b initially 1, a initially {config.model.attention_coefficient_amplitude_initial:g}")
         formula = (f"sum_(i<=t) p_t(z_ti) v_i; p_t(z) = {polynomial}; "
                    f"h_t(z) = A_t(z)^2 + B_t(z)^2, deg A = {core_degree // 2}, "
-                   f"deg B = {core_degree // 2 - 1}; square factors F_j(x_t) = f_j (1 + g_j(x_t))/2, "
-                   "g_j = b_j + a_j tanh(W_j^T x_t); fixed f factorizes T_"
-                   f"{core_degree}, b initially 1, a initially {config.model.attention_coefficient_amplitude_initial:g}; "
+                   f"deg B = {core_degree // 2 - 1}; square factors {factors}; "
                    f"z = {'softplus(s)' if transform == 'softplus' else 's'}, s = Q_t K_i^T / sqrt(d_k); "
                    "x_t is the pre-attention RMSNorm activation; factors and expanded coefficients computed in FP32")
         if getattr(config.model, "attention_coefficient_zero_constant", False):
@@ -697,7 +717,9 @@ def attention_identity(config) -> dict:
             attention_coefficient_core_degree=core_degree,
             attention_coefficient_factor_count=core_degree + 1,
             attention_coefficient_effective_count=degree + 1,
-            attention_coefficient_count=(core_degree + 1) * (config.model.hidden_size + 2)
+            # W with b and a, or pure tanh's W with its inner bias if any.
+            attention_coefficient_count=(core_degree + 1) * (
+                config.model.hidden_size + (int(inner_bias) if pure_factors else 2))
             * config.model.num_layers * config.model.num_heads,
             attention_coefficient_numerical_note=("The expanded polynomial is algebraically nonnegative on its "
                                                 "input domain but can round negative near roots."),
@@ -789,18 +811,35 @@ def attention_identity(config) -> dict:
         if identity["attention_implementation"] == "pallas_triton":
             identity["attention_implementation"] = "pallas_triton_row_max_shifted"
     if getattr(config.model, "attention_polynomial_shift", "none") != "none":
-        # How the per-query polynomial is evaluated (attention/shifted_polynomial.py), on its own kernels.
+        # Each causal key bounds the prefactor at s times the polynomial powers of z.
+        prefactor = getattr(config.model, "attention_score_prefactor", "none")
+        shift = ("M log max(1, max_i |z_ti|) over its transformed scores" if prefactor == "none" else
+                 "max(0, max_i [log f(s_ti) + M log max(1, |z_ti|)]) over its causal keys")
         identity.update(
             attention_polynomial_shift=config.model.attention_polynomial_shift,
             attention_implementation=("triton_row_power_shifted_polynomial"
                                       if config.model.attention_backend == "fused"
                                       else "blocked_row_power_shifted_polynomial") + (
-                "" if getattr(config.model, "attention_score_prefactor", "none") == "none"
-                else f"_times_{config.model.attention_score_prefactor}"),
+                "" if prefactor == "none" else f"_times_{prefactor}"),
             attention_formula=identity["attention_formula"] + (
-                "; each row evaluated in units e^(-m_t), m_t = M log max(1, max_i |z_ti|) over its transformed "
-                "scores, a constant to differentiation, with the RMSNorm epsilon scaled by e^(-2 m_t): the same "
+                f"; each row evaluated in units e^(-m_t), m_t = {shift}, a constant to differentiation, "
+                "with the RMSNorm epsilon scaled by e^(-2 m_t): the same "
                 "function, finite where z^M overflows FP32"))
+    if config.model.attention_coefficient_exp_gate:
+        identity.update(
+            attention_kernel="query_gated_even_polynomial_plus_exp",
+            diagnostic_backend="blocked",
+            diagnostic_query_block_size=min(32, config.model.max_seq_len),
+            attention_coefficient_exp_gate=True,
+            attention_formula=identity["attention_formula"] + (
+                "; g_exp = sigmoid(x_t W_exp + b_exp) uses the same unit-L2 input and a separate "
+                "projection with b_exp initially zero; both branches share a causal row shift "
+                "carried into the output RMSNorm epsilon"))
+        if config.model.attention_backend == "fused":
+            identity["attention_implementation"] = "triton_even_gate_exp_row_shift"
+        else:
+            identity.update(attention_implementation="blocked_even_gate_exp_row_shift",
+                            query_block_size=min(32, config.model.max_seq_len))
     negative_branch = getattr(config.model, "attention_negative_score_branch", "none")
     if negative_branch != "none":
         negative_formula = {
@@ -1111,10 +1150,10 @@ def qk_norm_identity(model) -> dict:
     """Normalization and parameter ownership recorded beside the mechanism identity."""
     from scaffolds.transformer.attention.qk_norm import initial_scale
 
-    if model.qk_norm_type == "rms_norm":
+    if model.qk_norm_type in ("rms_norm", "rms_norm_cosine"):
         identity = {
             "qk_norm": True,
-            "qk_norm_type": "rms_norm",
+            "qk_norm_type": model.qk_norm_type,
             "qk_norm_sharing": "per_layer",
             "qk_norm_eps": model.qk_norm_eps,
             "qk_norm_parameter_count": 2 * model.num_layers * model.qk_head_dim,
@@ -1129,6 +1168,16 @@ def qk_norm_identity(model) -> dict:
                 + "independent Q/K channel gains per layer, shared across heads"),
             **({"positional_encoding": "none"} if model.positional_encoding == "none" else {}),
         }
+        if model.qk_norm_type == "rms_norm_cosine":
+            operands = ("RoPE(Q), RoPE(K)" if model.positional_encoding == "rope" else "Q, K")
+            identity.update(
+                qk_norm_head_scale=False,
+                attention_score_scale="unit_cosine",
+                attention_score_formula=(
+                    f"cos({operands}), where Q and K carry per-layer RMSNorm channel gains; "
+                    "each final direction is divided by max(||v||_2, eps), with no learned temperature"
+                ),
+            )
         if model.qk_norm_head_scale:
             identity.update(
                 qk_norm_head_scale=True,
@@ -1306,6 +1355,16 @@ def query_coefficient_report(params, raw_layers, *, amplitude_scale="none", coef
                        and (inner_bias is None or np.isfinite(inner_bias).all())
                        and all(np.isfinite(values).all() for values in summaries.values())),
     }
+    if "query_exp_gate_kernel" in params:
+        exp_kernel = np.asarray(jax.device_get(params["query_exp_gate_kernel"][...]), dtype=np.float64)[..., 0]
+        exp_bias = np.asarray(jax.device_get(params["query_exp_gate_bias"][...]), dtype=np.float64)[..., 0]
+        exp_summaries = {stat: np.stack([layer[f"query_exp_gate_{stat}"] for layer in raw_layers])
+                         for stat in ("mean", "std", "min", "max")}
+        report.update(exp_gate_summary={k: _serializable(v) for k, v in exp_summaries.items()},
+                      exp_gate_projection_kernel_l2=_serializable(np.linalg.norm(exp_kernel, axis=-1)),
+                      exp_gate_projection_bias=_serializable(exp_bias))
+        report["finite"] &= bool(np.isfinite(exp_kernel).all() and np.isfinite(exp_bias).all()
+                                 and all(np.isfinite(v).all() for v in exp_summaries.values()))
     if parameterization == "sum_of_squares":
         core_degree = summaries["mean"].shape[-1] - 1 - input_power
         report.update(parameterization=parameterization, input_power=input_power,
@@ -1442,6 +1501,20 @@ def coefficient_input_report(raw_layers, model) -> dict:
         "before shared pre-attention RMSNorm; no RMSNorm channel gain enters the coefficient generator"
         if source == "pre_rmsnorm" else
         "x_hat = x / max(||x||_2, epsilon); z_j = W_j^T x_hat; x includes the pre-attention RMSNorm channel gains")
+    if model.attention_coefficient_sigmoid_bias_initial != "none":
+        labels = [f"r{r}" for r in (model.attention_coefficient_orders or range(degree + 1))]
+        formula = formula.replace("z_j = W_j^T x_hat", "z_j = W_j^T x_hat + b_j")
+        feature_stats = {
+            "saturation_sigmoid_tail_thresholds": [.01, .99],
+            "saturation_fraction": _float32_serializable(arrays["coefficient_projection_sigmoid_saturation_fraction"]),
+            "mean_sigmoid_derivative": _float32_serializable(arrays["coefficient_projection_sigmoid_derivative_mean"]),
+        }
+    else:
+        feature_stats = {
+            "saturation_absolute_tanh_threshold": .99,
+            "saturation_fraction": _float32_serializable(arrays["coefficient_tanh_saturation_fraction"]),
+            "mean_tanh_derivative": _float32_serializable(arrays["coefficient_tanh_derivative_mean"]),
+        }
     return {
         "source": source,
         "normalization": model.attention_coefficient_input_normalization,
@@ -1459,9 +1532,7 @@ def coefficient_input_report(raw_layers, model) -> dict:
                         for kind, prefix in (("before", "coefficient_input_raw_l2"), ("after", "coefficient_input_l2"))},
         "projection_summary": {stat: _float32_serializable(arrays[f"coefficient_projection_{stat}"])
                                for stat in ("mean", "std", "min", "max")},
-        "saturation_absolute_tanh_threshold": .99,
-        "saturation_fraction": _float32_serializable(arrays["coefficient_tanh_saturation_fraction"]),
-        "mean_tanh_derivative": _float32_serializable(arrays["coefficient_tanh_derivative_mean"]),
+        **feature_stats,
         "finite": finite,
     }
 
@@ -1973,7 +2044,7 @@ def attention_diagnostics(state, config, sample, provenance) -> dict:
     for index, raw in enumerate(raw_layers):
         layer = {"layer": index}
         for name, value in raw.items():
-            if name.startswith(("query_coefficient_", "key_factor_", "forget_gate_", "token_scale_",
+            if name.startswith(("query_coefficient_", "query_exp_gate_", "key_factor_", "forget_gate_", "token_scale_",
                                 "coefficient_gate_", "coefficient_input_", "coefficient_projection_",
                                 "coefficient_tanh_", "spline_", "score_bias_", "score_transform_", "score_mlp_")):
                 continue  # Per-head/order arrays are summarized in the coefficient report.
@@ -1995,6 +2066,15 @@ def attention_diagnostics(state, config, sample, provenance) -> dict:
             if is_signed_kernel(config.model):
                 # Signed kernels and negative nonzero sums are permitted. Exact
                 # zeros are detected in invalid_normalizer_count, not extrema.
+                continue
+            if name == "kernel_min" and "negative_weight_beyond_rounding_count" in raw:
+                # The row-power shifted evaluation (attention/shifted_polynomial.py) resolves a weight to its
+                # terms' FP32 rounding in row units, so a key far below its row's largest power may round below
+                # zero; only a negative beyond that resolution is invalid.
+                beyond = int(float(raw["negative_weight_beyond_rounding_count"]))
+                if beyond:
+                    issues.append(f"layer {index}: {beyond} negative kernel values beyond rounding, "
+                                  f"kernel_min={value}")
                 continue
             # Stable exact softmax may underflow individual weights to zero, and a sum of
             # squares may be exactly zero at a common root; neither may be negative.
@@ -2123,7 +2203,7 @@ def attention_diagnostics(state, config, sample, provenance) -> dict:
     head_scale_report = None
     token_scale_report = None
     if config.model.qk_norm:
-        if config.model.qk_norm_type == "rms_norm":
+        if config.model.qk_norm_type in ("rms_norm", "rms_norm_cosine"):
             gain_report = qk_norm_gain_report(params)
             if not gain_report["finite"]:
                 issues.append("Nonfinite QK RMSNorm gains")

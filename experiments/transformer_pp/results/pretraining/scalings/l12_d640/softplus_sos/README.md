@@ -4,7 +4,7 @@ Opened 2026-11-16. How do the two degree-twelve compositions of softplus inputs 
 (SoS), h_t(z) and its prefactor form z h_t(z), with z = softplus(s) and h_t the query SoS polynomial, compare
 with exp and the other polynomials at the 12-layer width-640 shape, at 1, 2 and 4 times its 1x budget? The
 compositions' definitions, controls and reference-shape results are in
-[softplus_sos](../../../parametrizations/sos/softplus_sos/README.md).
+[softplus_sos](../../../parametrizations/prefactors/softplus_sos/README.md).
 
 ## Runs
 
@@ -66,7 +66,7 @@ values with exp at the same budget; terminal values give the same gaps within 0.
 | `rb74e8b994b74` | p_t(z), degree 12 (softplus input) | 14.5815 (30,205) | 14.5815 (30,205) | −0.16% |
 | `r333444bd4304` | exp(s) | 14.6050 (30,205) | 14.6050 (30,205) | – |
 
-The same compositions at the reference shape ([softplus_sos](../../../parametrizations/sos/softplus_sos/README.md);
+The same compositions at the reference shape ([softplus_sos](../../../parametrizations/prefactors/softplus_sos/README.md);
 7,570 updates of 256 × 2,048 tokens);
 z h_t(z) is 1.63% below h_t(z):
 

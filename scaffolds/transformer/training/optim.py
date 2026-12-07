@@ -1,4 +1,5 @@
 import jax
+import jax.numpy as jnp
 import optax
 from functools import partial
 from flax import nnx
@@ -16,7 +17,7 @@ def make_learning_rate_schedule(config: Config):
         init_value=0.0,
         peak_value=config.optim.learning_rate,
         warmup_steps=config.optim.warmup_steps,
-        decay_steps=max(1, config.optim.total_steps),
+        decay_steps=max(1, config.optim.cosine_decay_steps or config.optim.total_steps),
         end_value=config.optim.min_learning_rate,
     )
 
@@ -33,10 +34,12 @@ def make_optimizer(config: Config):
             weight_decay=config.optim.weight_decay,
             mask=partial(attention_weight_decay_mask, excluded_names=excluded),
         )
-    if config.continuation.parent_checkpoint and continuation_introduces_parameters(config):
+    if (config.continuation.parent_checkpoint and config.continuation.optimizer == "parent"
+            and continuation_introduces_parameters(config)):
         # Newly introduced parameters have their own Adam clock; using the backbone's
         # old count with zero moments would misapply bias correction. They may also
-        # use their own constant learning rate.
+        # use their own constant learning rate. A fork (optimizer: fresh) restarts every
+        # parameter's AdamW together, so it keeps the plain optimizer and its state layout.
         # Weight decay follows each array's declaration, as in pretraining: only arrays
         # declared with decay (the query coefficient projection W under
         # attention_coefficient_kernel_weight_decay, or the forget gate's w_alpha) decay.
@@ -79,6 +82,25 @@ def make_optimizer(config: Config):
         # The multiplier has no state. Keep the original optimizer state layout,
         # moments, and counters, including the unchanged default checkpoint format.
         adam = optax.GradientTransformation(adam.init, update_query_coefficients)
+    order_rule = ORDER_LEARNING_RATES.get(config.optim.coefficient_order_learning_rate)
+    if order_rule is not None:
+        order_scales = jnp.asarray([order_rule(order) for order in config.model.attention_coefficient_orders],
+                                   jnp.float32)
+        order_update = adam.update
+
+        def update_order_gates(updates, state, params=None):
+            # Scale Adam's completed update, weight decay included, after global clipping: each gate array's last
+            # axis holds one coefficient order, and gate r takes its rule's multiple of the learning rate.
+            updates, state = order_update(updates, state, params)
+
+            def scale_parameter(path, value):
+                keys = tuple(entry.key for entry in path if isinstance(entry, jax.tree_util.DictKey))
+                return value * order_scales.astype(value.dtype) if keys and keys[0] in ORDER_GATES else value
+
+            return jax.tree.map_with_path(scale_parameter, updates), state
+
+        # Stateless, like the query multiplier: the optimizer state and checkpoint format are unchanged.
+        adam = optax.GradientTransformation(adam.init, update_order_gates)
     optimizer = optax.chain(optax.clip_by_global_norm(config.optim.grad_clip_norm), adam)
     release = coefficient_release(config)
     if release is None:
@@ -95,6 +117,10 @@ class ContinuationAdamState(NamedTuple):
 
 
 QUERY_COEFFICIENT_READOUTS = frozenset({"query_polynomial_bias", "query_polynomial_amplitude"})
+# The diagonal sigmoid query gates, w_r and b_r of sigmoid(w_r . x + b_r), each indexed by order on its last axis.
+ORDER_GATES = frozenset({"query_polynomial_kernel", "query_polynomial_bias"})
+# optim.coefficient_order_learning_rate: gate r's multiple of the learning rate under each rule ("constant": 1).
+ORDER_LEARNING_RATES = {"two_over_order": lambda order: 2.0 / order, "order_over_two": lambda order: order / 2.0}
 
 
 # The arrays a continuation can introduce beside its fixed-Taylor parent: learned static or

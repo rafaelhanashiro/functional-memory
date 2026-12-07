@@ -139,6 +139,7 @@ def attention_parameter_specs(config) -> tuple[AttentionParameterSpec, ...]:
                 projection_initial_std=getattr(config, "attention_coefficient_projection_initial_std", 0.0),
                 tanh_bias=getattr(config, "attention_coefficient_tanh_bias", False),
                 tanh_bias_initial=getattr(config, "attention_coefficient_tanh_bias_initial", 0.0),
+                sigmoid_bias_initial=getattr(config, "attention_coefficient_sigmoid_bias_initial", "none"),
                 kernel_weight_decay=getattr(config, "attention_coefficient_kernel_weight_decay", False),
                 conditioning=conditioning,
                 initialization=getattr(config, "attention_coefficient_initialization", "taylor"),
@@ -193,6 +194,15 @@ def attention_parameter_specs(config) -> tuple[AttentionParameterSpec, ...]:
                     spec = replace(spec, initial=tuple(spec.initial[order] for order in orders))
                 selected.append(spec)
             specs = tuple(selected)
+        if getattr(config, "attention_coefficient_exp_gate", False):
+            width = config.hidden_size
+            specs += (
+                AttentionParameterSpec("query_exp_gate_kernel", "query_exp_gate_kernel", (0.0,) * width,
+                                       "per_head", weight_decay=config.attention_coefficient_kernel_weight_decay,
+                                       initial_shape=(width, 1),
+                                       initial_std=config.attention_coefficient_projection_initial_std),
+                AttentionParameterSpec("query_exp_gate_bias", "query_exp_gate_bias", (0.0,), "per_head"),
+            )
     elif config.quadratic_mode == "fixed":
         specs = ()
     else:
@@ -220,7 +230,7 @@ def attention_parameter_specs(config) -> tuple[AttentionParameterSpec, ...]:
         )
 
         specs += (rms_parameter_specs(qk_head_dim=config.qk_head_dim)
-                  if config.qk_norm_type == "rms_norm" else
+                  if config.qk_norm_type in ("rms_norm", "rms_norm_cosine") else
                   qk_norm_specs(initial_scale=initial_scale(config), sharing=config.qk_norm_sharing))
         if config.qk_norm_head_scale:
             specs += rms_head_scale_specs()

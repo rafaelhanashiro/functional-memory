@@ -25,6 +25,7 @@ DEGREE_EXTENSIONS = {
     (4, "softplus", 1): (8, "softplus", 1),
 }
 DESCRIPTORS = (*CONTROLS, *DEGREE_EXTENSIONS)
+NARROW_CONTROL = ("rabfbab32a594", "77f89f17c19a9f29d154807c3824586064d29491a6c9f814e7d973dbcadfd543")
 STATIC_CHANGES = dict(
     attention_coefficient_conditioning="static", attention_coefficient_activation="identity",
     attention_coefficient_kernel_weight_decay=False, attention_coefficient_projection_initial_std=0.,
@@ -45,12 +46,17 @@ CPU_TESTS = ("scaffolds/transformer/tests/test_static_sos.py",
 GPU_TESTS = ("scaffolds/transformer/tests/test_mosaic_static_sos.py",)
 
 
-def control_config(core_degree, transform, power):
+def control_config(core_degree, transform, power, qk_head_dim=64):
     descriptor = (core_degree, transform, power)
     source = DEGREE_EXTENSIONS.get(descriptor, descriptor)
     if source not in CONTROLS:
         raise ValueError("Static SoS requires core degree 8 or 12, or the explicit degree-four softplus variants")
-    run_id, digest = CONTROLS[source]
+    if qk_head_dim == 64:
+        run_id, digest = CONTROLS[source]
+    elif qk_head_dim == 4 and descriptor == (8, "softplus", 1):
+        run_id, digest = NARROW_CONTROL
+    else:
+        raise ValueError("No matched static SoS control at this key width and degree")
     path = RUNS / run_id / "config.yaml"
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
         raise ValueError(f"Pinned query SoS control {run_id} changed")
@@ -60,8 +66,8 @@ def control_config(core_degree, transform, power):
     return config
 
 
-def static_config(core_degree, transform, power):
-    config = control_config(core_degree, transform, power)
+def static_config(core_degree, transform, power, qk_head_dim=64):
+    config = control_config(core_degree, transform, power, qk_head_dim)
     config.model = replace(config.model, **STATIC_CHANGES)
     config.train = replace(config.train, **CAPTURE_POLICY)
     return config
@@ -71,7 +77,7 @@ def check_recipe(config):
     validate_config(config)
     core = config.model.attention_degree - config.model.attention_coefficient_input_power
     expected = comparison_recipe(static_config(core, config.model.attention_score_transform,
-                                           config.model.attention_coefficient_input_power))
+                                           config.model.attention_coefficient_input_power, config.model.qk_head_dim))
     actual = comparison_recipe(config)
     for recipe in (expected, actual):
         for key in PATH_FIELDS:
@@ -141,9 +147,10 @@ def check_initialization(config):
     check_recipe(config)
     core = config.model.attention_degree - config.model.attention_coefficient_input_power
     key = (core, config.model.attention_score_transform, config.model.attention_coefficient_input_power)
-    facts = _initial_parameter_check(config, control_config(*key))
+    facts = _initial_parameter_check(config, control_config(*key, qk_head_dim=config.model.qk_head_dim))
     source = DEGREE_EXTENSIONS.get(key, key)
-    return {**facts, "control_run_id": CONTROLS[source][0], "source_core_degree": source[0],
+    reference = NARROW_CONTROL if config.model.qk_head_dim == 4 else CONTROLS[source]
+    return {**facts, "control_run_id": reference[0], "source_core_degree": source[0],
             "initialization_reference_core_degree": core, "sos_core_degree": core,
             "polynomial_degree": config.model.attention_degree, "score_transform": key[1], "input_power": key[2]}
 

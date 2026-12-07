@@ -1,0 +1,1 @@
+All three figures follow head 1 in layer 8 of 15, at core degrees 8 and 12. They track the learned amplitude $a$, bias $b$ and projection norm $\lVert W\rVert_2$. For the regular query model these parameters generate each polynomial coefficient. For the sum-of-squares models they generate the coefficients of the two factors that are squared and added.

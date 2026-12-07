@@ -1,0 +1,48 @@
+schema_version: 1
+experiment_kind: static_position_rotations
+condition: learning_dynamics/static_position_rotations
+output_directory: experiments/transformer_pp/runs/rfab03cf9c439
+evaluation:
+  parent_run_id: r6f55fe172f41
+  parent_config_sha256: a8eae04faf8d420670615f08701384d7e0a7c2df3b1f8433f7ace328dc94f8f8
+  train_manifest_sha256: 9de775ed836ab7c61857207335a981c09630caa3226d2dc0ee0b799cdcb2f4f4
+  parent_training_source: f5f392e6f824a761d3fd02223bc3817e18c6a271
+  epsilon: 1.0e-06
+  saturation_floor_multiple: 10
+  ordinary:
+    batch_sha256: 76c005ef5c1ddb4d94d8a61a6ffc59a71b191a6f658b8b330c3823b752b40b58
+    rng_sha256: b73019e37de90f5e53aa88be006f9656540d99562288de7a7458c49283a2d8b5
+    gradient_norm_pre_clip: 0.1370183229446411
+    gradient_clip_scale: 1
+    bias_grad_sha256: 8a65bf386bd82469a77e96747c9102514945c53c6e43cf4026d1a6c58a82df39
+    bias_delta_sha256: f6d3e9ccb3be0d56339bc136378c7cf98fb61ece2161a8a047fe65cc61c2d329
+    update: 7501
+    pre_update_step: 7500
+    checkpoint_relative_path: checkpoints/7500
+    checkpoint_tree_sha256: a017aa4dc08ab0898574825f57dbdfd6207f63d4da3624093815b34be363cc0e
+    sequences:
+      first: 1920000
+      end: 1920256
+    update_archive: query_dynamics_updates_007570.npz
+    update_archive_sha256: a5ac5ef262d354dc0f519c22518f15df47b9c5158c36c60e1be7333bedcfe67d
+  sign_run_id: r88635b8e2ddb
+  sign_file: rows_007501.npz
+  sign_archive_sha256: b1975c2af780d62b2f4495d6d0043c4df9c45c73054dfffe035708189733f607
+  positions: all_2048
+  spaces:
+  - raw
+  - normalized
+  angle_thresholds_deg:
+  - 5
+  - 30
+  - 90
+  - 150
+  - 175
+  quantiles:
+  - 0.5
+  - 0.9
+  - 0.95
+  - 0.99
+  - 0.999
+  - 0.9999
+  position_groups: powers_of_two_inclusive_and_first_later_all

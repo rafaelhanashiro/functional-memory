@@ -26,8 +26,8 @@ mean next-token NLL on this subset. The intervention measures the contribution
 of query-conditioned coefficients to these frozen checkpoints. Models trained
 with static coefficients can adapt their other parameters.
 
-The [selection](selection.yaml) pins the evaluation inputs. The full-precision
-[summary](summary.csv) also supplies the website table. Regenerate it from the
+The [selection](selection.yaml) pins the evaluation inputs. The [matched follow-up](../matched_calibration_mean/README.md)
+extends this evaluation to 4,800 sequences and adds the static Taylor reset. Regenerate the original [summary](summary.csv) from the
 repository root with:
 
 ```sh

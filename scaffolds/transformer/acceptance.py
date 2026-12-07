@@ -38,6 +38,8 @@ import sys
 import xml.etree.ElementTree as ET
 
 from scaffolds.transformer.configs import config_to_dict, load_config, validate_config
+from scaffolds.transformer.configs.base import continuation_is_fork, packed_data_offset
+from scaffolds.transformer.configs.base import continuation_start_step as start_step_of
 from scaffolds.transformer.training.cadence import evaluation_due, scheduled_work_counts
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -189,6 +191,8 @@ def test_paths(spec: AcceptanceSpec, config: dict, *, resolved_backend: str, cpu
     if cpu and config.get("continuation", {}).get("parent_checkpoint"):
         paths.extend(("scaffolds/transformer/tests/test_continuation.py",
                       "scaffolds/transformer/tests/test_continuation_acceptance.py"))
+        if continuation_is_fork(config["continuation"]):
+            paths.append("scaffolds/transformer/tests/test_continuation_fork.py")
     if cpu and config.get("optim", {}).get("coefficient_release_schedule") is not None:
         paths.append(COEFFICIENT_RELEASE_TESTS)
     if cpu and config.get("train", {}).get("gradient_event_capture", False):
@@ -196,6 +200,13 @@ def test_paths(spec: AcceptanceSpec, config: dict, *, resolved_backend: str, cpu
         # requeue restoration; its data-parallel case runs in the two-device stage.
         paths.append(GRADIENT_EVENT_TESTS)
     model = config["model"]
+    if model.get("attention_coefficient_exp_gate", False):
+        paths.extend(("scaffolds/transformer/tests/test_even_gate_exp_attention.py",
+                      "scaffolds/transformer/tests/test_even_gate_exp_head.py"))
+        if not cpu:
+            if resolved_backend != "fused":
+                raise ValueError("Even-power gates with an exponential train on the fused hybrid kernel")
+            return tuple(dict.fromkeys(paths))
     from scaffolds.transformer.configs.base import ModelConfig, _blocked_polynomial
 
     composed = (resolved_backend == "blocked" and (
@@ -444,7 +455,11 @@ def test_paths(spec: AcceptanceSpec, config: dict, *, resolved_backend: str, cpu
         if activation == "tanh" and model.get("attention_coefficient_readout", "diagonal") == "dense":
             paths.append(DENSE_QUERY_READOUT_TESTS)
         if activation == "sigmoid":
-            paths.append(SIGMOID_COEFFICIENT_TESTS)
+            biased = model.get("attention_coefficient_sigmoid_bias_initial", "none") != "none"
+            if cpu or not biased:
+                paths.append(SIGMOID_COEFFICIENT_TESTS)
+            if biased and not cpu and resolved_backend == "mosaic":
+                paths.append("scaffolds/transformer/tests/test_mosaic_gated_even_coefficients.py")
         if (activation in ("pure_tanh", "affine_sigmoid") or model.get("attention_forget_gate", False)) and (
                 cpu or model.get("attention_polynomial_shift", "none") == "none"):
             # Its GPU case qualifies the forms on the Mosaic kernels (the blocked backend under a forget gate),
@@ -506,6 +521,9 @@ def _runtime_test_paths(config, resolved_backend: str) -> tuple[str, ...]:
 def attention_test_paths(config: dict, resolved_backend: str, cpu: bool) -> tuple[str, ...]:
     """Qualify the recipe's mechanism without depending on study names or past sweeps."""
     model = config["model"]
+    if model.get("attention_coefficient_exp_gate", False) and not cpu:
+        # The hybrid uses its own fused kernel; the generic polynomial kernel is outside this execution path.
+        return tuple(f"scaffolds/transformer/tests/test_head_rms_prescale.py::{name}" for name in HEAD_RMS_GPU_TESTS)
     fused = resolved_backend == "fused"
     tests = []
     if model.get("attention_mechanism", "dot_product") == "gla":
@@ -641,7 +659,7 @@ def attention_spec(config, *, entry_module: str) -> AcceptanceSpec:
         check_config=validate_config,
         required_backend=None if request == "auto" else request,
         check_initialization=(None if (config.model.attention_mechanism in ("gla", "gated_deltanet")
-                                      or continuation_start_step(config))
+                                      or config.continuation.parent_checkpoint)
                               else matches_softmax_backbone_initialization),
         runtime_env=runtime_env,
         select_tests=attention_test_paths,
@@ -832,17 +850,21 @@ def validate_resume_audit(initial: dict, resumed: dict) -> None:
 
 
 def continuation_start_step(config) -> int:
-    """The absolute update at which a fresh child starts; ordinary runs start at zero."""
+    """The update at which a fresh child starts: its parent's step when it continues the parent's
+    optimizer and clock, zero for a fork; ordinary runs start at zero."""
+    return start_step_of(config.get("continuation", {}) if isinstance(config, dict) else config.continuation)
+
+
+def is_continuation(config) -> bool:
     continuation = config.get("continuation", {}) if isinstance(config, dict) else config.continuation
-    if isinstance(continuation, dict):
-        return int(continuation["parent_step"]) if continuation.get("parent_checkpoint") else 0
-    return int(continuation.parent_step) if continuation.parent_checkpoint else 0
+    return bool(continuation.get("parent_checkpoint") if isinstance(continuation, dict)
+                else continuation.parent_checkpoint)
 
 
 def remaining_work_counts(config) -> tuple[int, int]:
     """Count the child's baseline and scheduled evaluations/checkpoint writes."""
     start = continuation_start_step(config)
-    if start == 0:
+    if not is_continuation(config):
         return scheduled_work_counts(config)
     total = config.optim.total_steps
     evaluations = {step for step in range(start + 1, total + 1) if evaluation_due(config, step)}
@@ -918,21 +940,29 @@ def initialization_facts(config) -> dict:
 
     config.model.attention_backend = "blocked"  # Initialization does not depend on the backend.
     continuation = None
-    if continuation_start_step(config):
+    if is_continuation(config):
         from scaffolds.transformer.training.continuation import initialize_continuation_state
 
         state, continuation = initialize_continuation_state(config)
         params = state.params
         if int(state.step) != continuation_start_step(config):
-            raise RuntimeError("Continuation initialization did not preserve the parent step")
-        for kind in ("parameters", "optimizer"):
-            if continuation[f"parent_{kind}_sha256"] != continuation[f"backbone_{kind}_sha256"]:
-                raise RuntimeError(f"Continuation changed the parent's backbone {kind}")
-        from scaffolds.transformer.training.optim import continuation_introduces_parameters
+            raise RuntimeError("Continuation initialization did not start at its start step")
+        if continuation["parent_parameters_sha256"] != continuation["backbone_parameters_sha256"]:
+            raise RuntimeError("Continuation changed the parent's backbone parameters")
+        if continuation_is_fork(config.continuation):
+            # A fork keeps the parent's weights only: AdamW starts fresh at update zero.
+            if (continuation.get("optimizer_sha256") != continuation.get("fresh_optimizer_sha256")
+                    or not continuation.get("optimizer_counts") or any(continuation["optimizer_counts"])
+                    or continuation.get("data_start_sequence") != packed_data_offset(config.continuation)):
+                raise RuntimeError("A fork must start a fresh AdamW at update zero at its pinned data position")
+        else:
+            if continuation["parent_optimizer_sha256"] != continuation["backbone_optimizer_sha256"]:
+                raise RuntimeError("Continuation changed the parent's backbone optimizer")
+            from scaffolds.transformer.training.optim import continuation_introduces_parameters
 
-        if (continuation_introduces_parameters(config)
-                and continuation.get("new_coefficient_optimizer_count") != 0):
-            raise RuntimeError("New parameters must start with a fresh optimizer clock")
+            if (continuation_introduces_parameters(config)
+                    and continuation.get("new_coefficient_optimizer_count") != 0):
+                raise RuntimeError("New parameters must start with a fresh optimizer clock")
     else:
         rng = jax.random.PRNGKey(config.train.seed)  # Same derivation as training/state.py create_state.
         params = nnx.state(build_model(config.model, nnx.Rngs(params=rng, dropout=jax.random.fold_in(rng, 0))), nnx.Param)
@@ -972,6 +1002,7 @@ def matches_softmax_initialization(config) -> dict:
                                            attention_coefficient_projection_initial_std=0.0,
                                            attention_coefficient_tanh_bias=False,
                                            attention_coefficient_tanh_bias_initial=0.0,
+                                           attention_coefficient_sigmoid_bias_initial="none", attention_coefficient_exp_gate=False,
                                            attention_coefficient_gate="none",
                                            attention_score_bias="none", attention_score_transform="identity",
                                            attention_score_prefactor="none",
@@ -1043,6 +1074,7 @@ def matches_softmax_backbone_initialization(config) -> dict:
         attention_coefficient_input_source="post_rmsnorm",
         attention_coefficient_projection_initial_std=0.0, attention_coefficient_tanh_bias=False,
         attention_coefficient_tanh_bias_initial=0.0,
+        attention_coefficient_sigmoid_bias_initial="none", attention_coefficient_exp_gate=False,
         attention_coefficient_gate="none", attention_score_bias="none", attention_score_transform="identity",
         attention_score_prefactor="none", attention_coefficient_constant_initial=None,
         attention_coefficient_zero_constant=False,
@@ -1055,7 +1087,8 @@ def matches_softmax_backbone_initialization(config) -> dict:
         attention_coefficient_amplitude_scale="none", attention_coefficient_scale="none",
         attention_coefficient_orders=None,
         attention_denominator_degree=None, attention_denominator_parameterization="direct",
-        attention_denominator_constant="fixed", qk_norm=False, qk_norm_head_scale=False,
+        attention_denominator_constant="fixed", qk_norm=False, qk_norm_type="cosine_log_scale",
+        qk_norm_sharing="global", qk_norm_initial_scale=None, qk_norm_head_scale=False,
         qk_norm_token_scale="none", qk_norm_token_scale_kernel_weight_decay=False,
         attention_kernel_basis="polynomial", attention_spline_knots=None,
         attention_spline_initial_intercept=None, attention_spline_initial_slope=None,
@@ -1224,9 +1257,10 @@ def _run(spec: AcceptanceSpec, args, experiment: dict) -> None:
     directory = args.directory
     directory.mkdir(parents=True, exist_ok=True)
     start_step = continuation_start_step(experiment["config"])
+    data_offset = packed_data_offset(experiment["config"].get("continuation", {}))
     pilot_stop = start_step + spec.pilot_steps
     resume_stop = pilot_stop + 1
-    if start_step and resume_stop > experiment["config"]["optim"]["total_steps"]:
+    if is_continuation(experiment["config"]) and resume_stop > experiment["config"]["optim"]["total_steps"]:
         raise ValueError("The remaining training budget must include the pilot and its resume update")
     hardware = _run_worker(spec, args, "hardware", directory / "hardware.json", stop=spec.pilot_steps)
     experiment = on_devices(experiment, hardware["device_kinds"])
@@ -1309,7 +1343,8 @@ def _run(spec: AcceptanceSpec, args, experiment: dict) -> None:
             restored = outcome["restored_step"]
             # A retry after the resumed checkpoint was committed can already be at the next step.
             if (restored not in (pilot_stop, resume_stop) or outcome["final_step"] != resume_stop
-                    or outcome["data_start_sequence"] != restored * experiment["config"]["data"]["batch_size"]):
+                    or outcome["data_start_sequence"]
+                    != data_offset + restored * experiment["config"]["data"]["batch_size"]):
                 raise RuntimeError(f"Pilot resume did not preserve optimizer and data position: {outcome}")
             if restored == pilot_stop:
                 validate_resume_audit(json.loads((directory / "pilot.json").read_text())["outcome"], outcome)

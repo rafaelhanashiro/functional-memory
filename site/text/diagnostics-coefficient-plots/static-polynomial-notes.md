@@ -1,0 +1,1 @@
+At update 400, the mean coefficients of all four odd degrees had risen above Taylor initialization, while degrees 0, 2 and 4 had fallen. Both changes lower the weight at a negative score. At $s=-4$, the median weight across heads went from $+0.53$ at initialization to $-0.865$ by update 500 and $-2.19$ at the end of training. The model learned to subtract values at this score.

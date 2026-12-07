@@ -1,8 +1,8 @@
 # Corpora
 
-Every packed-data run in this repository (the `attention_scaling` and `transformer_pp`
-studies) trains and validates on `fineweb_12b`, a packed FineWeb-Edu corpus, or on a corpus
-derived from it for longer contexts and long-document evaluation. The corpora stay outside Git. This
+The `attention_scaling` and `transformer_pp` studies use `fineweb_12b`, a packed FineWeb-Edu corpus,
+or its derivatives for longer contexts and long-document evaluation. The [bottom-up study](../../../../experiments/bottom_up/README.md)
+uses synthetic sequences with a fixed token vocabulary. The corpora stay outside Git. This
 directory holds each corpus's manifests, byte copies of those on disk, and its construction
 record. A manifest lists every shard with its SHA256, so a corpus whose manifests equal these
 byte for byte is the same corpus.
@@ -49,6 +49,13 @@ which did not build it. The facts above do not determine the build alone: the ru
 text's hash to the 1% eval split, the shuffle and the tokenizer call belong to the builder, their
 exact behavior to its environment's library versions, and the row counts (5,859,375 train, 4,888
 eval) to its launcher's flags.
+
+### The batch of update 6,376
+
+Train rows 1,632,000–1,632,255, read by update 6,376 at batch size 256 (`u = 6,375` below), raise the pre-clip
+gradient norm of every Transformer++ model checked to 10–41 times its running median. Continuing a run from its state
+before that update without the batch (each later update reading the next) changed the final validation perplexity of
+exp and of `e^s h_t(z)` at `d_K` 64 by under 0.02% (2026-12-05).
 
 ## Derived corpora
 
@@ -127,3 +134,11 @@ Verified on Kennel on 2026-11-19: Slurm job 7262 (`mastiff`, 16 CPUs and 64 GB, 
 RSS 30.0 GiB) ran `rebuild.sh` in the build's environment, equal to the freeze, and reproduced
 `fineweb_12b` byte for byte: all 91 shards, both manifests (`9de775ed`, `0e861553`), `corpus.json`
 (`540b7448`) and the five tokenizer files.
+
+## two_query_games_v1
+
+The fourth token selects the answer distribution in a single shared vocabulary. Three sampled training streams pair the two attention mechanisms, and a separate split evaluates all twelve prompts with equal weight. [Construction and checksums](two_query_games/README.md)
+
+## bit_pattern_games_v1
+
+The answer color is drawn according to the number of matching bits in the query and each record's key. Separate rules reward high similarity or both extremes. Three paired training streams and two matched evaluation splits per rule measure transfer to unseen query–key pairs. [Construction and checksums](bit_pattern_games/README.md)

@@ -1,0 +1,3 @@
+At $s=-4$, both weights started at $+0.018$. By update 7,500, the median weight was **−1.108 with addition** and **+0.012 with multiplication**. At that score the additive model learned to subtract the corresponding value vector. The multiplicative model gave it almost no weight.
+
+Negative scores made up about 47% of the sampled query–key pairs in both runs. They accounted for **37.6%** of the summed absolute contributions to the coefficient-bias gradients with addition and **0.27%** with multiplication. This counts each pair’s contribution before contributions of opposite signs can cancel. The figure follows the runs with a learned constant at 14 updates, using the first two training sequences and four sampled layers at each update.

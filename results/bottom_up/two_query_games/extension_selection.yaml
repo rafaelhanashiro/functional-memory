@@ -1,0 +1,58 @@
+study: experiments/bottom_up
+question: Do the two mixed-query models reaching the initial budget pass the same
+  sustained fit test with more training?
+convergence:
+  decay_steps: 8000
+  low_lr_step: 12000
+  final_lr: 1.0e-05
+  min_stop_step: 9000
+  patience_evals: 5
+  answer_kl_tolerance: 0.001
+  max_probability_error: 0.01
+  late_lr_step: 48000
+  late_lr: 2.0e-06
+runs:
+- run_id: rce98fe9a9e94
+  model: poly4
+  seed: 1
+  label: two-query-poly4-s1-extended
+  original_run_id: rd9e857555210
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rce98fe9a9e94/config.yaml
+      sha256: 09498b438c06fd7427aaf2e7f56f3c1b625d82e51c776288730ec0fba755d2ea
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rce98fe9a9e94/metrics.jsonl
+      sha256: c9d4cbbd06fed1c43cd599d754b3d9556f54210b44715a565adb3a7648c5b339
+    completion.json:
+      path: experiments/bottom_up/runs/rce98fe9a9e94/completion.json
+      sha256: e59dc7daa03a90777ef135bc304a055ff6145ac1408e5ac1a4d75feab6bd087e
+    metadata.json:
+      path: experiments/bottom_up/runs/rce98fe9a9e94/metadata.json
+      sha256: 41f7552c2a4c67e6ffeb6220567d43675096f9542d2871bb0ac0dd735b0feecc
+    best_validation.json:
+      path: experiments/bottom_up/runs/rce98fe9a9e94/best_validation.json
+      sha256: c592f4a24e3d60b1c84551f9fdfca392105908b965552d5d810b5c102931bfcb
+  probe_sha256: e83df2288712287755f9f104a82f81b33bb20c7760c41291e27489bf52bcc42c
+- run_id: rb73fa6dae9ce
+  model: exp
+  seed: 2
+  label: two-query-exp-s2-extended
+  original_run_id: r304e7ef615d0
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rb73fa6dae9ce/config.yaml
+      sha256: bd6f73f2a1c863ed3b2cc1232c362936a1f8d3584cb2f9383f8c5894c3c8084d
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rb73fa6dae9ce/metrics.jsonl
+      sha256: 7917f105a69e8534c469957f995a0cc5f8b159dcaf19a4fd8d7d73867b194a4d
+    completion.json:
+      path: experiments/bottom_up/runs/rb73fa6dae9ce/completion.json
+      sha256: 165811caa42e209f7c598702cd21e53110c31c1647beaf6204625f4d54ac6af2
+    metadata.json:
+      path: experiments/bottom_up/runs/rb73fa6dae9ce/metadata.json
+      sha256: d138da0adba6a8016d01c95a33c040f046d595529c1e5622b39261542c637281
+    best_validation.json:
+      path: experiments/bottom_up/runs/rb73fa6dae9ce/best_validation.json
+      sha256: a697ddf3fd9866efc4dd42e4e316c780f00f4fe5af386a9f0a9019c92dc59aa4
+  probe_sha256: 530c5583c4a3fcd328864136e5e48c38fe92e82487d2cd51879845b66c4b0870

@@ -317,6 +317,53 @@
           ]
         }
       ]
+    },
+    {
+      "key": "forks",
+      "title": "Forks of a trained exp model",
+      "tables": [
+        {
+          "head": [
+            "Branch",
+            "Update 0",
+            "Best, update 7,570"
+          ],
+          "compact": true,
+          "rows": [
+            [
+              {
+                "text": "Exp → exp"
+              },
+              {
+                "text": "14.2151",
+                "value": 14.215092293165979,
+                "run_id": "rda011906861b"
+              },
+              {
+                "text": "13.1981",
+                "value": 13.1981323356189,
+                "run_id": "rda011906861b"
+              }
+            ],
+            [
+              {
+                "text": "Exp → query, <var>m</var> = 8"
+              },
+              {
+                "text": "37.8561",
+                "value": 37.85610378588359,
+                "run_id": "r68f1cbfed2ef"
+              },
+              {
+                "text": "13.2044 <span class=\"change\">(+0.05%)</span>",
+                "value": 13.204423343849315,
+                "run_id": "r68f1cbfed2ef"
+              }
+            ]
+          ],
+          "caption": "Both branches fork the trained exp run (<var>d</var><sub>K</sub> = 64, twice the recipe's rate) at its last update and train 7,570 more updates on the same fresh batches, with a fresh AdamW and the parent's schedule. The query branch keeps every shared parameter and starts at Taylor, <var>T</var><sub>8</sub>(<var>s</var>). Update 0: before the first update; % vs the exp branch."
+        }
+      ]
     }
   ],
   "input_dependence": [
@@ -326,28 +373,59 @@
         {
           "head": [
             "Model",
-            "Calibration means (% vs native)"
+            "Replacement",
+            "Native PPL",
+            "Modified PPL",
+            "PPL change",
+            "Paired 95% CI"
           ],
-          "compact": true,
           "rows": [
             [
               {
                 "text": "Query"
               },
               {
-                "text": "15.736 <span class=\"change\">(+1.37%)</span>",
-                "value": 15.736311359729665,
-                "run_id": "r50200ac83292"
+                "text": "Calibration mean"
+              },
+              {
+                "text": "14.325",
+                "value": 14.324588981647816,
+                "run_id": "r71b746c5d3ee"
+              },
+              {
+                "text": "14.528",
+                "value": 14.528078171046133,
+                "run_id": "r71b746c5d3ee"
+              },
+              {
+                "text": "+1.42%"
+              },
+              {
+                "text": "+1.40% to +1.44%"
               }
             ],
             [
               {
-                "text": "SoS"
+                "text": "Raw SoS"
               },
               {
-                "text": "15.602 <span class=\"change\">(+1.25%)</span>",
-                "value": 15.601988377359552,
-                "run_id": "r850466844aff"
+                "text": "Calibration mean"
+              },
+              {
+                "text": "14.197",
+                "value": 14.197125837548407,
+                "run_id": "r96de0c150d1e"
+              },
+              {
+                "text": "14.382",
+                "value": 14.382018347689494,
+                "run_id": "r96de0c150d1e"
+              },
+              {
+                "text": "+1.30%"
+              },
+              {
+                "text": "+1.28% to +1.32%"
               }
             ],
             [
@@ -355,13 +433,400 @@
                 "text": "SoS + softplus input + prefactor"
               },
               {
-                "text": "15.463 <span class=\"change\">(+1.21%)</span>",
-                "value": 15.462857238162549,
-                "run_id": "r2384d21a3134"
+                "text": "Calibration mean"
+              },
+              {
+                "text": "14.097",
+                "value": 14.096750427525302,
+                "run_id": "ra87372cd08e7"
+              },
+              {
+                "text": "14.278",
+                "value": 14.278325611252304,
+                "run_id": "ra87372cd08e7"
+              },
+              {
+                "text": "+1.29%"
+              },
+              {
+                "text": "+1.27% to +1.31%"
+              }
+            ],
+            [
+              {
+                "text": "Static"
+              },
+              {
+                "text": "Taylor"
+              },
+              {
+                "text": "14.296",
+                "value": 14.29578344905049,
+                "run_id": "ra4d05272d53c"
+              },
+              {
+                "text": "15.533",
+                "value": 15.532573846034547,
+                "run_id": "ra4d05272d53c"
+              },
+              {
+                "text": "+8.65%"
+              },
+              {
+                "text": "+8.58% to +8.72%"
               }
             ]
           ],
-          "caption": "PPL on 256 validation sequences at update 7,500 of the degree-8 runs (prefactor: core degree 8); native: the unchanged model."
+          "caption": "Each model uses its validation-best checkpoint at step 7,500 and a degree-8 polynomial core. Intervals show uncertainty in the relative PPL change across the 4,800 paired sequences at each fixed checkpoint."
+        }
+      ]
+    }
+  ],
+  "learning_dynamics": [
+    {
+      "key": "freeze-or-continue",
+      "tables": [
+        {
+          "compact": true,
+          "head": [
+            "Checkpoint",
+            "Step",
+            "Validation PPL",
+            "Mean head output change"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Shared checkpoint"
+              },
+              {
+                "text": "500"
+              },
+              {
+                "text": "49.520",
+                "value": 49.5198454991699,
+                "run_id": "r14145c364f8c"
+              },
+              {
+                "text": "4.66%"
+              }
+            ],
+            [
+              {
+                "text": "Train all parameters"
+              },
+              {
+                "text": "2,000"
+              },
+              {
+                "text": "19.836",
+                "value": 19.83579878618447,
+                "run_id": "r3c1d740f28d1",
+                "best": true
+              },
+              {
+                "text": "5.78%"
+              }
+            ],
+            [
+              {
+                "text": "Freeze coefficients"
+              },
+              {
+                "text": "2,000"
+              },
+              {
+                "text": "19.850 <span class=\"change\">(+0.014 vs train all)</span>",
+                "value": 19.849576357257785,
+                "run_id": "r8111c7eda7d3"
+              },
+              {
+                "text": "3.11%"
+              }
+            ]
+          ],
+          "caption": "Mean relative change in head output over 32 validation sequences."
+        }
+      ]
+    }
+  ],
+  "fixed_poly_teachers": [
+    {
+      "key": "terminal-kl",
+      "title": "Held-out KL at 16.78M tokens",
+      "tables": [
+        {
+          "head": [
+            "Teacher",
+            "Uniform KL",
+            "Poly student",
+            "Exp student",
+            "Gap closed (poly / exp)",
+            "Poly wins"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Fixed linear <var>p</var>(<var>s</var>) = <var>s</var>"
+              },
+              {
+                "text": "1.9843",
+                "value": 1.9842601160836322
+              },
+              {
+                "text": "0.0417 <span class=\"change\">(-92.8% vs exp)</span>",
+                "value": 0.04165430753755067,
+                "best": true
+              },
+              {
+                "text": "0.5794",
+                "value": 0.5794322191941345
+              },
+              {
+                "text": "97.9% / 70.8%"
+              },
+              {
+                "text": "3 / 3"
+              }
+            ],
+            [
+              {
+                "text": "Fixed concave <var>p</var>(<var>s</var>) = 1 + <var>s</var> − <var>s</var><sup>2</sup>"
+              },
+              {
+                "text": "1.9223",
+                "value": 1.9223395974083572
+              },
+              {
+                "text": "0.5747 <span class=\"change\">(-26.6% vs exp)</span>",
+                "value": 0.5746733573129913,
+                "best": true
+              },
+              {
+                "text": "0.7834",
+                "value": 0.783445193186877
+              },
+              {
+                "text": "70.1% / 59.2%"
+              },
+              {
+                "text": "3 / 3"
+              }
+            ],
+            [
+              {
+                "text": "Exponential control <var>e</var><sup><var>s</var></sup>"
+              },
+              {
+                "text": "1.8288",
+                "value": 1.82883137986408
+              },
+              {
+                "text": "0.0189",
+                "value": 0.018860871801968913
+              },
+              {
+                "text": "0.0187",
+                "value": 0.018727999377676774,
+                "best": true
+              },
+              {
+                "text": "99.0% / 99.0%"
+              },
+              {
+                "text": "1 / 3"
+              }
+            ]
+          ],
+          "caption": "Mean held-out KL in nats per token across seeds 11, 23 and 37 at update 8,192 (lower is better). Gap closed is 1 − KL / KL(teacher ‖ uniform)."
+        }
+      ]
+    },
+    {
+      "key": "learned-coefficients",
+      "title": "Learned polynomial coefficients",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Teacher",
+            "Seed",
+            "Layer 0",
+            "Layer 1",
+            "Terminal KL"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Fixed linear <var>p</var>(<var>s</var>) = <var>s</var>",
+                "rowspan": 3,
+                "label": true
+              },
+              {
+                "text": "11"
+              },
+              {
+                "text": "<code>[0.00, 1.00, 0.00, 0.00, 0.00]</code>"
+              },
+              {
+                "text": "<code>[0.00, 1.00, 0.00, 0.00, 0.00]</code>"
+              },
+              {
+                "text": "0.0270",
+                "value": 0.027048175934370686,
+                "run_id": "r565b2891b8a1"
+              }
+            ],
+            [
+              {
+                "text": "23"
+              },
+              {
+                "text": "<code>[0.00, 1.00, 0.00, 0.00, 0.00]</code>"
+              },
+              {
+                "text": "<code>[0.00, 1.00, 0.00, 0.00, 0.00]</code>"
+              },
+              {
+                "text": "0.0258",
+                "value": 0.02575775443648106,
+                "run_id": "r7004cce8ff1c"
+              }
+            ],
+            [
+              {
+                "text": "37"
+              },
+              {
+                "text": "<code>[0.00, 1.00, 0.00, 0.00, 0.00]</code>"
+              },
+              {
+                "text": "<code>[0.00, 1.00, 0.00, 0.00, 0.00]</code>"
+              },
+              {
+                "text": "0.0722",
+                "value": 0.07215699224180028,
+                "run_id": "rf8bfe883a248"
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "Fixed concave <var>p</var>(<var>s</var>) = 1 + <var>s</var> − <var>s</var><sup>2</sup>",
+                  "rowspan": 3,
+                  "label": true
+                },
+                {
+                  "text": "11"
+                },
+                {
+                  "text": "<code>[0.93, 1.00, -0.63, -0.05, -0.01]</code>"
+                },
+                {
+                  "text": "<code>[0.76, 1.00, -0.83, -0.01, -0.01]</code>"
+                },
+                {
+                  "text": "0.5388",
+                  "value": 0.5388461954188734,
+                  "run_id": "rb74623d994dc"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "23"
+                },
+                {
+                  "text": "<code>[0.73, 0.81, -1.00, 0.06, 0.10]</code>"
+                },
+                {
+                  "text": "<code>[0.94, 1.00, 0.43, 0.39, 0.14]</code>"
+                },
+                {
+                  "text": "0.5850",
+                  "value": 0.5849503368723943,
+                  "run_id": "r9bd568307d14"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "37"
+                },
+                {
+                  "text": "<code>[0.88, 1.00, -0.60, -0.09, -0.02]</code>"
+                },
+                {
+                  "text": "<code>[0.75, 1.00, -0.78, -0.01, -0.01]</code>"
+                },
+                {
+                  "text": "0.6002",
+                  "value": 0.600223539647706,
+                  "run_id": "rbdfba4367e4e"
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "Exponential control <var>e</var><sup><var>s</var></sup>",
+                "rowspan": 3,
+                "label": true
+              },
+              {
+                "text": "11"
+              },
+              {
+                "text": "<code>[0.97, 1.00, 0.54, 0.20, 0.04]</code>"
+              },
+              {
+                "text": "<code>[0.96, 1.00, 0.52, 0.21, 0.05]</code>"
+              },
+              {
+                "text": "0.0320",
+                "value": 0.03201358953507992,
+                "run_id": "rf6eebf8871af"
+              }
+            ],
+            [
+              {
+                "text": "23"
+              },
+              {
+                "text": "<code>[0.97, 1.00, 0.54, 0.23, 0.05]</code>"
+              },
+              {
+                "text": "<code>[0.98, 1.00, 0.53, 0.21, 0.05]</code>"
+              },
+              {
+                "text": "0.0098",
+                "value": 0.009775027494291204,
+                "run_id": "rfa2a3439e06f"
+              }
+            ],
+            [
+              {
+                "text": "37"
+              },
+              {
+                "text": "<code>[0.95, 1.00, 0.55, 0.24, 0.05]</code>"
+              },
+              {
+                "text": "<code>[0.99, 1.00, 0.52, 0.20, 0.04]</code>"
+              },
+              {
+                "text": "0.0148",
+                "value": 0.014793998376535614,
+                "run_id": "reeeb58a87ced"
+              }
+            ]
+          ],
+          "caption": "Normalized coefficients c / max|c| for (c₀, c₁, c₂, c₃, c₄) at update 8,192. All polynomial students start from Taylor [1.00, 1.00, 0.50, 0.17, 0.04]."
         }
       ]
     }

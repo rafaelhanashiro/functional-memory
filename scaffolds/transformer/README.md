@@ -43,7 +43,8 @@ An optional `continuation` recipe section pins `parent_config`, its
 `parent_step`. Packed data additionally pins `parent_data_identity_sha256`, the
 SHA256 of `data_identity.json` beside the parent recipe. Empty defaults preserve
 ordinary training. Continuations use zero warmup and equal peak/minimum learning
-rates; `optim.total_steps` is the absolute ending step, including the parent steps.
+rates, except a run continued on its own schedule (below); `optim.total_steps` is
+the absolute ending step, including the parent steps.
 
 To extend an already learned static or query model without changing its attention,
 set `continuation.preserve_all_parameters: true` and leave
@@ -68,6 +69,61 @@ start at zero; global clipping still acts once on the combined averaged gradient
 Backbone/data recipe changes are rejected, and `continuation.json` records verified
 parent/backbone hashes. Subsequent resumptions restore the child's full checkpoint
 through the normal trainer. Acceptance pilots are offset by the parent step.
+
+### Forks: the parent's weights with a fresh optimizer
+
+`continuation.optimizer: fresh` makes the child a fork. The default, `parent`, is
+the continuation above. A fork takes only the parent's parameters. With
+`preserve_all_parameters: true` it takes every array of an identical model;
+otherwise the introduced coefficients start at Taylor as above. Everything else
+starts fresh:
+
+- **Optimizer and clock.** The fork trains every array with one AdamW: moments and
+  counts at zero, the same optimizer and state layout as a new run of its recipe.
+  Its update clock starts at zero, so its own `optim` schedule runs from update 1
+  with any warmup and cosine, and so does the RNG. `optim.total_steps` counts the
+  fork's own updates, and `new_parameter_learning_rate` must be null.
+- **Data.** `continuation.data_start_sequence` must equal `parent_step x
+  data.batch_size`, the parent's next packed sequence. Update `k` reads from
+  `data_start_sequence + (k - 1) x batch_size`, and the manifest must hold
+  `data_start_sequence + total_steps x batch_size` sequences. Forks require packed
+  data. A requeue resumes the fork's own optimizer, schedule and cursor from its
+  checkpoint.
+- **Provenance and checks.** `continuation.json` records:
+  - that the optimizer equals a fresh initialization;
+  - its counts;
+  - the hashes of the parent's last batch and of the fork's first batch, as
+    int32 `(batch_size, sequence_length)` rows.
+
+  The fork's first update, in whichever execution runs it, must consume that
+  first batch. Before update 1 it evaluates and checkpoints its starting state as
+  update 0, so two forks of one parent can be compared at the fork.
+- **Acceptance.** The pilot starts at update 0, and the resume check includes the
+  offset. The CPU stage adds `tests/test_continuation_fork.py`.
+
+### Continuing a run on its own schedule
+
+A continuation on its parent's optimizer with `preserve_all_parameters: true` may
+keep the parent's warmup-and-cosine schedule. Its whole `optim` recipe must then be
+the parent's: the child is the parent's run continued from the pinned state (for
+example a gradient-event capture) to the parent's `total_steps`, on the parent's
+update clock, RNG and data cursor. Because it introduces no coefficients, it also
+continues models with a score transform, a polynomial prefactor or a
+constant-coefficient start, which other continuations refuse.
+
+`continuation.skipped_sequences` (default 0, a multiple of `data.batch_size`) leaves
+out the parent's next batches: with `k x batch_size`, update `parent_step + j` reads
+from `skipped_sequences + (parent_step + j - 1) x batch_size`, so the parent's
+batches `parent_step + 1` to `parent_step + k` are never seen and the run reads `k`
+batches past the parent's last. It requires packed data, the parent's optimizer and
+`preserve_all_parameters`. `continuation.json` records the shifted
+`data_start_sequence`, and checkpoint resumptions keep the shifted cursor.
+
+`train.retain_terminal_checkpoint: true` makes `scaffolds.transformer.retention`
+keep the terminal step, the full resumable state, beside the validation best.
+`retention.json` marks it, and the record describes it as `terminal_checkpoint`.
+`selected_checkpoint` remains the validation best. By default only the best is
+kept.
 
 ## Model, runtime, and launch scripts
 
@@ -405,6 +461,14 @@ Validation records channel gains in `attention_diagnostics.qk_norm_gains` and
 head log scales/effective scales in `attention_diagnostics.qk_norm_head_scales`;
 W&B mirrors their mean, minimum, and maximum. Historical RMSNorm recipes with
 `qk_norm_head_scale: false` have no additional scalar or parameter array.
+
+
+`qk_norm_type: rms_norm_cosine` uses the same per-layer channel gains followed
+by unit L2 normalization of each query and key after RoPE (or with NoPE).
+It requires `qk_norm_head_scale: false`. Each operand is divided by the larger
+of its FP32 L2 norm and `qk_norm_eps`. Multiplying Q by the fixed
+`sqrt(qk_head_dim)` cancels the backend's dot-product divisor. The resulting
+score is the unscaled cosine up to operand rounding.
 
 `qk_norm_token_scale: cosine` (default `none`; requires the head scale) gives each
 query its own bounded log scale from the attention input `x_t`, the activation after

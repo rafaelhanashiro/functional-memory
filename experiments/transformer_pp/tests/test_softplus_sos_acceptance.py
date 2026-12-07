@@ -16,10 +16,11 @@ from scaffolds.transformer.acceptance import EVALUATION_SETTINGS
 from scaffolds.transformer.configs import config_to_dict, load_config
 
 KEYS = tuple(adapter.CONTROLS)
-REFERENCE_M8, REFERENCE_M12 = (8, 15, 896, 7570), (12, 15, 896, 7570)
+REFERENCE_M4, REFERENCE_M8, REFERENCE_M12 = (4, 15, 896, 7570), (8, 15, 896, 7570), (12, 15, 896, 7570)
 L12_D640_1X, L12_D640_2X, L12_D640_4X = (12, 12, 640, 7551), (12, 12, 640, 15103), (12, 12, 640, 30205)
 # Each control's heads, warmup, batch and validation cadence (eval_early_every, eval_early_until, eval_every).
-SCHEDULES = {REFERENCE_M8: (14, 455, 256, (100, 1500, 500)), REFERENCE_M12: (14, 455, 256, (100, 1500, 500)),
+SCHEDULES = {REFERENCE_M4: (14, 455, 256, (100, 1500, 500)), REFERENCE_M8: (14, 455, 256, (100, 1500, 500)),
+             REFERENCE_M12: (14, 455, 256, (100, 1500, 500)),
              L12_D640_1X: (10, 454, 128, (100, 1500, 500)), L12_D640_2X: (10, 908, 128, (200, 3000, 1000)),
              L12_D640_4X: (10, 1815, 128, (400, 6000, 2000))}
 # The allocated runs: label, input power and control.
@@ -309,13 +310,13 @@ def test_other_gpu_types_are_refused_before_acceptance(monkeypatch, gpu_type):
         adapter.main(["experiments/transformer_pp/runs/r3b9c8cc6fab8/config.yaml", "--gpu-type", gpu_type])
 
 
-# Prefactor runs: W = f(s) h_t(g(s)) at the degree-eight reference control, input power zero.
+# Prefactor runs: W = f(s) h_t(g(s)) at the degree-four and degree-eight reference controls, input power zero.
 PREFACTOR_PAIRS = [(transform, prefactor) for transform in adapter.PREFACTOR_TRANSFORMS
                    for prefactor in adapter.PREFACTORS if (transform, prefactor) != ("softplus", "softplus")]
 
 
-def prefactor_variant(transform, prefactor):
-    config = adapter.control_config(REFERENCE_M8)
+def prefactor_variant(transform, prefactor, key=REFERENCE_M8):
+    config = adapter.control_config(key)
     config.model.attention_score_transform = transform
     config.model.attention_score_prefactor = prefactor
     for name, value in adapter.CAPTURE_POLICY.items():
@@ -323,30 +324,32 @@ def prefactor_variant(transform, prefactor):
     return config
 
 
+@pytest.mark.parametrize("key", adapter.PREFACTOR_CONTROLS)
 @pytest.mark.parametrize("transform,prefactor", PREFACTOR_PAIRS)
-def test_prefactor_runs_are_the_control_with_g_f_and_capture(transform, prefactor, monkeypatch):
-    config = prefactor_variant(transform, prefactor)
+def test_prefactor_runs_are_the_control_with_g_f_and_capture(transform, prefactor, key, monkeypatch):
+    config = prefactor_variant(transform, prefactor, key)
     adapter.check_recipe(config)
-    assert adapter.control_key(config) == REFERENCE_M8
-    assert scientific_differences(config, adapter.control_config(REFERENCE_M8)) == {
+    assert adapter.control_key(config) == key
+    assert scientific_differences(config, adapter.control_config(key)) == {
         "model.attention_score_prefactor", "train.gradient_event_capture",
         *(("model.attention_score_transform",) if transform != "identity" else ())}
-    control = adapter.CONTROLS[REFERENCE_M8]
+    control = adapter.CONTROLS[key]
     monkeypatch.setattr(adapter, "initialization_facts", lambda _: {
         "parameter_count": control["parameter_count"], "parameter_sha256": control["parameter_sha256"]})
     monkeypatch.setattr(adapter, "matches_softmax_backbone_initialization", lambda _: {})
     facts = adapter.check_initialization(config)
-    assert facts["control_run_id"] == "reeefbcc19abf" and facts["input_power"] == 0
+    assert facts["control_run_id"] == control["run_id"] and facts["input_power"] == 0
     assert facts["score_prefactor"] == prefactor and facts["score_transform"] == transform
-    assert facts["initial_kernel"] == f"{prefactor}(s)*T_8({'s' if transform == 'identity' else 'z'})"
+    assert facts["initial_kernel"] == f"{prefactor}(s)*T_{key[0]}({'s' if transform == 'identity' else 'z'})"
     spec = adapter.experiment_spec(config, entry_module=adapter.__name__)
     assert set(adapter.PREFACTOR_GPU_TESTS) <= set(spec.gpu_tests)
     assert set(adapter.PREFACTOR_CPU_TESTS) <= set(spec.cpu_tests)
 
 
-def test_prefactor_initialization_is_the_controls_on_the_host():
-    """The prefactor adds no parameter: the D recipes' initial arrays are the degree-eight control's, at a small
-    backbone built exactly as the full one (the full fingerprint is acceptance's)."""
+@pytest.mark.parametrize("key", adapter.PREFACTOR_CONTROLS)
+def test_prefactor_initialization_is_the_controls_on_the_host(key):
+    """The prefactor adds no parameter: a prefactor recipe's initial arrays are its control's, at a small backbone
+    built exactly as the full one (the full fingerprint is acceptance's)."""
     from dataclasses import replace
 
     from scaffolds.transformer.acceptance import initialization_facts
@@ -355,9 +358,9 @@ def test_prefactor_initialization_is_the_controls_on_the_host():
         return replace(config, model=replace(config.model, attention_backend="blocked", num_layers=1, hidden_size=64,
                                              num_heads=2, num_kv_heads=2, intermediate_size=128, vocab_size=64))
 
-    control = initialization_facts(small(adapter.control_config(REFERENCE_M8)))
+    control = initialization_facts(small(adapter.control_config(key)))
     for transform, prefactor in PREFACTOR_PAIRS:
-        assert initialization_facts(small(prefactor_variant(transform, prefactor))) == control
+        assert initialization_facts(small(prefactor_variant(transform, prefactor, key))) == control
 
 
 @pytest.mark.parametrize("change,reason", (
@@ -375,7 +378,7 @@ def test_prefactor_runs_outside_the_composition_are_refused(change, reason, monk
         adapter.check_recipe(config)
 
 
-def test_prefactor_runs_take_only_the_degree_eight_reference_control(monkeypatch):
+def test_prefactor_runs_take_only_the_degree_four_and_eight_reference_controls(monkeypatch):
     config = adapter.control_config(REFERENCE_M12)
     config.model.attention_score_prefactor = "exp"
     for name, value in adapter.CAPTURE_POLICY.items():
@@ -384,36 +387,40 @@ def test_prefactor_runs_take_only_the_degree_eight_reference_control(monkeypatch
     with pytest.raises(ValueError, match="GPU-qualified at degrees up to 8"):
         adapter.check_recipe(config)
     monkeypatch.setattr(adapter, "validate_config", lambda config: None)
-    with pytest.raises(ValueError, match="degree-eight reference control"):
+    with pytest.raises(ValueError, match="degree-four or degree-eight reference control"):
         adapter.check_recipe(config)
 
 
-# The allocated prefactor runs: label, transform g and prefactor f.
+# The allocated prefactor runs: label, transform g, prefactor f and control.
 PREFACTOR_RUNS = {
-    "r41662adb22fa": ("query-sos-m8-softplus-prefactor-raw-input-w-decay", "identity", "softplus"),
-    "r6525664e6696": ("query-sos-m8-exp-prefactor-raw-input-w-decay", "identity", "exp"),
-    "raeaa47865867": ("query-sos-m8-exp-prefactor-softplus-input-w-decay", "softplus", "exp"),
-    "r8f56a5b7e525": ("query-sos-m8-sigmoid-prefactor-raw-input-w-decay", "identity", "sigmoid"),
-    "r5d578a29f080": ("query-sos-m8-sigmoid-prefactor-softplus-input-w-decay", "softplus", "sigmoid"),
-    "re6846615ffe2": ("query-sos-m8-swish-prefactor-raw-input-w-decay", "identity", "swish"),
-    "r50c893fe159c": ("query-sos-m8-swish-prefactor-softplus-input-w-decay", "softplus", "swish"),
+    "r41662adb22fa": ("query-sos-m8-softplus-prefactor-raw-input-w-decay", "identity", "softplus", REFERENCE_M8),
+    "r6525664e6696": ("query-sos-m8-exp-prefactor-raw-input-w-decay", "identity", "exp", REFERENCE_M8),
+    "raeaa47865867": ("query-sos-m8-exp-prefactor-softplus-input-w-decay", "softplus", "exp", REFERENCE_M8),
+    "r8f56a5b7e525": ("query-sos-m8-sigmoid-prefactor-raw-input-w-decay", "identity", "sigmoid", REFERENCE_M8),
+    "r5d578a29f080": ("query-sos-m8-sigmoid-prefactor-softplus-input-w-decay", "softplus", "sigmoid", REFERENCE_M8),
+    "re6846615ffe2": ("query-sos-m8-swish-prefactor-raw-input-w-decay", "identity", "swish", REFERENCE_M8),
+    "r50c893fe159c": ("query-sos-m8-swish-prefactor-softplus-input-w-decay", "softplus", "swish", REFERENCE_M8),
+    "r3729a38fe9bf": ("query-sos-m4-exp-prefactor-softplus-input-w-decay", "softplus", "exp", REFERENCE_M4),
 }
 
 
 def test_the_allocated_prefactor_runs_cover_every_pair_once():
-    assert sorted((g, f) for _, g, f in PREFACTOR_RUNS.values()) == sorted(PREFACTOR_PAIRS)
+    """Every pair at the degree-eight control; the degree-four control has e^s h_t(z) alone."""
+    assert sorted((g, f) for _, g, f, key in PREFACTOR_RUNS.values() if key == REFERENCE_M8) == sorted(PREFACTOR_PAIRS)
 
 
 @pytest.mark.parametrize("run_id", PREFACTOR_RUNS)
 def test_allocated_prefactor_runs_are_the_control_with_g_f_and_capture(run_id):
-    label, transform, prefactor = PREFACTOR_RUNS[run_id]
+    label, transform, prefactor, key = PREFACTOR_RUNS[run_id]
     config = run_config(run_id)
     adapter.check_recipe(config)
-    assert adapter.control_key(config) == REFERENCE_M8
+    assert adapter.control_key(config) == key
     model = config.model
     assert (model.attention_score_transform, model.attention_score_prefactor) == (transform, prefactor)
-    assert (model.attention_degree, model.attention_coefficient_input_power) == (8, 0)
-    assert scientific_differences(config, prefactor_variant(transform, prefactor)) == set()
+    assert (model.attention_degree, model.attention_coefficient_input_power) == (key[0], 0)
+    # Head RMSNorm's evaluation (the max-abs prescale) is the same function, so it may differ from the control's.
+    evaluation = {f"model.{name}" for name in EVALUATION_SETTINGS}
+    assert scientific_differences(config, prefactor_variant(transform, prefactor, key)) - evaluation == set()
     record = json.loads((adapter.RUNS / run_id / "record.json").read_text())
     assert record["run_id"] == run_id and record["label"] == label == config.train.wandb_run_name
     assert record["config"]["sha256"] == hashlib.sha256((adapter.RUNS / run_id / "config.yaml").read_bytes()).hexdigest()

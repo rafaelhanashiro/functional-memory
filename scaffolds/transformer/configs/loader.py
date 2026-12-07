@@ -108,6 +108,10 @@ def config_dicts_equal(left: dict, right: dict) -> bool:
         value["model"].setdefault("qk_norm_token_scale_kernel_weight_decay", False)
         value["continuation"].setdefault("new_parameter_learning_rate", None)
         value["continuation"].setdefault("preserve_all_parameters", False)
+        value["continuation"].setdefault("allow_appended_train_shards", False)
+        value["continuation"].setdefault("optimizer", "parent")
+        value["continuation"].setdefault("data_start_sequence", None)
+        value["continuation"].setdefault("skipped_sequences", 0)
         value["model"].setdefault("attention_coefficients", "fixed")
         fixed_coefficients = value["model"].setdefault("attention_fixed_coefficients", None)
         if isinstance(fixed_coefficients, (tuple, list)):
@@ -131,6 +135,8 @@ def config_dicts_equal(left: dict, right: dict) -> bool:
         value["model"].setdefault("attention_denominator_constant", "fixed")
         value.setdefault("optim", {}).setdefault("coefficient_penalty_denominator", True)
         value["optim"].setdefault("query_coefficient_learning_rate_scale", 1.0)
+        value["optim"].setdefault("cosine_decay_steps", None)
+        value["optim"].setdefault("coefficient_order_learning_rate", "constant")
         for key in ("coefficient_release_step", "coefficient_release_schedule", "coefficient_release_end_step"):
             value["optim"].setdefault(key, None)
         value["model"].setdefault("attention_coefficient_sharing", "global")
@@ -144,6 +150,8 @@ def config_dicts_equal(left: dict, right: dict) -> bool:
         value["model"].setdefault("attention_coefficient_amplitude_initial", 1.0)
         value["model"].setdefault("attention_coefficient_projection_initial_std", 0.0)
         value["model"].setdefault("attention_coefficient_tanh_bias", False)
+        value["model"].setdefault("attention_coefficient_sigmoid_bias_initial", "none")
+        value["model"].setdefault("attention_coefficient_exp_gate", False)
         value["model"].setdefault("attention_coefficient_gate", "none")
         value["model"].setdefault("attention_coefficient_kernel_weight_decay", False)
         value["model"].setdefault("attention_forget_gate", False)
@@ -181,9 +189,10 @@ def config_dicts_equal(left: dict, right: dict) -> bool:
         value["train"].setdefault("eval_early_until", 0)
         for key in ("wandb_group", "wandb_dir"):
             value["train"].setdefault(key, None)
-        for key, default in (("gradient_event_capture", False), ("gradient_event_factor", 5.0),
+        for key, default in (("query_gradient_dynamics", False), ("gradient_event_capture", False), ("gradient_event_factor", 5.0),
                              ("gradient_event_min_norm", 1.0), ("gradient_event_history", 100),
-                             ("gradient_event_min_history", 20), ("gradient_event_max_states", 3)):
+                             ("gradient_event_min_history", 20), ("gradient_event_max_states", 3),
+                             ("retain_terminal_checkpoint", False)):
             value["train"].setdefault(key, default)
         value["model"].setdefault("attention_score_bias", "none")
         value["model"].setdefault("attention_score_transform", "identity")

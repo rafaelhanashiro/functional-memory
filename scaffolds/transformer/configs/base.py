@@ -193,6 +193,9 @@ class ModelConfig:
     attention_coefficient_tanh_bias: bool = False
     # Every order's beta_r start (default zero). Pure tanh coefficients with W at zero start at tanh(beta_r) [/ r!].
     attention_coefficient_tanh_bias_initial: float = 0.0
+    attention_coefficient_sigmoid_bias_initial: Literal["none", "zero", "logit_taylor"] = "none"
+    # Add an independently query-gated exp(score) to the positive even-power mixture.
+    attention_coefficient_exp_gate: bool = False
     # "sigmoid" gates every order independently per layer/head: c~_r(x_t) = 2 g_r(x_t) c_r(x_t),
     # g_r(x_t) = sigmoid(U_r^T x_t + beta_r), with U and this gate bias beta starting at zero
     # (not the inner tanh bias, which cannot be combined with it). The fixed factor 2 makes the
@@ -326,7 +329,7 @@ class ModelConfig:
     qk_norm: bool | None = None
     # rms_norm uses separate Q/K channel gains per layer, shared across heads,
     # applied before RoPE. Set sharing=per_layer and leave initial_scale=null.
-    qk_norm_type: Literal["cosine_log_scale", "rms_norm"] = "cosine_log_scale"
+    qk_norm_type: Literal["cosine_log_scale", "rms_norm", "rms_norm_cosine"] = "cosine_log_scale"
     qk_norm_sharing: Literal["global", "per_head", "per_layer"] = "per_head"
     qk_norm_initial_scale: float | None = None
     qk_norm_eps: float = 1e-6
@@ -595,6 +598,15 @@ class ModelConfig:
         activation = self.attention_coefficient_activation
         if activation not in ("identity", *AFFINE_ACTIVATIONS, *PURE_ACTIVATIONS):
             raise ValueError(f"Unknown attention coefficient activation: {activation}")
+        sigmoid_bias = self.attention_coefficient_sigmoid_bias_initial
+        if sigmoid_bias not in ("none", "zero", "logit_taylor"):
+            raise ValueError(f"Unknown sigmoid coefficient bias initialization: {sigmoid_bias}")
+        biased_sigmoid = sigmoid_bias != "none"
+        if biased_sigmoid and (activation != "sigmoid" or self.attention_coefficient_conditioning != "query"
+                              or self.attention_coefficient_readout != "diagonal"
+                              or self.attention_coefficient_amplitude_scale != "none"
+                              or self.attention_coefficient_scale != "none"):
+            raise ValueError("Sigmoid logit biases require unscaled diagonal sigmoid query coefficients")
         if self.attention_coefficient_input_normalization not in ("none", "l2"):
             raise ValueError("Unknown attention coefficient input normalization: "
                              f"{self.attention_coefficient_input_normalization}")
@@ -604,18 +616,19 @@ class ModelConfig:
         if (self.attention_coefficient_input_source == "pre_rmsnorm"
                 and self.attention_coefficient_input_normalization != "l2"):
             raise ValueError("pre_rmsnorm coefficient input source requires L2 coefficient input normalization")
+        # Softplus SoS with a prefactor: the input's (z h_t(z), input power 1) or the raw score's (e^s h_t(z)).
         l2_score_supported = (self.attention_score_transform == "identity" or (
             self.attention_score_transform == "softplus"
             and self.attention_coefficient_parameterization == "sum_of_squares"
-            and self.attention_coefficient_input_power == 1))
+            and (self.attention_coefficient_input_power == 1 or self.attention_score_prefactor != "none")))
         if self.attention_coefficient_input_normalization == "l2" and (
                 self.attention_mechanism != "dot_product" or self.attention_coefficients != "learned"
                 or self.attention_coefficient_sharing != "per_head"
-                or self.attention_coefficient_conditioning != "query" or activation not in ("tanh", "pure_tanh")
+                or self.attention_coefficient_conditioning != "query"
+                or (activation not in ("tanh", "pure_tanh") and not biased_sigmoid)
                 or self.attention_coefficient_parameterization not in ("direct", "sum_of_squares")
-                or (activation == "pure_tanh" and self.attention_coefficient_parameterization != "direct")
                 or self.attention_coefficient_readout != "diagonal"
-                or self.attention_coefficient_orders is not None
+                or (self.attention_coefficient_orders is not None and not biased_sigmoid)
                 or (self.attention_coefficient_tanh_bias and activation != "pure_tanh")
                 or self.attention_coefficient_gate != "none" or self.attention_forget_gate
                 or self.attention_kernel_basis != "polynomial" or self.attention_score_bias != "none"
@@ -623,10 +636,10 @@ class ModelConfig:
                 or self.positional_encoding not in ("rope", "none")
                 or self.attention_degree is None or self.attention_degree < 1 or self.quadratic_mode != "fixed"):
             raise ValueError("L2 coefficient input normalization requires unnormalized learned per-head "
-                             "diagonal tanh query polynomial coefficients, direct or sum-of-squares (or direct pure "
-                             "tanh, with or without its inner bias), with RoPE or no positional encoding, without "
+                             "diagonal tanh or pure tanh query polynomial coefficients, direct or sum-of-squares "
+                             "(pure tanh with or without its inner bias), with RoPE or no positional encoding, without "
                              "selected orders, affine inner biases, gates, score biases; score transforms are "
-                             "limited to softplus with a SoS input prefactor")
+                             "limited to softplus SoS with an input or score prefactor")
         if self.attention_coefficient_readout not in ("diagonal", "dense"):
             raise ValueError(f"Unknown attention coefficient readout: {self.attention_coefficient_readout}")
         if self.attention_coefficient_readout == "dense" and (
@@ -667,12 +680,17 @@ class ModelConfig:
                 raise ValueError("Query-conditioned coefficients require unnormalized learned per_head polynomial "
                                  "attention, direct or sum-of-squares, with Taylor or Hermite initialization "
                                  "(or an affine/polynomial B-spline start)")
+            pure_square_factors = (square_factors and not hermite_start
+                                   and self.attention_coefficient_activation == "pure_tanh")
             if (square_factors or hermite_start) and (
-                    self.attention_coefficient_conditioning != "query" or self.attention_coefficient_activation != "tanh"
+                    self.attention_coefficient_conditioning != "query"
+                    or (self.attention_coefficient_activation != "tanh" and not pure_square_factors)
                     or self.attention_coefficient_readout != "diagonal" or self.attention_coefficient_orders is not None
-                    or self.attention_coefficient_gate != "none" or self.attention_coefficient_tanh_bias):
+                    or self.attention_coefficient_gate != "none"
+                    or (self.attention_coefficient_tanh_bias and not pure_square_factors)):
                 raise ValueError("Sum-of-squares factors and the Hermite start apply to diagonal tanh query coefficients "
-                                 "without selected orders, a coefficient gate, or an inner tanh bias")
+                                 "without selected orders, a coefficient gate, or an inner tanh bias; pure tanh square "
+                                 "factors F_j = f_j tanh(x_t W_j + beta_j) take their inner bias")
             if square_factors and (
                     hermite_start or self.attention_coefficient_scale != "none"
                     or self.attention_coefficient_amplitude_scale != "none"
@@ -877,7 +895,7 @@ class ModelConfig:
                     or self.attention_coefficient_parameterization != "direct"
                     or (self.attention_coefficient_conditioning != "static" and not (
                         self.attention_coefficient_conditioning == "query"
-                        and self.attention_coefficient_activation == "tanh"
+                        and (self.attention_coefficient_activation == "tanh" or biased_sigmoid)
                         and self.attention_coefficient_readout == "diagonal"))):
                 raise ValueError("Selected coefficient orders require learned direct static or diagonal tanh-query coefficients")
             if (not isinstance(orders, (tuple, list)) or not orders
@@ -886,6 +904,23 @@ class ModelConfig:
                 raise ValueError("attention_coefficient_orders must be strictly increasing integers from 0 to "
                                  "attention_degree, including attention_degree")
             self.attention_coefficient_orders = tuple(orders)
+        if not isinstance(self.attention_coefficient_exp_gate, bool):
+            raise ValueError("model.attention_coefficient_exp_gate must be boolean")
+        if self.attention_coefficient_exp_gate:
+            from scaffolds.transformer.attention.even_gate_exp import DEGREES, even_orders
+
+            if (not biased_sigmoid or self.attention_degree not in DEGREES
+                    or self.attention_coefficient_orders != even_orders(self.attention_degree)
+                    or self.attention_coefficient_input_source != "pre_rmsnorm"
+                    or self.attention_score_prefactor != "none" or self.attention_exp_shift != "none"
+                    or self.attention_output_scaling != "head_rms_norm" or self.attention_head_rms_prescale != "max_abs"
+                    or self.attention_backend not in ("blocked", "fused")):
+                raise ValueError(f"The gated exponential addition requires sigmoid-gated powers 2,4,...,m for m in "
+                                 f"{DEGREES}, unit-L2 raw coefficient inputs, max-abs head RMSNorm, and the "
+                                 "blocked or fused backend")
+        if sigmoid_bias == "logit_taylor" and (
+                not self.attention_coefficient_orders or self.attention_coefficient_orders[0] < 2):
+            raise ValueError("Finite Taylor logits require explicit coefficient orders >= 2")
         if self.attention_coefficient_parameterization not in ("direct", "sum_of_squares", "rational"):
             raise ValueError(f"Unknown coefficient parameterization: {self.attention_coefficient_parameterization}")
         power = self.attention_coefficient_input_power
@@ -1012,12 +1047,16 @@ class ModelConfig:
             raise ValueError("model.qk_norm_token_scale_kernel_weight_decay must be a boolean")
         if self.qk_norm_token_scale_kernel_weight_decay and self.qk_norm_token_scale == "none":
             raise ValueError("Token-scale projection weight decay requires an enabled per-token query scale")
-        if self.qk_norm_type not in ("cosine_log_scale", "rms_norm"):
+        if self.qk_norm_type not in ("cosine_log_scale", "rms_norm", "rms_norm_cosine"):
             raise ValueError(f"Unknown QK-norm type: {self.qk_norm_type}")
-        allowed_sharing = ("per_layer",) if self.qk_norm_type == "rms_norm" else ("global", "per_head")
+        if self.qk_norm_type == "rms_norm_cosine" and (
+                not self.qk_norm or self.positional_encoding == "path"):
+            raise ValueError("Unit cosine after QK RMSNorm requires enabled QK normalization and RoPE or NoPE")
+        uses_rms_gains = self.qk_norm_type in ("rms_norm", "rms_norm_cosine")
+        allowed_sharing = ("per_layer",) if uses_rms_gains else ("global", "per_head")
         if self.qk_norm_sharing not in allowed_sharing:
             raise ValueError(f"Unknown QK-norm sharing: {self.qk_norm_sharing}")
-        if self.qk_norm_type == "rms_norm" and self.qk_norm_initial_scale is not None:
+        if uses_rms_gains and self.qk_norm_initial_scale is not None:
             raise ValueError("QK RMSNorm initializes channel gains at one; qk_norm_initial_scale must be null")
         for name in ("qk_norm_initial_scale", "qk_norm_eps"):
             value = getattr(self, name)
@@ -1212,13 +1251,15 @@ def _static_sos_problem(model) -> str | None:
             or model.attention_coefficient_amplitude_scale != "none"
             or model.attention_forget_gate or model.attention_score_bias != "none"
             or model.attention_score_transform not in ("identity", "softplus")
-            or getattr(model, "attention_score_prefactor", "none") != "none"
+            or getattr(model, "attention_score_prefactor", "none") not in ("none", "exp")
+            or (getattr(model, "attention_score_prefactor", "none") != "none"
+                and model.attention_coefficient_input_power)
             or model.positional_encoding not in ("rope", "none")
             or getattr(model, "attention_kernel_basis", "polynomial") != "polynomial"):
         return ("it requires learned static Taylor-initialized SoS factors for unnormalized dot-product "
                 "attention, identity coefficient activation, identity or softplus scores, RoPE or no "
-                "positional encoding, without coefficient scales, selected orders, gates, score biases, or a "
-                "prefactor")
+                "positional encoding, without coefficient scales, selected orders, gates or score biases, and "
+                "no prefactor but exp of the raw score, without an input power")
     return None
 
 
@@ -1434,7 +1475,12 @@ def _validate_score_transform(model: ModelConfig) -> None:
     if _blocked_polynomial(model):
         return
     prefactor = model.attention_score_prefactor
-    if prefactor != "none" and model.attention_backend != "mosaic":
+    # Static SoS reaches the per-query kernels through its own path, whose rule (_static_sos_problem, below) states the
+    # prefactor it takes on either backend.
+    static_sos = (model.attention_coefficient_conditioning == "static"
+                  and model.attention_coefficient_parameterization == "sum_of_squares")
+    if prefactor != "none" and model.attention_backend != "mosaic" and not (
+            static_sos and model.attention_backend == "blocked"):
         raise ValueError("A score prefactor applies to the exponential kernel (softmax or unnormalized dot-product "
                          "attention without a degree, coefficients, a score MLP, or score biases), on the blocked "
                          "backend to any unnormalized polynomial, or on the Mosaic transformed query-polynomial "
@@ -1470,6 +1516,10 @@ class OptimConfig:
     # Multiply only the diagonal tanh query generator's stored a and b updates.
     # The projection W and all other parameters retain the base LR schedule.
     query_coefficient_learning_rate_scale: float = 1.0
+    # "two_over_order" gives each sigmoid query gate of coefficient order r the learning rate 2/r times the
+    # schedule's and "order_over_two" r/2 times it, its Adam step and decoupled weight decay alike
+    # (training/optim.py ORDER_LEARNING_RATES); "constant" keeps one rate.
+    coefficient_order_learning_rate: str = "constant"
     # Coefficient release (training/coefficient_release.py), for learned direct static or diagonal
     # tanh query coefficients storing every order 0..m: each stored entry of order r (static c_r;
     # query b_r, a_r, and column r of W) stays at its initial value for optimizer updates with
@@ -1497,6 +1547,8 @@ class OptimConfig:
     beta2: float = 0.95
     grad_clip_norm: float = 1.0
     warmup_steps: int = 1
+    # Optional cosine endpoint, after which training holds min_learning_rate.
+    cosine_decay_steps: int | None = None
     total_steps: int = 10
 
 
@@ -1527,17 +1579,30 @@ class TrainConfig:
     # gradient norm exceeds max(min_norm, factor x median of the previous `history` norms, once at
     # least `min_history` exist). At most `max_states` states are retained: the first event and the
     # largest later ones. Every trigger is logged (training/gradient_events.py).
+    query_gradient_dynamics: bool = False
     gradient_event_capture: bool = False
     gradient_event_factor: float = 5.0
     gradient_event_min_norm: float = 1.0
     gradient_event_history: int = 100
     gradient_event_min_history: int = 20
     gradient_event_max_states: int = 3
+    # At completion keep the terminal checkpoint, which holds the full resumable state, beside the
+    # validation best (scaffolds/transformer/retention.py); by default only the best is kept.
+    retain_terminal_checkpoint: bool = False
 
 
 @dataclass
 class ContinuationConfig:
-    """A new run initialized from a pinned pretrained state, including Adam history."""
+    """A new run initialized from a pinned pretrained state.
+
+    With ``optimizer: parent`` the child keeps the parent's Adam history and update clock, so its
+    schedule, RNG and data cursor continue at the parent's step. One that preserves every parameter
+    may keep the parent's own warmup-and-cosine schedule: it is the parent's run, continued from the
+    pinned state, and may leave out the parent's next batches (``skipped_sequences``). With
+    ``optimizer: fresh`` it is a fork: it takes the parent's weights only and trains with a fresh
+    AdamW whose update clock (and so its learning-rate schedule and RNG) starts at zero, reading the
+    parent's packed training stream from ``data_start_sequence``, the parent's own next sequence.
+    """
     parent_config: str = ""
     parent_config_sha256: str = ""
     parent_checkpoint: str = ""
@@ -1547,8 +1612,51 @@ class ContinuationConfig:
     # Constant learning rate of the parameters the continuation introduces, which have their
     # own Adam clock; null gives them the backbone's optim.learning_rate.
     new_parameter_learning_rate: float | None = None
-    # Continue the identical architecture, retaining every parameter and Adam moment.
+    # Continue the identical architecture, retaining every parameter (and, with the parent's
+    # optimizer, every Adam moment).
     preserve_all_parameters: bool = False
+    # Allow a different train manifest only when it appends shards after the entire parent stream.
+    allow_appended_train_shards: bool = False
+    # "parent": keep the parent's AdamW state and update clock. "fresh": a fork, as above.
+    optimizer: Literal["parent", "fresh"] = "parent"
+    # A fork's first packed training sequence: parent_step x data.batch_size, the sequence after
+    # the parent's last update. Null for every other run.
+    data_start_sequence: int | None = None
+    # Packed training sequences that a continuation preserving every parameter on its parent's
+    # optimizer leaves out after the parent's last update: k x data.batch_size skips the parent's
+    # next k batches, so update k reads from skipped_sequences + (k - 1) x data.batch_size.
+    skipped_sequences: int = 0
+
+
+def _continuation_value(continuation, name: str, default):
+    if isinstance(continuation, dict):
+        return continuation.get(name, default)
+    return getattr(continuation, name, default)
+
+
+def continuation_is_fork(continuation) -> bool:
+    """A fork restarts AdamW and the update clock from its parent's weights (ContinuationConfig)."""
+    return (bool(_continuation_value(continuation, "parent_checkpoint", ""))
+            and _continuation_value(continuation, "optimizer", "parent") == "fresh")
+
+
+def continuation_start_step(continuation) -> int:
+    """The update count at which a fresh child starts: the parent's step when it keeps the
+    parent's optimizer and clock, zero for a fork and for an ordinary run. Accepts a
+    ContinuationConfig or its dictionary."""
+    if not _continuation_value(continuation, "parent_checkpoint", "") or continuation_is_fork(continuation):
+        return 0
+    return int(_continuation_value(continuation, "parent_step", 0))
+
+
+def packed_data_offset(continuation) -> int:
+    """Packed training sequences before the run's first update: a fork's data_start_sequence, or the
+    sequences a continuation on its parent's clock skips. Every other run reads update k from sequence
+    (k - 1) x batch_size; a continuation that keeps its parent's clock reaches the parent's next
+    sequence through its step."""
+    if not continuation_is_fork(continuation):
+        return int(_continuation_value(continuation, "skipped_sequences", 0) or 0)
+    return int(_continuation_value(continuation, "data_start_sequence", 0) or 0)
 
 
 @dataclass
@@ -1633,15 +1741,36 @@ def validate_config(config: Config) -> None:
             or config.model.attention_score_prefactor != "none" and config.model.attention_degree is not None):
         # Each changes the function or start of the coefficients that these schedules and continuations assume
         # start at Taylor and read s^r (a polynomial prefactor multiplies every weight): none is qualified with them.
+        # A continuation preserving every parameter on its parent's optimizer introduces none: it continues the
+        # parent's run unchanged.
         if getattr(optim, "coefficient_release_schedule", None) is not None:
             raise ValueError("A coefficient release schedule is not qualified with a score transform, a polynomial "
                              "prefactor or a constant-coefficient start")
         if optim.query_coefficient_learning_rate_scale != 1.0:
             raise ValueError("optim.query_coefficient_learning_rate_scale is not qualified with a score transform, "
                              "a polynomial prefactor or a constant-coefficient start")
-        if continuation.parent_checkpoint:
+        if continuation.parent_checkpoint and not (continuation.preserve_all_parameters
+                                                   and continuation.optimizer == "parent"):
             raise ValueError("Checkpoint continuations are not qualified with a score transform, a polynomial "
                              "prefactor or a constant-coefficient start")
+    model = config.model
+    if not isinstance(train.query_gradient_dynamics, bool):
+        raise ValueError("train.query_gradient_dynamics must be a boolean")
+    if train.query_gradient_dynamics and not (
+        train.gradient_event_capture and data.source == "packed" and model.dropout == 0 and not model.remat
+        and model.attention_coefficient_readout == "diagonal" and model.attention_coefficient_sharing == "per_head"
+        and (model.attention_coefficient_conditioning == "static" or
+             (model.attention_coefficient_conditioning == "query" and model.attention_coefficient_activation == "tanh"
+              and model.attention_coefficient_amplitude_scale == "factorial"))
+        and model.attention_coefficients == "learned" and model.attention_output_scaling == "head_rms_norm"
+        and model.attention_score_transform == "identity" and model.attention_score_prefactor == "none"
+        and model.attention_score_bias == "none" and not model.attention_forget_gate and not model.attention_normalization
+        and model.attention_coefficient_parameterization == "direct" and model.attention_coefficient_scale == "factorial"
+        and model.attention_coefficient_gate == "none"
+        and model.attention_coefficient_orders is None and optim.coefficient_penalty == 0
+        and not model.attention_coefficient_tanh_bias
+    ):
+        raise ValueError("Query gradient dynamics requires packed, dropout-free direct static or tanh factorial polynomial training with event capture")
     if not isinstance(train.gradient_event_capture, bool):
         raise ValueError("train.gradient_event_capture must be a boolean")
     if train.gradient_event_capture:
@@ -1655,8 +1784,16 @@ def validate_config(config: Config) -> None:
                 raise ValueError(f"train.{name} must be a positive integer")
         if train.gradient_event_min_history > train.gradient_event_history:
             raise ValueError("train.gradient_event_min_history cannot exceed train.gradient_event_history")
+    if not isinstance(continuation.allow_appended_train_shards, bool):
+        raise ValueError("continuation.allow_appended_train_shards must be a boolean")
+    if continuation.allow_appended_train_shards and (not continuation.parent_checkpoint or data.source != "packed"):
+        raise ValueError("Appending training shards requires a packed continuation")
     if not isinstance(continuation.preserve_all_parameters, bool):
         raise ValueError("continuation.preserve_all_parameters must be a boolean")
+    if not isinstance(train.retain_terminal_checkpoint, bool):
+        raise ValueError("train.retain_terminal_checkpoint must be a boolean")
+    if continuation.optimizer not in ("parent", "fresh"):
+        raise ValueError("continuation.optimizer must be parent or fresh")
     if continuation.parent_checkpoint:
         if not continuation.parent_config:
             raise ValueError("Continuation requires its parent_config")
@@ -1668,11 +1805,38 @@ def validate_config(config: Config) -> None:
             digest = continuation.parent_data_identity_sha256
             if len(digest) != 64 or any(character not in "0123456789abcdef" for character in digest):
                 raise ValueError("Packed continuation requires parent_data_identity_sha256")
-        if type(continuation.parent_step) is not int or not 0 < continuation.parent_step < optim.total_steps:
-            raise ValueError("Continuation requires 0 < parent_step < optim.total_steps")
-        if optim.warmup_steps != 0 or optim.min_learning_rate != optim.learning_rate:
-            raise ValueError("Continuation currently requires a constant learning rate with zero warmup")
         rate = continuation.new_parameter_learning_rate
+        if continuation.optimizer == "fresh":
+            # A fork: its own update clock, schedule and horizon from zero, at the parent's next sequence.
+            if type(continuation.parent_step) is not int or continuation.parent_step < 1:
+                raise ValueError("A fork requires a positive integer parent_step")
+            if data.source != "packed":
+                raise ValueError("A fork continues its parent's packed training stream")
+            start = continuation.data_start_sequence
+            if type(start) is not int or start != continuation.parent_step * data.batch_size:
+                raise ValueError("A fork requires data_start_sequence = parent_step x data.batch_size, "
+                                 "the sequence after its parent's last update")
+            if rate is not None:
+                raise ValueError("A fork trains every parameter with one fresh AdamW on optim's schedule; "
+                                 "continuation.new_parameter_learning_rate must be null")
+        else:
+            if continuation.data_start_sequence is not None:
+                raise ValueError("continuation.data_start_sequence applies to a fork (optimizer: fresh) only; "
+                                 "a continuation on its parent's clock continues at parent_step x batch_size")
+            if type(continuation.parent_step) is not int or not 0 < continuation.parent_step < optim.total_steps:
+                raise ValueError("Continuation requires 0 < parent_step < optim.total_steps")
+            # Introduced parameters train at a constant rate. A continuation that preserves every parameter may
+            # instead keep its parent's schedule, whose whole optim recipe training/continuation.py checks.
+            if not continuation.preserve_all_parameters and (
+                    optim.warmup_steps != 0 or optim.min_learning_rate != optim.learning_rate):
+                raise ValueError("Continuation currently requires a constant learning rate with zero warmup")
+        skipped = continuation.skipped_sequences
+        if isinstance(skipped, bool) or not isinstance(skipped, int) or skipped < 0 or skipped % data.batch_size:
+            raise ValueError("continuation.skipped_sequences must be a non-negative multiple of data.batch_size")
+        if skipped and (continuation.optimizer != "parent" or not continuation.preserve_all_parameters
+                        or data.source != "packed"):
+            raise ValueError("Only a packed continuation preserving every parameter on its parent's optimizer skips "
+                             "parent batches; a fork starts at data_start_sequence")
         if continuation.preserve_all_parameters and rate is not None:
             raise ValueError("Preserving all parameters introduces no new parameter learning rate")
         if rate is not None and (not isinstance(rate, (int, float)) or isinstance(rate, bool)
@@ -1707,7 +1871,8 @@ def validate_config(config: Config) -> None:
     elif any((continuation.parent_config, continuation.parent_config_sha256,
               continuation.parent_checkpoint_sha256, continuation.parent_data_identity_sha256,
               continuation.parent_step, continuation.new_parameter_learning_rate is not None,
-              continuation.preserve_all_parameters)):
+              continuation.preserve_all_parameters, continuation.optimizer != "parent",
+              continuation.data_start_sequence is not None, continuation.skipped_sequences != 0)):
         raise ValueError("Incomplete continuation specification")
     if optim.weight_decay_policy != "exclude_embeddings_norms_biases_v1":
         raise ValueError("optim.weight_decay_policy must be exclude_embeddings_norms_biases_v1")
@@ -1729,7 +1894,24 @@ def validate_config(config: Config) -> None:
         if continuation.parent_checkpoint:
             raise ValueError("optim.query_coefficient_learning_rate_scale is not supported for "
                              "checkpoint continuations; their introduced parameters use "
-                             "continuation.new_parameter_learning_rate")
+                             "continuation.new_parameter_learning_rate, and a fork trains every "
+                             "parameter on optim's schedule")
+    order_rate = optim.coefficient_order_learning_rate
+    if order_rate not in ("constant", "two_over_order", "order_over_two"):
+        raise ValueError("optim.coefficient_order_learning_rate must be constant, two_over_order or order_over_two")
+    if order_rate != "constant":
+        model = config.model
+        orders = model.attention_coefficient_orders
+        if (model.attention_mechanism != "dot_product" or model.attention_coefficients != "learned"
+                or model.attention_coefficient_conditioning != "query"
+                or model.attention_coefficient_activation != "sigmoid"
+                or model.attention_coefficient_readout != "diagonal" or not orders or min(orders) < 1):
+            raise ValueError(f"optim.coefficient_order_learning_rate {order_rate} scales diagonal sigmoid query "
+                             "gates of explicit coefficient orders, each at least one")
+        if (query_scale != 1.0 or optim.coefficient_release_schedule is not None
+                or optim.coefficient_release_step is not None or continuation.parent_checkpoint):
+            raise ValueError(f"optim.coefficient_order_learning_rate {order_rate} does not combine with a query "
+                             "coefficient LR scale, coefficient release or a checkpoint continuation")
     if data.source not in ("synthetic", "packed"):
         raise ValueError("data.source must be synthetic or packed")
     for name, value in (
@@ -1780,6 +1962,9 @@ def validate_config(config: Config) -> None:
             raise ValueError("Fused GLA and Gated DeltaNet require prediction sequence length divisible by 64")
     if train.wandb_mode not in ("online", "offline", "disabled"):
         raise ValueError("Invalid train.wandb_mode")
+    if optim.cosine_decay_steps is not None and (type(optim.cosine_decay_steps) is not int
+            or not optim.warmup_steps < optim.cosine_decay_steps <= optim.total_steps):
+        raise ValueError("cosine_decay_steps must be an integer after warmup and within total_steps")
     if not 0 <= optim.warmup_steps <= optim.total_steps:
         raise ValueError("warmup_steps must be between zero and total_steps")
     if not 0 <= optim.min_learning_rate <= optim.learning_rate or optim.learning_rate <= 0:

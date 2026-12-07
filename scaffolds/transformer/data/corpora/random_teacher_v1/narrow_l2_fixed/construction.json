@@ -1,0 +1,147 @@
+{
+  "generator_commit": "b0027954347a30097dc65acaaabf30068f089581",
+  "temperature": 0.05,
+  "architecture": {
+    "num_layers": 2,
+    "degree": 4,
+    "hidden_size": 32,
+    "num_heads": 1,
+    "qk_head_dim": 4,
+    "value_head_dim": 32,
+    "intermediate_size": 96,
+    "vocab_size": 64
+  },
+  "lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+  "home_cluster": "kennel",
+  "gpu": "NVIDIA RTX A6000",
+  "jax_default_matmul_precision": "highest",
+  "nvidia_tf32_override": 0,
+  "builds": [
+    {
+      "setup": "exp",
+      "teacher": "exp",
+      "seed": 11,
+      "fixed_coefficients": null,
+      "slurm_job_id": "24637",
+      "node": "doodle",
+      "partition": "standard",
+      "dataset_root": "/data/cl/u/rafah/home/datasets/random_teacher_narrow_l2_exp_t005"
+    },
+    {
+      "setup": "linear",
+      "teacher": "poly",
+      "seed": 11,
+      "fixed_coefficients": [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "slurm_job_id": "24640",
+      "node": "doodle",
+      "partition": "long",
+      "dataset_root": "/data/cl/u/rafah/home/datasets/random_teacher_narrow_l2_linear_t005"
+    },
+    {
+      "setup": "concave",
+      "teacher": "poly",
+      "seed": 11,
+      "fixed_coefficients": [
+        1.0,
+        1.0,
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "slurm_job_id": "24643",
+      "node": "doodle",
+      "partition": "long",
+      "dataset_root": "/data/cl/u/rafah/home/datasets/random_teacher_narrow_l2_concave_t005"
+    },
+    {
+      "setup": "exp",
+      "teacher": "exp",
+      "seed": 23,
+      "fixed_coefficients": null,
+      "slurm_job_id": "24638",
+      "node": "doodle",
+      "partition": "standard",
+      "dataset_root": "/data/cl/u/rafah/home/datasets/random_teacher_narrow_l2_exp_t005"
+    },
+    {
+      "setup": "linear",
+      "teacher": "poly",
+      "seed": 23,
+      "fixed_coefficients": [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "slurm_job_id": "24641",
+      "node": "doodle",
+      "partition": "long",
+      "dataset_root": "/data/cl/u/rafah/home/datasets/random_teacher_narrow_l2_linear_t005"
+    },
+    {
+      "setup": "concave",
+      "teacher": "poly",
+      "seed": 23,
+      "fixed_coefficients": [
+        1.0,
+        1.0,
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "slurm_job_id": "24644",
+      "node": "doodle",
+      "partition": "long",
+      "dataset_root": "/data/cl/u/rafah/home/datasets/random_teacher_narrow_l2_concave_t005"
+    },
+    {
+      "setup": "exp",
+      "teacher": "exp",
+      "seed": 37,
+      "fixed_coefficients": null,
+      "slurm_job_id": "24639",
+      "node": "doodle",
+      "partition": "long",
+      "dataset_root": "/data/cl/u/rafah/home/datasets/random_teacher_narrow_l2_exp_t005"
+    },
+    {
+      "setup": "linear",
+      "teacher": "poly",
+      "seed": 37,
+      "fixed_coefficients": [
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "slurm_job_id": "24642",
+      "node": "doodle",
+      "partition": "long",
+      "dataset_root": "/data/cl/u/rafah/home/datasets/random_teacher_narrow_l2_linear_t005"
+    },
+    {
+      "setup": "concave",
+      "teacher": "poly",
+      "seed": 37,
+      "fixed_coefficients": [
+        1.0,
+        1.0,
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "slurm_job_id": "24645",
+      "node": "doodle",
+      "partition": "long",
+      "dataset_root": "/data/cl/u/rafah/home/datasets/random_teacher_narrow_l2_concave_t005"
+    }
+  ]
+}

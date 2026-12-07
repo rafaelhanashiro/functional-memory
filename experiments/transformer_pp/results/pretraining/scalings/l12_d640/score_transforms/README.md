@@ -7,7 +7,7 @@ With a very negative score `s`, the degree-eight query polynomial gives a large 
 large negative one (the value pushed in the opposite direction), even orders a large positive one, where
 `exp(s)` gives about zero and removes the key. Does evaluating the polynomial at a transformed score fix
 this and improve validation perplexity at the 12-layer width-640 shape? The softplus input also ran at the
-reference shape, at degrees eight and twelve: [softplus_inputs](../../../parametrizations/sos/softplus_inputs/README.md).
+reference shape, at degrees eight and twelve: [softplus_inputs](../../../parametrizations/prefactors/softplus_inputs/README.md).
 
 - **softplus input**: `z = log(1 + exp(s))`, which goes to 0 as `s` falls, with the constant coefficient
   started at 0, so that the kernel starts at `sum_(r=1..8) z^r/r!`: the Taylor polynomial of
@@ -115,7 +115,7 @@ states (softplus 2,845, 5,741, 6,238; abs 1,765, 5,707, 6,823), listed in its re
 A primary counts as a win only if its validation-best perplexity beats its control's by at least 0.5%
 (17.504 or below against 17.592). Softplus (17.488) cleared it; abs (17.941) did not and gets no further
 runs. Softplus then fell short of the bar at the reference shape at degrees eight and twelve
-([softplus_inputs](../../../parametrizations/sos/softplus_inputs/README.md)); at twice this shape's budget, on
+([softplus_inputs](../../../parametrizations/prefactors/softplus_inputs/README.md)); at twice this shape's budget, on
 the Mosaic transformed kernels, it is 0.25% (degree eight) and 0.11% (degree twelve) below the query runs
 ([budgets](../budgets/README.md)). All runs are complete. Keep the folder, or delete it with its runs and
 their artifacts.

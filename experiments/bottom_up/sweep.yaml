@@ -1,0 +1,239 @@
+schema_version: 1
+experiment: bottom_up
+question: When does the structure of a synthetic next-token task favor a particular
+  attention weighting function?
+home_cluster: kennel
+artifact_root: /data/cl/u/rafah/home/projects/functional-memory
+scaffold: scaffolds/transformer
+dependency_lock_sha256: de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0
+tasks:
+  random_teacher:
+    question: Does a static signed polynomial student fit fixed signed polynomial
+      teachers better than exponential students at matched size?
+    teacher_seeds:
+    - 11
+    - 23
+    - 37
+    student_seed_offset: 1000
+    narrow_l2_linear:
+      num_layers: 2
+      num_heads: 1
+      hidden_size: 32
+      qk_head_dim: 4
+      value_head_dim: 32
+      intermediate_size: 96
+      vocab_size: 64
+      degree: 4
+      fixed_coefficients:
+      - 0.0
+      - 1.0
+      - 0.0
+      - 0.0
+      - 0.0
+      temperature: 0.05
+      total_steps: 8192
+      cosine_decay_steps: 8192
+      learning_rate: 0.003
+      min_learning_rate: 0.0003
+      weight_decay: 0.01
+      teacher_seeds:
+      - 11
+      - 23
+      - 37
+      evaluation_steps:
+      - 0
+      - 128
+      - 512
+      - 1024
+      - 2048
+      - 4096
+      - 6144
+      - 8192
+      corpus: random_teacher_narrow_l2_linear_t005
+      control_corpus: random_teacher_narrow_l2_exp_t005
+    narrow_l2_concave:
+      num_layers: 2
+      num_heads: 1
+      hidden_size: 32
+      qk_head_dim: 4
+      value_head_dim: 32
+      intermediate_size: 96
+      vocab_size: 64
+      degree: 4
+      fixed_coefficients:
+      - 1.0
+      - 1.0
+      - -1.0
+      - 0.0
+      - 0.0
+      temperature: 0.05
+      total_steps: 8192
+      cosine_decay_steps: 8192
+      learning_rate: 0.003
+      min_learning_rate: 0.0003
+      weight_decay: 0.01
+      teacher_seeds:
+      - 11
+      - 23
+      - 37
+      evaluation_steps:
+      - 0
+      - 128
+      - 512
+      - 1024
+      - 2048
+      - 4096
+      - 6144
+      - 8192
+      corpus: random_teacher_narrow_l2_concave_t005
+      control_corpus: random_teacher_narrow_l2_exp_t005
+  two_query_games:
+    question: Can a single Transformer++ head and layer switch between drawing rules
+      using the query token?
+    corpus: two_query_games_v1
+    seeds:
+    - 0
+    - 1
+    - 2
+    tokens:
+      colors:
+      - 0
+      - 1
+      - 2
+      DRAW_A: 3
+      DRAW_B: 4
+    weights_by_query:
+      DRAW_A:
+      - 1
+      - 9
+      - 9
+      DRAW_B:
+      - 1
+      - 3
+      - 9
+    query_probability:
+    - 0.5
+    - 0.5
+    max_steps: 48000
+    convergence:
+      decay_steps: 8000
+      low_lr_step: 12000
+      final_lr: 1.0e-05
+      min_stop_step: 9000
+      patience_evals: 5
+      answer_kl_tolerance: 0.001
+      max_probability_error: 0.01
+    validation: uniform average over both queries and six permutations; worst absolute
+      error over all five tokens
+    selected_checkpoint: lowest exact answer KL averaged over both queries, latest
+      on tie
+  two_query_extended:
+    question: Do the two mixed-query models reaching the initial budget pass the same
+      sustained fit test with more training?
+    corpus: two_query_games_v1
+    seeds:
+    - 1
+    - 2
+    tokens:
+      colors:
+      - 0
+      - 1
+      - 2
+      DRAW_A: 3
+      DRAW_B: 4
+    weights_by_query:
+      DRAW_A:
+      - 1
+      - 9
+      - 9
+      DRAW_B:
+      - 1
+      - 3
+      - 9
+    query_probability:
+    - 0.5
+    - 0.5
+    max_steps: 96000
+    convergence:
+      decay_steps: 8000
+      low_lr_step: 12000
+      final_lr: 1.0e-05
+      min_stop_step: 9000
+      patience_evals: 5
+      answer_kl_tolerance: 0.001
+      max_probability_error: 0.01
+      late_lr_step: 48000
+      late_lr: 2.0e-06
+    validation: uniform average over both queries and six permutations; worst absolute
+      error over all five tokens
+    selected_checkpoint: lowest exact answer KL averaged over both queries, latest
+      on tie
+    selected_models:
+    - model: poly4
+      seed: 1
+    - model: exp
+      seed: 2
+  bit_pattern_games:
+    question: Does a learned polynomial transfer the both-extremes drawing rule to
+      unseen query–key pairs better than exponential attention?
+    corpus: bit_pattern_games_v1
+    seeds:
+    - 0
+    - 1
+    - 2
+    bits: 4
+    colors: 3
+    weights_by_rule:
+      extremes: 1 + 2*(matches - 2)^2
+      monotone: 3^(matches/2)
+    input_embedding: four shared trainable signed bit vectors and additive role/color
+      offsets; untied output
+    convergence:
+      stopping: fixed update budget
+      total_steps: 32000
+      eval_interval: 2000
+      selected_checkpoint: lowest train-support exact answer KL, latest on tie
+    heldout: Four of sixteen keys per query, balanced by Hamming distance. All three
+      keys are unseen with that query in every test prompt.
+    objective: full causal next-token loss on four transitions; one sampled answer
+      color
+    primary: terminal exact full-vocabulary answer KL, heldout split
+run_ids:
+- rf93103b99550
+- r176b63d0532e
+- r3e636071aff8
+- rd9e857555210
+- r304e7ef615d0
+- r2018143e6a28
+- rce98fe9a9e94
+- rb73fa6dae9ce
+- r7d145b92cfcb
+- r51697f3a59e0
+- rf727d89d61ba
+- rbf910552dfa6
+- rd4c09a1bd7a9
+- r3721760554b4
+- rc62d95746313
+- re13e06062cda
+- r80b5d97ee8c7
+- r4a7195309fd8
+- r3b667244ebb9
+- r1afbeb1e2b97
+- rf6eebf8871af
+- rcb3b5a9abe39
+- rfa2a3439e06f
+- r1c0640447d50
+- reeeb58a87ced
+- r5da6b79c0c2e
+- r565b2891b8a1
+- re191bfa86d12
+- r7004cce8ff1c
+- r86f5529feece
+- rf8bfe883a248
+- rf8efc24b21e8
+- rb74623d994dc
+- r1dc1923a7070
+- r9bd568307d14
+- r9b87dc4a8fd1
+- rbdfba4367e4e
+- r11da8665b9ad

@@ -6,11 +6,15 @@ and RoPE, retain the ordinary dot-product path. Coefficient projection and basis
 combination use FP32; the final attention output has V's dtype.
 """
 
+from contextvars import ContextVar
 from functools import partial
 import math
 
 import jax
 import jax.numpy as jnp
+
+# A separate per-query gradient replay may perturb each feature readout at trace time.
+readout_probe = ContextVar("query_dynamics_readout_probe", default=None)
 
 # The feature f of affine generators c = b + a*f(x W) and of pure generators c = f(x W).
 AFFINE_FEATURES = {"tanh": jnp.tanh, "affine_sigmoid": jax.nn.sigmoid}
@@ -41,7 +45,7 @@ def normalize_coefficient_input(x, normalization="none"):
     return x * jax.lax.rsqrt(jnp.maximum(squared_norm, COEFFICIENT_INPUT_L2_EPS ** 2))
 
 
-def coefficient_input_statistics(raw_x, normalized_x, kernel, tanh_bias=None):
+def coefficient_input_statistics(raw_x, normalized_x, kernel, tanh_bias=None, *, sigmoid_logit_bias=None):
     """Stopped diagnostic summaries of actual input and tanh projection coordinates.
 
     Input norms have scalar summaries; projection and tanh summaries have [H,R]
@@ -57,14 +61,21 @@ def coefficient_input_statistics(raw_x, normalized_x, kernel, tanh_bias=None):
             result[f"{prefix}_{name}"] = reduce(norms)
     z = jnp.einsum("btd,hdr->bthr", normalized_x.astype(jnp.float32), kernel.astype(jnp.float32),
                    precision=jax.lax.Precision.HIGHEST, preferred_element_type=jnp.float32)
-    if tanh_bias is not None:
-        # The pre-activation tanh sees, inner bias included.
-        z = z + tanh_bias.astype(jnp.float32)
-    features = jax.lax.optimization_barrier(jnp.tanh(z))
+    if sigmoid_logit_bias is not None:
+        z = z + sigmoid_logit_bias.astype(jnp.float32)
+        features = jax.nn.sigmoid(z)
+        result["coefficient_projection_sigmoid_saturation_fraction"] = jnp.mean(
+            (features <= .01) | (features >= .99), axis=(0, 1))
+        result["coefficient_projection_sigmoid_derivative_mean"] = jnp.mean(features * (1 - features), axis=(0, 1))
+    else:
+        if tanh_bias is not None:
+            # The pre-activation tanh sees, inner bias included.
+            z = z + tanh_bias.astype(jnp.float32)
+        features = jax.lax.optimization_barrier(jnp.tanh(z))
+        result["coefficient_tanh_saturation_fraction"] = jnp.mean(jnp.abs(features) >= .99, axis=(0, 1))
+        result["coefficient_tanh_derivative_mean"] = jnp.mean(1.0 - features ** 2, axis=(0, 1))
     for name, reduce in (("mean", jnp.mean), ("std", jnp.std), ("min", jnp.min), ("max", jnp.max)):
         result[f"coefficient_projection_{name}"] = reduce(z, axis=(0, 1))
-    result["coefficient_tanh_saturation_fraction"] = jnp.mean(jnp.abs(features) >= .99, axis=(0, 1))
-    result["coefficient_tanh_derivative_mean"] = jnp.mean(1.0 - features ** 2, axis=(0, 1))
     return jax.lax.stop_gradient(result)
 
 
@@ -73,7 +84,8 @@ def parameter_specs(*, hidden_size: int, degree: int = 1, activation: str = "ide
                     tanh_bias: bool = False, conditioning: str = "query", readout: str = "diagonal",
                     feature_count: int | None = None, kernel_weight_decay: bool = False, gate: str = "none",
                     initialization: str = "taylor", parameterization: str = "direct",
-                    constant_initial: float | None = None, tanh_bias_initial: float = 0.0):
+                    constant_initial: float | None = None, tanh_bias_initial: float = 0.0,
+                    sigmoid_bias_initial: str = "none"):
     """b starts at 1/r! (the Hermite start's coefficients under "hermite"; 1 under sum_of_squares,
     where b + a tanh is relative to the Taylor square factors), or for diagonal tanh query coefficients
     with ``constant_initial`` b_0 at that value and b_r at 1/r! for r >= 1; W at zero or N(0,
@@ -104,10 +116,11 @@ def parameter_specs(*, hidden_size: int, degree: int = 1, activation: str = "ide
     if parameterization not in ("direct", "sum_of_squares"):
         raise ValueError(f"Unknown query coefficient parameterization: {parameterization}")
     if parameterization == "sum_of_squares" and (constant_initial is not None or degree < 2 or degree % 2
-                                                or activation != "tanh" or readout != "diagonal"
-                                                or conditioning != "query" or tanh_bias or gate != "none"):
-        raise ValueError("Query square factors require an even core degree, diagonal tanh query conditioning, "
-                         "and no constant override, inner bias, or coefficient gate")
+                                                or activation not in ("tanh", "pure_tanh") or readout != "diagonal"
+                                                or conditioning != "query" or gate != "none"
+                                                or (tanh_bias and activation != "pure_tanh")):
+        raise ValueError("Query square factors require an even core degree, diagonal tanh or pure tanh query "
+                         "conditioning, and no constant override, affine inner bias, or coefficient gate")
     count = degree + 1
     features = count if feature_count is None else feature_count
     if features != count and (readout != "dense" or amplitude_initial != 0):
@@ -123,6 +136,16 @@ def parameter_specs(*, hidden_size: int, degree: int = 1, activation: str = "ide
     )
     if tanh_bias_initial and not tanh_bias:
         raise ValueError("An inner-bias start needs the inner bias")
+    if sigmoid_bias_initial != "none":
+        if (sigmoid_bias_initial not in ("zero", "logit_taylor") or activation != "sigmoid"
+                or conditioning != "query" or tanh_bias or readout != "diagonal" or amplitude_initial != 1.0):
+            raise ValueError("Sigmoid logit biases require pure, diagonal sigmoid query coefficients")
+        # The config excludes orders 0 and 1 for Taylor logits. Their placeholders
+        # disappear when the full vector is sliced to its retained orders.
+        bias_logits = tuple(-math.log(math.factorial(r) - 1) if sigmoid_bias_initial == "logit_taylor" and r >= 2
+                            else 0.0 for r in range(count))
+        return (kernel, AttentionParameterSpec(name="query_polynomial_bias", argument="query_polynomial_bias",
+                                              initial=bias_logits, sharing="per_head", weight_decay=False))
     if activation in PURE_FEATURES:
         if conditioning != "query" or (tanh_bias and (activation != "pure_tanh" or readout != "diagonal")):
             raise ValueError(f"Pure {activation} coefficients are query-only; only diagonal pure tanh takes an inner "
@@ -227,7 +250,9 @@ def _diagonal_readout(features, amplitude, bias, amplitude_scale, orders=None):
     # cannot reassociate scaling or contract a different expression in one arm.
     amplitude, bias = jax.lax.optimization_barrier((amplitude, bias.astype(jnp.float32)))
     product = jax.lax.optimization_barrier(amplitude * features)
-    return jax.lax.optimization_barrier(product + bias)
+    coefficients = jax.lax.optimization_barrier(product + bias)
+    probe = readout_probe.get()
+    return coefficients if probe is None else probe(coefficients, features)
 
 
 def _pure_coefficients(x, kernel, mixing, amplitude_scale, readout_scale, feature, tanh_bias=None):
@@ -294,7 +319,7 @@ def gdn_gate_log_multipliers(logits, log_rate):
 
 def project_coefficients(x, kernel, bias, *, amplitude=None, mixing=None, activation="identity", tanh_bias=None,
                          amplitude_scale="none", readout_scale=1.0, orders=None, gate_kernel=None, gate_bias=None,
-                         gate_log_rate=None):
+                         gate_log_rate=None, sigmoid_logit_bias=None):
     """FP32 c=b+xW or c=b+a*f(xW+beta), f = tanh or sigmoid; the inner bias beta is optional and
     otherwise absent. Pure coefficients c=f(xW) take bias=None (see _pure_coefficients).
 
@@ -318,6 +343,16 @@ def project_coefficients(x, kernel, bias, *, amplitude=None, mixing=None, activa
                                     or gate_kernel.shape != kernel.shape or gate_bias.shape != bias.shape):
         raise ValueError("Coefficient gates require diagonal tanh coefficients without an inner bias or "
                          "selected orders, with kernel [H,D,R] and bias [H,R] matching the generator's")
+    if sigmoid_logit_bias is not None:
+        if (activation != "sigmoid" or bias is not None or amplitude is not None or mixing is not None
+                or tanh_bias is not None or gate_kernel is not None or amplitude_scale != "none" or readout_scale != 1):
+            raise ValueError("Sigmoid logit biases require an unscaled diagonal sigmoid coefficient")
+        gates = project_coefficient_gates(x, kernel, sigmoid_logit_bias)
+        if orders is None:
+            return gates
+        from scaffolds.transformer.attention.parameters import expand_polynomial_coefficients
+
+        return expand_polynomial_coefficients(gates, orders[-1], orders)
     if orders is not None and (activation != "tanh" or mixing is not None or bias is None
                                 or len(orders) != kernel.shape[-1]):
         raise ValueError("Selected orders require matching compact diagonal tanh features")

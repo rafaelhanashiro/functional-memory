@@ -15,6 +15,7 @@ a result collection can combine runs from several studies.
 | Rational polynomial attention: separate learned denominator | [Comparison by denominator](results/rational_polynomial/README.md) | [10B attention runs](experiments/attention_scaling/README.md) |
 | Transformer++: attention variants under its recipe, with model shape and token budget per run | [Pretraining comparisons and diagnostics, grouped as on the results site](experiments/transformer_pp/results/README.md) | [Recipe and runs](experiments/transformer_pp/README.md) |
 | State rank | [Figures and findings](results/state_rank/README.md) | [Runs and execution](experiments/state_rank/README.md) |
+| Bottom-up attention experiments | [Synthetic tasks and findings](results/bottom_up/README.md) | [Study and runs](experiments/bottom_up/README.md) |
 
 Exploratory results awaiting a decision (promote or discard) are in
 [`results/exploratory/`](results/exploratory/README.md). Closed diagnostic records of

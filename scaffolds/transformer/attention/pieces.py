@@ -110,21 +110,19 @@ def polynomial_shift_problem(model) -> str | None:
     polynomial on the raw score or its softplus, unnormalized and without gates, decay, score biases or a score
     prefactor other than softplus or exp of the raw score (with the raw score as its input), whose output goes straight
     into head RMSNorm with the max-abs prescale; with RoPE or no positional encoding, on its blocked reference or fused
-    kernel. Its coefficients come from the diagonal tanh query generator, direct or sum of squares (any input power),
-    or direct pure tanh (with or without its inner bias), or are static direct coefficients, fixed (Taylor's or a
+    kernel. Its coefficients come from the diagonal tanh or pure tanh query generator, direct or sum of squares (any
+    input power; pure tanh with or without its inner bias), or are static direct coefficients, fixed (Taylor's or a
     recipe's table) or learned, which every query takes alike."""
     if model.attention_mechanism != "dot_product" or model.attention_normalization:
         return "it applies to unnormalized polynomial attention alone"
     query = (model.attention_coefficients == "learned" and model.attention_coefficient_conditioning == "query"
              and model.attention_coefficient_readout == "diagonal"
-             and ((model.attention_coefficient_activation == "tanh"
-                   and model.attention_coefficient_parameterization in ("direct", "sum_of_squares"))
-                  or (model.attention_coefficient_activation == "pure_tanh"
-                      and model.attention_coefficient_parameterization == "direct")))
+             and model.attention_coefficient_activation in ("tanh", "pure_tanh")
+             and model.attention_coefficient_parameterization in ("direct", "sum_of_squares"))
     static = (model.attention_coefficients in ("fixed", "learned") and model.attention_coefficient_conditioning == "static"
               and model.attention_coefficient_parameterization == "direct")
     if not (query or static) or model.attention_degree is None:
-        return ("it evaluates diagonal tanh query coefficients (direct or sum of squares, or direct pure tanh) or "
+        return ("it evaluates diagonal tanh or pure tanh query coefficients (direct or sum of squares) or "
                 "static direct coefficients, fixed or learned")
     if model.attention_coefficient_parameterization == "direct" and (
             model.attention_coefficient_input_power or model.attention_coefficient_zero_constant):
@@ -135,8 +133,8 @@ def polynomial_shift_problem(model) -> str | None:
     if model.attention_score_transform not in ("identity", "softplus"):
         return "it takes the raw score or its softplus"
     if model.attention_score_prefactor not in ("none", "softplus", "exp") or (
-            model.attention_score_prefactor != "none" and model.attention_score_transform != "identity"):
-        return "its prefactors are softplus and exp of the raw score, which the polynomial then takes untransformed"
+            model.attention_score_prefactor == "softplus" and model.attention_score_transform != "identity"):
+        return "its prefactors are exp of the raw score, or softplus of the raw score with identity polynomial input"
     if (model.attention_forget_gate or model.attention_score_bias != "none"
             or model.attention_coefficient_gate != "none" or model.attention_coefficient_orders is not None):
         return "it evaluates the plain polynomial, without gates, decay, score biases or selected orders"
@@ -195,6 +193,8 @@ def mosaic_supported(model) -> bool:
         return False  # Prefactors run on the transformed kernels too (mosaic_score_transform_supported).
     if getattr(model, "attention_polynomial_shift", "none") != "none":
         return False  # The row-power shift runs on its own fused kernel (attention/shifted_polynomial.py).
+    if getattr(model, "attention_coefficient_exp_gate", False):
+        return False  # The gated exponential runs on its own fused Triton kernel (attention/even_gate_exp.py).
     taylor = (model.attention_normalization and integer_degree and degree >= 1
               and model.attention_coefficients == "fixed" and model.quadratic_mode == "fixed"
               and model.attention_fixed_coefficients is None and model.attention_fixed_square_factors is None
@@ -312,12 +312,12 @@ def mosaic_score_transform_problem(model) -> str | None:
     ``common.score_function_family``: any transform without a prefactor; a softplus, sigmoid, exp or swish
     prefactor with the identity or softplus transform), on H100 and B200, so they take the recipes those kernels
     take (``mosaic_supported``'s query case: RoPE, Q/K widths 4-128, value width 64, the degrees
-    ``query_degree_supported`` fits at the recipe's length; with a prefactor, the GPU-qualified degrees up to
-    ``MAX_PREFACTOR_QUERY_DEGREE``) with diagonal tanh query coefficients, learned static direct coefficients
+    ``query_degree_supported`` fits at the recipe's length; with a prefactor, the GPU-qualified degrees
+    ``prefactor_degree_limit`` gives) with diagonal tanh query coefficients, learned static direct coefficients
     (every query's equal) or fixed degree-one (0, 1) coefficients and no forget gate, score biases or key
     factors. Backend resolution checks the GPU and length."""
     from scaffolds.transformer.attention.backends.mosaic.api import (
-        MAX_PREFACTOR_QUERY_DEGREE, VALUE_WIDTH, WIDTHS, query_degree_supported,
+        VALUE_WIDTH, WIDTHS, prefactor_degree_limit, query_degree_supported,
     )
     from scaffolds.transformer.attention.backends.mosaic.common import SCORE_FUNCTION_FAMILIES
 
@@ -337,8 +337,9 @@ def mosaic_score_transform_problem(model) -> str | None:
         problem = f"Q/K width {model.qk_head_dim} is not one of {WIDTHS}"
     if problem is None and model.value_head_dim != VALUE_WIDTH:
         problem = f"value width {model.value_head_dim} is not {VALUE_WIDTH}"
-    if problem is None and prefactor != "none" and model.attention_degree > MAX_PREFACTOR_QUERY_DEGREE:
-        problem = (f"the prefactor kernels are GPU-qualified at degrees up to {MAX_PREFACTOR_QUERY_DEGREE}, not "
+    limit = prefactor_degree_limit(transform, prefactor, model.qk_head_dim)
+    if problem is None and prefactor != "none" and model.attention_degree > limit:
+        problem = (f"the prefactor kernels are GPU-qualified at degrees up to {limit}, not "
                    f"{model.attention_degree}; the blocked backend takes any degree")
     if problem is None and not query_degree_supported(model.attention_degree, model.qk_head_dim, model.max_seq_len,
                                                       transform=transform, prefactor=prefactor):

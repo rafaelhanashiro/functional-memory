@@ -3,8 +3,9 @@
     python3 site/data/polynomial.py
 
 Every value is a run's validation-best perplexity (the site always quotes best, never terminal),
-from query_width_degree/summary.csv and degree_scaling/summary.csv. Rerun only when the user
-asks for newer results.
+from degree_scaling/summary.csv and the runs' records, for the page and its Initialization and Query-key attention
+subpages. Its d_K scaling and Learning-rate sweeps subpages have their own generator, dk_scaling.py. Rerun only when
+the user asks for newer results.
 """
 from __future__ import annotations
 
@@ -14,7 +15,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "experiments/transformer_pp/results"
-WIDTH = RESULTS / "pretraining/polynomial/query_width_degree/summary.csv"
 DEGREE = RESULTS / "pretraining/polynomial/degree_scaling/summary.csv"
 FAMILIES = (  # summary family, table label, chart legend
     ("taylor", "Taylor", "Fixed Taylor"),
@@ -33,23 +33,6 @@ QUERY_KEY = ((4, "r501f5cca0d4c", "r79d829a16029"), (8, "r536dee0929d5", None), 
 def rows(path: Path) -> list[dict]:
     with path.open(newline="") as handle:
         return list(csv.DictReader(handle))
-
-
-def width_table() -> dict:
-    runs = [row for row in rows(WIDTH) if row["status"] == "complete"]
-    widths = sorted({int(row["qk_head_dim"]) for row in runs})
-    degrees = sorted({int(row["attention_degree"]) for row in runs})
-    cells = {(int(row["qk_head_dim"]), int(row["attention_degree"])): row for row in runs}
-    return {
-        "title": "Scaling Query Attention + WD",
-        "metric": "validation-best perplexity",
-        "source": WIDTH.relative_to(ROOT).as_posix(),
-        "degrees": degrees,
-        "rows": [{"width": width, "cells": [
-            {"degree": degree, "run_id": cells[width, degree]["run_id"],
-             "perplexity": float(cells[width, degree]["best_validation_perplexity"])}
-            if (width, degree) in cells else None for degree in degrees]} for width in widths],
-    }
 
 
 def degree_scaling() -> dict:
@@ -97,7 +80,7 @@ def initializations() -> dict:
 
 def query_key() -> dict:
     return {
-        "title": "Query-key attention",
+        "title": "Degree and <var>W</var> decay",
         "metric": "validation-best perplexity",
         "columns": ["No <var>W</var> decay", "<var>W</var> decay"],
         "rows": [{"degree": degree, "cells": [{"run_id": run_id, "perplexity": best(run_id)} if run_id else None
@@ -110,7 +93,7 @@ def best(run_id: str) -> float:
 
 
 def main() -> None:
-    data = {"baselines": baselines(), "width_degree": width_table(), "degree_scaling": degree_scaling(),
+    data = {"baselines": baselines(), "degree_scaling": degree_scaling(),
             "initializations": initializations(), "query_key": query_key()}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2) + "\n")

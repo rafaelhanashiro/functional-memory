@@ -1,5 +1,6 @@
 """Shared Q/K/V projections, positional encoding, and output projection."""
 
+from contextvars import ContextVar
 from functools import partial
 from typing import Literal
 import math
@@ -14,6 +15,7 @@ from scaffolds.transformer.attention.output_scaling import (
 )
 from scaffolds.transformer.attention.qk_norm import (
     TOKEN_SCALE_PARAMETERS, cosine_score_operands, rms_score_operands, scale_rms_queries, token_log_scale,
+    unit_cosine_score_operands,
 )
 from scaffolds.transformer.attention.rational_polynomial import DENOMINATOR_KINDS
 from scaffolds.transformer.attention.spline import (
@@ -63,6 +65,8 @@ def attention_from_config(config, *, rngs: nnx.Rngs):
         attention_static_sos_parameterization=getattr(config, "attention_static_sos_parameterization", "direct"),
         attention_coefficient_activation=config.attention_coefficient_activation,
         attention_coefficient_input_normalization=config.attention_coefficient_input_normalization,
+        attention_coefficient_sigmoid_bias_initial=config.attention_coefficient_sigmoid_bias_initial,
+        attention_coefficient_exp_gate=config.attention_coefficient_exp_gate,
         attention_coefficient_input_source=config.attention_coefficient_input_source,
         attention_coefficient_readout=config.attention_coefficient_readout,
         attention_coefficient_readout_scale=config.attention_coefficient_readout_scale,
@@ -111,6 +115,9 @@ def _forget_gate_diagnostics(log_alpha):
     })
 
 
+# Set only while differentiating a diagnostic replay. The training forward has no probes.
+head_output_probe = ContextVar("head_output_probe", default=None)
+
 class MultiHeadAttention(nnx.Module):
     def __init__(
         self, hidden_size: int, num_heads: int, num_kv_heads: int,
@@ -127,6 +134,8 @@ class MultiHeadAttention(nnx.Module):
         attention_static_sos_parameterization: str = "direct",
         attention_coefficient_activation: str = "identity",
         attention_coefficient_input_normalization: str = "none",
+        attention_coefficient_sigmoid_bias_initial: str = "none",
+        attention_coefficient_exp_gate: bool = False,
         attention_coefficient_input_source: str = "post_rmsnorm",
         attention_coefficient_readout: str = "diagonal",
         attention_coefficient_readout_scale: float = 1.0,
@@ -207,8 +216,10 @@ class MultiHeadAttention(nnx.Module):
             raise ValueError("attention_normalization must be a boolean")
         if not isinstance(qk_norm, bool):
             raise ValueError("qk_norm must be a boolean")
-        if qk_norm_type not in ("cosine_log_scale", "rms_norm"):
+        if qk_norm_type not in ("cosine_log_scale", "rms_norm", "rms_norm_cosine"):
             raise ValueError(f"Unknown QK-norm type: {qk_norm_type}")
+        if qk_norm_type == "rms_norm_cosine" and (not qk_norm or positional_encoding == "path"):
+            raise ValueError("Unit cosine after QK RMSNorm requires enabled QK normalization and RoPE or NoPE")
         if not isinstance(qk_norm_head_scale, bool):
             raise ValueError("qk_norm_head_scale must be a boolean")
         if qk_norm_head_scale and (not qk_norm or qk_norm_type != "rms_norm"):
@@ -270,6 +281,12 @@ class MultiHeadAttention(nnx.Module):
             raise ValueError("Unknown attention coefficient activation")
         if attention_coefficient_activation != "identity" and attention_coefficient_conditioning == "static":
             raise ValueError("Tanh and sigmoid coefficients require query conditioning")
+        self.sigmoid_logit_bias = attention_coefficient_sigmoid_bias_initial != "none"
+        if self.sigmoid_logit_bias and (attention_coefficient_sigmoid_bias_initial not in ("zero", "logit_taylor")
+                                       or attention_coefficient_activation != "sigmoid"
+                                       or attention_coefficient_readout != "diagonal"
+                                       or attention_coefficient_amplitude_scale != "none"):
+            raise ValueError("Sigmoid logit biases require unscaled diagonal sigmoid coefficients")
         if attention_coefficient_input_normalization not in ("none", "l2"):
             raise ValueError(f"Unknown coefficient input normalization: {attention_coefficient_input_normalization}")
         if attention_coefficient_input_source not in ("post_rmsnorm", "pre_rmsnorm"):
@@ -280,13 +297,13 @@ class MultiHeadAttention(nnx.Module):
         l2_score_supported = (attention_score_transform == "identity" or (
             attention_score_transform == "softplus"
             and attention_coefficient_parameterization == "sum_of_squares"
-            and attention_coefficient_input_power == 1))
+            and (attention_coefficient_input_power == 1 or attention_score_prefactor != "none")))
         if attention_coefficient_input_normalization == "l2" and (
                 attention_coefficient_conditioning != "query"
-                or attention_coefficient_activation not in ("tanh", "pure_tanh")
+                or (attention_coefficient_activation not in ("tanh", "pure_tanh") and not self.sigmoid_logit_bias)
                 or attention_coefficient_parameterization not in ("direct", "sum_of_squares")
-                or (attention_coefficient_activation == "pure_tanh" and attention_coefficient_parameterization != "direct")
-                or attention_coefficient_readout != "diagonal" or attention_coefficient_orders is not None
+                or attention_coefficient_readout != "diagonal"
+                or (attention_coefficient_orders is not None and not self.sigmoid_logit_bias)
                 or attention_coefficient_gate != "none" or attention_forget_gate
                 or attention_kernel_basis != "polynomial" or attention_score_bias != "none"
                 or not l2_score_supported or attention_normalization
@@ -294,8 +311,17 @@ class MultiHeadAttention(nnx.Module):
                 or attention_degree is None or attention_degree < 1 or quadratic_mode != "fixed"):
             raise ValueError("L2 coefficient input normalization requires unnormalized diagonal tanh (or direct pure "
                              "tanh) query polynomial coefficients with RoPE or no positional encoding, without "
-                             "selected orders, gates or score biases; only softplus SoS with an input prefactor permits "
-                             "a score transform")
+                             "selected orders, gates or score biases; only softplus SoS with an input or score "
+                             "prefactor permits a score transform")
+        from scaffolds.transformer.attention.even_gate_exp import DEGREES, even_orders
+        if attention_coefficient_exp_gate and (
+                not self.sigmoid_logit_bias or attention_degree not in DEGREES
+                or tuple(attention_coefficient_orders or ()) != even_orders(attention_degree)
+                or attention_coefficient_input_source != "pre_rmsnorm"
+                or attention_output_scaling != "head_rms_norm" or attention_head_rms_prescale != "max_abs"
+                or backend not in ("blocked", "fused")):
+            raise ValueError(f"The gated exponential requires an even basis of degree {DEGREES} with biased sigmoid "
+                             "gates on unit-L2 raw inputs and max-abs head RMSNorm")
         self.attention_coefficient_input_normalization = attention_coefficient_input_normalization
         self.attention_coefficient_input_source = attention_coefficient_input_source
         if not isinstance(attention_forget_gate, bool):
@@ -433,22 +459,25 @@ class MultiHeadAttention(nnx.Module):
                 or attention_coefficient_orders is not None or attention_coefficient_gate != "none"
                 or attention_coefficient_scale != "none" or attention_coefficient_amplitude_scale != "none"
                 or attention_forget_gate or attention_score_bias != "none"
-                or attention_score_transform not in ("identity", "softplus") or attention_score_prefactor != "none"
+                or attention_score_transform not in ("identity", "softplus")
+                or attention_score_prefactor not in ("none", "exp")
+                or attention_score_prefactor != "none" and attention_coefficient_input_power
                 or attention_kernel_basis != "polynomial" or positional_encoding not in ("rope", "none")
                 or backend not in ("blocked", "mosaic")):
             raise ValueError("Unnormalized static SoS requires an even core degree, identity coefficient activation, "
-                             "identity or softplus scores, no prefactor or extra scales/gates/biases, and blocked or "
-                             "mosaic attention")
+                             "identity or softplus scores, no prefactor but exp of the raw score (without an input "
+                             "power), no extra scales/gates/biases, and blocked or mosaic attention")
         if attention_coefficient_parameterization == "sum_of_squares" and attention_coefficient_conditioning in (
                 "query", "query_key"):
             core_degree = attention_degree - attention_coefficient_input_power
             if (core_degree < 2 or core_degree % 2 or attention_coefficient_conditioning != "query"
-                    or attention_coefficient_activation != "tanh" or attention_coefficient_readout != "diagonal"
+                    or attention_coefficient_activation not in ("tanh", "pure_tanh")
+                    or attention_coefficient_readout != "diagonal"
                     or attention_coefficient_orders is not None or attention_coefficient_gate != "none"
                     or attention_coefficient_amplitude_scale != "none"
                     or attention_score_transform not in ("identity", "softplus")):
-                raise ValueError("Query sum-of-squares requires an even core degree and diagonal tanh query "
-                                 "coefficients without selected orders, coefficient gates, or amplitude scaling")
+                raise ValueError("Query sum-of-squares requires an even core degree and diagonal tanh or pure tanh "
+                                 "query coefficients without selected orders, coefficient gates, or amplitude scaling")
             if (attention_score_transform == "softplus" or attention_coefficient_input_power) and (
                     attention_forget_gate or attention_score_bias != "none"):
                 raise ValueError("Softplus sum-of-squares takes no forget gate or score biases")
@@ -468,6 +497,7 @@ class MultiHeadAttention(nnx.Module):
         self.attention_coefficient_readout = attention_coefficient_readout
         self.attention_coefficient_readout_scale = attention_coefficient_readout_scale
         self.attention_coefficient_orders = attention_coefficient_orders
+        self.attention_coefficient_exp_gate = attention_coefficient_exp_gate
         self.attention_coefficient_zero_constant = attention_coefficient_zero_constant
         self.attention_coefficient_conditioning = attention_coefficient_conditioning
         self.attention_coefficient_parameterization = attention_coefficient_parameterization
@@ -598,12 +628,14 @@ class MultiHeadAttention(nnx.Module):
                 if problem is not None:
                     raise ValueError(f"The fused backend cannot run these score functions: {problem}")
         elif attention_score_prefactor != "none" and not blocked_polynomial and attention_polynomial_shift == "none" and not (
-                backend == "mosaic" and attention_score_transform in ("identity", "softplus")
+                static_sos or backend == "mosaic" and attention_score_transform in ("identity", "softplus")
                 and (static_transformed or attention_coefficient_conditioning == "query"
                      and attention_coefficient_activation == "tanh")):
+            # Static SoS's own check (above) states the prefactor it takes on its backends.
             raise ValueError("A score prefactor applies to the exponential (softmax or unnormalized), on the "
-                             "blocked backend to any unnormalized polynomial, or on the mosaic backend to diagonal "
-                             "tanh query or static direct coefficients at identity or softplus scores")
+                             "blocked backend to any unnormalized polynomial, to static SoS as its check states, or "
+                             "on the mosaic backend to diagonal tanh query or static direct coefficients at identity "
+                             "or softplus scores")
         self.attention_score_prefactor = attention_score_prefactor
         # The row-power shift's score functions and coefficient sources are its own guard's (below).
         if (validate_transform(attention_score_transform) != "identity" or attention_score_prefactor != "none") and (
@@ -658,7 +690,7 @@ class MultiHeadAttention(nnx.Module):
                 not in (("query", "sum_of_squares"), ("query", "direct"), ("static", "direct"))
                 or attention_score_transform not in ("identity", "softplus")
                 or attention_score_prefactor not in ("none", "softplus", "exp")
-                or (attention_score_prefactor != "none" and attention_score_transform != "identity")
+                or (attention_score_prefactor == "softplus" and attention_score_transform != "identity")
                 or attention_head_rms_prescale != "max_abs" or backend not in ("blocked", "fused")):
             raise ValueError("The row-power shift evaluates unnormalized per-query polynomials (tanh query coefficients, "
                              "direct or sum of squares, or static direct ones) on the raw or softplus score, or times "
@@ -732,6 +764,8 @@ class MultiHeadAttention(nnx.Module):
         spline = self.attention_kernel_basis == "bspline"
         if spline and (query_coefficients is not None or return_coefficients or key_factors is not None):
             raise ValueError("Coefficient override and capture apply to monomial coefficients, not a B-spline basis")
+        if self.attention_coefficient_exp_gate and (query_coefficients is not None or return_coefficients):
+            raise ValueError("Polynomial-only coefficient overrides and captures omit the independent exp gate")
         if self.attention_score_bias != "none" and (
                 query_coefficients is not None or return_coefficients or key_factors is not None):
             raise ValueError("Coefficient override and capture assume sum_r c_r s^r; per-degree score biases "
@@ -765,7 +799,7 @@ class MultiHeadAttention(nnx.Module):
         head_log_scale = parameters.pop("qk_norm_head_log_scale", None)
         if (self.qk_norm and self.qk_norm_type == "cosine_log_scale") != (log_scale is not None):
             raise ValueError("QK-norm requires exactly its model-owned qk_norm_log_scale parameter")
-        rms_enabled = self.qk_norm and self.qk_norm_type == "rms_norm"
+        rms_enabled = self.qk_norm and self.qk_norm_type in ("rms_norm", "rms_norm_cosine")
         if rms_enabled != (q_gain is not None) or rms_enabled != (k_gain is not None):
             raise ValueError("QK RMSNorm requires exactly its model-owned qk_norm_q_gain and qk_norm_k_gain parameters")
         if self.qk_norm_head_scale != (head_log_scale is not None):
@@ -782,6 +816,10 @@ class MultiHeadAttention(nnx.Module):
         query_amplitude = parameters.pop("query_polynomial_amplitude", None)
         query_mixing = parameters.pop("query_polynomial_mixing", None)
         query_tanh_bias = parameters.pop("query_polynomial_tanh_bias", None)
+        exp_kernel = parameters.pop("query_exp_gate_kernel", None)
+        exp_bias = parameters.pop("query_exp_gate_bias", None)
+        if self.attention_coefficient_exp_gate != (exp_kernel is not None) or (exp_kernel is None) != (exp_bias is None):
+            raise ValueError("The exponential gate requires its model-owned kernel and bias")
         key_kernel = parameters.pop("key_polynomial_kernel", None)
         key_amplitude = parameters.pop("key_polynomial_amplitude", None)
         gate_kernel = parameters.pop("query_polynomial_gate_kernel", None)
@@ -842,7 +880,7 @@ class MultiHeadAttention(nnx.Module):
             )
 
             if query_kernel is None or (query_bias is None) != (
-                    self.attention_coefficient_activation in ("sigmoid", "pure_tanh")):
+                    self.attention_coefficient_activation in ("sigmoid", "pure_tanh") and not self.sigmoid_logit_bias):
                 raise ValueError("Query-conditioned attention requires its model-owned kernel and, "
                                  "except for pure sigmoid and tanh coefficients, bias")
             if (self.attention_coefficient_readout == "dense") != (query_mixing is not None):
@@ -860,19 +898,28 @@ class MultiHeadAttention(nnx.Module):
                 coefficient_input = normalize_coefficient_input(
                     coefficient_source, self.attention_coefficient_input_normalization)
                 effective_coefficients = project_coefficients(
-                    coefficient_input, query_kernel, query_bias, amplitude=query_amplitude, mixing=query_mixing,
+                    coefficient_input, query_kernel, None if self.sigmoid_logit_bias else query_bias,
+                    sigmoid_logit_bias=query_bias if self.sigmoid_logit_bias else None,
+                    amplitude=query_amplitude, mixing=query_mixing,
                     activation=self.attention_coefficient_activation, tanh_bias=query_tanh_bias,
                     amplitude_scale=self.attention_coefficient_amplitude_scale,
                     readout_scale=self.attention_coefficient_readout_scale,
                     orders=self.attention_coefficient_orders, gate_kernel=gate_kernel, gate_bias=gate_bias,
                     gate_log_rate=gate_log_rate)
+                if exp_kernel is not None:
+                    from scaffolds.transformer.attention.input_dependent import project_coefficient_gates
+
+                    parameters["query_exp_gate"] = project_coefficient_gates(
+                        coefficient_input, exp_kernel, exp_bias)[..., 0]
                 if self.attention_coefficient_parameterization == "sum_of_squares":
                     from scaffolds.transformer.attention.nonnegative_polynomial import query_square_coefficients
 
+                    # Pure tanh generates each factor's fraction of its Taylor factor, not the affine g.
                     effective_coefficients = query_square_coefficients(
                         effective_coefficients, self.attention_degree,
                         input_power=self.attention_coefficient_input_power,
-                        zero_constant=self.attention_coefficient_zero_constant)
+                        zero_constant=self.attention_coefficient_zero_constant,
+                        pure=self.attention_coefficient_activation == "pure_tanh")
             parameters["query_polynomial_coefficients"] = effective_coefficients
             if self.attention_coefficient_conditioning == "query_key":
                 if key_kernel is None or key_amplitude is None:
@@ -1017,7 +1064,7 @@ class MultiHeadAttention(nnx.Module):
         k = k.reshape(batch, seq_len, self.num_kv_heads, self.qk_head_dim)
         v = v.reshape(batch, seq_len, self.num_kv_heads, self.value_head_dim)
         if self.qk_norm:
-            if self.qk_norm_type == "rms_norm":
+            if rms_enabled:
                 q, k = rms_score_operands(q, k, q_gain, k_gain, eps=self.qk_norm_eps)
                 if self.qk_norm_head_scale:
                     q = scale_rms_queries(q, head_log_scale, token_log_scales)
@@ -1032,6 +1079,8 @@ class MultiHeadAttention(nnx.Module):
             positions = jnp.arange(seq_len)
             q = apply_rope(q, positions, self.rope_theta)
             k = apply_rope(k, positions, self.rope_theta)
+        if self.qk_norm_type == "rms_norm_cosine":
+            q, k = unit_cosine_score_operands(q, k, eps=self.qk_norm_eps)
         # "none": positions enter only through the causal mask (and a forget gate's decay).
         if self.backend != "manual":
             q, k = q.astype(self.dtype), k.astype(self.dtype)
@@ -1104,7 +1153,8 @@ class MultiHeadAttention(nnx.Module):
         )
         y, diagnostics = result if return_diagnostics else (result, None)
         # A shifted output e^(-m) o and its row shifts m [batch, time, heads], which head RMSNorm takes.
-        shifted_output = self.attention_exp_shift != "none" or self.attention_polynomial_shift != "none"
+        shifted_output = (self.attention_exp_shift != "none" or self.attention_polynomial_shift != "none"
+                          or "query_exp_gate" in parameters)
         y, output_shift = y if shifted_output else (y, None)
         if (return_diagnostics and self.attention_coefficient_input_normalization == "l2"
                 and query_coefficients is None):
@@ -1112,7 +1162,13 @@ class MultiHeadAttention(nnx.Module):
 
             diagnostics.update(coefficient_input_statistics(
                 coefficient_source, coefficient_input, query_kernel,
-                query_tanh_bias if self.attention_coefficient_activation == "pure_tanh" else None))
+                query_tanh_bias if self.attention_coefficient_activation == "pure_tanh" else None,
+                sigmoid_logit_bias=query_bias if self.sigmoid_logit_bias else None))
+        if return_diagnostics and exp_kernel is not None:
+            exp_gate = jax.lax.stop_gradient(parameters["query_exp_gate"])
+            diagnostics.update({f"query_exp_gate_{name}": reduce(exp_gate, axis=(0, 1))
+                                for name, reduce in (("mean", jnp.mean), ("std", jnp.std),
+                                                     ("min", jnp.min), ("max", jnp.max))})
         if gate_statistics is not None:
             diagnostics.update(gate_statistics)
         if return_diagnostics and log_alpha is not None:
@@ -1128,9 +1184,14 @@ class MultiHeadAttention(nnx.Module):
         telemetry.record_attention_output(
             y, head_rms_norm_eps=self.rms_norm_eps if self.attention_output_scaling == "head_rms_norm" else None,
             **shifted)
+        probe = head_output_probe.get()
+        if probe is not None:
+            y = probe.before_norm(q, k, v, y, parameters, output_norm_scale, x)
         y = scale_attention_output(y, self.attention_output_scaling,
                                    output_norm_scale=output_norm_scale, eps=self.rms_norm_eps, **shifted,
                                    **self._head_rms_prescale())
+        if probe is not None:
+            y = probe.after_norm(y)
         output = self.o_proj(y.reshape(batch, seq_len, self.num_heads * self.value_head_dim))
         if return_coefficients:
             return output, effective_coefficients

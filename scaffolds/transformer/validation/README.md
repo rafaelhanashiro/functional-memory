@@ -11,6 +11,29 @@ for these synthetic checks. The authoritative record is
 
 ## Question and method
 
+### ORCD H100 acceptance qualification (2026-11-23)
+
+`qualify_acceptance_orcd.sbatch` qualifies a run's kernels on one ORCD GPU before production. It runs the run's
+acceptance (CPU, distributed and GPU tests, initialization, a 20-update pilot and resume) in `orcd.sbatch`'s
+environment, without training. Passed test stages go to the worktree's test cache, which production at the same
+commit, environment, runtime and GPU model reuses.
+
+At commit `db4b0a35` it qualified the Transformer++ learning-rate runs at `d_K` 64 on H100 80GB HBM3 (driver
+595.112.07): the tanh query polynomial on Mosaic (job 30276124), the exponential on the fused kernel (30276129) and
+`z h_t(z)` on Mosaic (30293830). Every stage passed
+([study](../../../experiments/transformer_pp/README.md#two-and-four-times-the-learning-rate-at-key-width-64)).
+
+At commit `a189117e`, with node-local temporaries, it qualified the prefactor learning-rate runs on the same H100s:
+`z h_t(z)` (job 30341125), `exp(s) h_t(z)` (30341126) and `sigmoid(s) h_t(z)` (30341127) on Mosaic, and
+`softplus(s) exp(s)` on the fused kernel (30341128). Every stage passed, `tests/test_gradient_events.py` included.
+
+`orcd.sbatch` and the qualification keep temporary files in a node-local job directory, as Kennel's launcher does,
+removed at exit. Inside the worktree, where `orcd.sbatch` kept them at `db4b0a35`, pytest's tmp_path studies sit
+inside the checkout: the records store such a study's paths relative to the checkout (`.cache/...`) and cannot
+resolve them again. So `tests/test_gradient_events.py`, which acceptance adds for a recipe with
+`train.gradient_event_capture`, fails there (job 30276130, 1 of 920 CPU tests), and passes with a node-local pytest
+base (job 30293830, all 920).
+
 ### Row-power shifted query polynomials (2026-11-21)
 
 `attention/shifted_polynomial.py` evaluates a per-query polynomial `sum_r c_r(t) z^r` of degree `M`, `z = s` or
@@ -39,6 +62,16 @@ model with the blocked reference's on GPU (`test_shifted_polynomial_attention.py
 cancellation ratio, `sum_i |w_ti| / |sum_i w_ti|` per row, is measured from the shifted weights, which the row factor
 leaves unchanged; it had been set to 1, right only for a nonnegative sum of squares.
 
+**Weights below a row's resolution (2026-11-22).** In row units a weight is a sum of `M + 1` rounded terms, which
+FP32 resolves to epsilon of their magnitudes and, where a key lies so far below its row's largest power that its
+terms underflow, to `FLT_MIN` a term. At degree sixteen the row unit `e^-m` is below `FLT_MIN` once a row's largest
+score passes about 235, and a positive kernel's small weights can then round below zero: fixed Taylor's validation at
+update 5,500 on a B300 measured a kernel minimum of -4.2e-45, three denormal steps, with largest scores above 400.
+The reference counts the weights below minus that resolution (`negative_weight_beyond_rounding_count`), and the
+trainer's validation rejects a nonnegative shifted kernel for those alone. On CPU a top score of 300 beside scores
+in [-9, 9] leaves 94 of `T_16`'s weights below zero, none beyond rounding, while `T_16(s) - 4` and `p(s) = s`
+count every negative weight.
+
 **Prefactors and pure tanh (2026-11-22).** The kernel also evaluates `f(s) p_t(s)` for `f = softplus` or `exp` of the
 raw score. Each key takes its own units: the bound `b_i = log f(s_i) + M log max(1, |s_i|)` on every `|f(s_i) s_i^r|`,
 the row the largest (at least zero), and `p_t(s_i) / max(1, |s_i|)^M` by Horner's rule in `s` where `|s| <= 1` and
@@ -55,6 +88,32 @@ degree-sixteen tanh query test model differs by 4.2e-5 (each evaluation determin
 2e-4 elementwise check. Acceptance's GPU stage for a shifted recipe takes this module's cases and leaves out the
 coefficient forms' Mosaic case (`test_coefficient_forms.py`), which qualifies kernels a shifted run never trains on
 and skips on a B200; on CPU the trainer resumes a pure tanh model with each prefactor to the uninterrupted state.
+
+**Pure tanh square factors (2026-11-23).** The query SoS generator also takes pure tanh fractions of the Taylor
+factors, `F_j = f_j tanh(x_hat W_j + beta_j)` (`query_square_coefficients(..., pure=True)`), with or without the
+inner bias, on the blocked backend and the shifted fused kernel; the Mosaic kernels refuse it. On CPU the expansion
+matches the explicit `z (A(z)^2 + B(z)^2)` of those factors in FP64, the shifted `z h_t(z)` model with a
+degree-sixteen core matches the unshifted one (logits 1e-4, every gradient 1e-3) at its start and with a random
+`W`, and the trainer resumes it to the uninterrupted state. On a B200 (job 11890) the fused models match the blocked
+reference's in both cases.
+
+**Q/K width 64 on H200 (2026-11-23).** The kernel's tiles hold Q/K and value widths up to 64 unchanged.
+`tests/test_shifted_polynomial_key_width.py` runs it at Q/K and value width 64: the fused programs against FP64 at degrees
+8 and 16 over 257 tokens (five query tiles, a masked tail) with scores to about 20 and coefficients
+`tanh(g + atanh(1/2))/r!` of either sign, and the fused pure tanh (degrees 8 and 16) and tanh query (degree 16) models
+against the blocked reference's. On an ORCD H200 (job 30217370, `qualify_shifted_polynomial_width.sbatch`) they pass
+with the module's width-4 GPU cases. The largest errors against FP64, relative to each reference's largest entry, are
+1.4e-6 (output) and 3.7e-6 (gradients) at degree 8 and 9.4e-6 and 2.7e-5 at degree 16; a degree-16 row whose signed
+terms cancel resolves its smaller outputs to 2.9e-5 (job 30214311), so the output check bounds the error by 1e-4 of the
+largest entry. One layer's forward and backward at 16 x 2,048 tokens, 14 heads and BF16 Q/K/V
+(`benchmarks/benchmark_shifted_polynomial_width.py`) took 3.1 / 10.9 ms at degree 8 and 4.2 / 14.7 ms at degree 16.
+
+**Q/K width 8 at degree seventeen (2026-11-30).** The same module runs the kernel at Q/K width 8 and value width 64 on
+`z = softplus(s)` at degree seventeen against FP64, and the fused `z h_t(z)` model with a degree-sixteen SoS core
+against the blocked one; on a B200 both pass in two runs' acceptance (jobs 21163, 21164), where the kernel trains the
+reference shape at 3.8 s per update.
+H100 is qualified only by a run's own acceptance, whose GPU stage takes these cases for a width-64 shifted run
+(`experiments/transformer_pp/pure_tanh_dk64_acceptance.py`).
 
 ### Head RMSNorm max-abs prescale (2026-11-20)
 
@@ -346,6 +405,101 @@ sbatch --partition=long --nodelist=<node> --gres=gpu:2 --cpus-per-task=12 --mem=
 python3 scaffolds/transformer/validation/record_head_rms_backward.py 9142 9109 --checkpoints <hashes.json> \
   --order r6a76e7fbde45,r841f35a24241,re3515eed3576,r0f5e38b0d934,rd5e3ec5a4f02,r5a25f500bfa8,rcace22b32f93,r1f935f18fe21,r6f84b1db6de6,r535bc84a7772,r7820049184ef
 ```
+
+### Degree-sixteen gated even powers plus a gated exponential
+
+Kennel job `9651` on 2026-11-21 passed six GPU checks on an akita B300. The tested kernel and tests
+match commit `3994e868b3598d54589b2d39a1952a7c4e870351`. FP64 comparisons cover the forward pass,
+Q/K/V and gate gradients, large signed scores and a saturated-off exponential gate. The full-head
+comparison uses key width 4, value width 64, BF16 projections, and FP32 attention accumulation through
+head RMSNorm. Across outputs and the separately checked gate and raw-input gradients, the maximum
+relative L2 errors against FP64 were 0.225%, 0.717% and 0.230% for cosine half, QK half and QK Taylor.
+With the BF16 output projection boundaries reproduced in the reference, each maximum was below 0.018%.
+Every production allocation repeats its selected device checks before the training pilot.
+
+```sh
+JAX_PLATFORMS=cuda,cpu python -m pytest -q -m gpu -c scaffolds/transformer/pyproject.toml \
+  scaffolds/transformer/tests/test_even_gate_exp_attention.py scaffolds/transformer/tests/test_even_gate_exp_head.py
+```
+
+#### Horner evaluation and tuned tiles (2026-11-21)
+
+The fused programs evaluate the eight even powers as one polynomial in `w = u^2` by Horner's rule, with per-row
+coefficients `a_r = c_r exp(-(16 - r) shift / 16)`, instead of forming each power and its row factor; the slope is a
+second Horner sum, and each gate's derivative is its row factor times the moment `sum_i dp_i w_i^(r/2)`. The function,
+the common shift and the FP32 three-part products are unchanged. The output cotangent's BF16 split is formed once per
+backward pass rather than in every tile, and each program takes its own tiles: forward 64 x 64 on 8 warps, dQ
+64 x 64 on 4, dK/dV 64 queries by 32 keys on 4 (a sweep of 31 settings on a shiba B200, job 9687; the tiles change
+no result). Splitting the cotangent once leaves the output, dQ, dK and every gate gradient bitwise equal to splitting
+it in every tile; dV, whose product takes the components' FP32 sum, differs in 24-440 of its 3.7 million elements at
+2,048 tokens by one BF16 rounding step (akita B300, job 9699).
+
+On a shiba B200 (job 9695) the seven FP64 tests of `test_even_gate_exp_attention.py` pass, and against an FP64
+reference at 2,048 tokens the Horner kernel's relative errors equal the previous kernel's to two digits (output
+7.8e-7 against 9.2e-7, dQ/dK/dV 2.4-3.3e-3 for both, gate gradients 0.36-13 against 0.33-8.4 parts per million). At
+the training micro-batch (16 x 2,048 tokens, 14 heads, Q/K width 4, value width 64), one call took:
+
+| Kernel | B200 forward, ms | B200 forward and backward, ms | B300 forward, ms | B300 forward and backward, ms |
+| --- | ---: | ---: | ---: | ---: |
+| Previous (commit `415969bd`) | 1.70 | 21.21 | 1.65 | 20.77 |
+| Horner, tuned tiles | 1.39 | 7.36 | 1.36 | 7.13 |
+| Horner with BF16 weights in every product (not adopted) | 1.15 | 5.53 | | |
+| Mosaic degree-8 query polynomial, for scale | 0.47 | 2.25 | | |
+
+BF16 weights would cost the gate gradients 1-2% against FP64 (2.3e-2 and 1.0e-2), so the kernel keeps FP32-level
+products. A training step calls the kernel 240 times (15 layers, 16 micro-batches), about 5.1 of the 5.86 s per update
+measured with the previous kernel on B200; the Horner kernel projects to about 2.5 s per update.
+`test_even_gate_exp_attention.py::test_fused_horner_arithmetic_matches_the_shifted_basis` checks the programs'
+arithmetic against FP64 on CPU, where the Triton programs cannot run. On an akita B300 (job 9699, commit `c021f5bf`)
+the six GPU tests of `test_even_gate_exp_attention.py` and `test_even_gate_exp_head.py` above pass. H100 is not yet
+qualified for this kernel.
+
+Where the remaining time goes, on a shiba B200 at the same shape (job 9702, ms per call, forward / forward and
+backward): the Mosaic degree-8 query kernel takes 0.47 / 2.25 with BF16 products and 0.57 / 2.74 with FP32-level
+(BF16x3) products; the Triton fixed Taylor degree-8 kernel, without gates or shift, takes 1.54 / 5.57; the Triton
+exponential with its row-maximum shift 1.14 / 3.41; this kernel 1.49 / 7.36. For the same polynomial work at the same
+precision the Triton programs take about twice as long as Mosaic's, the larger part of the gap to a degree-8 query run;
+the gated exponential, the shift and the ninth gate add about 1.8 ms over the Triton Taylor kernel.
+A Mosaic version of this kernel (job 9872, B300) took 0.97 / 5.73 ms with FP32-level (BF16x3) weight products and
+0.77 / 5.21 with BF16; Mosaic's backward programs read the output cotangent as BF16, which left its gate gradients
+0.2-3% from FP64 (this kernel: under 0.002%) and the exponential gate's unreliable in rows the exponential dominates,
+where head RMSNorm makes that gradient a small difference of large terms. It was not adopted.
+
+#### Degree eight (2026-11-21)
+
+The same programs take the highest even degree from the number of gates: 8 (powers 2, 4, 6, 8 and five gates) or
+16. On an akita B300 (job 10001) the twelve GPU tests of `test_even_gate_exp_attention.py` and
+`test_even_gate_exp_head.py`, now at both degrees, pass. Against FP64 at 2,048 tokens, degree 8 keeps the output
+within 1.1e-6, dQ/dK/dV within 3.2e-3 and the polynomial gates' gradients within 6.5e-6. The exponential gate's
+gradient is 6.4e-7 from FP64 at score scale 1 but 2.0e-2 at scale 20, where exp outweighs the even powers in every
+row by more than FP32 resolves: head RMSNorm then makes that gradient a small difference of large terms, and the
+FP32 blocked reference misses it by 5.3e-2 on the same inputs (CPU). At degree 16, s^16 keeps the powers' share of
+those rows resolvable, and both stay within 4e-6. One call at the training micro-batch takes 1.16 ms forward and
+6.07 ms forward and backward at degree 8, against 1.35 / 7.11 at degree 16: the exponential and the FP32-level
+products, not the powers, set the cost.
+
+### Degree-eight query polynomial at key width four on B300
+
+On 2026-11-21 (Atlantic time), Kennel job `9516` on an akita B300 checked the
+Mosaic query kernel that the even-degree gates use. The kernel at source
+`ea2c1b5df0ba0b36749e7b0c23ff2d3b50cdee89` passed both BF16 and BF16x3
+weight-precision tests against an independent FP64 calculation and against the
+fused kernel. The checks cover outputs and gradients with respect to Q, K, V and
+the polynomial coefficients. Run the following from the repository root in a
+B300 allocation with the CUDA 13 environment to repeat them.
+
+```sh
+python -m pytest --import-mode=importlib -m gpu -q \
+  'scaffolds/transformer/tests/test_mosaic_query.py::test_outputs_and_vjp_match_fp64_and_triton[8-4-bf16]' \
+  'scaffolds/transformer/tests/test_mosaic_query.py::test_outputs_and_vjp_match_fp64_and_triton[8-4-bf16x3]'
+```
+
+The three even-gate variants then passed the complete FP64 comparison at
+`0eb077e305f1e748ee0d45f7e585de45fda9597a` on both akita B300 (job 9517,
+three passed) and shiba B200 (job 9518, three passed). The gate fixture also
+checks gradients into the projection, logit bias, and L2-normalized coefficient
+input. It includes a zero row and opposite keys. To repeat it, run
+`python -m pytest --import-mode=importlib -m gpu -q scaffolds/transformer/tests/test_mosaic_gated_even_coefficients.py`.
 
 ### Row-maximum-shifted exponential (2026-11-20)
 
@@ -4867,6 +5021,12 @@ production dispatch, shared-factor reductions and causal gradients. GPU executio
 and full-model pilot/resume remain required inside each allocation; the launch
 alone is not a completed hardware qualification.
 
+The exp-prefactor extension (2026-12-01) admits exp of the raw score, `e^s h(z)` on `z = softplus(s)` without an
+input power, through the same per-query kernels; calls without a prefactor are unchanged. On a B200 (jobs 23175 and
+23177, in their runs' acceptance) its CPU cases (forward and gradients against FP64 at cores 8 and 12, the static
+model against the query model at the Taylor start, and the refused prefactors) and GPU cases (factor gradients
+against FP64 on Mosaic, and the production dispatch at 2,048 tokens) pass with the rest of both modules.
+
 ```bash
 JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m pytest -q \
   -c scaffolds/transformer/pyproject.toml \
@@ -4874,4 +5034,27 @@ JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m pytest -q \
 JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m pytest -q \
   -c scaffolds/transformer/pyproject.toml \
   scaffolds/transformer/tests/test_static_sos.py -k m4
+```
+
+## Continuing a run on its own schedule (2026-12-03)
+
+A continuation that preserves every parameter on its parent's optimizer may keep the parent's warmup-and-cosine
+schedule (its whole `optim` recipe must be the parent's) and may leave out the parent's next batches
+(`continuation.skipped_sequences`); it also continues models with a score transform or a polynomial prefactor, since it
+introduces no coefficients. Other continuations and every recorded recipe validate as before.
+
+- **CPU.** `tests/test_continuation_own_schedule.py` (8 cases): a child of a pinned mid-run state reproduces its
+  parent's terminal state bit for bit; with one skipped batch its first update reads the parent's next-but-one batch
+  and its two updates match updates by hand on the parent's clock; a resumption keeps the shifted cursor; and the
+  schedule, skip and transformed-score rules. The continuation, fork, gradient-event, config and records modules
+  (183 cases) and the terminal-fork adapter's tests pass.
+- **Receipts.** `scaffolds.records receipts experiments/transformer_pp` reports every recorded run as main does (17
+  differing and 9 missing receipts on both, none changed).
+
+Each allocation still runs its full acceptance (GPU cases, pilot from the restored state, fresh-process resume). On a
+B300 and a B200, children without a skip matched their parents' validation NLL within 1.3 x 10^-5.
+
+```bash
+JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m pytest -q \
+  scaffolds/transformer/tests/test_continuation_own_schedule.py
 ```

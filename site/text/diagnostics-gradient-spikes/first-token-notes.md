@@ -1,0 +1,4 @@
+The gradient norm is for the whole model on the original update. The RMS is for the first-token head output identified by the replay, before normalization. Query update 3,485 also had a large norm (4.736). Its cause has not been established. [Static replays](https://github.com/rafaelhanashiro/functional-memory/blob/main/experiments/transformer_pp/staging/polynomial_gradient_dynamics/README.md#queries-at-the-two-largest-static-gradient-spikes-after-warmup) · [Query replay](https://github.com/rafaelhanashiro/functional-memory/blob/main/experiments/transformer_pp/staging/polynomial_gradient_dynamics/README.md#first-token-weight-signs-across-the-query-spike-update)
+
+> [!tip] Reaching the RMSNorm floor rarely coincided with clipping
+> Over updates 501–7,570, the direct query polynomial in the [matched comparison](#squaring) had at least one first-token head below the floor on 2,339 updates. Only 6 of those updates triggered global gradient clipping.

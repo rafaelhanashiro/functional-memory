@@ -23,6 +23,7 @@ def attention_core(
     polynomial_square_factors: jax.Array | None = None,
     square_factor_input_power: int = 0,
     query_polynomial_coefficients: jax.Array | None = None,
+    query_exp_gate: jax.Array | None = None,
     key_polynomial_factors: jax.Array | None = None,
     query_log_decay: jax.Array | None = None,
     query_decay_mode: str = "cumulative",
@@ -130,6 +131,23 @@ def attention_core(
     decay = query_log_decay is not None or endpoint_operands
     per_order = ((query_log_decay is not None and query_log_decay.ndim == 4)
                  or (query_gate_input is not None and query_gate_input.ndim == 4))
+    if query_exp_gate is not None:
+        from scaffolds.transformer.attention.even_gate_exp import DEGREES, even_gate_exp_attention
+
+        if (attention_normalization or attention_degree not in DEGREES or query_polynomial_coefficients is None
+                or query_polynomial_coefficients.shape[-1] != attention_degree + 1
+                or coefficients is not None or polynomial_coefficients is not None or polynomial_square_factors is not None
+                or key_polynomial_factors is not None or decay or score_bias or score_transform != "identity" or score_prefactor != "none"
+                or any(value is not None for value in denominators.values()) or exp_shift != "none" or quadratic_mode != "fixed"
+                or query_decay_mode != "cumulative" or square_factor_input_power or polynomial_shift != "none"
+                or any(x is not None for x in (score_mlp_amplitude, score_mlp_offset, score_mlp_slope,
+                                               score_mlp_output_bias, spline_knots, spline_coefficients,
+                                               query_spline_coefficients))):
+            raise ValueError(f"The query exp gate requires only even powers of degree {DEGREES} with query "
+                             "coefficients")
+        return even_gate_exp_attention(q, k, v, query_polynomial_coefficients, query_exp_gate,
+                                       backend=backend, return_diagnostics=return_diagnostics)
+
     if polynomial_shift != "none":
         # The per-query polynomial in units of its row's largest power (attention/shifted_polynomial.py).
         from scaffolds.transformer.attention.pieces import POLYNOMIAL_SHIFTS
@@ -202,11 +220,15 @@ def attention_core(
             query_decay_mode=query_decay_mode, score_transform=score_transform, score_prefactor=score_prefactor,
             return_diagnostics=return_diagnostics, **operands, **score_bias)
     # The Mosaic transformed query-polynomial kernels evaluate f(s) p(phi(s)) for a per-query polynomial (static and
-    # fixed coefficients arrive broadcast per query) without key factors, decay or score biases.
+    # fixed coefficients arrive broadcast per query) without key factors, decay or score biases; static SoS factors
+    # reach the same kernels, or the blocked reference, as every query's equal coefficients.
     mosaic_prefactor = (backend == "mosaic" and query_polynomial_coefficients is not None
                         and key_polynomial_factors is None and not decay and not score_bias
                         and attention_coefficient_activation == "tanh" and not attention_normalization)
-    if score_prefactor != "none" and not exponential and not mosaic_prefactor:
+    static_sos_prefactor = (polynomial_square_factors is not None and not attention_normalization
+                            and backend in ("blocked", "mosaic") and key_polynomial_factors is None
+                            and not decay and not score_bias)
+    if score_prefactor != "none" and not exponential and not mosaic_prefactor and not static_sos_prefactor:
         raise ValueError("A score prefactor applies to the exponential, on the blocked backend to a per-query "
                          "polynomial, or on the Mosaic transformed kernels to a per-query polynomial without key "
                          "factors, decay or score biases")
@@ -339,7 +361,7 @@ def attention_core(
             return unnormalized_square_attention(
                 q, k, v, polynomial_square_factors, attention_degree=attention_degree,
                 input_power=square_factor_input_power, score_transform=score_transform, backend=backend,
-                return_diagnostics=return_diagnostics, blocked_implementation=blocked_implementation)
+                return_diagnostics=return_diagnostics, blocked_implementation=blocked_implementation, **prefactor)
         return unnormalized_attention(
             q, k, v, attention_degree=attention_degree, backend=backend,
             return_diagnostics=return_diagnostics, polynomial_coefficients=polynomial_coefficients, **strips,

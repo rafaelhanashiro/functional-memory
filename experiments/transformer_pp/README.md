@@ -290,7 +290,7 @@ done
 
 ## Query coefficients across key width and degree
 
-The [query_width_degree topic](results/pretraining/polynomial/query_width_degree/README.md) trains
+The [query_width_degree topic](results/pretraining/polynomial/dk_scaling/query_width_degree/README.md) trains
 `query-m4-w-decay`'s recipe at `d_K = 8, 16, 32, 64` and `m = 2, 4, 8`, reusing
 `rca97cc9db8f2` for `d_K = 64`, `m = 4`; the `m = 12` column (`r1b1123bf96e0`, `rcdfee1e67fd4`, `r4f3aa6be7108`, `r0fceea0627c8`) uses
 the same command. Each new run takes one B300 or H100 on `standard,long`:
@@ -443,7 +443,7 @@ Two degree-four query/tanh runs test weight decay on the projection and a higher
 learning rate on the coefficient offsets and amplitudes, separately. Both copy
 `query-m4-head-scale` (`r2b22f2ff6461`) at the 1x Chinchilla budget and keep
 factorial scaling on the entire coefficient. Their methods, explicit control,
-and findings belong to the [query optimization topic](results/pretraining/other/query_optimization/README.md).
+and findings belong to the [query optimization topic](results/pretraining/polynomial/coefficient_optimization/query_optimization/README.md).
 Their home cluster is Kennel; each uses one GPU with no dependency on the other.
 Both runs are complete.
 
@@ -476,7 +476,7 @@ weight decay 0.1 on the coefficient projections W
 (`model.attention_coefficient_kernel_weight_decay: true`; for key–query, both the query
 W and the key W_k). Each recipe is otherwise its control's; the query m = 4 recipe takes
 ORCD's FineWeb manifests. The question, controls, and findings belong to the
-[query optimization topic](results/pretraining/other/query_optimization/README.md#projection-decay-at-25).
+[query optimization topic](results/pretraining/polynomial/coefficient_optimization/query_optimization/README.md#projection-decay-at-25).
 Home cluster: **ORCD**. All four are complete: they ran from launch commit `7662886`,
 one H100 each, and their retained checkpoints and logs are under ORCD's artifact root
 at the paths recorded in each run. Key–query keeps its controls' fused query–key kernel
@@ -524,17 +524,32 @@ The shared fitting runtime qualifies the frozen-backbone update and checkpoint
 resume before production. The launcher checks frozen inputs at each start and
 requeue and selects the locked CUDA environment for its GPU.
 
-The topic's learned-polynomials figure reads `r0daad8989288`, a forward-only capture of
-layer 8's queries, keys and coefficients on the first fitting sequence, from the static
-(`rceea84f19f6b`) and free (`rda6029c3286f`) fits. Each fit replays on its frozen parent
-over the first eight fitting sequences and must match its recorded per-sequence NLL within
-0.002. Submit a registered capture from its worktree after committing its recipe:
+## Learned weight captures
+
+[Learned polynomials](results/diagnostics/learning_dynamics/learned_polynomials/README.md)
+reads `r5d15ce761c96`, a forward-only capture (`diagnose_learned_weights.py`) of every
+layer's queries, keys and weight coefficients on the first fitting sequence. It covers
+ten trained runs at their validation-best checkpoints and the static (`rceea84f19f6b`)
+and free (`rda6029c3286f`) fits, each replayed on its frozen parent; the page leaves the fits out.
+`r0a61af7a5cbf` adds the static degree-4 model (`r4339a245820e`) on an A6000: its recipe's
+`attention_backend: blocked` runs the reference backend, the same function, where Mosaic cannot. A wrapper around the
+attention core records the weight `w(s) = f(s) sum_r c_r phi(s)^r` that each call applies.
+Every model passes two checks:
+
+- The core's output, recomputed in FP32 from the captured operands, matches the kernel's
+  own: median row error at most 0.01 after each row is scaled to unit RMS.
+- Its NLL replays within 0.002: a trained run's recorded validation NLL, or a fit's
+  recorded per-sequence NLL.
+
+The best-polynomial model's transformed Mosaic kernel runs only on H100 and B200, so the
+capture runs on one H100. Submit a registered capture from its worktree after committing
+its recipe:
 
 ```bash
 study=experiments/transformer_pp
-sbatch --partition=standard --gres=gpu:1 --cpus-per-task=8 --mem=96G --time=00:30:00 \
+sbatch --partition=debug --gres=gpu:h100:1 --cpus-per-task=8 --mem=96G --time=01:00:00 \
   --output="$study/runs/${run_id:?registered run ID}/training.log" \
-  "$study/diagnose_learned_polynomials.sbatch" "$PWD" "$(git rev-parse HEAD)" "$run_id"
+  "$study/diagnose_learned_weights.sbatch" "$PWD" "$(git rev-parse HEAD)" "$run_id"
 ```
 
 ## Matched Taylor continuations
@@ -660,6 +675,136 @@ scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.launch_cont
 
 Each allocation qualifies the actual configuration, parameter decay policy, checkpoint
 restoration, finite training pilot, and fresh-process resume before production begins.
+
+### Forks of the exponential at its terminal update
+
+Requested on ORCD on 2026-11-27: does a trained exponential model gain from switching to a Taylor-initialized query
+polynomial when both branches get the same next 4B tokens? Two runs fork the completed exponential run `r19dfa87cb7ed`
+(the 15-layer width-896 shape, `d_K = d_V = 64`, seed 42, peak rate 2e-3; [two and four times the learning rate at key
+width 64](#two-and-four-times-the-learning-rate-at-key-width-64)) at its terminal update, 7,570.
+[Results](results/diagnostics/continued_pretraining/exp_query_fork/README.md).
+
+| Run | Label | Branch | Attention |
+| --- | --- | --- | --- |
+| `rda011906861b` | `exp-lr-double-terminal-fork-exp` | exp -> exp | the parent's: unnormalized `exp(s)`, row-maximum shift, fused kernel |
+| `r68f1cbfed2ef` | `exp-lr-double-terminal-fork-query-m8-w-decay` | exp -> query | `r90776a5d4175`'s: degree-8 tanh query coefficients on raw scores, W decay, Mosaic |
+
+- **Parent state.** Only the parent's validation-best checkpoint (update 7,500) survived retention. The terminal state
+  was rebuilt by replaying the parent's last 70 updates once from it, with the parent's launch commit (`db4b0a35`),
+  recipe, optimizer state, schedule, data order and runtime environment on an ORCD H100 (job 30686778, node node2501),
+  outside the parent's run and artifacts. The replay reproduced the recorded step-7,500 validation NLL exactly
+  (2.6540640561204207), each logged train NLL of updates 7,510-7,570 within 4.4e-5 (the spread between batches is
+  0.025), and the terminal validation within 2.4e-6 in NLL (perplexity 14.2150923 against the recorded 14.2151265). It
+  is not bit-identical, and separate GPU executions of training are not bitwise reproducible, so the original terminal
+  bits cannot be recovered. Of the 2,130 QK RMSNorm gains and head scales the parent recorded at update 7,570, 32
+  differ by more than the 1e-4 set before the replay ran, at most 7.1e-4 (a layer-0 head scale). Over the 70 updates
+  these parameters moved by a median of about 5e-4. The replay's movements correlate with the parent's at 0.9995 for
+  the gains and 0.9925 for the head scales, and most of the larger differences are in layer 0. The rebuilt checkpoint
+  is kept at
+  `/orcd/pool/006/rafah/functional_memory/artifacts/experiments/transformer_pp/runs/r19dfa87cb7ed/reconstructed_checkpoints/7570`
+  (tree SHA256 `59c7f06fb08eae083959bba7978293ff6d4acb1fb5ba4e41f58a2e9c8b965e94`), with the replay's log and
+  comparison beside it in `7570-replay/`.
+- **Fork.** Each child is a fork (`continuation.optimizer: fresh`; [scaffold](../../scaffolds/transformer/README.md#forks-the-parents-weights-with-a-fresh-optimizer)):
+  the parent's weights with a fresh AdamW at update 0 on the parent's own schedule (455 warmup updates, peak 2e-3,
+  cosine to 2e-4 over 7,570 updates), reading the parent's packed stream from sequence 1,937,920, the first after the
+  parent's last update: 7,570 batches of 256 x 2,048 prediction tokens, 3,968,860,160 tokens per branch, the same in
+  both. The exp child keeps every parameter (`preserve_all_parameters`). The query child takes every shared array from
+  the parent (Q/K/V and output projections, QK RMSNorm gains and head scales, head RMSNorm gains, MLP, norms and
+  embeddings) and starts its new coefficient arrays at `r90776a5d4175`'s own initial draw: bias 1 and amplitude 0
+  under the factorial scales, so every query starts at `T_8(s) = sum_{r<=8} s^r / r!`. No SoS, softplus or prefactor;
+  attention stays unnormalized with per-head RMSNorm. Every parameter trains, including the gains and the new
+  coefficients, with one AdamW. Each child evaluates the parent's full validation set (19 x 256 sequences) before its
+  first update, as its update-0 validation; the switch cost is the query child's update-0 perplexity minus the exp
+  child's. Validation then follows the parent's cadence (every 100 updates to 1,500, then every 500, and the
+  terminal update).
+- **Recipe.** A child is its partner's recipe (`r19dfa87cb7ed` or `r90776a5d4175`) plus the pinned fork and
+  `train.retain_terminal_checkpoint: true`, which keeps the terminal checkpoint, the full resumable state, beside the
+  validation best for future continuation (the user's request; AGENTS.md otherwise keeps the best alone). At close-out
+  both the validation-best and the terminal checkpoint move to the artifact root (`selected_checkpoint` and
+  `terminal_checkpoint` in each record). `terminal_fork_acceptance.fork_recipe` derives the recipes, allocated with
+  `scaffolds.records create`.
+- **Acceptance.** The [adapter](terminal_fork_acceptance.py) refuses any other difference from the partner and pins
+  the fork: the parent recipe, data identity, the rebuilt checkpoint's tree hash, the parent step and the data
+  position. Its CPU initialization check restores the rebuilt checkpoint and requires every shared array to be the
+  parent's bit for bit, and the query child's new arrays to be `r90776a5d4175`'s initial arrays. Its pilot check pins
+  the batches the pilot records and reads, the parent's last (sequences 1,937,664-1,937,919) and the fork's first
+  (1,937,920-1,938,175), which the trainer also checks its first update against in every execution that runs it. Both
+  children train on one ORCD H100, the partners' GPU; each kernel qualifies at the launch commit through
+  `validation/qualify_acceptance_orcd.sbatch` first.
+
+Each kernel qualified on an ORCD H100 80GB HBM3 (driver 595.112.07) at the launch commit `798cf1b6`, through
+`validation/qualify_acceptance_orcd.sbatch`: every test stage, the initialization check, a 20-update pilot from update
+0 and its resume. The two qualifications shared node4109, so the pilots' rates are upper bounds.
+
+| Run | Branch | Qualification job, node | Backend | Tests passed: CPU, distributed, GPU | Pilot, s/update | Projected run |
+| --- | --- | --- | --- | --- | ---: | ---: |
+| `rda011906861b` | exp -> exp | 30695067, node4109 | fused | 526, 10, 88 | 2.16 | 4.78 h |
+| `r68f1cbfed2ef` | exp -> query | 30695068, node4109 | Mosaic | 632, 10, 76 | 3.36 | 7.32 h |
+
+Submit from the study's worktree root at the qualification commit:
+
+```sh
+submit() {  # run, launch commit
+  sbatch --parsable --job-name="$1" --output="experiments/transformer_pp/runs/$1/training.log" \
+    --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409 \
+    scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.terminal_fork_acceptance \
+    "experiments/transformer_pp/runs/$1/config.yaml" "$2" 1 H100
+}
+for run in rda011906861b r68f1cbfed2ef; do submit "$run" 798cf1b6f989b60a47f2cd7b7c7bb8ce123a87fe; done
+```
+
+`mit_preemptable` preempted `rda011906861b` once and `r68f1cbfed2ef` twice before its first production update; each
+requeue reused the passed acceptance stages. The third start of `r68f1cbfed2ef` (job 30704725, node2906, 2026-11-27
+22:04) exited with status 18 at the launcher's GPU query, one second in, before any training step. That is `nvidia-smi`'s
+status for a driver/library version mismatch; a probe of the node did not start in time to confirm it. Slurm does not
+requeue a failed job, so the run was submitted again (job 30774057) with `node2906` added to the excluded nodes.
+
+### Plain scaled dot-product attention at key width 64
+
+Requested on ORCD on 2026-12-06: is QK normalization a good idea? Eight runs at the reference shape and 1x budget remove
+it from four kernels, at the recipe's rate and at double: no RMSNorm on q and k, no learned Q/K channel gains and no
+learned per-head score scale, so a score is `<RoPE(q), RoPE(k)> / sqrt(d_K)` (`model.qk_norm: false`,
+`model.qk_norm_head_scale: false`, allocated with `--allow-plain-qk`). [Results](results/pretraining/polynomial/qk_norm/plain_qk/README.md).
+
+| Kernel | 1x | 2x | QK-norm partner, 1x | QK-norm, 2x |
+| --- | --- | --- | --- | --- |
+| exp | `re79937fe4773` | `rb2291a64bd75` | `r6a76e7fbde45` (14.257) | `r19dfa87cb7ed` (14.212) |
+| static m = 8 | `r31455b1aff9b` | `r5c251173cc80` | `r9c69dd7cfc8d` (14.294) | none |
+| tanh query, m = 8, W decay | `r95245f5f58ce` | `rd177a4600b08` | `r25fffc16c2f3` (14.323) | `r90776a5d4175` (14.742) |
+| `e^s h_t(z)`, core 8 | `rb5bb8108531a` | `re3780dce6dd6` | `raeaa47865867` (14.067) | `r39d0469cc122` (14.001) |
+
+- **Recipe.** The 1x partner's recipe with the two QK switches off and its peak and floor rates times one or two;
+  every other setting is the partner's, and every run takes the max-abs prescale (and exp the row-maximum shift), as
+  every new run does. The unused QK fields keep the partner's values, as in `reeb92d46a95d`. `plain_qk_acceptance.recipe`
+  derives the recipes; at double the rate each equals its QK-norm run but for the two switches.
+- **Acceptance.** The [adapter](plain_qk_acceptance.py) refuses any other difference. Its initialization check requires
+  every initial array of the partner's but the three QK-norm arrays (`qk_norm_q_gain`, `qk_norm_k_gain`,
+  `qk_norm_head_log_scale`, 2,130 parameters), bit for bit; they draw no randomness. Plain scores start smaller than
+  normalized ones. The runs train on one ORCD H100 each, where the partners' kernels are qualified, and each kernel
+  qualifies at the launch commit through `validation/qualify_acceptance_orcd.sbatch` first.
+- **Numerical risk.** On Mosaic, `e^s h_t(z)` computes its exp prefactor unshifted, so a score above about 65 makes its
+  row NaN, a recorded numerical failure. QK normalization bounded the partners' scores (maxima of 14 to 32); nothing
+  bounds them here. The polynomial kernels overflow only near `|s| ~ 1e4`, and the fused exp kernel is shifted. Both
+  `e^s h_t(z)` runs failed this way during warmup, at updates 273 (1x) and 265 (2x).
+- **Confounds.** The 1x partners trained on Kennel (exp and query on a B300, static and `e^s h_t(z)` on H100s) with
+  the plain head-RMS arithmetic, and exp unshifted: the same functions. Static m = 8 has no QK-norm run at double the
+  rate.
+
+The launch commit is `8c421c83`. Each kernel qualifies at it first, on the run at double the rate. Submit from the
+worktree root:
+
+```sh
+submit() {  # run, launch commit
+  sbatch --parsable --job-name="$1" --output="experiments/transformer_pp/runs/$1/training.log" \
+    --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435 \
+    scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.plain_qk_acceptance \
+    "experiments/transformer_pp/runs/$1/config.yaml" "$2" 1 H100
+}
+for run in re79937fe4773 rb2291a64bd75 r31455b1aff9b r5c251173cc80 r95245f5f58ce rd177a4600b08 rb5bb8108531a \
+    re3780dce6dd6; do
+  submit "$run" 8c421c835bf7617837d2d23205e5c85dabb79c80
+done
+```
 
 ## Teacher-activation coefficient distillation
 
@@ -1180,7 +1325,7 @@ at their Taylor initialization until update 455, then train, all at once (`all`)
 at a time from order 0 through update 1,500 (`by_order`). The schedule and its masks are
 described in the [scaffold README](../../scaffolds/transformer/README.md#coefficient-release-schedule);
 question, controls and results are in the
-[coefficient-release topic](results/pretraining/other/coefficient_release/README.md).
+[coefficient-release topic](results/pretraining/polynomial/coefficient_optimization/coefficient_release/README.md).
 
 Home cluster: Kennel. Branch `claude/coefficient-release`, worktree
 `worktrees/coefficient-release`. After committing the inputs and checking live allowances,
@@ -1205,7 +1350,7 @@ polynomials of `r4339a245820e` and `rca97cc9db8f2` by quartic B-splines on the f
 [-32, -6, 0, 6, 32], started exactly at T4, on the blocked strips backend
 (`model.attention_kernel_basis: bspline`; scaffold README, "B-spline score function").
 Question, recipe, controls and results are in the
-[spline attention collection](results/pretraining/alternative_attention/splines/spline_attention/README.md).
+[spline attention collection](results/pretraining/alternative_attention/piecewise_kernels/splines/spline_attention/README.md).
 
 `rb1a3a991da6c` calibrates the knots from the two controls' scores at initialization and at their
 retained checkpoints, with forward-only diagnostics on training examples. Home cluster: Kennel. Run it
@@ -1267,7 +1412,7 @@ done
 
 The scaled binomial-quartic comparison uses `ra4c3ada624af` (static) and
 `r78fa0d682f44` (query + W decay), starting from f(s) = (1 + s/4)⁴ / 16.
-The [spline attention collection](results/pretraining/alternative_attention/splines/spline_attention/README.md) records its
+The [spline attention collection](results/pretraining/alternative_attention/piecewise_kernels/splines/spline_attention/README.md) records its
 exact coefficients, controls, unchanged scientific settings, and qualification.
 Home cluster: Kennel. Branch `codex/spline-binomial-init`, worktree
 `worktrees/spline-binomial-init`. Each independent job accepts one B300 or H100
@@ -1773,7 +1918,7 @@ Softplus cleared the topic's 0.5% bar at the 12-layer width-640 shape; abs did n
 softplus fell short of it at degree eight (0.42% below its control, level with exp) and at degree twelve
 (0.02% below its control). Question, roles, decision rule, findings and diagnostics:
 [score_transforms](results/pretraining/scalings/l12_d640/score_transforms/README.md) at the 12-layer width-640 shape and
-[softplus_inputs](results/pretraining/parametrizations/sos/softplus_inputs/README.md) at the reference shape.
+[softplus_inputs](results/pretraining/parametrizations/prefactors/softplus_inputs/README.md) at the reference shape.
 
 With `s_ti = Q_t K_i^T / sqrt(d_K)` (after QK RMSNorm, the head scale and RoPE) and the control's
 coefficient generator `c_r(x_t)` (factorial scales unchanged), every order reads `z_ti = phi(s_ti)`:
@@ -1933,7 +2078,7 @@ Added 2026-11-12 at the user's request: `r9eb845aae5bb` (`query-m12-dk64-w-decay
 run at degree twelve, against the RoPE query control at that degree, `r0fceea0627c8` (validation-best 14.226;
 exp 14.257, fixed Taylor at degree twelve 14.309, sum of squares at degree twelve 14.165). It reached
 validation-best 14.222 at update 7,500 (terminal 14.226), 0.02% below its control, short of the 0.5% bar
-(14.155); results in [softplus_inputs](results/pretraining/parametrizations/sos/softplus_inputs/README.md).
+(14.155); results in [softplus_inputs](results/pretraining/parametrizations/prefactors/softplus_inputs/README.md).
 
 - Recipe: `ra3b54e2489f8`'s with `attention_degree: 12`, so the control's with the transform, the zero
   constant start and gradient-event capture. 200,905,126 parameters; every initial array is the control's but
@@ -2024,7 +2169,7 @@ submit r6adefb42f443 coefficient_forms_acceptance
 
 The degree-four run is complete, trained on one H100 SXM; its record holds its launch commit, attempt, and the
 artifact-root locations of its validation-best checkpoint and log. Its results are in the
-[sum_of_squares topic](results/pretraining/parametrizations/sos/sum_of_squares/README.md). Its launch command, from `claude/sos-m4`
+[sum_of_squares topic](results/pretraining/parametrizations/prefactors/sum_of_squares/README.md). Its launch command, from `claude/sos-m4`
 on `long` with a 16-hour limit (degree-four query runs on an H100 PCIe have taken 7.6–10.3 hours, up to 26%
 above their pilots' projections):
 
@@ -2200,6 +2345,20 @@ sbatch --partition=standard --gres="gpu:${gpu_type:?b200 or b300}:1" --cpus-per-
   "$study/evaluate_calibration_mean.sbatch" "$PWD" "$(git rev-parse HEAD)" "$run_id"
 ```
 
+### Matched validation rows for the calibration-mean evaluation
+
+These three forward-only runs use the original Query, raw SoS and softplus-prefactored SoS checkpoints. Each restores update 7,500, computes the all-layer mean polynomials on validation rows 0–63, and scores rows 64–4,863 with native and fixed coefficients. The static reset provides per-sequence losses for the same rows. See the [matched comparison](results/diagnostics/input_dependence/matched_calibration_mean/README.md).
+
+Submit one H100 per evaluation on Kennel, from this experiment's frozen worktree. Use the run IDs in the matched comparison's selection.
+
+```bash
+study=experiments/transformer_pp
+sbatch --partition=standard,long --gres=gpu:h100:1 --nodelist=dogo \
+  --cpus-per-task=8 --mem=64G --time=03:00:00 --export=ALL,LD_LIBRARY_PATH= \
+  --job-name="$run_id" --output="$study/runs/$run_id/training.log" \
+  "$study/evaluate_calibration_mean.sbatch" "$PWD" "$(git rev-parse HEAD)" "$run_id"
+```
+
 ## Regular-query coefficient activation diagnostic
 
 `r1ac137c4f1ce` is a forward-only Kennel diagnostic of the regular query degree-eight
@@ -2237,7 +2396,7 @@ The native Mosaic forward is preserved. The capture measures the factor generato
 `g_j = b_j + a_j tanh(W_j^T x)` before expansion into polynomial coefficients;
 raw parameters are checked against the saved training diagnostics. Historical
 expanded-coefficient moments are not compared with factor-generator moments.
-The [SoS exploration](results/pretraining/parametrizations/sos/sum_of_squares/README.md) owns this comparison.
+The [SoS exploration](results/pretraining/parametrizations/prefactors/sum_of_squares/README.md) owns this comparison.
 
 From its isolated worktree after committing the execution inputs:
 
@@ -2265,7 +2424,7 @@ is `u h(u)`, where `u = softplus(s)` and `h` is a query-conditioned SoS core
 of degree 8 or 12 (total degree 9 or 13). The probe captures the factor
 generators before expansion and checks the raw parameters against training
 measurements. Parent parameters remain unchanged; there are no optimizer updates.
-The [coefficient-input exploration](results/pretraining/other/coefficient_input_norm/README.md)
+The [coefficient-input exploration](results/pretraining/parametrizations/activations/coefficient_input_norm/README.md)
 owns the saturation figure and its explicit selections.
 
 From the isolated worktree after committing its execution inputs:
@@ -2293,7 +2452,7 @@ m=8 and m=12 runs use the 15-layer width-896 shape with RoPE,
 canonical QK RMSNorm/head scales, native Mosaic, per-head output RMSNorm,
 seed 42, W decay 0.1, and each control's complete initialization/optimizer/data
 recipe. W remains trainable without normalization; a and b retain no decay.
-The [exploration](results/pretraining/other/coefficient_input_norm/README.md) owns the
+The [exploration](results/pretraining/parametrizations/activations/coefficient_input_norm/README.md) owns the
 explicit run/control selection, completed m=8/m=12 findings, and open question.
 
 The m=12 query run `r7e34dec9dbd5` is paired with `r0fceea0627c8`; the m=12 SoS
@@ -2375,7 +2534,7 @@ source `pre_rmsnorm`. The coefficient projection receives the raw attention inpu
 divided by `max(||input||_2, 1e-6)` in FP32; Q/K/V retain the RMSNorm path.
 Both retain their parent's complete 15-layer width-896 recipe, including RoPE,
 native Mosaic, initial parameters, W decay 0.1, no a/b decay, seed 42, optimizer,
-data, and 7,570 updates. The [exploration](results/pretraining/other/coefficient_input_norm/README.md)
+data, and 7,570 updates. The [exploration](results/pretraining/parametrizations/activations/coefficient_input_norm/README.md)
 owns the parent PPL comparisons and open question. Both completed all 7,570
 updates and retained the validation-best checkpoint at 7,500. Raw L2 gives best
 PPL 14.1313 and 14.0967, versus 14.0953 and 14.0934 in the original-input parents;
@@ -2401,12 +2560,56 @@ for run in r35805940a380 r5198d688e9d4; do
 done
 ```
 
+### Raw-input L2 for e^s h_t(z)
+
+Three runs at the reference shape and 1x budget (7,570 updates), requested 2026-11-26 on Kennel: `e^s h_t(z)`,
+`z = softplus(s)`, with the degree-eight affine tanh SoS core at `d_K` 64, the best RoPE polynomial at this shape
+(`raeaa47865867`, 14.067; 14.001 at twice the rate), with its coefficient generator reading the raw attention input
+at unit L2 norm, at one, two and four times the schedule's learning rate. With the factor `z` raw-input L2 did not
+help at the recipe's rate (above). Does it help `e^s h_t(z)`, at the recipe's rate or a larger one?
+[Results](results/pretraining/parametrizations/activations/exp_prefactor_raw_l2/README.md).
+
+| Run | Label | Peak, floor rate | Plain-input run |
+| --- | --- | --- | --- |
+| `rd5daec72b8e7` | `query-sos-m8-exp-prefactor-softplus-input-raw-l2-w-decay` | 1e-3, 1e-4 | `raeaa47865867` (14.067) |
+| `r2c608f03d08c` | `query-sos-m8-exp-prefactor-softplus-input-raw-l2-w-decay-lr-double` | 2e-3, 2e-4 | `r39d0469cc122` (14.001, ORCD) |
+| `rdd827b2c2b7d` | `query-sos-m8-exp-prefactor-softplus-input-raw-l2-w-decay-lr-quadruple` | 4e-3, 4e-4 | `r365f0c30f632` (14.179, ORCD) |
+
+- **Recipe.** `raeaa47865867` with `attention_coefficient_input_source: pre_rmsnorm` and
+  `attention_coefficient_input_normalization: l2` (the projection receives the raw attention input divided by
+  `max(||input||_2, 1e-6)` in FP32; Q/K/V keep the RMSNorm path), head RMSNorm's max-abs prescale, and its peak and
+  floor rates multiplied by 1, 2 or 4. Each run differs from its plain-input run in the coefficient input alone and
+  starts from the partner's parameters.
+- **Kernels.** The Mosaic `query_softplus_times_exp` kernels on a B200 or H100. Raw-input L2 under a score prefactor
+  is admitted here (`configs/base.py`, `attention/multihead.py`): the generator normalizes its input before
+  projection, for any score function. `test_softplus_sos_raw_input.py` gains its CPU case and the Mosaic
+  `e^s h_t(z)` case of the composed forward and gradient check against FP64, which passed on a B200 before the
+  three runs started (job 15649) and in each run's acceptance on its GPU.
+- **Acceptance.** The [adapter](wide_exp_prefactor_sos_l2_acceptance.py) pins the partner, admits the three rates
+  alone, checks every initial array against the partner's and adds the L2 feature tests to both stages.
+- **Time limit.** The partner trained in 6.3 h on a B200; 12 hours leave acceptance's two-hour reserve.
+
+Submit from the study's worktree after committing the frozen execution set and checking the live standard and long
+allowances, `squeue -u lucastor` and node `AllocTRES`; dogo stays excluded while no placeholder holds its faulty H100,
+and while nodes' driver libraries mismatch their kernel module the jobs carry the
+[library-path override](../../CLUSTERS.md):
+
+```sh
+for run in rd5daec72b8e7 r2c608f03d08c rdd827b2c2b7d; do
+  d="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition=standard,long --time=12:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G --nice=10 \
+    --exclude=dogo,mastiff,collie,samoyed,doodle,terrier,akita --job-name="$run" --output="$d/training.log" \
+    --error="$d/training.log" scaffolds/transformer/launchers/kennel.sbatch \
+    experiments.transformer_pp.wide_exp_prefactor_sos_l2_acceptance "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,H100
+done
+```
+
 ## Softplus and sum-of-squares composition
 
 The two runs opened on 2026-11-13 test query-conditioned degree-eight sum-of-squares
 cores with softplus inputs, on the 15-layer width-896 Transformer++ recipe with
 RoPE and coefficient-projection W decay. Their home cluster is Kennel. The
-[softplus_sos results](results/pretraining/parametrizations/sos/softplus_sos/README.md) own the explicit
+[softplus_sos results](results/pretraining/parametrizations/prefactors/softplus_sos/README.md) own the explicit
 controls, findings, limitations, and open question.
 
 Write `z = softplus(Q_t K_i^T / sqrt(d_K))`. Both cores use generated factors
@@ -2508,7 +2711,7 @@ sbatch --partition="$partition" --exclude=akita,mastiff,collie,samoyed,doodle,te
   "experiments/transformer_pp/runs/$run/config.yaml" "$(git rev-parse HEAD)" 1 H100,B200
 ```
 
-The existing [softplus–SoS topic](results/pretraining/parametrizations/sos/softplus_sos/README.md)
+The existing [softplus–SoS topic](results/pretraining/parametrizations/prefactors/softplus_sos/README.md)
 contains the explicit degree-matched controls and the open comparison.
 
 ### The 12-layer width-640 shape at 1x, 2x and 4x
@@ -2657,7 +2860,7 @@ fresh-process checkpoint resume in each allocation before production.
 ## Static sum-of-squares comparison
 
 Six runs opened on 2026-11-17 compare static SoS with the corresponding query SoS
-models on Kennel. The [static_sos results](results/pretraining/parametrizations/sos/static_sos/README.md)
+models on Kennel. The [static_sos results](results/pretraining/parametrizations/prefactors/static_sos/README.md)
 record the question, all run/control IDs, parameterization and open question.
 Each recipe preserves its query partner's model, data, seed and 7,570-update budget.
 Only the coefficient generator is replaced by per-layer/head static factors:
@@ -2714,6 +2917,49 @@ for run in r6d4217061453 r91e0c1bb8458; do
     "experiments/transformer_pp/runs/$run/config.yaml" "$launch_commit" 1 H100,B200
 done
 ```
+### Static SoS under exp of the raw score
+
+Four runs, requested 2026-12-01 on Kennel. The static SoS above stops at the softplus prefactor (best `z h(z)` with a
+degree-twelve core, 14.121, 0.95% below exp's 14.257), and the best kernel at this width since, `e^s h_t(z)` with
+query coefficients (degree-eight core 14.067, and 14.001 at double the rate on ORCD), has no static counterpart. Each
+run is a query `e^s h_t(z)` recipe, the degree-eight core `raeaa47865867` or the degree-twelve core `r99fe75016666`,
+with the static relative-Taylor factors in place of the query generator (the six settings between `ra3bffee9a528` and
+`r841f35a24241`) and head RMSNorm's max-abs prescale, at the recipe's rate and double: `e^s h(z)`, one learned sum of
+squares per head for every query.
+
+| Run | Label | Core degree | Peak, floor rate | Query partner |
+| --- | --- | ---: | --- | --- |
+| `ra27313ba785a` | `static-sos-m8-exp-prefactor-softplus-input` | 8 | 1e-3, 1e-4 | `raeaa47865867` |
+| `r5373bdd75d07` | `static-sos-m8-exp-prefactor-softplus-input-lr-double` | 8 | 2e-3, 2e-4 | `raeaa47865867` |
+| `r7d2dd27b3efb` | `static-sos-m12-exp-prefactor-softplus-input` | 12 | 1e-3, 1e-4 | `r99fe75016666` |
+| `r78b0c2ad4a69` | `static-sos-m12-exp-prefactor-softplus-input-lr-double` | 12 | 2e-3, 2e-4 | `r99fe75016666` |
+
+- **Kernel.** Static SoS reaches the query-polynomial kernels as every query's equal coefficients; under exp of the
+  raw score it takes the Mosaic kernel its query partners train on, on an H100 or B200. The static-SoS rules admit exp
+  of the raw score as their only prefactor, without an input power, and the static-SoS tests gain its forward and
+  gradients against FP64, its model against the query model at the Taylor start, and its Mosaic cases.
+- **Initialization.** Every array but the coefficient generator's is the partner's, bit for bit; the static factors
+  start at the Taylor factorization, where the query generator's amplitude is zero, so every run starts as its
+  partner's function.
+- **Acceptance.** The [adapter](static_exp_prefactor_sos_acceptance.py) pins both partners, admits each core at each
+  rate alone and checks the initial arrays. The partners trained at 2.9 s per update on an H100 (degree eight) and
+  3.5 s on a B200 (degree twelve), so 12 hours leave acceptance's reserve.
+- [Results](results/pretraining/parametrizations/prefactors/static_exp_prefactor_sos/README.md).
+
+Submit from the study's worktree after committing the frozen execution set and checking the live allowances,
+`squeue -u lucastor` and node `AllocTRES`, without a [driver-library override](../../CLUSTERS.md):
+
+```sh
+for run in ra27313ba785a r5373bdd75d07 r7d2dd27b3efb r78b0c2ad4a69; do
+  d="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition=standard,long --time=12:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+    --exclude=akita,dogo,mastiff,collie,samoyed,doodle,terrier --nice=10 --job-name="$run" \
+    --output="$d/training.log" --error="$d/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.static_exp_prefactor_sos_acceptance \
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,H100
+done
+```
+
 ## Softplus polynomials with structural zero constants
 
 Opened 2026-11-18 on Kennel. Three fresh Transformer++ runs test a vanishing
@@ -2813,23 +3059,23 @@ decay are the partner's.
 - **A, fixed kernel.** `swish(s) = s sigmoid(s)` after the new swish transform on the fixed degree-one coefficients
   `[0, 1]`, as the sigmoid (`r88d8654a8a1d`, 16.135) and softplus (`r266c5dd1f935`, 15.744) baselines; its weights
   are signed (minimum -0.2785). Initialization and decay mask are the exp control `r6a76e7fbde45`'s (198,453,586
-  parameters). Results: the [pointwise attention topic](results/pretraining/alternative_attention/fixed_kernels/pointwise_attention/README.md).
+  parameters). Results: [swish](results/pretraining/alternative_attention/fixed_kernels/swish/README.md).
 - **B, key width.** `qk_head_dim` 8 or 16 (`value_head_dim` stays 64) for `z h_t(z)` (`r841f35a24241`, the
   Mosaic `query_softplus` kernel at degree nine). Narrower keys drop 18-21 M Q/K parameters and run QK RMSNorm over
-  8 or 16 channels; every other initial array is the partner's, bit for bit. Results: the
-  [query width-degree topic](results/pretraining/polynomial/query_width_degree/README.md), beside the query
+  8 or 16 channels; every other initial array is the partner's, bit for bit. Results:
+  [dk_scaling/narrow_keys](results/pretraining/polynomial/dk_scaling/narrow_keys/README.md), beside the query
   polynomial at `d_K` 8 and 16 (`r16b23893884d`, 16.854; `rd10c2ebe1181`, 15.413).
 - **C, direct coefficients of z.** Static `p(z)` keeps a learnable constant (`r9c69dd7cfc8d`'s Taylor start
   `c_r = 1/r!` including `c_0 = 1`, so `p` starts at `T_8(z)`, about `1 + e^s`; a zero-start static control would
   need a new scaffold option); static `z p(z)` and query `z p_t(z)` multiply by the prefactor `f = softplus` on
   `phi = softplus`, the latter from `ra3b54e2489f8`'s exact start `z (T_8(z) - 1)`, about `softplus(s) e^s`.
-  Results: the [softplus inputs topic](results/pretraining/parametrizations/sos/softplus_inputs/README.md).
+  Results: [softplus_input_prefactors](results/pretraining/parametrizations/prefactors/softplus_input_prefactors/README.md).
 - **D, prefactor times SoS.** `W = f(s) h_t(g(s))` with input power zero, `f` a parameter-free prefactor of the raw
   score and `g` the identity or softplus, from `reeefbcc19abf`'s recipe and exact initial parameters (`h_t(s)`,
   14.196). The control `softplus(s) h_t(softplus(s))` is `r841f35a24241` itself, trained through the input power
   (degree nine with a structural zero); the general prefactor computes the same function in exact arithmetic and
-  differs only by FP32 rounding (`tests/test_mosaic_score_prefactor.py` compares the two kernels). Results: the
-  [softplus SoS topic](results/pretraining/parametrizations/sos/softplus_sos/README.md), beside softplus(s) exp(s)
+  differs only by FP32 rounding (`tests/test_mosaic_score_prefactor.py` compares the two kernels). Results:
+  [sos_score_prefactors](results/pretraining/parametrizations/prefactors/sos_score_prefactors/README.md), beside softplus(s) exp(s)
   (`rbd24b948a240`, 14.132) and sigmoid(s) exp(s) (`rd7c9f610e9dc`, 14.186).
 
 Home cluster: Kennel; every record states it.
@@ -2902,6 +3148,26 @@ for run in r41662adb22fa r6525664e6696 raeaa47865867 r8f56a5b7e525 r5d578a29f080
 done
 ```
 
+### e^s h_t(z) with a degree-four core
+
+`r3729a38fe9bf` (`query-sos-m4-exp-prefactor-softplus-input-w-decay`, requested 2026-12-06) is D3 with a degree-four
+SoS core: the raw-score degree-four query SoS run `r016b914d927a` (14.642) with `z = softplus(s)`, the `exp`
+prefactor and gradient-event capture, and its exact initial parameters. It completes the
+[Learned polynomials](results/diagnostics/learning_dynamics/learned_polynomials/README.md) degree-four row and the
+[core-degree results](results/pretraining/parametrizations/prefactors/exp_prefactor_core_degree/README.md).
+The softplus-SoS adapter pins `r016b914d927a` as its degree-four control and admits prefactors at the degree-four
+and degree-eight controls. Degree four is in the Mosaic prefactor kernels' qualified range (`test_mosaic_score_prefactor.py`
+covers degrees 1, 4 and 8). It trains on `shiba`, since `dogo` and `mastiff` refuse `scontrol` inside jobs (CLUSTERS.md):
+
+```bash
+sbatch --parsable --partition=long --gres=gpu:b200:1 --cpus-per-task=16 --mem=128G --time=12:00:00 --nice=1000 \
+  --exclude=akita,collie,samoyed,doodle,terrier,dogo,mastiff --export=ALL,TRANSFORMER_STALL_MINUTES=60 \
+  --job-name=r3729a38fe9bf --output=experiments/transformer_pp/runs/r3729a38fe9bf/training.log \
+  --error=experiments/transformer_pp/runs/r3729a38fe9bf/training.log \
+  scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.softplus_sos_acceptance \
+  experiments/transformer_pp/runs/r3729a38fe9bf/config.yaml "$(git rev-parse HEAD)" 1 B200
+```
+
 ### Shifted exp and softmax at narrow keys
 
 Four more runs at the reference shape and 1x budget (7,570 updates), requested 2026-11-20 on Kennel. Each recipe is
@@ -2924,8 +3190,8 @@ data order, QK RMSNorm with per-head scale, reference initialization and RoPE ar
   its October partner predates; the shift adds no parameter (175,872,586).
 - **S, softmax.** Normalized softmax (`r9040f12f3d80`, best 14.543) at the narrow widths, with no output scaling,
   like its partner. Narrower keys drop 18.1-22.6 M Q/K parameters (175,859,146, 177,364,546 and 180,375,346 against
-  198,440,146); every other initial array is the partner's, bit for bit. Results: the
-  [query width-degree topic](results/pretraining/polynomial/query_width_degree/README.md), beside E1, B2 and B3.
+  198,440,146); every other initial array is the partner's, bit for bit. Results:
+  [dk_scaling/narrow_keys](results/pretraining/polynomial/dk_scaling/narrow_keys/README.md), beside E1, B2 and B3.
 - **Kernels and GPUs.** E1 trains on the fused Pallas-Triton kernel's shifted variant, qualified on B300 (job 8461)
   and H100 (job 8464, `dogo`) by the same 80 cases
   ([validation](../../scaffolds/transformer/validation/README.md#row-maximum-shifted-exponential-2026-11-20)).
@@ -2974,7 +3240,7 @@ initialization, RoPE, head RMSNorm and the backend are the partner's. `scaffolds
   start (`r9c69dd7cfc8d`, 14.294); and tanh query coefficients `p_t(s)` with W decay, the
   [key-width grid](#query-coefficients-across-key-width-and-degree)'s degree-eight column (`r16b23893884d` at
   `d_K` 8, 16.854), which Q4 extends to `d_K` 4. The partners use the current canonical settings for their
-  mechanism. Results: the [query width-degree topic](results/pretraining/polynomial/query_width_degree/README.md).
+  mechanism. Results: [dk_scaling/narrow_keys](results/pretraining/polynomial/dk_scaling/narrow_keys/README.md).
 - **X, shifted exp.** X8 and X16 are E1 at widths 8 and 16, so the shifted exp control spans `d_K` 4-16. Without
   the shift, exp's scores at these widths reach 67 and 54, past the row maxima (about 34) beyond which FP32 head
   RMSNorm's backward departs from FP64 in the Q/K gradients
@@ -3103,7 +3369,7 @@ and `reea3d6436271` (`h_t(s)`, without the softplus too). Each is its `d_K` 64 p
 `reeefbcc19abf`, at width 4 with the max-abs prescale; the raw-score partner also takes the study's gradient-event
 capture. The [key-width adapter](key_width_acceptance.py) checks them and runs `h_t(z)`'s width-4 cases in
 `test_mosaic_softplus_sos.py`; both kernels are qualified at width 4 on B200 and H100
-([comparison](results/pretraining/polynomial/query_width_degree/README.md#the-parts-of-z-h_tz-at-d_k-4)).
+([comparison](results/pretraining/polynomial/dk_scaling/narrow_keys/README.md#the-parts-of-z-h_tz-at-d_k-4)).
 Home cluster Kennel. The `d_K` 4 SoS runs trained at 1.3 to 1.6 s per update on B200, so a 6-hour limit leaves
 acceptance's two-hour reserve; dogo stays excluded while no placeholder holds its faulty H100. Submit from this
 worktree after committing the frozen execution set:
@@ -3124,7 +3390,7 @@ done
 `r2e7f5617fdf2` is `z h_t(z)` at `d_K` 4 (`rabfbab32a594`) with a degree-sixteen core (total seventeen), evaluated
 in units of each row's largest power (`attention_polynomial_shift: row_power`) on its fused kernel: the Mosaic
 kernels stop at degree twelve, and `z^17` overflows FP32 at the scores width 4 reaches
-([comparison](results/pretraining/polynomial/query_width_degree/README.md#the-parts-of-z-h_tz-at-d_k-4),
+([comparison](results/pretraining/polynomial/dk_scaling/narrow_keys/README.md#the-parts-of-z-h_tz-at-d_k-4),
 [kernel](../../scaffolds/transformer/validation/README.md#row-power-shifted-query-polynomials-2026-11-21)).
 The [adapter](shifted_sos_acceptance.py) derives the recipe and requires the fused backend. Home cluster Kennel.
 At about 3.6 s per update on B200 the run takes about 8 h, so a 12-hour limit leaves acceptance's two-hour reserve;
@@ -3143,17 +3409,18 @@ sbatch --partition=standard,long --gres=gpu:1 --cpus-per-task=16 --mem=128G --ti
 ### Degree sixteen for the query polynomial and fixed Taylor at key width four
 
 `raec1c513a51b` is the tanh query polynomial `p_t(s)` at `d_K` 4 (`rd5e3ec5a4f02`) at degree sixteen, and
-`re125a8977319` fixed Taylor at `d_K` 4 (`r1eaa4a4c3c77`) as `T_16(s)`. Both are evaluated in units of each row's
+`rca649583af62` fixed Taylor at `d_K` 4 (`r1eaa4a4c3c77`) as `T_16(s)`. Both are evaluated in units of each row's
 largest power (`attention_polynomial_shift: row_power`) on its fused kernel, with head RMSNorm's max-abs prescale,
 which the query partner predates: the Mosaic kernels stop at degree twelve, and `s^16` overflows FP32 at the scores
 width 4 reaches ([kernel](../../scaffolds/transformer/validation/README.md#row-power-shifted-query-polynomials-2026-11-21)).
 The [adapter](shifted_polynomial_acceptance.py) derives both recipes and requires the fused backend; acceptance runs
 the shifted kernel's GPU cases for each coefficient source on the allocated GPU. Home cluster Kennel. At about 3.6 s
 per update on B200, as the degree-sixteen SoS run, a run takes about 8 h; a 14-hour limit leaves acceptance's
-two-hour reserve and room for a slower B300. dogo stays excluded while no placeholder holds its faulty H100:
+two-hour reserve and room for a slower B300. dogo stays excluded while no placeholder holds its faulty H100
+([results](results/pretraining/polynomial/dk_scaling/dk4/pure_tanh_prefactors/README.md)):
 
 ```sh
-for run in raec1c513a51b re125a8977319; do
+for run in raec1c513a51b rca649583af62; do
   d="experiments/transformer_pp/runs/$run"
   sbatch --partition=standard --gres=gpu:1 --cpus-per-task=16 --mem=128G --time=14:00:00 \
     --exclude=collie,dogo,doodle,mastiff,samoyed,terrier --job-name="$run" \
@@ -3176,7 +3443,7 @@ and every `beta_r` at atanh(1/2), so each coefficient starts at 0.5/r!, half the
 where tanh' = 3/4. Each recipe is the degree-eight tanh query run at `d_K` 4 (`rd5e3ec5a4f02`) with these settings, the
 degree and the prefactor (`pure_tanh_prefactor_acceptance.CHANGES`); the base learning rate applies at every order
 (the 1/r! gives the degree scaling), weight decay 0.1 to `w_r` and none to `beta_r`, and seed 42, data order and
-schedule are the partner's. [Results](results/pretraining/polynomial/pure_tanh_prefactors/README.md).
+schedule are the partner's. [Results](results/pretraining/polynomial/dk_scaling/dk4/pure_tanh_prefactors/README.md).
 
 | Run | Label | Weight | `m` |
 | --- | --- | --- | ---: |
@@ -3225,6 +3492,644 @@ submit long 18:00:00 rfa8c0b2f748f      # softplus, m = 8
 submit long 13:00:00 r6621b4589a3b      # exp, m = 8
 submit long 12:00:00 rfd16ec25202a      # P, m = 16
 submit long 10:00:00 rfd18b16513a0      # P, m = 8
+```
+
+### Pure tanh coefficients at key width 64
+
+Three runs at the reference shape and 1x budget (7,570 updates), requested 2026-11-23 on ORCD: the pure tanh query
+coefficients of the Q/K width 4 runs above at `d_K` 64, degrees 8 and 16, and the degree-sixteen tanh query polynomial
+`b + a tanh(w^T x_t)`, their affine counterpart, which `d_K` 64 did not have. Each is the degree-eight tanh query + W decay
+run at `d_K` 64 (`r25fffc16c2f3`, the pure tanh m = 8 run's control) at its degree.
+[Results](results/pretraining/polynomial/dk_scaling/dk4/pure_tanh_prefactors/README.md#runs-at-d_k-64).
+
+| Run | Label | Coefficients | `m` |
+| --- | --- | --- | ---: |
+| `re0af7abe427b` | `query-pure-tanh-m8-dk64` | `tanh(w_r^T x_hat_t + beta_r) / r!` | 8 |
+| `rcb74ec29ab5f` | `query-pure-tanh-m16-dk64` | `tanh(w_r^T x_hat_t + beta_r) / r!` | 16 |
+| `rbb09d696a5b0` | `query-m16-dk64-w-decay` | `b + a tanh(w^T x_t)`, the partner's | 16 |
+
+- **Recipe.** All three train on the row-power shifted fused kernel with head RMSNorm's max-abs prescale: the Mosaic
+  kernels stop at degree twelve and take no inner bias. The pure tanh runs also take `pure_tanh_prefactor_acceptance.CHANGES`
+  (every order from the raw attention-block input at unit L2 norm, W at zero, every `beta_r` at atanh(1/2)). The
+  optimizer (the base learning rate at every order, weight decay 0.1 on W), seed, data order and schedule are the
+  partner's. The recipes read ORCD's copies of the dataset manifests (`/home/rafah/projects/ofm/datasets/fineweb_12b`),
+  which hash as the partner's.
+- **Kernel at width 64.** The shifted kernel was tuned and qualified at Q/K width 4 on a B200. On an ORCD H200
+  (`validation/qualify_shifted_polynomial_width.sbatch`) its width-64 cases (`tests/test_shifted_polynomial_key_width.py`)
+  run the fused programs against FP64 at degrees 8 and 16 with scores to about 20, and the fused pure tanh and tanh
+  query models against the blocked reference's, beside the module's own GPU cases: all pass (job 30217370), the
+  largest errors within 9.4e-6 (output) and 2.7e-5 (gradients) of each reference's largest entry
+  ([validation](../../scaffolds/transformer/validation/README.md#row-power-shifted-query-polynomials-2026-11-21)).
+- **Time.** One attention layer's forward and backward at the 16 x 2,048-token micro-batch took 10.9 ms at degree 8
+  and 14.7 ms at degree 16 on the H200, so the 240 such calls of an update take about 2.6 and 3.5 s; acceptance's
+  pilot projects each run against ORCD's 48-hour horizon.
+- **Acceptance.** The [adapter](pure_tanh_dk64_acceptance.py) derives the three recipes from the pinned partner,
+  accepts another cluster's manifest copies by their bytes, requires the fused backend on an H100 or H200, and adds the
+  width-64 cases to the CPU and GPU stages, so each run qualifies the kernel on its allocated GPU. Home cluster ORCD.
+
+Submit from the study's worktree root after committing the frozen execution set; `orcd.sbatch` requeues each run
+before its time limit and after preemption:
+
+```sh
+for run in re0af7abe427b rcb74ec29ab5f rbb09d696a5b0; do
+  sbatch --parsable --job-name="$run" --output="experiments/transformer_pp/runs/$run/training.log" \
+    --gres=gpu:h200:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409 \
+    scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.pure_tanh_dk64_acceptance \
+    "experiments/transformer_pp/runs/$run/config.yaml" "$(git rev-parse HEAD)" 1 H200
+done
+```
+
+### Exponential prefactor on softplus query SoS at key width four
+
+On Kennel, compare `exp(s) h_t(z)` to `z h_t(z)` at each learning rate, where `z = softplus(s)`.
+The [acceptance adapter](exp_prefactor_sos_lr_acceptance.py) pins each control's full recipe.
+Both variants use the degree-sixteen SoS core with per-head query factors generated by
+`b_j + a_j tanh(W_j^T x_t)`. Both use QK RMSNorm with a per-head score scale, RoPE, W decay,
+seed 42 and 7,570 updates. The control encodes its extra `z` as an input power.
+The exponential variant multiplies the core by the exponential of the raw score. The fused kernel
+evaluates the product in units of a common scale per causal row before head RMSNorm.
+The three peak/floor pairs are 0.001/0.0001, 0.002/0.0002 and 0.004/0.0004.
+[Results](results/pretraining/polynomial/dk_scaling/dk4/narrow_exp_prefactor_sos/README.md).
+
+| Learning rate | Exponential prefactor | Softplus-prefactor control |
+| ---: | --- | --- |
+| 1× | `r84d89a108626` | `r2e7f5617fdf2` |
+| 2× | `r7dc85aaf9bda` | `rd5cc0aec9712` |
+| 4× | `r8609e3605f85` | `rdc43b5c9d2d0` |
+
+Submit from the experiment worktree on Kennel. Each job runs acceptance on its allocated GPU before training.
+
+```sh
+for run in r84d89a108626 r7dc85aaf9bda r8609e3605f85; do
+  dir="experiments/transformer_pp/runs/$run"
+  sbatch --partition=long --time=24:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+    --exclude=collie,dogo,doodle,mastiff,samoyed,terrier --job-name="$run" \
+    --output="$dir/training.log" --error="$dir/training.log" scaffolds/transformer/launchers/kennel.sbatch \
+    experiments.transformer_pp.exp_prefactor_sos_lr_acceptance "$dir/config.yaml" "$(git rev-parse HEAD)" 1 B200,B300
+done
+```
+
+### Learning rate at key width four
+
+Twenty-four runs at the reference shape and 1x budget (7,570 updates) on Kennel: half and double requested 2026-11-22,
+four times 2026-11-23, eight times for `z h_t(z)`, the eight `d_K` 64 runs and the three degree-eight core runs
+below 2026-11-24, and three, five and six times for the exponential and `z h_t(z)` 2026-11-28. At `d_K` 4 the exponential (`r2739c80cc032`, best
+19.190) and `z h_t(z)`, `z = softplus(s)`, with a degree-sixteen query SoS core (`r2e7f5617fdf2`, best 19.192) tie,
+both with gradients that stay under the clip after warmup. The recipe's learning rate was tuned at `d_K` 64, so each
+trains again at half, double and four times its schedule, and `z h_t(z)`, which still improved at four times, at
+eight: is that rate the best one for either kernel at `d_K` 4, and does the tie hold at each kernel's best rate?
+Three, five and six times then bracket each kernel's best (double for the exponential, four times for `z h_t(z)`).
+`z h_t(z)` with a degree-eight core (`rabfbab32a594`, best 19.463) trains at double, four and eight times: does the
+lower degree gain from the larger rates as the degree-sixteen core did?
+At `d_K` 64 the degree-eight SoS core under a prefactor of the raw score, `f(s) h_t(s)` for `f` = exp, softplus and
+sigmoid (`r6525664e6696`, 14.089; `r41662adb22fa`, 14.097; `r8f56a5b7e525`, 14.148), trains at double and four
+times: its softplus-input counterparts were slightly better at the recipe's rate (`raeaa47865867` `e^s h_t(z)`,
+14.067; `r841f35a24241` `z h_t(z)`, 14.095), the sigmoid one worse (`r5d578a29f080`, 14.271); does that carry over?
+At `d_K` 64 the exponential (`r6a76e7fbde45`, 14.257) and `z h_t(z)` with a degree-eight core (`r841f35a24241`) also
+train at half the rate, below the recipe's, where 3e-4 was 6.5-8.5% worse at degree four (diagnostic notes).
+[Results](results/pretraining/polynomial/dk_scaling/learning_rate/README.md).
+
+| Run | Label | Kernel | Peak, floor rate | Partner |
+| --- | --- | --- | --- | --- |
+| `r03217591054b` | `exp-head-scale-row-max-dk4-lr-half` | `exp(s)` | 5e-4, 5e-5 | `r2739c80cc032` |
+| `rcc51ed9dbca8` | `exp-head-scale-row-max-dk4-lr-double` | `exp(s)` | 2e-3, 2e-4 | `r2739c80cc032` |
+| `r1934bca84bd4` | `query-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk4-lr-half` | `z h_t(z)`, core 16 | 5e-4, 5e-5 | `r2e7f5617fdf2` |
+| `rd5cc0aec9712` | `query-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk4-lr-double` | `z h_t(z)`, core 16 | 2e-3, 2e-4 | `r2e7f5617fdf2` |
+| `r1ff405fe0926` | `exp-head-scale-row-max-dk4-lr-quadruple` | `exp(s)` | 4e-3, 4e-4 | `r2739c80cc032` |
+| `rdc43b5c9d2d0` | `query-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk4-lr-quadruple` | `z h_t(z)`, core 16 | 4e-3, 4e-4 | `r2e7f5617fdf2` |
+| `rda43ee639e0a` | `query-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk4-lr-octuple` | `z h_t(z)`, core 16 | 8e-3, 8e-4 | `r2e7f5617fdf2` |
+| `r57fa34df51d2` | `exp-head-scale-row-max-dk4-lr-triple` | `exp(s)` | 3e-3, 3e-4 | `r2739c80cc032` |
+| `r73c86839450f` | `exp-head-scale-row-max-dk4-lr-quintuple` | `exp(s)` | 5e-3, 5e-4 | `r2739c80cc032` |
+| `r9bb10a10547d` | `exp-head-scale-row-max-dk4-lr-sextuple` | `exp(s)` | 6e-3, 6e-4 | `r2739c80cc032` |
+| `r533793a0833f` | `query-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk4-lr-triple` | `z h_t(z)`, core 16 | 3e-3, 3e-4 | `r2e7f5617fdf2` |
+| `r24629147e7fe` | `query-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk4-lr-quintuple` | `z h_t(z)`, core 16 | 5e-3, 5e-4 | `r2e7f5617fdf2` |
+| `r60b2eb520c6b` | `query-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk4-lr-sextuple` | `z h_t(z)`, core 16 | 6e-3, 6e-4 | `r2e7f5617fdf2` |
+| `r76b9aa49fe23` | `query-sos-m8-exp-prefactor-raw-input-w-decay-lr-double` | `exp(s) h_t(s)`, `d_K` 64 | 2e-3, 2e-4 | `r6525664e6696` |
+| `rbf850552cbba` | `query-sos-m8-exp-prefactor-raw-input-w-decay-lr-quadruple` | `exp(s) h_t(s)`, `d_K` 64 | 4e-3, 4e-4 | `r6525664e6696` |
+| `rf93d2b71f731` | `query-sos-m8-softplus-prefactor-raw-input-w-decay-lr-double` | `softplus(s) h_t(s)`, `d_K` 64 | 2e-3, 2e-4 | `r41662adb22fa` |
+| `rb418110c763c` | `query-sos-m8-softplus-prefactor-raw-input-w-decay-lr-quadruple` | `softplus(s) h_t(s)`, `d_K` 64 | 4e-3, 4e-4 | `r41662adb22fa` |
+| `r7d7504df667b` | `query-sos-m8-sigmoid-prefactor-raw-input-w-decay-lr-double` | `sigmoid(s) h_t(s)`, `d_K` 64 | 2e-3, 2e-4 | `r8f56a5b7e525` |
+| `rb6eeed222062` | `query-sos-m8-sigmoid-prefactor-raw-input-w-decay-lr-quadruple` | `sigmoid(s) h_t(s)`, `d_K` 64 | 4e-3, 4e-4 | `r8f56a5b7e525` |
+| `rc44dc19a9972` | `exp-head-scale-row-max-lr-half` | `exp(s)`, `d_K` 64 | 5e-4, 5e-5 | `r6a76e7fbde45` |
+| `rd1baa331563c` | `query-sos-core-m8-softplus-times-input-total-m9-rope-w-decay-lr-half` | `z h_t(z)`, core 8, `d_K` 64 | 5e-4, 5e-5 | `r841f35a24241` |
+| `rfc577a90377d` | `query-sos-core-m8-softplus-times-input-total-m9-rope-w-decay-dk4-lr-double` | `z h_t(z)`, core 8 | 2e-3, 2e-4 | `rabfbab32a594` |
+| `r9814496cc661` | `query-sos-core-m8-softplus-times-input-total-m9-rope-w-decay-dk4-lr-quadruple` | `z h_t(z)`, core 8 | 4e-3, 4e-4 | `rabfbab32a594` |
+| `r7cbb2c7ca07d` | `query-sos-core-m8-softplus-times-input-total-m9-rope-w-decay-dk4-lr-octuple` | `z h_t(z)`, core 8 | 8e-3, 8e-4 | `rabfbab32a594` |
+
+- **Recipe.** Each run is its partner's recipe with `optim.learning_rate` and `optim.min_learning_rate` multiplied
+  by 0.5, 2, 3, 4, 5 or 6, or 8 for `z h_t(z)` (2, 4 or 8 with the degree-eight core), and at `d_K` 64 by 2 or 4 for the prefactors and 0.5 for the exponential and
+  `z h_t(z)` (the partners train at 1e-3 and 1e-4). The 455-update warmup, cosine horizon, clipping at 1.0, weight
+  decay, seed 42, data order and every model setting are the partner's, so a run starts from its partner's
+  parameters. The exponential and `d_K` 64 runs also take head RMSNorm's max-abs prescale, as every new run does:
+  the same function as their partners' plain arithmetic, which `z h_t(z)` at `d_K` 4 already has; the exponential at
+  `d_K` 64 also takes the row-maximum shift, the same function again.
+- **Acceptance.** The [adapter](learning_rate_acceptance.py) pins both partners and admits their recipes at each
+  partner's scales alone. Each run qualifies through its partner's adapter on the recipe at the partner's rate (tests,
+  backend, initialization pins): the exponential on a B300 or H100, `z h_t(z)` on a B200 or B300 (with the
+  degree-eight core through the [key-width adapter](key_width_acceptance.py), on the Mosaic `query_softplus` kernels,
+  on a B200 or H100), and the `d_K` 64
+  runs through the [softplus SoS adapter](softplus_sos_acceptance.py) on the Mosaic `query_times_<f>` and
+  `query_softplus` kernels, on an H100 or B200; the exponential at `d_K` 64 through the shared acceptance, its initial
+  parameters checked against its partner's, on the fused kernel on a B300 or H100.
+- **Time limits.** The exponential partner trained in 2.9 h on a B300 and `z h_t(z)` in 7.8 h (3.6 s per update on
+  a B200); 8 and 12 hours leave acceptance's two-hour reserve. The `d_K` 64 runs take their partners' 13 hours
+  ([score prefactors](#score-prefactors-swish-and-narrow-keys)): about 6 h on a B200; `z h_t(z)` at `d_K` 64 its 12
+  hours (5.25-5.58 h on a B200), and the exponential at `d_K` 64 8 hours (about 3 h on a B300). The degree-eight
+  core at `d_K` 4 took 4.7 h on a B200 (2.2 s per update): 9 hours.
+
+Submit from the study's worktree after committing the frozen execution set and checking the live standard and long
+allowances, `squeue -u lucastor` and node `AllocTRES`; dogo stays excluded while no placeholder holds its faulty H100:
+
+```sh
+submit() {  # partition, time limit, GPU types, excluded nodes, run, further sbatch option
+  d="experiments/transformer_pp/runs/$5"
+  sbatch --parsable --partition="$1" --time="$2" --gres=gpu:1 --cpus-per-task=16 --mem=128G --exclude="$4" $6 \
+    --job-name="$5" --output="$d/training.log" --error="$d/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.learning_rate_acceptance \
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 "$3"
+}
+b300=shiba,dogo,mastiff,collie,samoyed,doodle,terrier  # the fused exponential: B300 (akita)
+blackwell=dogo,mastiff,collie,samoyed,doodle,terrier   # the row-power shifted kernel: B200 or B300
+submit long 12:00:00 B200,B300 "$blackwell" r1934bca84bd4  # z h_t(z), half
+submit long 12:00:00 B200,B300 "$blackwell" rd5cc0aec9712  # z h_t(z), double
+submit long 8:00:00 B300,H100 "$b300" r03217591054b        # exp, half
+submit long 8:00:00 B300,H100 "$b300" rcc51ed9dbca8        # exp, double
+# Four times, within the standard allowance and with both Blackwell nodes full: z h_t(z) takes the B200 that job
+# 11991 (r70e98e1944d5) frees on shiba, and the exponential stays held until akita shows a free B300, so that
+# neither evicts a long job.
+b200=akita,dogo,mastiff,collie,samoyed,doodle,terrier
+submit standard 12:00:00 B200,B300 "$b200" rdc43b5c9d2d0 --dependency=afterany:11991  # z h_t(z), four times
+submit standard 8:00:00 B300,H100 "$b300" r1ff405fe0926 --hold                        # exp, four times
+# Eight times for z h_t(z), within the standard allowance, on the first free B200 or B300:
+submit standard,long 12:00:00 B200,B300 "$blackwell" rda43ee639e0a                # z h_t(z), eight times
+# The d_K 64 prefactor runs on the Mosaic transformed kernels: B200 (shiba) or H100 (dogo, excluded as above).
+for run in r76b9aa49fe23 rbf850552cbba rf93d2b71f731 rb418110c763c r7d7504df667b rb6eeed222062; do
+  submit standard,long 13:00:00 B200,H100 "$blackwell,akita" "$run"
+done
+# Half the rate at d_K 64: the exponential on a B300 (akita), z h_t(z) on a B200 (shiba).
+submit standard,long 8:00:00 B300,H100 "$b300" rc44dc19a9972
+submit standard,long 12:00:00 B200,H100 "$blackwell,akita" rd1baa331563c
+# The degree-eight core at d_K 4 on the Mosaic query_softplus kernels: B200 (shiba) or H100 (dogo, excluded as above).
+for run in rfc577a90377d r9814496cc661 r7cbb2c7ca07d; do
+  submit standard,long 9:00:00 B200,H100 "$blackwell,akita" "$run"
+done
+# Three, five and six times at d_K 4, with the 620.70.06 driver libraries on the library path while shiba's kernel
+# module and libraries differ (CLUSTERS.md; on akita the override changes nothing):
+override="--nice=10 --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06"
+for run in r57fa34df51d2 r73c86839450f r9bb10a10547d; do
+  submit standard,long 8:00:00 B300,H100 "$b300" "$run" "$override"         # exp
+done
+for run in r533793a0833f r24629147e7fe r60b2eb520c6b; do
+  submit standard,long 12:00:00 B200,B300 "$blackwell" "$run" "$override"   # z h_t(z), core 16
+done
+```
+
+### Learning rate at key width eight
+
+Eight runs at the reference shape and 1x budget (7,570 updates), requested 2026-11-29 on Kennel. At `d_K` 4 every
+kernel's best rate is above the recipe's (exp three times, `z h_t(z)` four times;
+[above](#learning-rate-at-key-width-four)), and at `d_K` 64 the recipe's rate is about right: where does `d_K` 8
+fall? Exp (`r2a45c9e3d452`, 16.397) and `z h_t(z)` with a degree-eight core (`r8d6683db38a8`, 16.309) train at
+double, four and six times their schedule's rate, and the tanh query polynomial of degree eight (`r16b23893884d`,
+16.854) at double and four times. [Results](results/pretraining/polynomial/dk_scaling/learning_rate/README.md#runs-at-d_k-8).
+
+| Run | Label | Kernel | Peak, floor rate | Partner |
+| --- | --- | --- | --- | --- |
+| `r6cea37aad81e` | `exp-head-scale-row-max-dk8-lr-double` | `exp(s)` | 2e-3, 2e-4 | `r2a45c9e3d452` |
+| `rfd92f4be46ec` | `exp-head-scale-row-max-dk8-lr-quadruple` | `exp(s)` | 4e-3, 4e-4 | `r2a45c9e3d452` |
+| `r9d99690af357` | `query-m8-dk8-w-decay-lr-double` | `p_t(s)`, degree 8 | 2e-3, 2e-4 | `r16b23893884d` |
+| `rbc9944155b5b` | `query-m8-dk8-w-decay-lr-quadruple` | `p_t(s)`, degree 8 | 4e-3, 4e-4 | `r16b23893884d` |
+| `r1cd3b7e43ef2` | `query-sos-core-m8-softplus-times-input-total-m9-rope-w-decay-dk8-lr-double` | `z h_t(z)`, core 8 | 2e-3, 2e-4 | `r8d6683db38a8` |
+| `r2b15a152d0d6` | `query-sos-core-m8-softplus-times-input-total-m9-rope-w-decay-dk8-lr-quadruple` | `z h_t(z)`, core 8 | 4e-3, 4e-4 | `r8d6683db38a8` |
+| `re276eca43961` | `exp-head-scale-row-max-dk8-lr-sextuple` | `exp(s)` | 6e-3, 6e-4 | `r2a45c9e3d452` |
+| `r5f604687cef1` | `query-sos-core-m8-softplus-times-input-total-m9-rope-w-decay-dk8-lr-sextuple` | `z h_t(z)`, core 8 | 6e-3, 6e-4 | `r8d6683db38a8` |
+
+- **Recipe.** Each run is its partner's recipe with the peak and floor rates multiplied and head RMSNorm's max-abs
+  prescale, the same function as its partner's plain arithmetic. Every run starts from its partner's parameters.
+- **Kernels.** Each its partner's: the fused exponential with the row-maximum shift and the Mosaic query kernel on an
+  H100 or B300; the Mosaic `query_softplus` kernel on an H100 or B200.
+- **Acceptance.** The [adapter](narrow_key_learning_rate_acceptance.py) pins the three partners, admits each kernel's
+  scales alone, checks every initial array against the partner's and adds the key-width adapter's GPU cases.
+- **Time limits.** The partners trained in 3.1 h (exp), 3.2 h (the query polynomial, both on a B300) and 5.1 h
+  (`z h_t(z)`, on an H100): 8, 8 and 12 hours leave acceptance's two-hour reserve.
+
+Submit from the study's worktree after committing the frozen execution set and checking the live standard and long
+allowances, `squeue -u lucastor` and node `AllocTRES`; dogo stays excluded while no placeholder holds its faulty H100,
+and the jobs carry the [driver-library override](../../CLUSTERS.md) while shiba's kernel module and libraries differ:
+
+```sh
+override="--nice=10 --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06"
+submit() {  # time limit, GPU types, excluded nodes, run
+  d="experiments/transformer_pp/runs/$4"
+  sbatch --parsable --partition=standard,long --time="$1" --gres=gpu:1 --cpus-per-task=16 --mem=128G --exclude="$3" \
+    $override --job-name="$4" --output="$d/training.log" --error="$d/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.narrow_key_learning_rate_acceptance \
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 "$2"
+}
+b300=shiba,dogo,mastiff,collie,samoyed,doodle,terrier  # exp and the query polynomial: B300 (akita)
+b200=akita,dogo,mastiff,collie,samoyed,doodle,terrier  # the softplus SoS kernels: B200 (shiba)
+for run in r6cea37aad81e rfd92f4be46ec re276eca43961 r9d99690af357 rbc9944155b5b; do
+  submit 8:00:00 B300,H100 "$b300" "$run"
+done
+for run in r1cd3b7e43ef2 r2b15a152d0d6 r5f604687cef1; do submit 12:00:00 B200,H100 "$b200" "$run"; done
+```
+
+### Degree-sixteen `z h_t(z)` at key width eight
+
+Two runs, requested 2026-11-30 on Kennel. At `d_K` 4 the degree-sixteen SoS core leads exp's best by 1.9% where the
+degree-eight core ties it, and at `d_K` 8 no degree-eight polynomial beats exp's best (15.949 at six times;
+[results](results/pretraining/polynomial/dk_scaling/learning_rate/README.md)): does the degree-sixteen core? It is `z h_t(z)`'s width-8 recipe
+(`r8d6683db38a8`) at total degree seventeen on the row-power shifted fused kernel, as `r2e7f5617fdf2`'s is at width 4,
+at four and six times the rate.
+
+| Run | Label | Peak, floor rate |
+| --- | --- | --- |
+| `rdffb062813dc` | `query-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk8-lr-quadruple` | 4e-3, 4e-4 |
+| `r4456122bbec0` | `query-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk8-lr-sextuple` | 6e-3, 6e-4 |
+
+- **Initialization.** Every array starts as the partner's, bit for bit, but the core's three generator arrays, which
+  take degree seventeen and start at the Taylor factorization (amplitude 0, bias 1).
+- **Acceptance.** The [adapter](narrow_key_learning_rate_acceptance.py) adds the shifted kernel's width-8 cases
+  (`test_shifted_polynomial_key_width.py`: the kernel against FP64 at degree seventeen on `z`, and the fused SoS model
+  against the blocked one) to shared acceptance's.
+- **GPUs and time.** The kernel trains on a B200 or B300; at width 4 degree seventeen took 4.0 s per update on a B200
+  and 5.5 s on a B300, so 20 hours leave acceptance's reserve.
+- [Results](results/pretraining/polynomial/dk_scaling/learning_rate/README.md#runs-at-d_k-8).
+
+Submit as the [sweep](#learning-rate-at-key-width-eight) does:
+
+```sh
+for run in rdffb062813dc r4456122bbec0; do
+  submit 20:00:00 B200,B300 dogo,mastiff,collie,samoyed,doodle,terrier "$run"
+done
+```
+
+### Prefactors of the raw score on the query polynomial at key width 64
+
+Two runs at the reference shape and 1x budget (7,570 updates), requested 2026-11-24 on Kennel: the degree-eight tanh
+query polynomial (`r25fffc16c2f3`, best 14.323) with `W = f(s) p_t(s)` over the whole score range, `f` = exp or
+softplus of the raw score. The split-score query runs apply `e^s` to negative scores alone; on the degree-eight SoS
+core, `e^s` over the whole range (`r6525664e6696`, 14.089) beat every such split (14.196-14.205), which tied the plain
+core (14.196). Do the query polynomial's splits (14.258 and below) trail its whole-range prefactors the same way?
+[Results](results/pretraining/parametrizations/prefactors/raw_score_prefactors/README.md).
+
+| Run | Label | Kernel | Partner |
+| --- | --- | --- | --- |
+| `rdb8deaab4c91` | `query-m8-exp-prefactor-raw-input-w-decay` | `exp(s) p_t(s)` | `r25fffc16c2f3` |
+| `r7aa6c853dafd` | `query-m8-softplus-prefactor-raw-input-w-decay` | `softplus(s) p_t(s)` | `r25fffc16c2f3` |
+
+- **Recipe.** The partner's recipe with `model.attention_score_prefactor`, head RMSNorm's max-abs prescale and
+  gradient-event capture, as every new run takes them; the prefactor adds no parameter, so each run starts from the
+  partner's parameters.
+- **Acceptance.** The [adapter](query_prefactor_acceptance.py) pins the partner, admits the two prefactors alone and
+  checks every initial array against the partner's. They train on the Mosaic `query_times_exp` and
+  `query_times_softplus` kernels, on a B200 or H100, as the SoS prefactor runs did; 12 hours, about 4 h on a B200.
+
+Submit from the study's worktree after committing the frozen execution set and checking the live standard and long
+allowances, `squeue -u lucastor` and node `AllocTRES`; dogo stays excluded while no placeholder holds its faulty H100,
+and the runs take nice 10, the other waiting runs' priority:
+
+```sh
+for run in rdb8deaab4c91 r7aa6c853dafd; do
+  d="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition=standard,long --time=12:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G --nice=10 \
+    --exclude=dogo,mastiff,collie,samoyed,doodle,terrier,akita --job-name="$run" --output="$d/training.log" \
+    --error="$d/training.log" scaffolds/transformer/launchers/kennel.sbatch \
+    experiments.transformer_pp.query_prefactor_acceptance "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,H100
+done
+```
+
+### Two and four times the learning rate at key width 64
+
+Twelve runs at the reference shape and 1x budget (7,570 updates), requested on ORCD: the tanh query polynomial,
+the exponential and `z h_t(z)` on 2026-11-23, and the exp and sigmoid prefactors on the same SoS core of `z`, and
+`softplus(s) exp(s)`, on 2026-11-24. At `d_K` 4, doubling the schedule improved the exponential by 2.7% and
+`z h_t(z)` with a degree-sixteen core by 2.9% ([results](results/pretraining/polynomial/dk_scaling/learning_rate/README.md)): is the
+recipe's 1e-3 peak too low at `d_K` 64 as well? Six `d_K` 64 partners train again at two and four times their
+schedule: the best score prefactor `f(s)` on each kernel family, `f(s) h_t(z)` with `z = softplus(s)` (softplus,
+exp and sigmoid) and `softplus(s) exp(s)`, beside the query polynomial and the exponential. Kennel trains the
+raw-score counterparts `f(s) h_t(s)` at the same rates, and the exponential and `z h_t(z)` at half
+([learning rate at key width four](#learning-rate-at-key-width-four)).
+
+| Run | Label | Kernel | Peak, floor rate | Partner (best) |
+| --- | --- | --- | --- | --- |
+| `r90776a5d4175` | `query-m8-dk64-w-decay-lr-double` | tanh query, m = 8, W decay | 2e-3, 2e-4 | `r25fffc16c2f3` (14.323) |
+| `r9e36ee87aa7e` | `query-m8-dk64-w-decay-lr-quadruple` | tanh query, m = 8, W decay | 4e-3, 4e-4 | `r25fffc16c2f3` |
+| `r19dfa87cb7ed` | `exp-head-scale-row-max-lr-double` | `exp(s)` | 2e-3, 2e-4 | `r6a76e7fbde45` (14.257) |
+| `r530a1bce3597` | `exp-head-scale-row-max-lr-quadruple` | `exp(s)` | 4e-3, 4e-4 | `r6a76e7fbde45` |
+| `r752878a0a030` | `query-sos-core-m8-softplus-times-input-total-m9-rope-w-decay-lr-double` | `z h_t(z)`, core 8 | 2e-3, 2e-4 | `r841f35a24241` (14.095) |
+| `r7924001c42f1` | `query-sos-core-m8-softplus-times-input-total-m9-rope-w-decay-lr-quadruple` | `z h_t(z)`, core 8 | 4e-3, 4e-4 | `r841f35a24241` |
+| `r39d0469cc122` | `query-sos-m8-exp-prefactor-softplus-input-w-decay-lr-double` | `exp(s) h_t(z)`, core 8 | 2e-3, 2e-4 | `raeaa47865867` (14.067) |
+| `r365f0c30f632` | `query-sos-m8-exp-prefactor-softplus-input-w-decay-lr-quadruple` | `exp(s) h_t(z)`, core 8 | 4e-3, 4e-4 | `raeaa47865867` |
+| `rf0053d2b3b45` | `query-sos-m8-sigmoid-prefactor-softplus-input-w-decay-lr-double` | `sigmoid(s) h_t(z)`, core 8 | 2e-3, 2e-4 | `r5d578a29f080` (14.271) |
+| `r101b6c157a6b` | `query-sos-m8-sigmoid-prefactor-softplus-input-w-decay-lr-quadruple` | `sigmoid(s) h_t(z)`, core 8 | 4e-3, 4e-4 | `r5d578a29f080` |
+| `r2118e3531d89` | `exp-softplus-prefactor-lr-double` | `softplus(s) exp(s)` | 2e-3, 2e-4 | `rbd24b948a240` (14.132) |
+| `re7d0d4e6a5b7` | `exp-softplus-prefactor-lr-quadruple` | `softplus(s) exp(s)` | 4e-3, 4e-4 | `rbd24b948a240` |
+
+- **Recipe.** As at `d_K` 4: the partner's recipe with `optim.learning_rate` and `optim.min_learning_rate` multiplied
+  by 2 or 4. Warmup, horizon, clipping, weight decay, betas, seed 42, data order and every model setting are the
+  partner's; per-group multipliers such as `optim.query_coefficient_learning_rate_scale` are relative, so every
+  parameter's rate scales. Every run takes what `scaffolds.records create` gives a fresh copy of its partner, which
+  predates both: head RMSNorm's max-abs prescale and, for the plain exponential, its row-maximum shift, the same
+  functions. `softplus(s) exp(s)` keeps the unshifted exponential: the fused kernel shifts the plain one alone. The
+  recipes read ORCD's copies of the dataset manifests (`/home/rafah/projects/ofm/datasets/fineweb_12b`), which hash
+  as the partners'. A numerical failure is a result: its record, metrics and log are kept.
+- **Acceptance.** The [adapter](learning_rate_acceptance.py) pins these six partners and admits each at 2 and 4. The
+  query, exponential and `softplus(s) exp(s)` runs qualify through the shared runtime checks and the SoS runs through
+  `softplus_sos_acceptance`, each on the recipe at its partner's rate and manifest paths. All train on ORCD's H100s,
+  where the Mosaic softplus-SoS and prefactor kernels are qualified (H100 and B200 only). Before its runs launch,
+  each kernel qualifies on an ORCD H100 80GB HBM3 (driver 595.112.07) at its runs' launch commit through
+  `validation/qualify_acceptance_orcd.sbatch`, which runs the ×4 run's full acceptance without training: every test
+  stage, initialization, a 20-update pilot and resume
+  ([validation](../../scaffolds/transformer/validation/README.md#orcd-h100-acceptance-qualification-2026-11-23)).
+- **Time.** `orcd.sbatch` requeues each run before its time limit and after preemption; acceptance's pilot projects
+  each run against ORCD's 48-hour horizon.
+
+| Kernel | Launch commit | Qualification job, node | Backend | Tests passed: CPU, distributed, GPU | Pilot, s/update | Projected run |
+| --- | --- | --- | --- | --- | ---: | ---: |
+| tanh query, m = 8 | `db4b0a35` | 30276124, node4109 | Mosaic | 584, 10, 76 | 2.18 | 4.85 h |
+| `exp(s)` | `db4b0a35` | 30276129, node2501 | fused | 478, 10, 88 | 2.11 | 4.66 h |
+| `z h_t(z)`, core 8 | `a189117e` | 30341125, node2501 | Mosaic | 941, 11, 170 | 2.54 | 5.53 h |
+| `exp(s) h_t(z)`, core 8 | `a189117e` | 30341126, node2501 | Mosaic | 1,249, 11, 258 | 2.58 | 5.64 h |
+| `sigmoid(s) h_t(z)`, core 8 | `a189117e` | 30341127, node2501 | Mosaic | 1,249, 11, 258 | 2.70 | 5.88 h |
+| `softplus(s) exp(s)` | `a189117e` | 30341128, node2501 | fused | 511, 11, 124 | 3.16 | 6.87 h |
+
+The SoS and `softplus(s) exp(s)` runs capture gradient events, so their CPU stage includes
+`tests/test_gradient_events.py`. ORCD's launcher keeps temporary files node-local, as Kennel's does: inside the
+worktree, that test's scratch study is recorded with paths relative to the checkout, which the records cannot
+resolve again ([validation](../../scaffolds/transformer/validation/README.md#orcd-h100-acceptance-qualification-2026-11-23)).
+
+Submit from the study's worktree root after committing the frozen execution set, once each kernel's qualification
+has passed. Each run launches at the commit its kernel qualified at: acceptance's cached test stages key on the
+source commit, so production reuses the qualification's test reports. The query and exponential runs launched at
+`db4b0a35`; the SoS and `softplus(s) exp(s)` runs launch at `a189117e`, which keeps the launcher's temporary
+files node-local.
+
+```sh
+submit() {  # run, launch commit
+  sbatch --parsable --job-name="$1" --output="experiments/transformer_pp/runs/$1/training.log" \
+    --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409 \
+    scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.learning_rate_acceptance \
+    "experiments/transformer_pp/runs/$1/config.yaml" "$2" 1 H100
+}
+for run in r90776a5d4175 r9e36ee87aa7e r19dfa87cb7ed r530a1bce3597; do
+  submit "$run" db4b0a3538e2da7d2d3fc433b5851a96675ada32
+done
+for run in r752878a0a030 r7924001c42f1 r39d0469cc122 r365f0c30f632 rf0053d2b3b45 r101b6c157a6b r2118e3531d89 \
+    re7d0d4e6a5b7; do
+  submit "$run" a189117e2773fb5053ad1b687c58ec00b522da71
+done
+```
+
+### Exponential prefactors at key width four
+
+Two runs at the reference shape and 1x budget (7,570 updates), requested 2026-11-25 on Kennel: `f(s) e^s`, f = softplus
+or sigmoid of the raw score, at `d_K` 4. At `d_K` 64 they gained 0.88% and 0.50% over the exponential
+(`rbd24b948a240`, 14.132; `rd7c9f610e9dc`, 14.186; exp `r6a76e7fbde45`, 14.257): do they at `d_K` 4, against the
+exponential's 19.190 at the same rate?
+
+| Run | Label | Kernel | Partner |
+| --- | --- | --- | --- |
+| `r8aead78ffa55` | `exp-head-scale-row-max-softplus-prefactor-dk4` | `softplus(s) e^s` | `r2739c80cc032` |
+| `r7530874e8610` | `exp-head-scale-row-max-sigmoid-prefactor-dk4` | `sigmoid(s) e^s` | `r2739c80cc032` |
+
+- **Recipe.** The shifted exponential's recipe at `d_K` 4 (`r2739c80cc032`) with `model.attention_score_prefactor`,
+  head RMSNorm's max-abs prescale and the blocked backend's causal strips, the one implementation that applies the
+  row-maximum shift to a score function: the fused kernel shifts the plain exponential alone, and at `d_K` 4 the scores
+  pass `e^s`'s FP32 range. The prefactor adds no parameter, so each run starts from the partner's parameters.
+- **Acceptance.** The [adapter](narrow_exp_prefactor_acceptance.py) pins the partner, admits the two prefactors alone
+  and checks every initial array against the partner's. The strips are plain JAX, on a B200, B300 or H100; 23 hours.
+
+Submit from the study's worktree after committing the frozen execution set and checking the live standard and long
+allowances, `squeue -u lucastor` and node `AllocTRES`; dogo stays excluded while no placeholder holds its faulty H100,
+and the runs take nice 10, the other waiting runs' priority:
+
+```sh
+for run in r8aead78ffa55 r7530874e8610; do
+  d="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition=standard,long --time=23:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G --nice=10 \
+    --exclude=dogo,mastiff,collie,samoyed,doodle,terrier --job-name="$run" --output="$d/training.log" \
+    --error="$d/training.log" scaffolds/transformer/launchers/kennel.sbatch \
+    experiments.transformer_pp.narrow_exp_prefactor_acceptance "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,B300,H100
+done
+```
+
+### Twice the Chinchilla budget at key width four
+
+Four runs at the reference shape and 2x Chinchilla (15,140 updates), requested 2026-11-24 on Kennel. At `d_K` 4 and
+1x, each kernel's best learning rate leaves `z h_t(z)` with a degree-sixteen SoS core 2.5% ahead of the exponential
+(18.203 at four times the schedule's rate against 18.667 at twice it): does more data widen or narrow that lead? A
+longer schedule usually prefers a lower rate, so each kernel also trains at half its best rate.
+[Results](results/pretraining/polynomial/dk_scaling/dk4/narrow_key_budget/README.md).
+
+| Run | Label | Kernel | Peak, floor rate | Partner |
+| --- | --- | --- | --- | --- |
+| `r41562d2eac42` | `exp-head-scale-row-max-dk4-lr-double-2x` | `exp(s)` | 2e-3, 2e-4 | `rcc51ed9dbca8` |
+| `r0303c5fcd9b6` | `exp-head-scale-row-max-dk4-2x` | `exp(s)` | 1e-3, 1e-4 | `rcc51ed9dbca8` |
+| `rc81683587538` | `query-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk4-lr-quadruple-2x` | `z h_t(z)`, core 16 | 4e-3, 4e-4 | `rdc43b5c9d2d0` |
+| `r0ee4e14367df` | `query-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk4-lr-double-2x` | `z h_t(z)`, core 16 | 2e-3, 2e-4 | `rdc43b5c9d2d0` |
+
+- **Recipe.** Each run is its partner's recipe (the learning-rate sweep's best at 1x) with `derive_recipe.py
+  --budget 2`'s schedule (15,140 updates, warmup 910, validation every 200 updates through 3,000 and every 1,000
+  after), at the partner's peak and floor rates or half of them. Batch, seed 42, data order and every model setting
+  are the partner's, so a run starts from its partner's parameters.
+- **Acceptance.** The [adapter](narrow_key_budget_acceptance.py) pins both partners and admits their recipes at the
+  2x schedule and those two rates alone. Each run qualifies through the [learning-rate
+  adapter](learning_rate_acceptance.py) on the recipe at its partner's budget and rate: the exponential on its fused
+  kernel on a B300 or H100, `z h_t(z)` on the fused row-power kernel on a B200 or B300. The Mosaic row-power kernels
+  are a third faster on a B200 but take the output cotangent in BF16, which loses the gradient in rows one key
+  dominates, rows these runs reach (scores to 250 in seven of fifteen layers at 1x); the 1x partners trained on the
+  fused kernel.
+- **Time limits.** The partners trained in 3.1 h (B300) and 8.3 h (3.96 s per update on a B200), so these take about
+  6.5 and 17 hours: 10 and 24 hours leave acceptance's two-hour reserve.
+
+Submit from the study's worktree after committing the frozen execution set and checking the live standard and long
+allowances, `squeue -u lucastor` and node `AllocTRES`. They were submitted held, and released once the degree-eight
+core's learning-rate runs ([learning rate](#learning-rate-at-key-width-four)) started:
+
+```sh
+submit() {  # partition, time limit, GPU types, excluded nodes, run
+  d="experiments/transformer_pp/runs/$5"
+  sbatch --parsable --partition="$1" --time="$2" --gres=gpu:1 --cpus-per-task=16 --mem=128G --exclude="$4" --hold \
+    --job-name="$5" --output="$d/training.log" --error="$d/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.narrow_key_budget_acceptance \
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 "$3"
+}
+b300=shiba,dogo,mastiff,collie,samoyed,doodle,terrier  # the fused exponential: B300 (akita)
+blackwell=dogo,mastiff,collie,samoyed,doodle,terrier   # the fused row-power kernel: B200 or B300
+submit standard,long 10:00:00 B300,H100 "$b300" r41562d2eac42
+submit standard,long 10:00:00 B300,H100 "$b300" r0303c5fcd9b6
+submit standard,long 24:00:00 B200,B300 "$blackwell" rc81683587538
+submit standard,long 24:00:00 B200,B300 "$blackwell" r0ee4e14367df
+```
+
+### A degree-twelve SoS core under exp of the raw score at key width 64
+
+Two runs at the reference shape and 1x budget (7,570 updates), requested 2026-11-25 on Kennel: `e^s h_t(z)`,
+`z = softplus(s)`, with a degree-twelve query SoS core at `d_K` 64, at one and two times the schedule's learning
+rate. Its degree-eight core is the best RoPE polynomial at this shape (`raeaa47865867`, 14.067; 14.001 at twice the
+rate, on ORCD). With the factor `z` in exp's place, the degree-twelve core tied the degree-eight one (`rf637de9b65b1`
+14.093, `r841f35a24241` 14.095): does exp of the raw score gain from the higher degree?
+[Results](results/pretraining/parametrizations/prefactors/exp_prefactor_core_degree/README.md).
+
+| Run | Label | Peak, floor rate | Partner |
+| --- | --- | --- | --- |
+| `r99fe75016666` | `query-sos-m12-exp-prefactor-softplus-input-w-decay` | 1e-3, 1e-4 | `rf637de9b65b1` |
+| `rafbba8d1794f` | `query-sos-m12-exp-prefactor-softplus-input-w-decay-lr-double` | 2e-3, 2e-4 | `rf637de9b65b1` |
+
+- **Recipe.** The degree-twelve `z h_t(z)` recipe (`rf637de9b65b1`) with exp of the raw score in place of the factor
+  `z` (`model.attention_score_prefactor: exp`, `attention_coefficient_input_power: 0`, total degree twelve), head
+  RMSNorm's max-abs prescale, and its peak and floor rates multiplied by 1 or 2. The factor adds no parameter, so each
+  run starts from the partner's parameters.
+- **Kernels.** The Mosaic `query_softplus_times_exp` kernels, qualified to degree twelve at `d_K` 64 for this family
+  alone (`mosaic.api.PREFACTOR_DEGREE_LIMITS`; the GPU suite's degree-twelve cases run in each run's acceptance on
+  its GPU); every other prefactor family stops at degree eight. At this width the scores stay below 15, where
+  `z^12 e^s` is far inside FP32.
+- **Acceptance.** The [adapter](wide_exp_prefactor_sos_acceptance.py) pins the partner, admits the two rates alone and
+  checks every initial array against the partner's; on a B200 or H100. The partner took 6.3 h on a B200: 12 hours.
+
+Submit from the study's worktree after committing the frozen execution set and checking the live standard and long
+allowances, `squeue -u lucastor` and node `AllocTRES`; dogo stays excluded while no placeholder holds its faulty H100,
+and the runs take nice 10, the other waiting runs' priority:
+
+```sh
+for run in r99fe75016666 rafbba8d1794f; do
+  d="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition=standard,long --time=12:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G --nice=10 \
+    --exclude=dogo,mastiff,collie,samoyed,doodle,terrier,akita --job-name="$run" --output="$d/training.log" \
+    --error="$d/training.log" scaffolds/transformer/launchers/kennel.sbatch \
+    experiments.transformer_pp.wide_exp_prefactor_sos_acceptance "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,H100
+done
+```
+
+### The softplus prefactor on the raw score at key width four
+
+Three runs at the reference shape and 1x budget (7,570 updates), requested 2026-11-25 on Kennel: `softplus(s) h_t(s)`,
+the degree-eight query SoS core on the raw score under the softplus prefactor, at `d_K` 4 and one, two and four times
+the schedule's learning rate. At `d_K` 64 the prefactor helped as much on the raw score (`r41662adb22fa`, 14.097) as on
+`z = softplus(s)` (`r841f35a24241` `z h_t(z)`, 14.095), and on its own the input made no difference at `d_K` 4 (`h_t(s)`
+19.762, `h_t(z)` 19.753). At `d_K` 4 only `z h_t(z)` has run with a prefactor (`rabfbab32a594`, 19.463; four times
+18.569): does the raw score serve as well there?
+[Results](results/pretraining/polynomial/dk_scaling/dk4/narrow_softplus_prefactor_sos/README.md).
+
+| Run | Label | Peak, floor rate | Partner |
+| --- | --- | --- | --- |
+| `r382ea631f6f4` | `query-sos-m8-softplus-prefactor-raw-input-w-decay-dk4` | 1e-3, 1e-4 | `reea3d6436271` |
+| `r0df2e1783a49` | `query-sos-m8-softplus-prefactor-raw-input-w-decay-dk4-lr-double` | 2e-3, 2e-4 | `reea3d6436271` |
+| `rbb13b7964401` | `query-sos-m8-softplus-prefactor-raw-input-w-decay-dk4-lr-quadruple` | 4e-3, 4e-4 | `reea3d6436271` |
+
+- **Recipe.** The raw-score SoS core's recipe at `d_K` 4 (`reea3d6436271`, `h_t(s)`, 19.762) with
+  `model.attention_score_prefactor: softplus` and its peak and floor rates multiplied by 1, 2 or 4; its max-abs head
+  RMSNorm and gradient-event capture stay. The prefactor adds no parameter, so each run starts from the partner's
+  parameters.
+- **Acceptance.** The [adapter](narrow_prefactor_sos_acceptance.py) pins the partner, admits the three rates alone and
+  checks every initial array against the partner's. The runs train on the Mosaic `query_times_softplus` kernels, on a
+  B200 or H100 (`d_K` 4 qualified 2026-11-20); `z h_t(z)` with the degree-eight core took 4.7 h on a B200: 9 hours.
+
+Submit from the study's worktree after committing the frozen execution set and checking the live standard and long
+allowances, `squeue -u lucastor` and node `AllocTRES`; dogo stays excluded while no placeholder holds its faulty H100,
+and the runs take nice 10, the other waiting runs' priority:
+
+```sh
+for run in r382ea631f6f4 r0df2e1783a49 rbb13b7964401; do
+  d="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition=standard,long --time=9:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G --nice=10 \
+    --exclude=dogo,mastiff,collie,samoyed,doodle,terrier,akita --job-name="$run" --output="$d/training.log" \
+    --error="$d/training.log" scaffolds/transformer/launchers/kennel.sbatch \
+    experiments.transformer_pp.narrow_prefactor_sos_acceptance "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,H100
+done
+```
+
+### Pure tanh square factors for z h_t(z) at key width four
+
+Two runs at the reference shape and 1x budget (7,570 updates), requested 2026-11-23 on Kennel: `z h_t(z)`,
+`z = softplus(s)`, `h_t = A_t^2 + B_t^2` of core degree sixteen at `d_K` 4 (`r2e7f5617fdf2`, which ties the
+exponential), with its factor generator alone changed. Each factor is a pure tanh fraction of its fixed Taylor
+factor,
+
+`F_j(x_t) = f_j tanh(w_j^T x_hat_t + beta_j)`,
+
+in place of `f_j (1 + b_j + a_j tanh(W_j^T x_t)) / 2`. `x_hat_t` is the raw attention-block input at unit L2 norm,
+`w_j` start at zero and every `beta_j` at atanh(1/2), as in the
+[pure tanh direct runs](#pure-tanh-coefficients-with-softplus-and-exp-prefactors-at-key-width-four): every factor
+starts at half its Taylor factor and tanh' at 3/4, so each query's `z h_t(z)` starts at a quarter of `z T_16(z)`,
+a scale head RMSNorm removes wherever a head's output is well above its epsilon. Weight decay 0.1 applies to `w_j`
+and none to `beta_j`; seed 42, data order, schedule and every other setting are the partner's. The second run
+also doubles the learning-rate schedule (`optim.learning_rate` 0.002, `optim.min_learning_rate` 0.0002; warmup and
+horizon kept), as the doubled-learning-rate runs at `d_K` 4 do for the exponential (`rcc51ed9dbca8`) and the affine
+factors (`rd5cc0aec9712`). Results: [the first run](results/pretraining/polynomial/dk_scaling/dk4/pure_tanh_prefactors/README.md),
+[the second](results/pretraining/polynomial/dk_scaling/dk4/pure_tanh_sos_rates/README.md).
+
+| Run | Label | Weight | Core degree | Learning rate |
+| --- | --- | --- | ---: | ---: |
+| `r70e98e1944d5` | `query-pure-tanh-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk4` | `z h_t(z)`, pure tanh factors | 16 | 0.001 |
+| `r772cbbc3a0d9` | `query-pure-tanh-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk4-lr-double` | `z h_t(z)`, pure tanh factors | 16 | 0.002 |
+
+- **Kernel.** The row-power shifted fused kernel
+  ([validation](../../scaffolds/transformer/validation/README.md#row-power-shifted-query-polynomials-2026-11-21)),
+  which evaluates any per-query coefficients; the generator expands the factors in FP32 as the affine one does. The
+  Mosaic kernels take no pure tanh inner bias.
+- **Acceptance.** The [adapter](pure_tanh_sos_acceptance.py) pins the partner and admits its recipe with the seven
+  generator settings alone, or with them and the doubled schedule, on the fused backend on a B200 or B300. The kernel's GPU cases with this generator
+  passed on a B200 (job 11890).
+- **Time limit.** The partner trained in 7.8 h (3.6 s per update on a B200); 12 hours leave acceptance's two-hour
+  reserve.
+
+Submit from the study's worktree after committing the frozen execution set and checking the live standard and long
+allowances, `squeue -u lucastor` and node `AllocTRES`; dogo stays excluded while no placeholder holds its faulty H100:
+
+```sh
+run=r70e98e1944d5  # and r772cbbc3a0d9
+d="experiments/transformer_pp/runs/$run"
+sbatch --partition=standard --gres=gpu:1 --cpus-per-task=16 --mem=128G --time=12:00:00 \
+  --exclude=collie,dogo,doodle,mastiff,samoyed,terrier --job-name="$run" \
+  --output="$d/training.log" --error="$d/training.log" \
+  scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.pure_tanh_sos_acceptance \
+  "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,B300
+```
+
+### Prefactors and the plain coefficient input for the pure tanh SoS core at key width four
+
+Four runs at the reference shape and 1x budget (7,570 updates), requested 2026-11-26 on Kennel: the pure tanh
+square-factor SoS core of degree sixteen at `d_K` 4 ([above](#pure-tanh-square-factors-for-z-h_tz-at-key-width-four),
+`r70e98e1944d5`, 19.385 at the recipe's rate) at four times the rate, where the affine core does best
+(`rdc43b5c9d2d0`, 18.203), under the softplus input prefactor (`z h_t(z)`) or exp of the raw score (`e^s h_t(z)`,
+codex's affine `r8609e3605f85`), each with its partner's raw-input L2 coefficient normalization or with the affine
+runs' plain input, the gain-applied pre-attention RMSNorm activation.
+[Results](results/pretraining/polynomial/dk_scaling/dk4/pure_tanh_sos_rates/README.md).
+
+| Run | Label | Weight | Coefficient input |
+| --- | --- | --- | --- |
+| `rab2bd658a26f` | `query-pure-tanh-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk4-lr-quadruple` | `z h_t(z)` | raw, unit L2 |
+| `r7d5720ce44c8` | `query-pure-tanh-sos-core-m16-exp-prefactor-softplus-input-rope-w-decay-dk4-lr-quadruple` | `e^s h_t(z)` | raw, unit L2 |
+| `re92a9fc818e5` | `query-pure-tanh-sos-core-m16-softplus-times-input-total-m17-rope-w-decay-dk4-plain-input-lr-quadruple` | `z h_t(z)` | post-RMSNorm |
+| `rdd3a1dfc453f` | `query-pure-tanh-sos-core-m16-exp-prefactor-softplus-input-rope-w-decay-dk4-plain-input-lr-quadruple` | `e^s h_t(z)` | post-RMSNorm |
+
+- **Recipe.** `r70e98e1944d5` with its peak and floor rates multiplied by 4 (4e-3, 4e-4) and, for `e^s h_t(z)`,
+  `model.attention_score_prefactor: exp` with input power 0 (total degree sixteen); for the plain input,
+  `attention_coefficient_input_source: post_rmsnorm` and `attention_coefficient_input_normalization: none`.
+  Neither change alters a parameter, so every run starts from the partner's parameters.
+- **Kernels.** The row-power shifted fused kernel on a B200 or B300. Its shift of exp of the raw score comes from
+  codex's branch `codex/dk4-exp-softplus-sos-lr` (`b75211cb`), merged into this one, which therefore merges after
+  it. Raw-input L2 under a score prefactor is admitted here: the generator normalizes its input before projection
+  for any score function (`configs/base.py`, `attention/multihead.py`, test in `test_softplus_sos_raw_input.py`).
+- **Acceptance.** The [adapter](pure_tanh_sos_prefactor_acceptance.py) pins the partner, admits the four variants
+  alone and checks every initial array against the partner's.
+- **Time limit.** `z h_t(z)` trains at 3.9 s per update on a B300 (8.2 h) and codex's `e^s h_t(z)` at 5.9 s
+  (12.4 h); 20 hours leave acceptance's two-hour reserve.
+
+Submit from the study's worktree after committing the frozen execution set and checking the live standard and long
+allowances, `squeue -u lucastor` and node `AllocTRES`. While shiba and dogo load a 620.70.06 kernel module under
+620.70.10 libraries (NVML version mismatch from 2026-11-26), akita is the only node that starts these runs:
+
+```sh
+for run in rab2bd658a26f r7d5720ce44c8 re92a9fc818e5 rdd3a1dfc453f; do
+  d="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition=standard,long --time=20:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G --nice=10 \
+    --exclude=collie,dogo,doodle,mastiff,samoyed,shiba,terrier --job-name="$run" --output="$d/training.log" \
+    --error="$d/training.log" scaffolds/transformer/launchers/kennel.sbatch \
+    experiments.transformer_pp.pure_tanh_sos_prefactor_acceptance "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,B300
+done
 ```
 
 ## Max-abs ALiBi exp and 12-layer width-640 4x runs
@@ -3296,6 +4201,343 @@ submit long 12:00:00 coefficient_forms_acceptance B300,H100 "$b300" r775f6499974
 submit standard 15:00:00 softplus_sos_acceptance H100,B200 "$b200" r3474c2559dd7 500  # z h_t(z), job 10347
 submit long 11:00:00 acceptance B300,H100 "$b300" rf1fad040d27d 0                    # fixed Taylor
 submit long 17:00:00 acceptance B300,H100 "$b300" rcb0ee48a6e75 1000                 # ALiBi exp
+```
+
+## Degree-eight polynomial gradient dynamics
+
+The [diagnostic topic](staging/polynomial_gradient_dynamics/README.md) collects the training measurements, including those from the sum-of-squares run.
+
+Two independent Kennel reruns compare the learned static and query-conditioned polynomials on the same
+packed batches. Each repeats its own source recipe, including seed 42, 7,570 updates, factorial scaling,
+Mosaic attention and the original per-head RMSNorm arithmetic.
+
+| Coefficients | Source | Instrumented run |
+| --- | --- | --- |
+| Query, diagonal tanh | `r25fffc16c2f3` | `r1422e8000207` |
+| Learned static | `r9c69dd7cfc8d` | `r6f55fe172f41` |
+
+Every update records each stored coefficient's signed pre-clip gradient and actual AdamW displacement,
+the global gradient norm and clip multiplier. The query run also records each projection vector's gradient
+and displacement norms. The per-coordinate arrays in `query_dynamics_updates_<last-step>.npz` have axes
+update, layer, head, degree. Full parameter snapshots use `query_dynamics_parameters_<step>.npz` at step
+1 and each evaluation.
+
+At updates 1, 100, 455, 1,500, 4,000, 6,376 and 7,500, and at newly retained post-warmup gradient events,
+a separate backward pass replays the complete batch on the pre-update parameters. The replay uses the
+training kernel and differentiates through the actual head RMSNorm, including epsilon and gain.
+The archive `query_dynamics_queries_<step>.npz` records signed and absolute contribution sums, largest
+and top-eight absolute contributions and the batch hash. Gradients use stored-parameter units, including
+the inverse factorial, and the batch-mean loss. Query runs also measure the tanh gate mean, saturation
+fraction, summed projection-gradient norms and norm of the summed projection gradient. Each replay
+compares its sums with both parameter autodiff and the pre-clip training gradient. Retained events and
+update 6,376 also replay the next batch at identical parameters.
+
+For each order in layers 0, 1, 7 and 14, the archive keeps the largest absolute single-query contribution
+across the batch and heads, and a query from a different sequence at the same position and head. Selection
+is separate for bias and amplitude. Each selected row includes the native head output before normalization,
+its incoming and outgoing loss gradients, normalization gain, the order's factorial-scaled value moment,
+the sum of absolute weighted value norms, and each causal key's score, weight and gradient contribution. Query rows also retain the tanh gate, its amplitude,
+the incoming activation vector and its multiplier in the projection gradient.
+The key decomposition recomputes score/value products in FP32. Both the reconstructed output and native
+output are retained. The query model additionally measures each native coefficient readout's cotangent.
+A checkpoint replay on four full-length sequences from the original step-7,500 model qualifies each
+decomposition against native parameter autodiff. Numerical errors are saved alongside every sampled batch.
+
+Submit from this worktree at the frozen launch commit. Both jobs use one GPU, and the slightly lower
+static priority lets the query run claim the first available GPU when they compete for the same slot.
+
+```bash
+for id in r1422e8000207 r6f55fe172f41; do
+  nice=0
+  if [ "$id" = r6f55fe172f41 ]; then nice=1; fi
+  run=experiments/transformer_pp/runs/$id
+  sbatch --parsable --partition=long --nice="$nice" --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+    --time=36:00:00 --exclude=mastiff,collie,samoyed,doodle,terrier \
+    --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06 \
+    --job-name="$id" --output="$run/training.log" --error="$run/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.query_dynamics_acceptance \
+    "$run/config.yaml" "$(git rev-parse HEAD)" 1 B300,H100,B200
+done
+```
+
+## Negative attention weights in the static coefficient fork
+
+Evaluation `r2b0b5f27937c` measures how much negative polynomial weights contribute to each head's value sum on the shared step-500 checkpoint and both step-2,000 checkpoints. The [gradient-dynamics topic](staging/polynomial_gradient_dynamics/README.md) reports the result. The recipe pins the parent states, the original validation manifest, the first diagnostic row and 31 more rows spaced 152 sequences apart across the 4,864-row validation set. Each parent sees the same complete 2,048-token contexts. At each layer, the study compares the signed head output with the output after zeroing negative weights on that layer's native inputs, applying the same learned head RMSNorm to each. The network's own forward pass supplies the next layer's inputs. All checkpoints are read-only.
+
+From the evaluation worktree on Kennel, with `parent_runs` pointing to the directory containing the retained fork runs, launch with:
+
+```bash
+run=r2b0b5f27937c
+study=experiments/transformer_pp
+sbatch --parsable -p standard -w dogo --gres=gpu:h100:1 --cpus-per-task=8 --mem=96G --time=01:00:00 \
+  --export=ALL,LD_LIBRARY_PATH=/data/cl/u/rafah/home/.cache/nvidia-driver-libs/620.70.06 \
+  --job-name="$run" --output="$PWD/$study/runs/$run/training.log" --error="$PWD/$study/runs/$run/training.log" \
+  "$study/evaluate_signed_values.sbatch" "$PWD" "$(git rev-parse HEAD)" "$run" "$parent_runs"
+```
+
+### Replay of the largest learned-static spikes
+
+On Kennel, replay the full 256-sequence training batches for updates 1,676 and 4,279 of `r6f55fe172f41` with the original H100 attention backend. Each evaluation starts at the checkpoint immediately before the update and records which query contributes the largest absolute gradient to the selected coefficient. The recipe selects the layer, head and degree identified by the original training probe. [Gradient dynamics results](staging/polynomial_gradient_dynamics/README.md)
+
+The replay module and its Slurm launcher are preserved with the exact probe used on the H100. To reproduce, first create a worktree with `git worktree add --detach worktrees/reproduce-static-spike-rows a538ed5547bb5db206a91c795b2335bdbdd7a15d`, enter it, and sync the locked CUDA environment as described in `CLUSTERS.md`. The original launch command from that worktree was
+
+```bash
+study=experiments/transformer_pp
+run="$study/runs/r5598c4889939"
+parent=/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r6f55fe172f41
+sbatch --parsable --partition=standard --nodelist=dogo --gres=gpu:h100:1 --cpus-per-task=8 --mem=72G \
+  --time=00:40:00 --job-name=r5598c4889939 --output="$run/training.log" --error="$run/training.log" \
+  --export=ALL,LD_LIBRARY_PATH= "$study/evaluate_static_spike_rows.sbatch" "$PWD" \
+  a538ed5547bb5db206a91c795b2335bdbdd7a15d "$run" "$parent"
+```
+
+### Same-input weight signs across query update 5,117
+
+[Evaluation r7223ac463a5d](runs/r7223ac463a5d/) replays one AdamW update in memory from the gradient-event checkpoint of [r1422e8000207](runs/r1422e8000207/). The first-position weight comes from the native head output projected onto its value vector. The two endpoint forward passes use the same 256 training sequences. The run retains the unscaled head and value vectors, normalized outputs, weight signs, pre-normalization RMS and normalized output cosines. Its compact metrics and [gradient-dynamics report](staging/polynomial_gradient_dynamics/README.md) identify the spike-driving row and count crossings with saturated endpoints.
+
+To reproduce on Kennel, run the following in the locked CUDA environment on one H100 from the diagnostic's execution commit `b19fb178`, with the historical checkpoint and packed data available. The two arguments identify the archived parent and an existing directory for the replay's summary and row arrays.
+
+```bash
+JAX_PLATFORMS=cuda python -m experiments.transformer_pp.evaluate_query_sign_crossing \
+  /data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r1422e8000207 \
+  "$replay_output_directory"
+```
+
+### Same-input weight signs across static optimizer updates
+
+[Evaluation r88635b8e2ddb](runs/r88635b8e2ddb/) measures first-token weight signs before and after three recorded gradient spikes and one ordinary update of [the learned-static model](runs/r6f55fe172f41/). To reproduce on Kennel, use the evaluation's frozen source commit, its locked CUDA environment, and one H100. Run the following from that checkout with the archived parent checkpoints and packed data available.
+
+```bash
+JAX_PLATFORMS=cuda python -m experiments.transformer_pp.evaluate_static_sign_crossings \
+  experiments/transformer_pp/runs/r88635b8e2ddb \
+  /data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r6f55fe172f41
+```
+
+[Evaluation r64700e9b9c8e](runs/r64700e9b9c8e/) repeats the two spike-driving coordinates using the four-sequence microbatch of the original [gradient attribution](runs/r5598c4889939/). From this evaluation's frozen source commit, run
+
+```bash
+JAX_PLATFORMS=cuda python -m experiments.transformer_pp.evaluate_static_first_token_targets \
+  experiments/transformer_pp/runs/r64700e9b9c8e \
+  /data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r6f55fe172f41
+```
+
+### Predictions across ordinary static update 7,501
+
+[Evaluation r78d3f78617e0](runs/r78d3f78617e0/) measures the next-token distribution for each of the 256 first tokens in the original training batch, before and after replaying the step from checkpoint 7,500. The same forward pass records the head weights, which are checked against the [static sign replay](runs/r88635b8e2ddb/). To reproduce on Kennel, run this command on one H100 from the evaluation’s frozen source with its locked CUDA environment and the parent artifacts available.
+
+```bash
+JAX_PLATFORMS=cuda python -m experiments.transformer_pp.evaluate_static_first_token_predictions \
+  experiments/transformer_pp/runs/r78d3f78617e0 \
+  /data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r6f55fe172f41
+```
+
+### Attention-output rotations at every position on static update 7,501
+
+This replay measures the angle between each head's outputs on the same token before and after the optimizer step, both before and after head RMSNorm. It covers all 2,048 positions and preserves counts by exact position and quantiles across position ranges. [Evaluation rfab03cf9c439](runs/rfab03cf9c439/) · [Gradient-dynamics results](staging/polynomial_gradient_dynamics/README.md#attention-output-rotations-throughout-the-context)
+
+To reproduce on Kennel, use one H100, the evaluation's frozen source and locked CUDA environment, the original training checkpoint and packed data, and the retained first-token arrays from the static sign replay.
+
+```bash
+JAX_PLATFORMS=cuda python -m experiments.transformer_pp.evaluate_static_position_rotations \
+  experiments/transformer_pp/runs/rfab03cf9c439 \
+  /data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r6f55fe172f41
+```
+
+## First-token sign changes across an ordinary optimizer update
+
+Evaluation [r19b266ac9624](runs/r19b266ac9624/) pairs the archived first-token head outputs immediately before update 7,500 of direct-query run `r119a33436bf9` with a forward pass on the same 256 packed sequences at checkpoint 7,500. A second pass holds the model fixed at checkpoint 6,375 and checks agreement with the archived pre-update 6,376 probe. Both passes used Kennel job 22513 on one NVIDIA B200, the native Mosaic implementation, and four sequences per microbatch. The projected weight is the first-token head output dotted with its value vector, divided by that value's squared norm. The [gradient-dynamics topic](staging/polynomial_gradient_dynamics/README.md) contains the results.
+
+Recompute the compact metrics from the retained arrays on Kennel. Set `parent` to the training run's home-cluster directory. Its active worktree is `worktrees/poly-floor-dynamics` until close-out.
+
+```bash
+run=experiments/transformer_pp/runs/r19b266ac9624
+parent=worktrees/poly-floor-dynamics/experiments/transformer_pp/runs/r119a33436bf9
+scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.summarize_checkpoint_sign_crossings \
+  "$run" --parent "$parent" | cmp - "$run/metrics.jsonl"
+```
+
+For a fresh native capture, use a one-B200 allocation, the recorded framework commit and locked CUDA 13 environment, and both retained parent checkpoints and probe archives. [Execution source](runs/r19b266ac9624/execution_source.json) preserves the exact measurement and launcher scripts, including their SHA256 digests. Extract `scripts.measure.py.contents` into an empty output directory as `measure.py`, use the launcher's CUDA and Python environment, and run that file with the framework checkout as the working directory and `PYTHONPATH`. It verifies the packed-batch hashes and writes both native NPZ archives beside the script. The command above accepts `--artifacts` to read these files from another directory.
+
+### Static prefactor comparison at key width four
+
+Run `r6a0b400f4c68` is the static counterpart of the `rabfbab32a594` narrow query control
+([comparison](results/pretraining/polynomial/dk_scaling/dk4/narrow_static_sos/README.md)). On Kennel, sync both locked environments
+as described in [CLUSTERS.md](../../CLUSTERS.md) and submit from the committed worktree.
+
+```bash
+run=r6a0b400f4c68
+sbatch --parsable --partition=standard,long --time=23:00:00 \
+  --exclude=akita,mastiff,collie,samoyed,doodle,terrier,dogo \
+  --gres=gpu:1 --cpus-per-task=16 --mem=128G --job-name="$run" \
+  --output="experiments/transformer_pp/runs/$run/training.log" \
+  --error="experiments/transformer_pp/runs/$run/training.log" \
+  scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.static_sos_acceptance \
+  "experiments/transformer_pp/runs/$run/config.yaml" "$(git rev-parse HEAD)" 1 B200
+```
+
+### Sigmoid coefficients on even powers at key width four
+
+Three Transformer++ runs vary the score and the gate initialization at the 15-layer, width-896 shape.
+The [even-power comparison](results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates/README.md)
+gives their scientific question and selection. The [acceptance adapter](even_gate_acceptance.py) verifies each recipe
+against the query partner at key width four, tests the Mosaic kernel against FP64, and checks a full-shape training
+pilot including a checkpoint restart. Each run uses one GPU on Kennel. The launch from this study worktree is
+
+```sh
+for run in rf1185ae8a89c r4ec7b748d430 r2bb06d5ee682; do
+  sbatch --partition=standard --gres=gpu:1 --cpus-per-task=16 --mem=128G --time=09:00:00 \
+    --exclude=collie,doodle,mastiff,samoyed,terrier --job-name="$run" \
+    --output="experiments/transformer_pp/runs/$run/training.log" \
+    --error="experiments/transformer_pp/runs/$run/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.even_gate_acceptance \
+    "experiments/transformer_pp/runs/$run/config.yaml" "$(git rev-parse HEAD)" 1 B200,B300,H100
+done
+```
+
+Dogo is eligible while its faulty H100 is occupied by the existing placeholder. See the
+[Kennel cluster notes](../../CLUSTERS.md#kennel-csail).
+
+
+### Gate learning rates by order for the cosine even-gate run
+
+`r4546c6fbc1a8` is the cosine-score even-gate run `rf1185ae8a89c` with gate `r`'s learning rate at `2/r` of the
+schedule (`optim.coefficient_order_learning_rate: two_over_order`), its only change, and `ra3e8edca7d94` the same
+run at `r/2` (`order_over_two`)
+([comparison](results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates/README.md)).
+The [even-gate adapter](even_gate_acceptance.py) checks the recipe and adds the rule's CPU tests
+(`test_coefficient_order_learning_rate.py`); the rule scales AdamW's completed update and adds no optimizer state.
+Home cluster Kennel. The degree-eight even-gate runs trained at about 1.3 s per update, so a 6-hour limit leaves
+acceptance's two-hour reserve; dogo stays excluded while no placeholder holds its faulty H100. Submit from this
+worktree after committing the frozen execution set:
+
+```sh
+run=r4546c6fbc1a8  # and ra3e8edca7d94, from its own worktree
+d="experiments/transformer_pp/runs/$run"
+sbatch --partition=standard,long --gres=gpu:1 --cpus-per-task=16 --mem=128G --time=6:00:00 \
+  --exclude=collie,dogo,doodle,mastiff,samoyed,terrier --job-name="$run" \
+  --output="$d/training.log" --error="$d/training.log" \
+  scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.even_gate_acceptance \
+  "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,B300,H100
+```
+
+### Degree-sixteen even powers with a gated exponential
+
+The [even-power comparison](results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates/README.md)
+lists the three variants and their degree-eight controls. Their [acceptance adapter](even_gate_exp_acceptance.py)
+verifies the matched recipes, tests the fused kernel on the allocated GPU and checks a full-size training pilot
+and checkpoint resume. From this worktree on Kennel, submit each independent run with one GPU.
+
+```sh
+for run in rd77e8919453a r9047be7f01c3 r2572a21e0362; do
+  d="experiments/transformer_pp/runs/$run"
+  sbatch --partition=standard,long --gres=gpu:1 --cpus-per-task=16 --mem=128G --time=23:00:00 \
+    --exclude=collie,doodle,mastiff,samoyed,terrier --job-name="$run" \
+    --output="$d/training.log" --error="$d/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.even_gate_exp_acceptance \
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,B300,H100
+done
+```
+
+### Degree-eight even powers with a gated exponential
+
+The [even-power comparison](results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates/README.md)
+pairs each run with its degree-eight control without the exponential and its degree-sixteen partner. The same
+[acceptance adapter](even_gate_exp_acceptance.py) verifies the recipes at degree eight and repeats the fused
+kernel's GPU tests on the allocated GPU; the kernel is qualified at degree eight on B300. Dogo stays excluded
+while no placeholder holds its faulty H100. From this worktree on Kennel, submit each independent run with one GPU.
+
+```sh
+for run in r0404d6d81446 rc766a892ce73 r6490cdf696da; do
+  d="experiments/transformer_pp/runs/$run"
+  sbatch --partition=standard,long --gres=gpu:1 --cpus-per-task=16 --mem=128G --time=23:00:00 \
+    --exclude=collie,dogo,doodle,mastiff,samoyed,terrier --job-name="$run" \
+    --output="$d/training.log" --error="$d/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.even_gate_exp_acceptance \
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,B300
+done
+```
+
+### All positive orders with sigmoid coefficients and cosine scores at key width four
+
+At the 15-layer width-896 shape, `ra2bc8265713e` and `r1bf9c0ad2046` use orders 1–8 and 1–16,
+respectively, in the [even-power cosine control's recipe](results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates/README.md).
+The [acceptance adapter](cosine_all_power_acceptance.py) checks each recipe against that control, checks
+the attention kernel's output and gradients against a reference on the allocated GPU, and checks the
+cosine range and generated coefficients in the training pilot. Degree eight uses Mosaic. Degree sixteen
+uses the fused query-polynomial backend. Each run uses one GPU on Kennel.
+
+```bash
+for run in ra2bc8265713e r1bf9c0ad2046; do
+  sbatch --parsable --partition=long --time=23:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+    --exclude=collie,dogo,doodle,mastiff,samoyed,terrier --job-name="$run" \
+    --output="experiments/transformer_pp/runs/$run/training.log" \
+    --error="experiments/transformer_pp/runs/$run/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.cosine_all_power_acceptance \
+    "experiments/transformer_pp/runs/$run/config.yaml" "$(git rev-parse HEAD)" 1 B200,B300
+done
+```
+
+### Unscaled cosine for affine-tanh query polynomials at key width four
+
+These two Kennel runs compare unscaled cosine with the learned-scale QK RMSNorm score.
+Both keep the control's Q/K channel gains and RoPE, normalize the resulting directions to
+unit length, and disable the learned head multiplier. They keep seed 42, the 0.001 peak LR,
+the 7,570-update schedule, and the affine-tanh query coefficient generator.
+[Results](results/pretraining/polynomial/dk_scaling/dk4/unscaled_cosine/README.md).
+
+| Run | Kernel | Matched QK RMSNorm control |
+| --- | --- | --- |
+| `r46c9b99d3338` | Degree-eight query polynomial on the cosine score | `rd5e3ec5a4f02` |
+| `r1571399b4f27` | Softplus of cosine times a degree-eight query SoS core on that same softplus input | `rabfbab32a594` |
+
+Both run on Mosaic with max-abs head RMSNorm arithmetic. The direct query control used
+plain arithmetic for the same output normalization. The [acceptance adapter](affine_query_cosine_acceptance.py)
+checks the recipes against their respective controls and the pilot's raw score extrema against
+the cosine bound with BF16 rounding tolerance. At width four the Mosaic query kernels are qualified
+on H100 and B200 and the transformed kernels admit those alone, so the runs train on `shiba`'s B200.
+
+```bash
+for run in r46c9b99d3338 r1571399b4f27; do
+  dir="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition=standard,long --time=14:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+    --exclude=akita,collie,dogo,doodle,mastiff,samoyed,terrier --job-name="$run" \
+    --output="$dir/training.log" --error="$dir/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.affine_query_cosine_acceptance \
+    "$dir/config.yaml" "$(git rev-parse HEAD)" 1 B200
+done
+```
+
+### Exponential on the unscaled cosine score at key width four
+
+One Kennel run, requested 2026-11-23, gives the exponential the score of the unscaled-cosine pair above: the
+exponential at `d_K` 4 (`r2739c80cc032`, best 19.190) with QK RMSNorm's rotated queries and keys unit-normalized
+(`qk_norm_type: rms_norm_cosine`) and no learned head multiplier, so every score is a cosine in [-1, 1] and each
+weight `e^s` lies within `e^-1` and `e`. Head RMSNorm takes the max-abs prescale. Seed 42, the 0.001 peak learning
+rate, the 7,570-update schedule and every other setting are the partner's.
+[Results](results/pretraining/polynomial/dk_scaling/dk4/unscaled_cosine/README.md).
+
+| Run | Label | Kernel | Partner |
+| --- | --- | --- | --- |
+| `r15f803273258` | `exp-row-max-dk4-unit-cosine` | `exp(s)`, `s = cos(q, k)` | `r2739c80cc032` |
+
+- **Acceptance.** The [adapter](exp_cosine_acceptance.py) pins the partner and admits its recipe with the three score
+  settings alone; the initial parameters are the partner's without its head multipliers, bit for bit. It runs the
+  fused exponential's GPU cases and the cosine tests, and holds the pilot's raw scores to the cosine bound with BF16
+  rounding tolerance.
+- **Time limit.** The partner trained in 2.9 h on a B300; 8 hours leave acceptance's two-hour reserve.
+
+Submit from the study's worktree after committing the frozen execution set and checking the live standard and long
+allowances, `squeue -u lucastor` and node `AllocTRES`. The fused exponential is qualified at this width on B300 and
+H100, and dogo stays excluded while no placeholder holds its faulty H100:
+
+```bash
+run=r15f803273258
+dir="experiments/transformer_pp/runs/$run"
+sbatch --parsable --partition=standard,long --time=8:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+  --exclude=shiba,dogo,mastiff,collie,samoyed,doodle,terrier --job-name="$run" \
+  --output="$dir/training.log" --error="$dir/training.log" \
+  scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.exp_cosine_acceptance \
+  "$dir/config.yaml" "$(git rev-parse HEAD)" 1 B300,H100
 ```
 
 ### Query SoS with separate negative-score branches

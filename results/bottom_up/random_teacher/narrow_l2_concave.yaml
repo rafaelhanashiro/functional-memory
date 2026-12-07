@@ -1,0 +1,304 @@
+study: experiments/bottom_up
+steps:
+- 0
+- 128
+- 512
+- 1024
+- 2048
+- 4096
+- 6144
+- 8192
+temperature: 0.05
+architecture:
+  num_layers: 2
+  degree: 4
+  hidden_size: 32
+  num_heads: 1
+  qk_head_dim: 4
+  value_head_dim: 32
+  intermediate_size: 96
+  vocab_size: 64
+fixed_coefficients:
+- 1.0
+- 1.0
+- -1.0
+- 0.0
+- 0.0
+poly_title: Fixed polynomial p(s) = 1 + s - s^2
+runs:
+- teacher: poly
+  teacher_seed: 11
+  student: poly
+  student_seed: 1011
+  run_id: rb74623d994dc
+  label: narrow-l2-concave-11-poly-student
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rb74623d994dc/config.yaml
+      sha256: c4126f77daed40d87523fe750c216eb318e70f48f1a715b384ec9bf7687ac028
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rb74623d994dc/metrics.jsonl
+      sha256: a4c7bcfc09c02b3fb9d3985352a9370dc4193cdf6653caeb991b5b45d37bd26c
+    completion.json:
+      path: experiments/bottom_up/runs/rb74623d994dc/completion.json
+      sha256: b25ebeb8a46adebe949e3856c34bccddea3da560c8c6df569bf0c95a66538a13
+    metadata.json:
+      path: experiments/bottom_up/runs/rb74623d994dc/metadata.json
+      sha256: 6138321e2bf82c865250e6c7881169ff4dead2e1d4e40a5f052989e634ed40bd
+    best_validation.json:
+      path: experiments/bottom_up/runs/rb74623d994dc/best_validation.json
+      sha256: 2ee7d604600bdceabc221f0532aca7159dcaebc1171b0ba625f23d11db1694cf
+  kl_sha256: ace6920bf324bc1be7032122a15d437847a4a6a6daba5df2fb4d231c2e709721
+- teacher: poly
+  teacher_seed: 11
+  student: exp
+  student_seed: 1011
+  run_id: r1dc1923a7070
+  label: narrow-l2-concave-11-exp-student
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r1dc1923a7070/config.yaml
+      sha256: f8f67a565ae051671bf8a8200f6f9e6ca8bfdc0f42a13534ad60ef8285fef261
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r1dc1923a7070/metrics.jsonl
+      sha256: d5793d8ad7d21e61e688ee0af5ca71226cc631d5fc03df7c13178f0c4eb51e05
+    completion.json:
+      path: experiments/bottom_up/runs/r1dc1923a7070/completion.json
+      sha256: 6899004e519817dfca482cb2d61865f9a553d0d4e6837eacc192a42be98829cc
+    metadata.json:
+      path: experiments/bottom_up/runs/r1dc1923a7070/metadata.json
+      sha256: 05e84343a4e27c189464d8919f82e0f6292cc07cc2cfa0f6f1a7f0dc4beae21b
+    best_validation.json:
+      path: experiments/bottom_up/runs/r1dc1923a7070/best_validation.json
+      sha256: 5dff6b08fd96763552a12163951d3cf3593614d97db6a13b1cca0d69b28ed24d
+  kl_sha256: 6887f797b2b4b5b6e20c9712cf574bc299ac46a6544f533126ed66147ab0f0b1
+- teacher: exp
+  teacher_seed: 11
+  student: poly
+  student_seed: 1011
+  run_id: rf6eebf8871af
+  label: narrow-l2-exp-11-poly-student
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rf6eebf8871af/config.yaml
+      sha256: 5e224ac12d4c7f6a1e20d228f945091af51998db44be29b99f42a95b0fd34752
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rf6eebf8871af/metrics.jsonl
+      sha256: d665b2de750ff1c9afc7e9140e5913088140efe07e89f76934d7d9ae22537313
+    completion.json:
+      path: experiments/bottom_up/runs/rf6eebf8871af/completion.json
+      sha256: 453795f1be2bebb8a6eac3f812ea118d1449aef716c7a9498a0f23da7ece9192
+    metadata.json:
+      path: experiments/bottom_up/runs/rf6eebf8871af/metadata.json
+      sha256: 71177f6380e7fddc9c5513d37942790a34279576d6f14739c37e75d0f1fcd080
+    best_validation.json:
+      path: experiments/bottom_up/runs/rf6eebf8871af/best_validation.json
+      sha256: ae2c86bb4004175ebbad188a304d918b8895ffd17b1659057f9858b3f60bd449
+  kl_sha256: d127c5d0240234c738c8d0cf85b1c5d42dd559a2cc7e029351186da9a533ef7a
+- teacher: exp
+  teacher_seed: 11
+  student: exp
+  student_seed: 1011
+  run_id: rcb3b5a9abe39
+  label: narrow-l2-exp-11-exp-student
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rcb3b5a9abe39/config.yaml
+      sha256: 27e5f84958ca54e092c6fa8c5c6be47e314449f09e34934b3771449f31938821
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rcb3b5a9abe39/metrics.jsonl
+      sha256: f775d4233215cfb5a1fd95482c1311045eb9b6c867c4a80a99627b65ddda2ccc
+    completion.json:
+      path: experiments/bottom_up/runs/rcb3b5a9abe39/completion.json
+      sha256: 02fcb878003e43f9ebc6f0d1f825884a587a9bba4fa35a440d72b7817d2838ef
+    metadata.json:
+      path: experiments/bottom_up/runs/rcb3b5a9abe39/metadata.json
+      sha256: 8b53e97cdd9c8a1ca4775a3087ed872728063e0b7db6a4f5b1ee0a87e6c3b760
+    best_validation.json:
+      path: experiments/bottom_up/runs/rcb3b5a9abe39/best_validation.json
+      sha256: d28aa41522815f62943fcb3a09df68da5cc543e9e7973da73834b1fee28cb1df
+  kl_sha256: d9323ecf0180fc5550e8920e1ab97a2364a04f28d5e4a0eb5f3e37ca80deeae8
+- teacher: poly
+  teacher_seed: 23
+  student: poly
+  student_seed: 1023
+  run_id: r9bd568307d14
+  label: narrow-l2-concave-23-poly-student
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r9bd568307d14/config.yaml
+      sha256: 50a4446ab6ead8aa1ed8c657c99455abda2d3cf20ea01957fe9c84dc8ebedb03
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r9bd568307d14/metrics.jsonl
+      sha256: 9a3978e2d9247d60d71dba35c6cfd497a3e97172430109ea2f10a8e04548b197
+    completion.json:
+      path: experiments/bottom_up/runs/r9bd568307d14/completion.json
+      sha256: 29fb3c699498a59c7b0cb0c888b8095218d861cc1652d8a2b606cb608860ef8d
+    metadata.json:
+      path: experiments/bottom_up/runs/r9bd568307d14/metadata.json
+      sha256: 5d32c7e344f0407be698e60705c808cb07e98fe16d7600934ca9d7801e7edd56
+    best_validation.json:
+      path: experiments/bottom_up/runs/r9bd568307d14/best_validation.json
+      sha256: f3298d1a46c02885ddab5e98a536c3a445273b52b82bfd628739f24aee99368a
+  kl_sha256: d14d27f41aa6d8da44fac87047391331d9efb92e247ca08177e5cc9aa9949570
+- teacher: poly
+  teacher_seed: 23
+  student: exp
+  student_seed: 1023
+  run_id: r9b87dc4a8fd1
+  label: narrow-l2-concave-23-exp-student
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r9b87dc4a8fd1/config.yaml
+      sha256: c9501ac7e129b8f2dadbd15b6eb952aec0b7e81926f4164711b82c41f9e41f0c
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r9b87dc4a8fd1/metrics.jsonl
+      sha256: 18fc46738ce2d426eb60672766652c506e91b4c07531a8fa683402d02196f561
+    completion.json:
+      path: experiments/bottom_up/runs/r9b87dc4a8fd1/completion.json
+      sha256: 4c5c49b3c04c4dfb75805f446faa26a99a5a661e8aa4c77ccf784fd9bdcc39b1
+    metadata.json:
+      path: experiments/bottom_up/runs/r9b87dc4a8fd1/metadata.json
+      sha256: 3705ef74bff7e8ab7c9bb782f8e51ded4f56408c11c8bb262b07f7b2f8196067
+    best_validation.json:
+      path: experiments/bottom_up/runs/r9b87dc4a8fd1/best_validation.json
+      sha256: 1c6f76053bb36e228fce15c855240ec9ec544375fa280f6f7c5cbeba0b4302f3
+  kl_sha256: 8b7176f56ab51cbd9b23bc2e8476363d8d68cb32c6d1d729343e3a869c0220ec
+- teacher: exp
+  teacher_seed: 23
+  student: poly
+  student_seed: 1023
+  run_id: rfa2a3439e06f
+  label: narrow-l2-exp-23-poly-student
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rfa2a3439e06f/config.yaml
+      sha256: 09a3488656a19f448740ad72ee81831e4ecb2f109fb0fc160d72cce04c5a400a
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rfa2a3439e06f/metrics.jsonl
+      sha256: a008fffceebaadbe41bc4746819361af3529c18eb696984b04f4a501cada4427
+    completion.json:
+      path: experiments/bottom_up/runs/rfa2a3439e06f/completion.json
+      sha256: f0c738aec818746f3bcdb52a66e6b8e6916a41a1e47c294b297f433aec8e7b49
+    metadata.json:
+      path: experiments/bottom_up/runs/rfa2a3439e06f/metadata.json
+      sha256: 91054da7b6482ae8fce608e9e301e5f0b18d4c541900989e5d583346cb3f3f36
+    best_validation.json:
+      path: experiments/bottom_up/runs/rfa2a3439e06f/best_validation.json
+      sha256: 95742682912687933f171572789c7cd4624dff50745e5d43175a5ef435a95ee9
+  kl_sha256: a5f85a84ddcc9d791d0fe469449530ead790a9a43d95759922c396bf453419a2
+- teacher: exp
+  teacher_seed: 23
+  student: exp
+  student_seed: 1023
+  run_id: r1c0640447d50
+  label: narrow-l2-exp-23-exp-student
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r1c0640447d50/config.yaml
+      sha256: 48043a464d3613087a756b247b6e8dc519a45a28f38d766dde86815f99ae5418
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r1c0640447d50/metrics.jsonl
+      sha256: c2df62dc3d1129516fa1bb23611098f579092743035520a0ab2b28d7e8a50b5e
+    completion.json:
+      path: experiments/bottom_up/runs/r1c0640447d50/completion.json
+      sha256: da6d7ee5ff9db4309b16237c64f85914e5fd787c103592e723594dd462cededa
+    metadata.json:
+      path: experiments/bottom_up/runs/r1c0640447d50/metadata.json
+      sha256: daf93e848cddf032d69bfe9f9aa23cf05da3cc0593ff3d4b217634fa7c81139e
+    best_validation.json:
+      path: experiments/bottom_up/runs/r1c0640447d50/best_validation.json
+      sha256: 8b88ba94c8704275420404e3973616b3e9c14dbbda283e26fb17c85874103206
+  kl_sha256: 9f74450697f39bbbc86bf0b5244ecc2284b920d0760047c27f195df2354b3541
+- teacher: poly
+  teacher_seed: 37
+  student: poly
+  student_seed: 1037
+  run_id: rbdfba4367e4e
+  label: narrow-l2-concave-37-poly-student
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rbdfba4367e4e/config.yaml
+      sha256: e5f19d1f451bdb6fb9ba03aae9d0f76b2d13ca963cb15933242a23aca0419476
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rbdfba4367e4e/metrics.jsonl
+      sha256: 4ccede14a471d87d3caa41bb11d0ddf0cfca489168a342f0b4511bfbcc1945da
+    completion.json:
+      path: experiments/bottom_up/runs/rbdfba4367e4e/completion.json
+      sha256: b6227cc3df4d4087c8569a4b61d17455049d2c34cb45dfadbf5af47ff33bd8b6
+    metadata.json:
+      path: experiments/bottom_up/runs/rbdfba4367e4e/metadata.json
+      sha256: f3b4b6152b7b4aca6108aa3b1548bebb24bfc01b367aebcfa380a2cb32f7e0a4
+    best_validation.json:
+      path: experiments/bottom_up/runs/rbdfba4367e4e/best_validation.json
+      sha256: eadfad0708132047e89a1f2e1dafb0eb791fbf9de8537b300fdddd86b2705f8a
+  kl_sha256: e2d17052a550f1fcd5dc526cc5d466256045f1d78466f4e6935e90b455ecf7c4
+- teacher: poly
+  teacher_seed: 37
+  student: exp
+  student_seed: 1037
+  run_id: r11da8665b9ad
+  label: narrow-l2-concave-37-exp-student
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r11da8665b9ad/config.yaml
+      sha256: 1d19562c274a68dd4578a70e85e9efa31ffc59d2820d394edfbf09fe36fafc56
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r11da8665b9ad/metrics.jsonl
+      sha256: 880c8ff092803b4a1db358019a41c07fcfdc9d86da9e11d5bd7911da9a240fef
+    completion.json:
+      path: experiments/bottom_up/runs/r11da8665b9ad/completion.json
+      sha256: c8ca4918b5edb91b66715b849817a4b6095958118dcace1919b246cb0ccb25ff
+    metadata.json:
+      path: experiments/bottom_up/runs/r11da8665b9ad/metadata.json
+      sha256: 35e4720611d51cc36483cc01f9cc3833ad1821b7e2b4ec2ac8053f838dc1ce62
+    best_validation.json:
+      path: experiments/bottom_up/runs/r11da8665b9ad/best_validation.json
+      sha256: 87084aaae89ada67844bad5587ed763c67e8b7832ed968c88455ee25d2689a0f
+  kl_sha256: 8585f3d6ed056285723a01864924ac185e3ce43a1067e364d5ded96f2fdef594
+- teacher: exp
+  teacher_seed: 37
+  student: poly
+  student_seed: 1037
+  run_id: reeeb58a87ced
+  label: narrow-l2-exp-37-poly-student
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/reeeb58a87ced/config.yaml
+      sha256: 9514c896c2b2daf0d7953408441cb3757e883de5b8dfed1ab9a24fef7cb0e2d6
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/reeeb58a87ced/metrics.jsonl
+      sha256: db041687ff6f6dcf6f55e2509d9a301d9e0baa99e411dd69fb2270f3481c8ddb
+    completion.json:
+      path: experiments/bottom_up/runs/reeeb58a87ced/completion.json
+      sha256: 7c512a27f085e47f0d93cb8c92f0c93dafab13c9fb5f44ba16ca7856da5c4603
+    metadata.json:
+      path: experiments/bottom_up/runs/reeeb58a87ced/metadata.json
+      sha256: d6bfc2bbb1c72c7901fd387e59df8d034f76bf482819cee51641363e6c590a8f
+    best_validation.json:
+      path: experiments/bottom_up/runs/reeeb58a87ced/best_validation.json
+      sha256: e659d1f56f695f67dd52d4be6de11af50d58b97dd2d18a52f4f877e8c21170dc
+  kl_sha256: 105c2e3c8f40ef72a7b690a4dfb52f5451f626da0dfd91e2bd3ffa122e71158c
+- teacher: exp
+  teacher_seed: 37
+  student: exp
+  student_seed: 1037
+  run_id: r5da6b79c0c2e
+  label: narrow-l2-exp-37-exp-student
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r5da6b79c0c2e/config.yaml
+      sha256: c0ccd87b5b105195ee93f522e29a8b5a798a1f7b4b24afd7832c424e1c1f6cf3
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r5da6b79c0c2e/metrics.jsonl
+      sha256: 886c2d76a2348453265715338d38f8d6f0820b45578d1be26de6705ee2c308d2
+    completion.json:
+      path: experiments/bottom_up/runs/r5da6b79c0c2e/completion.json
+      sha256: 39e16b5718bf8d24cd6fd2920b165be41507a11aa40cf47d7243f0b5c6c59d19
+    metadata.json:
+      path: experiments/bottom_up/runs/r5da6b79c0c2e/metadata.json
+      sha256: 87c4c3e82b788bb389ae83357e5ffad0aade63f0b38781b8f5e8ada67c426e14
+    best_validation.json:
+      path: experiments/bottom_up/runs/r5da6b79c0c2e/best_validation.json
+      sha256: 31108cacbfb27aa7442244c9f146db5467f6bc614c415c1e4e0a7c04805ae55f
+  kl_sha256: e22c986487bc3d30f5713de6a9fb16804b05edd8f6b74a62f6d9a51dc018c26b

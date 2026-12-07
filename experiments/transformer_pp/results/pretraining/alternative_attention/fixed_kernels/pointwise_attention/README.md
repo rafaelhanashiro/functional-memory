@@ -4,7 +4,7 @@ Opened 2026-11-18. Home cluster: Kennel.
 
 Does replacing the exponential score function with sigmoid or softplus improve
 Transformer++ at the 15-layer width-896 reference shape?
-No: softplus is 10% and sigmoid 13% behind exp, and [swish](#swish) 29%.
+No: softplus is 10% and sigmoid 13% behind exp.
 
 The explicit [selection](selection.yaml) compares sigmoid `r88d8654a8a1d` and
 softplus `r266c5dd1f935` with exp `r6a76e7fbde45`. For each head,
@@ -47,8 +47,8 @@ Validation perplexity, best with terminal in parentheses. Both runs trained on o
 
 - Neither fixed function comes close to exp: softplus trails it by 10.4% and sigmoid by
   13.2%. Learned polynomials of softplus(s) reach 14.09–14.34
-  ([softplus_inputs](../../../parametrizations/sos/softplus_inputs/README.md),
-  [softplus_sos](../../../parametrizations/sos/softplus_sos/README.md),
+  ([softplus_inputs](../../../parametrizations/prefactors/softplus_inputs/README.md),
+  [softplus_sos](../../../parametrizations/prefactors/softplus_sos/README.md),
   [zero_constant](../../../other/zero_constant/README.md)).
 - Limits: one seed. The comparison with exp also includes the embedding-gradient precision change described
   above.
@@ -81,32 +81,6 @@ The softplus prefactor and input trained on one B300, the sigmoid prefactor on o
 - **The softplus input hurts** by 0.51%: exp(softplus(s)) adds a uniform causal average to exp.
 - Limits: one seed. The margins are below 1%, comparable to what the FP32 embedding-gradient sums may
   change; an exp control with current code would isolate the score function.
-
-## Swish
-
-Added 2026-11-20. Does swish, `phi(s) = s sigmoid(s)`, beat sigmoid and softplus? Like softplus it grows as `s`
-for large scores, but its weights are signed: they dip to −0.2785 at `s = −1.28` before returning to 0.
-`r8a9fd53dacfd` (`swish-head-rmsnorm-rope`) is the softplus run's recipe with the swish transform: fixed `[0, 1]`
-coefficients, exp's 198,453,586 initial parameters and decay mask, FP32 embedding-gradient sums, and the Mosaic
-`query_swish` kernel on one B200 or H100
-([methods and launch](../../../../../README.md#score-prefactors-swish-and-narrow-keys)).
-
-| Run | Weight | Validation-best PPL |
-| --- | --- | ---: |
-| `r8a9fd53dacfd` | swish(s) | 18.393 |
-| `r266c5dd1f935` | softplus(s) | 15.744 |
-| `r88d8654a8a1d` | sigmoid(s) | 16.135 |
-| `r6a76e7fbde45` | exp(s) | 14.257 |
-
-- **Swish is the worst of the three functions**: 29.0% behind exp, 16.8% behind softplus and 14.0% behind sigmoid.
-- **It trains unstably.** Its gradient norm reaches `3e5` (exp's largest is 13), and at least one update is clipped
-  in 27 of its 28 evaluation windows (exp: 7).
-- As a prefactor on a query sum-of-squares polynomial it fails the same way: `swish(s) h_t(s)` 16.494 and
-  `swish(s) h_t(z)` 16.525, 16% behind exp
-  ([softplus_sos](../../../parametrizations/sos/softplus_sos/README.md#score-prefactors-on-query-sos)), where
-  softplus, exp and sigmoid prefactors reach 14.07–14.27, beside this topic's softplus(s) exp(s) and
-  sigmoid(s) exp(s).
-- Limits: one seed.
 
 ## Open question
 
