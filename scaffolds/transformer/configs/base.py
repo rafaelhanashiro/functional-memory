@@ -339,11 +339,11 @@ class ModelConfig:
     # the existing channel gains remain per layer.
     qk_norm_head_scale: bool = False
     qk_norm_head_scale_initial: float = 1.0
-    # "cosine" multiplies each query's scale by exp(a_h cos(w_h, x_t)), a per-token log scale
-    # bounded by |a_h| and read from the attention input x_t. a_h starts at zero, so the
-    # model starts exactly at its static head scale; w_h is drawn N(0, 1/hidden_size) and
-    # only its direction matters. Requires qk_norm_head_scale.
-    qk_norm_token_scale: Literal["none", "cosine"] = "none"
+    # "cosine" multiplies each query's scale by exp(a_h cos(w_h, x_t)) and "tanh" by
+    # exp(a_h tanh(w_h^T x_t)): a per-token log scale bounded by |a_h| and read from the
+    # attention input x_t. a_h starts at zero, so the model starts exactly at its static
+    # head scale; w_h is drawn N(0, 1/hidden_size). Requires qk_norm_head_scale.
+    qk_norm_token_scale: Literal["none", "cosine", "tanh"] = "none"
     # Opt in to AdamW decay on the token-scale direction w only. Its amplitude a
     # remains exempt, and existing recipes retain their no-decay behavior.
     qk_norm_token_scale_kernel_weight_decay: bool = False
@@ -1059,7 +1059,7 @@ class ModelConfig:
         self.qk_norm_head_scale_initial = float(self.qk_norm_head_scale_initial)
         if self.qk_norm_head_scale_initial != 1.0 and not self.qk_norm_head_scale:
             raise ValueError("model.qk_norm_head_scale_initial != 1.0 requires qk_norm_head_scale=True")
-        if self.qk_norm_token_scale not in ("none", "cosine"):
+        if self.qk_norm_token_scale not in ("none", "cosine", "tanh"):
             raise ValueError(f"Unknown QK token scale: {self.qk_norm_token_scale}")
         if self.qk_norm_token_scale != "none" and not self.qk_norm_head_scale:
             raise ValueError("The per-token query scale requires QK RMS head scaling")

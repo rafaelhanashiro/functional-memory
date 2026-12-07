@@ -224,7 +224,7 @@ class MultiHeadAttention(nnx.Module):
             raise ValueError("qk_norm_head_scale must be a boolean")
         if qk_norm_head_scale and (not qk_norm or qk_norm_type != "rms_norm"):
             raise ValueError("QK head scaling requires enabled QK RMSNorm")
-        if qk_norm_token_scale not in ("none", "cosine"):
+        if qk_norm_token_scale not in ("none", "cosine", "tanh"):
             raise ValueError(f"Unknown QK token scale: {qk_norm_token_scale}")
         if qk_norm_token_scale != "none" and not qk_norm_head_scale:
             raise ValueError("The per-token query scale extends QK RMS head scaling")
@@ -1059,7 +1059,8 @@ class MultiHeadAttention(nnx.Module):
         token_log_scales = None
         if self.qk_norm_token_scale != "none":
             # Bounded per-token log scale from the same attention input as the coefficient generators.
-            token_log_scales = token_log_scale(x, token_scale_kernel, token_scale_amplitude, eps=self.qk_norm_eps)
+            token_log_scales = token_log_scale(
+                x, token_scale_kernel, token_scale_amplitude, eps=self.qk_norm_eps, mode=self.qk_norm_token_scale)
         q, k, v = self.q_proj(x), self.k_proj(x), self.v_proj(x)
         if self.backend != "manual":
             q, k, v = (operand.astype(self.dtype) for operand in (q, k, v))

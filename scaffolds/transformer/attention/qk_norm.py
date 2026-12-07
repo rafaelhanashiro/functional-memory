@@ -94,19 +94,28 @@ def token_scale_specs(*, hidden_size: int, kernel_weight_decay: bool = False):
     )
 
 
-def token_log_scale(x: jax.Array, kernel: jax.Array, amplitude: jax.Array, *, eps: float) -> jax.Array:
-    """FP32 delta [batch,time,heads] = a_h cos(w_h, x_t) from x [B,T,D], kernel [H,D], amplitude [H,1].
+def token_log_scale(x: jax.Array, kernel: jax.Array, amplitude: jax.Array, *, eps: float,
+                    mode: str = "cosine") -> jax.Array:
+    """FP32 delta [batch,time,heads] from x [B,T,D], kernel [H,D], amplitude [H,1].
 
-    Both vectors are normalized as ``v / sqrt(||v||^2 + eps)``, so ``|delta| <= |a_h|``
-    without saturation, and ``a_h = 0`` leaves every query scale exactly at exp(gamma_h).
+    ``mode="cosine"`` computes ``a_h cos(w_h, x_t)`` with unit-normalized vectors;
+    ``mode="tanh"`` computes ``a_h tanh(w_h^T x_t)``. Both satisfy ``|delta| <= |a_h|``,
+    and ``a_h = 0`` leaves every query scale exactly at exp(gamma_h).
     """
     if (x.ndim != 3 or kernel.ndim != 2 or kernel.shape[1] != x.shape[-1]
             or amplitude.shape != (kernel.shape[0], 1)):
         raise ValueError("The per-token query scale requires x [B,T,D], kernel [H,D] and amplitude [H,1]")
-    cosine = jnp.einsum("btd,hd->bth", unit_normalize(x.astype(jnp.float32), eps),
-                        unit_normalize(kernel.astype(jnp.float32), eps),
-                        precision=jax.lax.Precision.HIGHEST, preferred_element_type=jnp.float32)
-    return amplitude[:, 0].astype(jnp.float32) * cosine
+    if mode == "cosine":
+        feature = jnp.einsum("btd,hd->bth", unit_normalize(x.astype(jnp.float32), eps),
+                             unit_normalize(kernel.astype(jnp.float32), eps),
+                             precision=jax.lax.Precision.HIGHEST, preferred_element_type=jnp.float32)
+    elif mode == "tanh":
+        projection = jnp.einsum("btd,hd->bth", x.astype(jnp.float32), kernel.astype(jnp.float32),
+                                precision=jax.lax.Precision.HIGHEST, preferred_element_type=jnp.float32)
+        feature = jnp.tanh(projection)
+    else:
+        raise ValueError(f"Unknown QK token scale mode: {mode}")
+    return amplitude[:, 0].astype(jnp.float32) * feature
 
 
 def scale_rms_queries(q: jax.Array, head_log_scale: jax.Array,

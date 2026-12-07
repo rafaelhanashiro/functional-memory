@@ -196,3 +196,40 @@ def test_token_scale_report_summarizes_amplitudes_and_the_sample():
     assert np.asarray(report["effective"]).shape == (2, 2, 1)
     assert np.asarray(report["kernel_l2"]).shape == (2, 2) and np.all(np.asarray(report["kernel_l2"]) > 0)
     assert np.asarray(report["log_delta_sample"]["max"]).shape == (2, 2)
+
+
+def test_tanh_token_scale_matches_closed_start_bounds_and_opens_during_training():
+    from scaffolds.transformer.attention.qk_norm import token_log_scale
+    from scaffolds.transformer.training.diagnostics import attention_identity
+
+    x = jax.random.normal(jax.random.PRNGKey(10), (2, 8, 16), dtype=jnp.float32)
+    w = jax.random.normal(jax.random.PRNGKey(11), (3, 16), dtype=jnp.float32)
+    a = jnp.array([[0.5], [-1.2], [0.0]], dtype=jnp.float32)
+    delta = token_log_scale(x, w, a, eps=1e-6, mode="tanh")
+    expected = a[:, 0] * jnp.tanh(jnp.einsum("btd,hd->bth", x, w))
+    np.testing.assert_allclose(np.asarray(delta), np.asarray(expected), rtol=1e-5, atol=1e-6)
+    assert np.all(np.abs(np.asarray(delta)) <= np.abs(np.asarray(a[:, 0]))[None, None, :] + 1e-6)
+
+    cfg_static = _config(qk_norm_token_scale="none")
+    cfg_tanh = _config(qk_norm_token_scale="tanh", qk_norm_token_scale_kernel_weight_decay=True)
+    ident = attention_identity(cfg_tanh)
+    assert ident["qk_norm_token_scale"] == "tanh"
+    assert "tanh(w_h^T x_t)" in ident["attention_score_formula"]
+
+    s_static = create_state(cfg_static, jax.random.PRNGKey(7))
+    s_tanh = create_state(cfg_tanh, jax.random.PRNGKey(7))
+    batch = _batch(cfg_tanh)
+    logits_static = nnx.merge(s_static.graphdef, s_static.params)(batch[:, :-1], deterministic=True)
+    logits_tanh = nnx.merge(s_tanh.graphdef, s_tanh.params)(batch[:, :-1], deterministic=True)
+    np.testing.assert_allclose(np.asarray(logits_tanh), np.asarray(logits_static), rtol=1e-6, atol=1e-6)
+
+    after, *_ = loop.train_step(s_tanh, batch, jax.random.PRNGKey(0))
+    assert np.any(np.asarray(after.params["qk_norm_token_scale_amplitude"][...]) != 0)
+    twice, *_ = loop.train_step(after, batch, jax.random.PRNGKey(1))
+    assert np.any(np.asarray(twice.params["qk_norm_token_scale_kernel"][...])
+                  != np.asarray(after.params["qk_norm_token_scale_kernel"][...]))
+
+    raw_layers = [{f"token_scale_log_delta_{name}": np.full(2, 0.25) for name in ("mean", "std", "min", "max")}
+                  for _ in range(cfg_tanh.model.num_layers)]
+    report = qk_norm_token_scale_report(twice.params, raw_layers, mode="tanh")
+    assert "tanh(w_h^T x_t)" in report["formula"] and report["finite"]

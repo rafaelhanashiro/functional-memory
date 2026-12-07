@@ -1198,10 +1198,25 @@ def qk_norm_identity(model) -> dict:
                 qk_norm_parameter_count=identity["qk_norm_parameter_count"] + model.num_layers * model.num_heads,
                 attention_score_formula="exp(gamma_h) * " + identity["attention_score_formula"] + init_clause,
             )
-            if getattr(model, "qk_norm_token_scale", "none") == "cosine":
+            token_mode = getattr(model, "qk_norm_token_scale", "none")
+            if token_mode in ("cosine", "tanh"):
                 gate_count = model.num_layers * model.num_heads * (model.hidden_size + 1)
+                if token_mode == "cosine":
+                    token_formula = (
+                        "exp(a_h cos(w_h, x_t)) * " + identity["attention_score_formula"]
+                        + "; a_h learned per layer/head, initially zero; w_h drawn "
+                        "N(0, 1/hidden_size), direction only; x_t is the attention input "
+                        "after the block input RMSNorm"
+                    )
+                else:
+                    token_formula = (
+                        "exp(a_h tanh(w_h^T x_t)) * " + identity["attention_score_formula"]
+                        + "; a_h learned per layer/head, initially zero; w_h drawn "
+                        "N(0, 1/hidden_size); x_t is the attention input "
+                        "after the block input RMSNorm"
+                    )
                 identity.update(
-                    qk_norm_token_scale="cosine",
+                    qk_norm_token_scale=token_mode,
                     qk_norm_token_scale_input="pre_attention_rmsnorm_activation",
                     qk_norm_token_scale_shape=[model.num_layers, model.num_heads, model.hidden_size + 1],
                     qk_norm_token_scale_initial_amplitude=0.0,
@@ -1209,10 +1224,7 @@ def qk_norm_identity(model) -> dict:
                         model, "qk_norm_token_scale_kernel_weight_decay", False),
                     qk_norm_token_scale_amplitude_weight_decay=False,
                     qk_norm_parameter_count=identity["qk_norm_parameter_count"] + gate_count,
-                    attention_score_formula="exp(a_h cos(w_h, x_t)) * " + identity["attention_score_formula"]
-                                            + "; a_h learned per layer/head, initially zero; w_h drawn "
-                                            "N(0, 1/hidden_size), direction only; x_t is the attention input "
-                                            "after the block input RMSNorm",
+                    attention_score_formula=token_formula,
                 )
         return identity
     return {
@@ -1956,14 +1968,17 @@ def qk_norm_gain_report(params) -> dict:
     }
 
 
-def qk_norm_token_scale_report(params, raw_layers) -> dict:
+def qk_norm_token_scale_report(params, raw_layers, *, mode: str = "cosine") -> dict:
     """Per-token gate amplitudes a_h ([L,H,1]) and the realized log scale delta on the diagnostic sample."""
     amplitude = np.asarray(jax.device_get(params["qk_norm_token_scale_amplitude"][...]), dtype=np.float64)
     kernel = np.asarray(jax.device_get(params["qk_norm_token_scale_kernel"][...]), dtype=np.float64)
     sample = {statistic: np.stack([np.asarray(layer[f"token_scale_log_delta_{statistic}"], np.float64)
                                    for layer in raw_layers]) for statistic in ("mean", "std", "min", "max")}
+    formula = ("delta_th = a_h tanh(w_h^T x_t); query scale exp(gamma_h + delta_th)"
+               if mode == "tanh" else
+               "delta_th = a_h cos(w_h, x_t); query scale exp(gamma_h + delta_th)")
     return {
-        "formula": "delta_th = a_h cos(w_h, x_t); query scale exp(gamma_h + delta_th)",
+        "formula": formula,
         "raw_parameter_names": ["a_h"],
         "raw": _serializable(amplitude),
         "effective_coefficient_names": ["a_h"],
@@ -2222,7 +2237,8 @@ def attention_diagnostics(state, config, sample, provenance) -> dict:
                 if not head_scale_report["finite"]:
                     issues.append("Nonfinite QK RMSNorm head scales")
             if getattr(config.model, "qk_norm_token_scale", "none") != "none":
-                token_scale_report = qk_norm_token_scale_report(params, raw_layers)
+                token_scale_report = qk_norm_token_scale_report(
+                    params, raw_layers, mode=config.model.qk_norm_token_scale)
                 if not token_scale_report["finite"]:
                     issues.append("Nonfinite per-token QK scale gate")
         else:
