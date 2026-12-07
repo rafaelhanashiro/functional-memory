@@ -1,8 +1,9 @@
 """Sum-of-squares query polynomials on z = e^s (``attention_score_transform: exp``), a learned mixture of exponentials
-sum_r c_r e^(r s), and the square start h(z) = z^2 (``attention_coefficient_initialization: square``), which starts
-them at e^(2s): their recipe rules, their start, a training step on the row-power shift's blocked reference with its
-diagnostics, and the fused kernel's models against that reference. The kernel arithmetic against FP64 is in
-test_shifted_polynomial_attention.py and test_shifted_polynomial_key_width.py."""
+sum_r c_r e^(r s), and the square start h(z) = z^2 + 10^-4 (``attention_coefficient_initialization: square``), which
+starts them at e^(2s) + 10^-4 with every square factor free to learn: their recipe rules, their start, a training step
+on the row-power shift's blocked reference with its diagnostics, and the fused kernel's models against that reference.
+The kernel arithmetic against FP64 is in test_shifted_polynomial_attention.py and
+test_shifted_polynomial_key_width.py."""
 import jax
 import jax.numpy as jnp
 import numpy as np
@@ -10,7 +11,8 @@ import pytest
 from flax import nnx
 
 from scaffolds.transformer.attention.backends.reference import _score_transform_statistics
-from scaffolds.transformer.attention.nonnegative_polynomial import query_square_coefficients, square_start
+from scaffolds.transformer.attention.nonnegative_polynomial import (SQUARE_START_Q2, query_square_coefficients,
+                                                                     square_start)
 from scaffolds.transformer.configs import Config, ModelConfig, validate_config
 from scaffolds.transformer.models import build_model
 from scaffolds.transformer.tests.test_shifted_polynomial_attention import LOGIT_ATOL, _assert_models_agree
@@ -25,17 +27,35 @@ def _exp_config(prefactor="none", **changes):
 
 
 @pytest.mark.parametrize("degree", (2, 4, 8, 12, 16))
-def test_the_square_start_expands_to_z_squared(degree):
+def test_the_square_start_expands_to_z_squared_plus_q2_squared(degree):
     coefficients = np.asarray(query_square_coefficients(jnp.asarray(square_start(degree), jnp.float32), degree))
     expected = np.zeros(degree + 1)
-    expected[2] = 1.0
+    expected[0], expected[2] = SQUARE_START_Q2 ** 2, 1.0
     np.testing.assert_allclose(coefficients, expected, atol=2e-7)
+
+
+@pytest.mark.parametrize("degree", (2, 8, 16))
+def test_every_square_factor_learns_from_the_square_start(degree):
+    """q2 = 0 is a saddle: dh/dq2_j = 2 q2(z) z^j vanishes, so its factors' biases would never move. From the square
+    start every bias, q1's and q2's, has a nonzero gradient."""
+    z = jnp.asarray([0.25, 1.0, 3.0], jnp.float32)
+
+    def kernel_sum(bias):
+        coefficients = query_square_coefficients(bias, degree)
+        return jnp.sum(jnp.polyval(coefficients[::-1], z))
+
+    gradient = np.asarray(jax.grad(kernel_sum)(jnp.asarray(square_start(degree), jnp.float32)))
+    assert np.all(gradient != 0.0), gradient
+    # The old start, q2 = 0, left every q2 bias (entries half + 1 onward) without a gradient.
+    saddle = np.asarray(square_start(degree))
+    saddle[degree // 2 + 1] = -1.0
+    assert np.all(np.asarray(jax.grad(kernel_sum)(jnp.asarray(saddle, jnp.float32)))[degree // 2 + 1:] == 0.0)
 
 
 @pytest.mark.parametrize("prefactor", ("none", "softplus"))
 def test_every_query_starts_at_the_square_start(prefactor):
     """Each layer's generator: its bias at the square start and its amplitude zero, so every query's coefficients are
-    z^2's whatever the projection draws: the kernel e^(2s), or softplus(s) e^(2s)."""
+    z^2 + 10^-4's whatever the projection draws: the kernel e^(2s) + 10^-4, or softplus(s) times it."""
     params = nnx.state(build_model(_exp_config(prefactor).model, 42), nnx.Param)
     flat = {"/".join(map(str, path)): np.asarray(value[...]) for path, value in nnx.to_flat_state(params)}
     (bias,) = [value for path, value in flat.items() if path.endswith("query_polynomial_bias")]
@@ -60,7 +80,7 @@ def test_a_training_step_keeps_the_diagnostics_valid(prefactor):
     assert report["valid"], report["issues"]
     assert report["kernel_values"] == "row_power_shifted_query_polynomial_of_exp_scores" + (
         "" if prefactor == "none" else "_times_softplus_of_raw_scores")
-    assert "z = exp(s)" in report["attention_formula"] and "starts at z^2" in report["attention_formula"]
+    assert "z = exp(s)" in report["attention_formula"] and "starts at z^2 + 10^-4" in report["attention_formula"]
     assert report["coefficients"]["score_transform"]["transform"] == "exp"
 
 

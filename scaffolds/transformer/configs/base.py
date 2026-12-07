@@ -952,8 +952,8 @@ class ModelConfig:
                                  or self.attention_coefficient_conditioning != "query"
                                  or self.attention_coefficient_activation != "tanh"
                                  or self.attention_coefficient_input_power or self.attention_coefficient_zero_constant):
-                raise ValueError("The square start, h(z) = z^2 (q1 = z, q2 = 0), applies to diagonal tanh query "
-                                 "sum-of-squares factors without an input power or zero constants")
+                raise ValueError("The square start, h(z) = z^2 + 10^-4 (q1 = z, q2 = 0.01), applies to diagonal "
+                                 "tanh query sum-of-squares factors without an input power or zero constants")
             if self.attention_coefficient_initialization == "hermite" and self.attention_coefficient_conditioning != "query":
                 raise ValueError("The Hermite start applies to tanh query-conditioned coefficients")
         if self.attention_coefficient_parameterization == "rational":

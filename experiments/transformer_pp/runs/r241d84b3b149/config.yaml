@@ -78,7 +78,7 @@ model:
   attention_coefficient_gate: none
   attention_score_bias: none
   attention_score_transform: exp
-  attention_score_prefactor: softplus
+  attention_score_prefactor: none
   attention_coefficient_constant_initial: null
   attention_score_mlp_width: null
   attention_score_mlp_architecture: dynamic_readout
@@ -136,8 +136,8 @@ train:
   seed: 42
   source_commit: auto
   dtype: bfloat16
-  workdir: experiments/transformer_pp/runs/r892c2eae1fcf
-  checkpoint_dir: experiments/transformer_pp/runs/r892c2eae1fcf/checkpoints
+  workdir: experiments/transformer_pp/runs/r241d84b3b149
+  checkpoint_dir: experiments/transformer_pp/runs/r241d84b3b149/checkpoints
   micro_batch_size: 16
   log_every: 10
   eval_every: 500
@@ -147,7 +147,7 @@ train:
   ckpt_every: 500
   wandb_project: functional-memory
   wandb_entity: rafah-massachusetts-institute-of-technology
-  wandb_run_name: query-sos-m8-softplus-prefactor-exp-input-square-start-w-decay
+  wandb_run_name: query-sos-m8-exp-input-square-start-w-decay
   wandb_group: transformer_pp
   wandb_dir: null
   wandb_mode: online

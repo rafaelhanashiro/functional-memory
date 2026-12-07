@@ -381,8 +381,9 @@ rational kernel at linear attention divided by the number of visible keys,
 `w_r = 0` gives every `w_r` a zero gradient, so its linear start sets `w_1 = 10^-3`, a
 denominator of `1 + 10^-6 s^2`; with a learned constant it starts exactly at 1 as
 `q1 = q2 = 1/sqrt(2)`. Sum-of-squares kernels start at `T_m`, or, with `square` (diagonal tanh query
-square factors without an input power or zero constants), at `h(z) = z^2`: the generator's bias makes
-`q1 = z` and `q2 = 0` for every query. On `z = e^s` that kernel is `e^(2s)`, where `T_m(e^s)` would be
+square factors without an input power or zero constants), at `h(z) = z^2 + 10^-4`: the generator's bias
+makes `q1 = z` and `q2 = 0.01` for every query (`q2 = 0` would be a saddle, `dh/dq2 = 2 q2`, leaving `h` a
+single square). On `z = e^s` that kernel is `e^(2s) + 10^-4`, where `T_m(e^s)` would be
 about `exp(e^s)`.
 
 `optim.coefficient_penalty` adds `lambda` times

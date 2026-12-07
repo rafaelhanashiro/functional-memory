@@ -3,11 +3,12 @@ learned mixture of exponentials sum_r c_r(x_t) e^(r s), with a degree-eight core
 
 Each run is its partner's recipe with z = e^s as the polynomial's input: h_t(e^s) from r41a4c74c5f58 (h_t(z) on
 z = softplus(s), best 14.339) and softplus(s) h_t(e^s) from r41662adb22fa (softplus(s) h_t(s), 14.097), two recipes
-that differ in their input and prefactor alone. Both take the square start (q1 = z, q2 = 0, so h = z^2): every query's
-kernel starts at e^(2s), or softplus(s) e^(2s), exponential attention at twice the score, where the Taylor start would
-give T_8(e^s), about exp(e^s). Every other initial array is the partner's, bit for bit. e^(8s) overflows FP32 above
-s = 11, so both run the row-power shifted polynomial on its fused kernel, which needs head RMSNorm's max-abs prescale;
-they train on a B300, B200 or H100, the GPUs that kernel is qualified on.
+that differ in their input and prefactor alone. Both take the square start (q1 = z, q2 = 0.01, so h = z^2 + 10^-4):
+every query's kernel starts at e^(2s), or softplus(s) e^(2s), up to 10^-4, exponential attention at twice the score,
+with every square factor's gradient nonzero (q2 = 0 is a saddle that would keep h a single square); the Taylor
+start would give T_8(e^s), about exp(e^s). Every other initial array is the partner's, bit for bit. e^(8s) overflows
+FP32 above s = 11, so both run the row-power shifted polynomial on its fused kernel, which needs head RMSNorm's max-abs
+prescale; they train on a B300, B200 or H100, the GPUs that kernel is qualified on.
 """
 from dataclasses import replace
 from functools import partial

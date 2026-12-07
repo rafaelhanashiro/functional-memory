@@ -693,7 +693,7 @@ def attention_identity(config) -> dict:
                    if pure_factors else
                    "F_j(x_t) = f_j (1 + g_j(x_t))/2, g_j = b_j + a_j tanh(W_j^T x_t); fixed f factorizes T_"
                    f"{core_degree}, b initially "
-                   + ("2 F_j / f_j - 1 for the factors A = z, B = 0, so h_t starts at z^2"
+                   + ("2 F_j / f_j - 1 for the factors A = z, B = 0.01, so h_t starts at z^2 + 10^-4"
                       if config.model.attention_coefficient_initialization == "square" else "1")
                    + f", a initially {config.model.attention_coefficient_amplitude_initial:g}")
         formula = (f"sum_(i<=t) p_t(z_ti) v_i; p_t(z) = {polynomial}; "

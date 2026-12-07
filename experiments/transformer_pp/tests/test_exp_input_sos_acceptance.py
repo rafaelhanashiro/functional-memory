@@ -8,7 +8,7 @@ from experiments.transformer_pp import exp_input_sos_acceptance as adapter
 from scaffolds.transformer.configs import config_to_dict, load_config
 
 STUDY = adapter.RUNS.parent
-RUNS = {"r22ab7aede54d": "none", "r892c2eae1fcf": "softplus"}
+RUNS = {"r241d84b3b149": "none", "r56617bc95cc7": "softplus"}
 
 
 def recipe(run):
@@ -49,7 +49,7 @@ def test_the_runs_differ_in_their_prefactor_alone():
 
 
 def test_the_runs_qualify_on_one_b300_b200_or_h100():
-    config = str(STUDY / "runs" / "r22ab7aede54d" / "config.yaml")
+    config = str(STUDY / "runs" / "r241d84b3b149" / "config.yaml")
     for gpu in adapter.GPU_TYPES:
         adapter.require_gpu_type([config, "--gpu-type", gpu])
     with pytest.raises(ValueError, match="only"):

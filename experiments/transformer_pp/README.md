@@ -4548,11 +4548,12 @@ degree-eight core at Q/K width 64 and the recipe's rate.
 
 | Run | Label | Kernel | Partner (the same recipe on another input) |
 | --- | --- | --- | --- |
-| `r22ab7aede54d` | `query-sos-m8-exp-input-square-start-w-decay` | `h_t(e^s)` | `r41a4c74c5f58`: `h_t(softplus(s))`, 14.339 |
-| `r892c2eae1fcf` | `query-sos-m8-softplus-prefactor-exp-input-square-start-w-decay` | `softplus(s) h_t(e^s)` | `r41662adb22fa`: `softplus(s) h_t(s)`, 14.097 |
+| `r241d84b3b149` | `query-sos-m8-exp-input-square-start-w-decay` | `h_t(e^s)` | `r41a4c74c5f58`: `h_t(softplus(s))`, 14.339 |
+| `r56617bc95cc7` | `query-sos-m8-softplus-prefactor-exp-input-square-start-w-decay` | `softplus(s) h_t(e^s)` | `r41662adb22fa`: `softplus(s) h_t(s)`, 14.097 |
 
-- **Start.** Both take the square start: the generator's bias makes every query's factors `q1 = z`, `q2 = 0`, so the
-  kernels start at `e^(2s)` and `softplus(s) e^(2s)`, exponential attention at twice the score. The Taylor start,
+- **Start.** Both take the square start: the generator's bias makes every query's factors `q1 = z`, `q2 = 0.01`, so
+  the kernels start at `e^(2s) + 10^-4` and `softplus(s) (e^(2s) + 10^-4)`, exponential attention at twice the score,
+  with every square factor free to learn (`q2 = 0` would be a saddle that keeps `h` a single square). The Taylor start,
   `T_8(e^s)`, about `exp(e^s)`, would start them near hard-max attention. Every other initial array is the
   partner's, bit for bit, and the two runs differ in their prefactor alone.
 - **Kernel.** `e^(8s)` overflows FP32 above `s = 11`, so both run the row-power shifted polynomial on its fused kernel
@@ -4560,19 +4561,21 @@ degree-eight core at Q/K width 64 and the recipe's rate.
   `s`. The exp prefactor is left out: `e^s h(e^s)` is itself a polynomial in `e^s`.
 - **Acceptance.** The [adapter](exp_input_sos_acceptance.py) pins both partners, admits each recipe with the exp input
   alone and checks the initial arrays; acceptance runs the shifted kernel's GPU cases, its width-64 exp-input cases
-  and models, and the exp-input module. The fused shifted kernel trained degree eight at width 64 in about 9 hours
-  on an H200.
+  and models, and the exp-input module. On a B200 the two kernels averaged 3.6 and 6.5 s per update over their
+  first few hundred updates, validation every 100 updates included.
 
 Submit from the study's worktree after committing the frozen execution set and checking the live allowances,
 `squeue -u lucastor`, node `AllocTRES` and whether jobs on dogo and mastiff can read Slurm's configuration (exclude
-them otherwise, and dogo unless a job holds its faulty GPU 4), behind codex's runs (`--nice=1000`), on `long` while our two `standard` GPUs are taken. The launcher
-excludes shiba, the B200 node, unless `--exclude` replaces its list:
+them otherwise, and dogo unless a job holds its faulty GPU 4). At the user's request these two run after every other
+run of ours: `--nice=2147483645`, Slurm's largest, holds them at priority 1, on `long`. The launcher excludes shiba,
+the B200 node, unless `--exclude` replaces its list:
 
 ```sh
-for run in r22ab7aede54d r892c2eae1fcf; do
+for run in r241d84b3b149 r56617bc95cc7; do
   d="experiments/transformer_pp/runs/$run"
   sbatch --parsable --partition=long --time=16:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
-    --exclude=collie,samoyed,doodle,terrier,dogo,mastiff --nice=1000 --export=ALL,TRANSFORMER_STALL_MINUTES=60 \
+    --exclude=collie,samoyed,doodle,terrier,dogo,mastiff --nice=2147483645 \
+    --export=ALL,TRANSFORMER_STALL_MINUTES=60 \
     --job-name="$run" --output="$d/training.log" --error="$d/training.log" \
     scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.exp_input_sos_acceptance \
     "$d/config.yaml" "$(git rev-parse HEAD)" 1 B300,B200,H100
