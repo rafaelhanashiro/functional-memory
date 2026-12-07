@@ -3,8 +3,8 @@
 Opened 2026-11-23. How much do exp and the polynomials at `d_K` 4 depend on the learned score scale? Each run is its
 QK RMSNorm partner with the rotated queries and keys unit-normalized (`qk_norm_type: rms_norm_cosine`) and no learned
 head multiplier, so every score is a cosine in [−1, 1]; every other setting, seed 42 and the 7,570-update schedule
-are the partner's. Methods and launch: [the polynomials](../../README.md#unscaled-cosine-for-affine-tanh-query-polynomials-at-key-width-four),
-[exp](../../README.md#exponential-on-the-unscaled-cosine-score-at-key-width-four). Home cluster: Kennel.
+are the partner's. Methods and launch: [the polynomials](../../../../../../README.md#unscaled-cosine-for-affine-tanh-query-polynomials-at-key-width-four),
+[exp](../../../../../../README.md#exponential-on-the-unscaled-cosine-score-at-key-width-four). Home cluster: Kennel.
 
 ## Runs
 
@@ -32,5 +32,5 @@ Validation perplexity, best with terminal in parentheses.
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/staging/dk4_unscaled_cosine
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/polynomial/dk_scaling/dk4/unscaled_cosine
 ```

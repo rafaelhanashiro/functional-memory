@@ -1340,6 +1340,256 @@
           "caption": "PPL (% vs exp at the same budget and learning rate; under Best rate, vs exp at its best). Tokens: multiple of 1× Chinchilla (7,570 updates). * The smallest or largest multiple tried. —: not run."
         }
       ]
+    },
+    {
+      "key": "unscaled-cosine",
+      "title": "Unscaled cosine scores",
+      "tables": [
+        {
+          "head": [
+            "Attention",
+            "Learned score scale",
+            "Unscaled cosine"
+          ],
+          "compact": true,
+          "rows": [
+            [
+              {
+                "text": "Exp"
+              },
+              {
+                "text": "19.1903",
+                "value": 19.190301355377084,
+                "run_id": "r2739c80cc032",
+                "best": true
+              },
+              {
+                "text": "35.0335 <span class=\"change\">(+82.56%)</span>",
+                "value": 35.0335497578019,
+                "run_id": "r15f803273258"
+              }
+            ],
+            [
+              {
+                "text": "Query <var>p</var><sub><var>t</var></sub>(<var>s</var>), <var>m</var> = 8"
+              },
+              {
+                "text": "19.9255",
+                "value": 19.925464390217197,
+                "run_id": "rd5e3ec5a4f02"
+              },
+              {
+                "text": "23.7035 <span class=\"change\">(+18.96%)</span>",
+                "value": 23.703457450153007,
+                "run_id": "r46c9b99d3338"
+              }
+            ],
+            [
+              {
+                "text": "<var>z</var> <var>h</var>(<var>z</var>), core 8"
+              },
+              {
+                "text": "19.4630",
+                "value": 19.463042179906424,
+                "run_id": "rabfbab32a594"
+              },
+              {
+                "text": "23.2977 <span class=\"change\">(+19.70%)</span>",
+                "value": 23.297745917279865,
+                "run_id": "r1571399b4f27",
+                "best": true
+              }
+            ]
+          ],
+          "caption": "PPL (% vs the same kernel with the learned scale) at the recipe's learning rate. Unscaled cosine: the rotated queries and keys unit-normalized and no learned head multiplier, so every score lies in [−1, 1]."
+        }
+      ]
+    }
+  ],
+  "dk4_gated_powers": [
+    {
+      "key": "gated-powers",
+      "tables": [
+        {
+          "head": [
+            "Weight",
+            "QK, gates from ½",
+            "QK, gates from Taylor",
+            "Cosine, gates from ½"
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "Even powers 2–8"
+                },
+                {
+                  "text": "21.1780 <span class=\"change\">(+10.36%)</span>",
+                  "value": 21.178001047286774,
+                  "run_id": "r4ec7b748d430"
+                },
+                {
+                  "text": "24.7980 <span class=\"change\">(+29.22%)</span>",
+                  "value": 24.798010917776843,
+                  "run_id": "r2bb06d5ee682"
+                },
+                {
+                  "text": "23.9328 <span class=\"change\">(+24.71%)</span>",
+                  "value": 23.932785580247618,
+                  "run_id": "rf1185ae8a89c"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "Even powers 2–8 + gated <var>e</var><sup><var>s</var></sup>"
+                },
+                {
+                  "text": "20.7319 <span class=\"change\">(+8.03%)</span>",
+                  "value": 20.731931649531635,
+                  "run_id": "rc766a892ce73"
+                },
+                {
+                  "text": "19.7105 <span class=\"change\">(+2.71%)</span>",
+                  "value": 19.710456569360414,
+                  "run_id": "r6490cdf696da",
+                  "best": true
+                },
+                {
+                  "text": "23.0627 <span class=\"change\">(+20.18%)</span>",
+                  "value": 23.06266691116486,
+                  "run_id": "r0404d6d81446"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "Even powers 2–16 + gated <var>e</var><sup><var>s</var></sup>"
+                },
+                {
+                  "text": "20.6354 <span class=\"change\">(+7.53%)</span>",
+                  "value": 20.635370911034403,
+                  "run_id": "r9047be7f01c3"
+                },
+                {
+                  "text": "19.7239 <span class=\"change\">(+2.78%)</span>",
+                  "value": 19.72388172512666,
+                  "run_id": "r2572a21e0362"
+                },
+                {
+                  "text": "22.7307 <span class=\"change\">(+18.45%)</span>",
+                  "value": 22.730669014047795,
+                  "run_id": "rd77e8919453a"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "All powers 1–8"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "22.0672 <span class=\"change\">(+14.99%)</span>",
+                  "value": 22.067170596667957,
+                  "run_id": "ra2bc8265713e"
+                }
+              ],
+              "className": "divider"
+            },
+            {
+              "cells": [
+                {
+                  "text": "All powers 1–16"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "22.1831 <span class=\"change\">(+15.60%)</span>",
+                  "value": 22.183145940215955,
+                  "run_id": "r1bf9c0ad2046"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "Even powers 2–8, gate rates 2/<var>r</var>"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "24.4379 <span class=\"change\">(+27.35%)</span>",
+                  "value": 24.43793991684025,
+                  "run_id": "r4546c6fbc1a8"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "Even powers 2–8, gate rates <var>r</var>/2"
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "—",
+                  "muted": true
+                },
+                {
+                  "text": "24.5906 <span class=\"change\">(+28.14%)</span>",
+                  "value": 24.590564987365045,
+                  "run_id": "ra3e8edca7d94"
+                }
+              ],
+              "className": ""
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (baseline)"
+                },
+                {
+                  "text": "19.1903",
+                  "value": 19.190301355377084,
+                  "run_id": "r2739c80cc032",
+                  "colspan": 3
+                }
+              ],
+              "className": "divider"
+            }
+          ],
+          "caption": "PPL (% vs exp) at <var>d</var><sub>K</sub> = 4 and the recipe's learning rate. Weight: Σ<sub><var>r</var></sub> <var>g</var><sub><var>r</var></sub> <var>s</var><sup><var>r</var></sup> over the powers listed, each gate <var>g</var><sub><var>r</var></sub> = sigmoid(<var>u</var><sub><var>r</var></sub><sup>⊤</sup><var>x&#770;</var><sub><var>t</var></sub> + <var>β</var><sub><var>r</var></sub>) of the block's residual <var>x&#770;</var><sub><var>t</var></sub> at unit L2 norm, starting at ½ or at 1/<var>r</var>! (Taylor); the gated exponential adds its own gate times <var>e</var><sup><var>s</var></sup>. QK: the usual score, with its learned scale; cosine: unit-normalized queries and keys, no learned scale. Gate rates: each gate's learning rate scaled by its order. —: not run."
+        }
+      ]
     }
   ]
 }

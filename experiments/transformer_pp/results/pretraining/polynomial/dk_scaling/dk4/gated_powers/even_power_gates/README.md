@@ -9,11 +9,11 @@ per-head scale; the cosine score unit-normalizes the rotated queries and keys an
 follow the even powers 2–8: a separately gated exponential `g_exp(x_t) e^s` added to them, the even powers up to
 16 with that exponential, odd powers restored with the cosine score, and gate learning rates scaled by order.
 Every run uses unnormalized attention with max-abs head RMSNorm, RoPE, seed 42 and 7,570 updates. Methods and launch:
-[even powers](../../README.md#sigmoid-coefficients-on-even-powers-at-key-width-four),
-[gated exponential at degree 16](../../README.md#degree-sixteen-even-powers-with-a-gated-exponential) and
-[at degree 8](../../README.md#degree-eight-even-powers-with-a-gated-exponential),
-[gate learning rates](../../README.md#gate-learning-rates-by-order-for-the-cosine-even-gate-run),
-[odd powers](../../README.md#all-positive-orders-with-sigmoid-coefficients-and-cosine-scores-at-key-width-four). Home cluster: Kennel.
+[even powers](../../../../../../../README.md#sigmoid-coefficients-on-even-powers-at-key-width-four),
+[gated exponential at degree 16](../../../../../../../README.md#degree-sixteen-even-powers-with-a-gated-exponential) and
+[at degree 8](../../../../../../../README.md#degree-eight-even-powers-with-a-gated-exponential),
+[gate learning rates](../../../../../../../README.md#gate-learning-rates-by-order-for-the-cosine-even-gate-run),
+[odd powers](../../../../../../../README.md#all-positive-orders-with-sigmoid-coefficients-and-cosine-scores-at-key-width-four). Home cluster: Kennel.
 
 ## Runs
 
@@ -58,5 +58,5 @@ Validation perplexity, best with terminal in parentheses; exp `r2739c80cc032` re
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/staging/dk4_even_power_gates
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates
 ```

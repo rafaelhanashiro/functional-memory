@@ -4378,7 +4378,7 @@ sbatch --parsable --partition=standard,long --time=23:00:00 \
 ### Sigmoid coefficients on even powers at key width four
 
 Three Transformer++ runs vary the score and the gate initialization at the 15-layer, width-896 shape.
-The [even-power comparison](staging/dk4_even_power_gates/README.md)
+The [even-power comparison](results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates/README.md)
 gives their scientific question and selection. The [acceptance adapter](even_gate_acceptance.py) verifies each recipe
 against the query partner at key width four, tests the Mosaic kernel against FP64, and checks a full-shape training
 pilot including a checkpoint restart. Each run uses one GPU on Kennel. The launch from this study worktree is
@@ -4403,7 +4403,7 @@ Dogo is eligible while its faulty H100 is occupied by the existing placeholder. 
 `r4546c6fbc1a8` is the cosine-score even-gate run `rf1185ae8a89c` with gate `r`'s learning rate at `2/r` of the
 schedule (`optim.coefficient_order_learning_rate: two_over_order`), its only change, and `ra3e8edca7d94` the same
 run at `r/2` (`order_over_two`)
-([comparison](staging/dk4_even_power_gates/README.md)).
+([comparison](results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates/README.md)).
 The [even-gate adapter](even_gate_acceptance.py) checks the recipe and adds the rule's CPU tests
 (`test_coefficient_order_learning_rate.py`); the rule scales AdamW's completed update and adds no optimizer state.
 Home cluster Kennel. The degree-eight even-gate runs trained at about 1.3 s per update, so a 6-hour limit leaves
@@ -4422,7 +4422,7 @@ sbatch --partition=standard,long --gres=gpu:1 --cpus-per-task=16 --mem=128G --ti
 
 ### Degree-sixteen even powers with a gated exponential
 
-The [even-power comparison](staging/dk4_even_power_gates/README.md)
+The [even-power comparison](results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates/README.md)
 lists the three variants and their degree-eight controls. Their [acceptance adapter](even_gate_exp_acceptance.py)
 verifies the matched recipes, tests the fused kernel on the allocated GPU and checks a full-size training pilot
 and checkpoint resume. From this worktree on Kennel, submit each independent run with one GPU.
@@ -4440,7 +4440,7 @@ done
 
 ### Degree-eight even powers with a gated exponential
 
-The [even-power comparison](staging/dk4_even_power_gates/README.md)
+The [even-power comparison](results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates/README.md)
 pairs each run with its degree-eight control without the exponential and its degree-sixteen partner. The same
 [acceptance adapter](even_gate_exp_acceptance.py) verifies the recipes at degree eight and repeats the fused
 kernel's GPU tests on the allocated GPU; the kernel is qualified at degree eight on B300. Dogo stays excluded
@@ -4460,7 +4460,7 @@ done
 ### All positive orders with sigmoid coefficients and cosine scores at key width four
 
 At the 15-layer width-896 shape, `ra2bc8265713e` and `r1bf9c0ad2046` use orders 1–8 and 1–16,
-respectively, in the [even-power cosine control's recipe](staging/dk4_even_power_gates/README.md).
+respectively, in the [even-power cosine control's recipe](results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates/README.md).
 The [acceptance adapter](cosine_all_power_acceptance.py) checks each recipe against that control, checks
 the attention kernel's output and gradients against a reference on the allocated GPU, and checks the
 cosine range and generated coefficients in the training pilot. Degree eight uses Mosaic. Degree sixteen
@@ -4483,7 +4483,7 @@ These two Kennel runs compare unscaled cosine with the learned-scale QK RMSNorm 
 Both keep the control's Q/K channel gains and RoPE, normalize the resulting directions to
 unit length, and disable the learned head multiplier. They keep seed 42, the 0.001 peak LR,
 the 7,570-update schedule, and the affine-tanh query coefficient generator.
-[Results](staging/dk4_unscaled_cosine/README.md).
+[Results](results/pretraining/polynomial/dk_scaling/dk4/unscaled_cosine/README.md).
 
 | Run | Kernel | Matched QK RMSNorm control |
 | --- | --- | --- |
@@ -4514,7 +4514,7 @@ exponential at `d_K` 4 (`r2739c80cc032`, best 19.190) with QK RMSNorm's rotated 
 (`qk_norm_type: rms_norm_cosine`) and no learned head multiplier, so every score is a cosine in [-1, 1] and each
 weight `e^s` lies within `e^-1` and `e`. Head RMSNorm takes the max-abs prescale. Seed 42, the 0.001 peak learning
 rate, the 7,570-update schedule and every other setting are the partner's.
-[Results](staging/dk4_unscaled_cosine/README.md).
+[Results](results/pretraining/polynomial/dk_scaling/dk4/unscaled_cosine/README.md).
 
 | Run | Label | Kernel | Partner |
 | --- | --- | --- | --- |
