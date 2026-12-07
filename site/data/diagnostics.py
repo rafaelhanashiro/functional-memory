@@ -47,6 +47,7 @@ FIGURES = {
         "long_documents_16k.png", "long_documents_16k_zoom.png", "long_documents_16k_ablations.png",
         "position_weights_long_documents.png")),
     "learning-dynamics": (
+        (LEARNING / "static_coefficient_dynamics/static_coefficient_dynamics.png", "static-coefficient-dynamics.png"),
         (LEARNING / "query_parameter_dynamics/head_parameters_combined.png", "query.png"),
         (LEARNING / "sos_training_dynamics/head_parameters_combined.png", "sos.png"),
         (RESULTS / "pretraining/parametrizations/sos/softplus_sos/head_parameters_combined.png", "sos-softplus-prefactor.png"),

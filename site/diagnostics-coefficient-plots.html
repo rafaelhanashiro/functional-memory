@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Coefficient plots · Functional Memory</title>
+<title>Coefficient dynamics · Functional Memory</title>
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 <link rel="stylesheet" href="style.css">
 <script defer src="vendor/marked/marked.min.js"></script>
@@ -25,13 +25,23 @@
   </header>
   <main>
     <a class="back" href="diagnostics-learning-dynamics.html">← Polynomial learning dynamics</a>
-    <h1 class="page-title">Coefficient plots</h1>
+    <h1 class="page-title">Coefficient dynamics</h1>
     <div class="text-block page-text" data-text="page"></div>
     <section class="result">
+      <h2 data-title="static-polynomial">How the static polynomial changes during training</h2>
+      <a class="figure" href="figures/learning-dynamics/static-coefficient-dynamics.png"><img src="figures/learning-dynamics/static-coefficient-dynamics.png" alt="Degree-eight static polynomial. A heatmap shows the mean change from Taylor by degree. The median weight at score −4 falls from +0.53 to −2.19, while the weight at −1 stays positive."></a>
+      <div class="text-block note" data-text="static-polynomial-notes"></div>
+    </section>
+    <section class="result">
+      <h2 data-title="coefficient-trajectories">Coefficient trajectories by model</h2>
+      <div class="text-block intro" data-text="coefficient-trajectories"></div>
+      <h3 data-title="regular-query">Regular query polynomial</h3>
       <a class="figure" href="figures/learning-dynamics/query.png"><img src="figures/learning-dynamics/query.png" alt="Learned a, b and W norms over training for the regular query polynomial at m = 8 and 12" loading="lazy"></a>
       <div class="text-block note" data-text="query-notes"></div>
+      <h3 data-title="raw-sos">Raw sum of squares</h3>
       <a class="figure" href="figures/learning-dynamics/sos.png"><img src="figures/learning-dynamics/sos.png" alt="Learned a, b and W norms over training for SoS at m = 8 and 12" loading="lazy"></a>
       <div class="text-block note" data-text="sos-notes"></div>
+      <h3 data-title="softplus-sos">Sum of squares with softplus input and prefactor</h3>
       <a class="figure" href="figures/learning-dynamics/sos-softplus-prefactor.png"><img src="figures/learning-dynamics/sos-softplus-prefactor.png" alt="Learned a, b and W norms over training for SoS + softplus + prefactor at m = 8 and 12" loading="lazy"></a>
       <div class="text-block note" data-text="sos-softplus-prefactor-notes"></div>
     </section>
