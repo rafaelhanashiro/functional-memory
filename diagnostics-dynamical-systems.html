@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamical system prediction · Functional Memory</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/marked/marked.min.js"></script>
+<script defer src="vendor/katex/katex.min.js"></script>
+<script type="module" src="text.js"></script>
+<script type="module" src="results.js"></script>
+<script type="module" src="tabs.js"></script>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a class="brand" href="index.html">Functional Memory</a>
+    <nav>
+      <a href="runs.html">Runs</a>
+      <a href="diagnostics.html" aria-current="true">Diagnostics</a>
+    </nav>
+  </header>
+  <main>
+    <a class="back" href="diagnostics-bottom-up.html">← Synthetic tasks</a>
+    <h1 class="page-title">Dynamical system prediction</h1>
+    <div class="text-block page-text" data-text="page"></div>
+    <div class="setting-tabs" role="tablist" aria-label="Dynamical system setting">
+      <button type="button" class="setting-tab" role="tab" aria-selected="true" data-tab="lds">LDS</button>
+      <button type="button" class="setting-tab" role="tab" aria-selected="false" data-tab="switching-lds">Switching LDS</button>
+    </div>
+    <div class="tab-panel" data-panel="lds">
+      <div class="text-block intro" data-text="lds-intro"></div>
+      <div data-source="data/diagnostics.json" data-key="continuous_lds"></div>
+      <section class="result">
+        <h2 data-title="lds-curves">Learning curves</h2>
+        <a class="figure" href="figures/dynamical-systems/lds.png"><img src="figures/dynamical-systems/lds.png" alt="Held-out late MSE over training updates on LDS for H = 1, 2, 4 across static, query, exp, and softmax" loading="lazy"></a>
+        <div class="text-block note" data-text="lds-notes"></div>
+      </section>
+    </div>
+    <div class="tab-panel" data-panel="switching-lds" hidden>
+      <div class="text-block intro" data-text="switching-lds-intro"></div>
+      <div data-source="data/diagnostics.json" data-key="continuous_switching_lds"></div>
+      <section class="result">
+        <h2 data-title="switching-lds-curves">Learning curves</h2>
+        <a class="figure" href="figures/dynamical-systems/switching-lds.png"><img src="figures/dynamical-systems/switching-lds.png" alt="Held-out late MSE over training updates on switching LDS for H = 1, 2, 4 across static, query, exp, and softmax" loading="lazy"></a>
+        <div class="text-block note" data-text="switching-lds-notes"></div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>
