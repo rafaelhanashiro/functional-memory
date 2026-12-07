@@ -174,8 +174,8 @@ tasks:
     - model: exp
       seed: 2
   bit_pattern_games:
-    question: Does a learned polynomial transfer the both-extremes drawing rule to
-      unseen query–key pairs better than exponential attention?
+    question: "Does a learned polynomial transfer the both-extremes drawing rule to\
+      \ unseen query\u2013key pairs better than exponential attention?"
     corpus: bit_pattern_games_v1
     seeds:
     - 0
@@ -198,6 +198,47 @@ tasks:
     objective: full causal next-token loss on four transitions; one sampled answer
       color
     primary: terminal exact full-vocabulary answer KL, heldout split
+  continuous_icl_lds:
+    question: Can learned static and query-conditioned degree-4 polynomials outperform
+      exp and softmax on continuous state tracking (LDS) and in-context regression
+      across head counts?
+    dataset_name: continuous_icl_lds_v1
+    tasks:
+    - lds
+    - switching_lds
+    - icl_linear
+    - icl_quadratic
+    - icl_rbf
+    - icl_mixed
+    mechanisms:
+    - static
+    - query
+    - exp
+    - softmax
+    num_layers: 4
+    qk_head_dim: 64
+    value_head_dim: 64
+    num_heads:
+    - 1
+    - 2
+    - 4
+    hidden_sizes:
+    - 64
+    - 128
+    - 256
+    intermediate_sizes:
+    - 192
+    - 384
+    - 640
+    degree: 4
+    seeds:
+    - 11
+    - 23
+    total_steps: 15000
+    batch_size: 64
+    learning_rate: 0.001
+    min_learning_rate: 0.0001
+    weight_decay: 0.01
 run_ids:
 - rf93103b99550
 - r176b63d0532e
@@ -237,3 +278,147 @@ run_ids:
 - r9b87dc4a8fd1
 - rbdfba4367e4e
 - r11da8665b9ad
+- recb5dd8df94b
+- rabb041e1d1c8
+- r99c5ca81a033
+- re2e54c27ec85
+- r934aaca5866c
+- r2484c46bb2a4
+- raabd20ac38f9
+- r8123d6e08ff0
+- ra8e80f853174
+- r54d0557042d4
+- r8fc3725c5337
+- rdd3e121e1373
+- reb66419b206f
+- r755a8d5f8e3f
+- r8c260f541a1c
+- r5b5d1643e0a8
+- rfe336a506ed3
+- r8505e6b0821b
+- r9ab42248e88b
+- r546534f0d7d9
+- r963fd207b0a5
+- re845c7c76e75
+- rac3baf180da9
+- re211d62bd907
+- r05f75b91494c
+- r9d2d274eac80
+- r4af9f3f3c4ed
+- rdaf026872b7e
+- r7198443e01be
+- r3e0d6e3250aa
+- r726cce60be39
+- ra6303c47c35d
+- r3e7ec2cdd237
+- re36e9a9f781b
+- rafa15fc1a453
+- rba10195870fb
+- r3f03a038d10e
+- r6090f9db9639
+- r5e6a505bcfc2
+- ra4530c839891
+- r19664c36f3e1
+- rcb113876f9c8
+- r05b69e23d2e1
+- ra49761adf490
+- r69171fa49b77
+- r470dacef2565
+- r7720514f3a68
+- r5675f53565d7
+- r3e2f2c557c3d
+- r1212787854f7
+- r2d8bc63e3a61
+- r27594c7d36a7
+- r0b0fce1eeb5c
+- rd338557d23f1
+- r8bce7a2dd9cb
+- rcc413d115fbb
+- r5d85c340d5da
+- r460f64d2f44e
+- r02d41cac89e1
+- r294097e82d62
+- rdd4235f28075
+- r8aa158cbf242
+- rd5ac31a32155
+- r41dcbf7d0db6
+- rc0608530abf6
+- r966939ba6ccc
+- r4cb9c0c754dc
+- r94c4539d9918
+- r8521f29b1602
+- rb807433e7d2d
+- r0672184a6843
+- r82ae88d24bd9
+- r2d9a58836334
+- rb6e0a20d88d4
+- r117ea08e335f
+- rda028301df58
+- r371d14b7e71c
+- r8c48fc196302
+- r9351503e6579
+- r72c180a0d211
+- rb8ac7a63c2b2
+- rfe31c96a9fe8
+- rb64372af122c
+- r38e61a77f75c
+- rfe11d9d40825
+- r517508391469
+- r5c39b9628e52
+- r6c1f4c141c12
+- r8bb4c3535af8
+- rcf66da69dc35
+- r6bc42b01c462
+- rf9f7bf8e38d4
+- ra2a4bb37ef4c
+- r10fd370ffd7e
+- r437aa69c410b
+- r0b0b2e7d8639
+- ra4b8705b50ea
+- r84ee1a097aee
+- r5f88c90f526a
+- r940ed7c3259d
+- r8955b3dee016
+- r047fd89f878c
+- r4f4b01ba5403
+- rf79dc733dac2
+- r372e961b5118
+- rd124e405ece4
+- ref0277cdf45f
+- re4571815a8e7
+- r96817e2c95c9
+- r28c5df1b5e97
+- r1c56070aed5a
+- r6bbc214fd0df
+- rbcacdfabbb7e
+- r7077950897d4
+- rad54ddf2c880
+- r919688f9c0cf
+- r4872b5708427
+- r56b36b9e5e86
+- rfe3ae9f040d7
+- r51a59f968fb0
+- rcb11bd8e0f8c
+- rfd045e6ce90f
+- r08e7a79884a8
+- r5467726700ff
+- r64a82282b3af
+- re7fd7421433f
+- r0385dafee545
+- r4a5751e5c165
+- reae9f9afb9e7
+- r637005189c18
+- r5dbfe5bcf5c1
+- rc6681ba823cc
+- r77d108344f72
+- r416450174dad
+- rc22c8cfd7658
+- ree93e6dd553e
+- r550536278fee
+- rea355d1e0a53
+- rbd3e180e9525
+- r8c1924ac0f1c
+- r6148f7787094
+- rd3ff0eedb600
+- r11b6ece2dff0
+- r563afc968a6e

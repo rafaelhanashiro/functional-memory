@@ -41,6 +41,7 @@ CONTINUATIONS = (
 EXTRAPOLATION = RESULTS / "diagnostics/length_extrapolation/extrapolation_ablation"
 LEARNING = RESULTS / "diagnostics/learning_dynamics"
 RANDOM_TEACHER = ROOT / "results/bottom_up/random_teacher"
+CONTINUOUS_ICL_LDS = ROOT / "results/bottom_up/continuous_icl_lds"
 BOTTOM_UP_RUNS = ROOT / "experiments/bottom_up/runs"
 FIGURES = {
     "length-extrapolation": tuple((EXTRAPOLATION / name, name) for name in (
@@ -57,7 +58,21 @@ FIGURES = {
     "fixed-poly-teachers": (
         (RANDOM_TEACHER / "narrow_l2_fixed_poly_teacher_kl.png", "learning-curves.png"),
     ),
+    "dynamical-systems": (
+        (CONTINUOUS_ICL_LDS / "lds.png", "lds.png"),
+        (CONTINUOUS_ICL_LDS / "switching_lds.png", "switching-lds.png"),
+    ),
+    "in-context-regression": (
+        (CONTINUOUS_ICL_LDS / "icl_linear.png", "linear.png"),
+        (CONTINUOUS_ICL_LDS / "icl_quadratic.png", "quadratic.png"),
+        (CONTINUOUS_ICL_LDS / "icl_rbf.png", "rbf.png"),
+        (CONTINUOUS_ICL_LDS / "icl_mixed.png", "mixed.png"),
+    ),
 }
+
+
+# exp_query_fork: the trained exp run (twice the recipe's rate) forked at its last update, (branch, run).
+FORKS = (("Exp → exp", "rda011906861b"), ("Exp → query, <var>m</var> = 8", "r68f1cbfed2ef"))
 
 
 def record(run_id: str, name: str) -> dict:
@@ -112,7 +127,32 @@ def continued_pretraining() -> list[dict]:
         "title": "2k additional steps",
         "tables": [{"head": ["Attention during CPT", "Taylor start", "Exp start", "Same-model start"],
                     "rows": [[text(label), *(cell(run_id) for run_id in runs)] for label, *runs in CONTINUATIONS]}],
-    }]
+    }, forks()]
+
+
+def first_validation(run_id: str) -> float:
+    """A run's validation perplexity before its first update."""
+    for line in (RUNS / run_id / "metrics.jsonl").read_text().splitlines():
+        entry = json.loads(line)
+        if entry.get("step") == 0 and "validation_perplexity" in entry:
+            return entry["validation_perplexity"]
+    raise ValueError(f"{run_id} has no update-0 validation")
+
+
+def forks() -> dict:
+    """The query branch's best shows its change from the exp branch's."""
+    rows = [[text(label), number(first_validation(run_id), 4, run_id), number(best(run_id), 4, run_id)]
+            for label, run_id in FORKS]
+    exp, query = rows[0][2]["value"], rows[1][2]["value"]
+    rows[1][2]["text"] += f' <span class="change">({"+" if query >= exp else "−"}{abs(query / exp - 1):.2%})</span>'
+    return {"key": "forks", "title": "Forks of a trained exp model",
+            "tables": [{"head": ["Branch", "Update 0", "Best, update 7,570"], "compact": True, "rows": rows,
+                        "caption": "Both branches fork the trained exp run (<var>d</var><sub>K</sub> = 64, twice the "
+                                   "recipe's rate) at its last update and train 7,570 more updates on the same fresh "
+                                   "batches, with a fresh AdamW and the parent's schedule. The query branch keeps "
+                                   "every shared parameter and starts at Taylor, "
+                                   "<var>T</var><sub>8</sub>(<var>s</var>). Update 0: before the first update; % vs "
+                                   "the exp branch."}]}
 
 
 def input_dependence() -> list[dict]:
@@ -230,6 +270,103 @@ def fixed_poly_teachers() -> list[dict]:
     ]
 
 
+def continuous_task_sections(task_name: str, slug: str) -> list[dict]:
+    def mean(values: list[float]) -> float:
+        return sum(values) / len(values)
+
+    def fmt_coeffs(values: list[float]) -> str:
+        scale = max(abs(v) for v in values) or 1.0
+        parts = [f"{(0.0 if abs(v / scale) < 0.005 else v / scale):+.2f}" for v in values]
+        return "[" + ", ".join(parts) + "]"
+
+    all_rows = [r for r in read_rows(CONTINUOUS_ICL_LDS / "summary.csv") if r["task"] == task_name]
+    mechs = (
+        ("static", "Static poly (<var>m</var> = 4)"),
+        ("query", "Query poly (<var>m</var> = 4)"),
+        ("exp", "Exp (unnorm)"),
+        ("softmax", "Softmax"),
+    )
+    main_rows = []
+    sub_rows = []
+    for group_index, heads in enumerate((1, 2, 4)):
+        h_label = f"<var>H</var> = {heads} (<var>d</var> = {64 * heads})"
+        id_cells, ood_len_cells, ood_scl_cells = [], [], []
+        group_entries = []
+        for mech_key, mech_label in mechs:
+            matched = [r for r in all_rows if int(r["num_heads"]) == heads and r["mechanism"] == mech_key]
+            id_c = number(mean([float(r["best_val_mse_late"]) for r in matched]), 4)
+            len_c = number(mean([float(r["ood_length_mse_late"]) for r in matched]), 4)
+            scl_c = number(mean([float(r["ood_scale_norm_mse_late"]) for r in matched]), 4)
+            id_cells.append(id_c)
+            ood_len_cells.append(len_c)
+            ood_scl_cells.append(scl_c)
+            group_entries.append((mech_label, id_c, len_c, scl_c))
+        bold_lowest(id_cells)
+        bold_lowest(ood_len_cells)
+        bold_lowest(ood_scl_cells)
+        for idx, (mech_label, id_c, len_c, scl_c) in enumerate(group_entries):
+            cells = [text(mech_label), id_c, len_c, scl_c]
+            if idx == 0:
+                cells.insert(0, {**text(h_label), "rowspan": len(mechs), "label": True})
+            main_rows.append({"cells": cells, "className": "shade"} if group_index % 2 else cells)
+
+        if task_name == "icl_mixed":
+            lin_cells, quad_cells, rbf_cells = [], [], []
+            sub_entries = []
+            for mech_key, mech_label in mechs:
+                matched = [r for r in all_rows if int(r["num_heads"]) == heads and r["mechanism"] == mech_key]
+                lc = number(mean([float(r["val_mse_late_linear"]) for r in matched]), 4)
+                qc = number(mean([float(r["val_mse_late_quadratic"]) for r in matched]), 4)
+                rc = number(mean([float(r["val_mse_late_rbf"]) for r in matched]), 4)
+                lin_cells.append(lc)
+                quad_cells.append(qc)
+                rbf_cells.append(rc)
+                sub_entries.append((mech_label, lc, qc, rc))
+            bold_lowest(lin_cells)
+            bold_lowest(quad_cells)
+            bold_lowest(rbf_cells)
+            for idx, (mech_label, lc, qc, rc) in enumerate(sub_entries):
+                cells = [text(mech_label), lc, qc, rc]
+                if idx == 0:
+                    cells.insert(0, {**text(h_label), "rowspan": len(mechs), "label": True})
+                sub_rows.append({"cells": cells, "className": "shade"} if group_index % 2 else cells)
+
+    coeff_rows = []
+    for mech_key, mech_label in (("static", "Static poly"), ("query", "Query poly")):
+        entry = next(r for r in all_rows if int(r["num_heads"]) == 1 and r["mechanism"] == mech_key and int(r["seed"]) == 11)
+        best = json.loads((BOTTOM_UP_RUNS / entry["run_id"] / "best_validation.json").read_text())
+        cm = best["attention_summary"]["coefficients_mean"]
+        coeff_rows.append([
+            text(mech_label),
+            *(text(f"<code>{fmt_coeffs(cm[layer][0])}</code>") for layer in range(4)),
+        ])
+
+    sections = [
+        {"key": f"{slug}-mse", "title": "Held-out late MSE",
+         "tables": [{"compact": True, "grouped": True,
+                     "head": ["Heads", "Mechanism", "ID late MSE", "OOD length (T = 128)", "OOD 2× scale"],
+                     "rows": main_rows,
+                     "caption": "Mean best-validation late MSE across seeds 11 and 23 (lower is better; zero predictor = 1.000)."}]},
+    ]
+    if task_name == "icl_mixed":
+        sections.append(
+            {"key": f"{slug}-subtasks", "title": "Per-subtask breakdown (ID late MSE)",
+             "tables": [{"compact": True, "grouped": True,
+                         "head": ["Heads", "Mechanism", "Linear", "Quadratic", "RBF"],
+                         "rows": sub_rows,
+                         "caption": "Mean ID late MSE on each prompt type inside the mixed test split (seeds 11 and 23)."}]},
+        )
+    sections.append(
+        {"key": f"{slug}-coefficients", "title": "Learned coefficients (H = 1, seed 11)",
+         "tables": [{"compact": True,
+                     "head": ["Mechanism", "Layer 0", "Layer 1", "Layer 2", "Layer 3"],
+                     "rows": coeff_rows,
+                     "caption": "Normalized mean coefficients c / max|c| for (c₀, c₁, c₂, c₃, c₄) at the best checkpoint. "
+                                "Initialized at Taylor [+1.00, +1.00, +0.50, +0.17, +0.04]."}]},
+    )
+    return sections
+
+
 def copy_figures() -> None:
     for page, figures in FIGURES.items():
         target = Path(__file__).resolve().parents[1] / "figures" / page
@@ -241,7 +378,13 @@ def copy_figures() -> None:
 def main() -> None:
     data = {"overfitting": overfitting(), "continued_pretraining": continued_pretraining(),
             "input_dependence": input_dependence(), "learning_dynamics": learning_dynamics(),
-            "fixed_poly_teachers": fixed_poly_teachers()}
+            "fixed_poly_teachers": fixed_poly_teachers(),
+            "continuous_lds": continuous_task_sections("lds", "lds"),
+            "continuous_switching_lds": continuous_task_sections("switching_lds", "switching-lds"),
+            "continuous_icl_linear": continuous_task_sections("icl_linear", "linear"),
+            "continuous_icl_quadratic": continuous_task_sections("icl_quadratic", "quadratic"),
+            "continuous_icl_rbf": continuous_task_sections("icl_rbf", "rbf"),
+            "continuous_icl_mixed": continuous_task_sections("icl_mixed", "mixed")}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     copy_figures()

@@ -1,5 +1,5 @@
-"""Write dk_scaling.json, the tables of the d_K scaling page (under Reference Polynomial) and its d_K = 4 page,
-from the query_width_degree summary and the runs' records.
+"""Write dk_scaling.json, the tables of the d_K scaling page (under Reference Polynomial), its d_K = 4 page and that
+page's Gated powers subpage, from the query_width_degree summary and the runs' records.
 
     python3 site/data/dk_scaling.py
 
@@ -83,6 +83,36 @@ PURE_TANH = (
                           ("Fixed Taylor", ("r1eaa4a4c3c77", "rca649583af62")))),
     (64, "r6a76e7fbde45", ((f"Query {P_T}, pure tanh", ("re0af7abe427b", "rcb74ec29ab5f")),
                            (f"Query {P_T}, affine", ("r25fffc16c2f3", "rbb09d696a5b0")))),
+)
+# pure_tanh_sos_rates: degree-16 SoS cores at d_K = 4, per row (attention, runs at SOS_RATES; None: not run); pure tanh
+# factors on the L2 input or the post-RMSNorm one, then their affine counterparts.
+ZH, EXP_H = "<var>z</var> <var>h</var>(<var>z</var>)", "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>)"
+PURE_TANH_RATES = (
+    ((f"{ZH}, pure tanh", ("r70e98e1944d5", "r772cbbc3a0d9", "rab2bd658a26f")),
+     (f"{ZH}, pure tanh, post-RMSNorm input", (None, None, "re92a9fc818e5")),
+     (f"{EXP_H}, pure tanh", (None, None, "r7d5720ce44c8")),
+     (f"{EXP_H}, pure tanh, post-RMSNorm input", (None, None, "rdd3a1dfc453f"))),
+    ((f"{ZH}, affine", ("r2e7f5617fdf2", "rd5cc0aec9712", "rdc43b5c9d2d0")),
+     (f"{EXP_H}, affine", ("r84d89a108626", "r7dc85aaf9bda", "r8609e3605f85"))),
+)
+# unscaled_cosine: per kernel at d_K = 4, (attention, its run with the learned score scale, its run on unscaled cosine
+# scores).
+COSINE = (
+    ("Exp", "r2739c80cc032", "r15f803273258"),
+    (f"Query {P_T}, <var>m</var> = 8", "rd5e3ec5a4f02", "r46c9b99d3338"),
+    (f"{ZH}, core 8", "rabfbab32a594", "r1571399b4f27"),
+)
+# even_power_gates: per weight, its runs on the QK score with gates from 1/2 and from Taylor, and on the cosine score
+# with gates from 1/2 (None: not run); the QK-score grid, then the variants run on the cosine score alone.
+EXP_GATE = "gated <var>e</var><sup><var>s</var></sup>"
+GATES = (
+    (("Even powers 2–8", ("r4ec7b748d430", "r2bb06d5ee682", "rf1185ae8a89c")),
+     (f"Even powers 2–8 + {EXP_GATE}", ("rc766a892ce73", "r6490cdf696da", "r0404d6d81446")),
+     (f"Even powers 2–16 + {EXP_GATE}", ("r9047be7f01c3", "r2572a21e0362", "rd77e8919453a"))),
+    (("All powers 1–8", (None, None, "ra2bc8265713e")),
+     ("All powers 1–16", (None, None, "r1bf9c0ad2046")),
+     ("Even powers 2–8, gate rates 2/<var>r</var>", (None, None, "r4546c6fbc1a8")),
+     ("Even powers 2–8, gate rates <var>r</var>/2", (None, None, "ra3e8edca7d94"))),
 )
 # narrow_key_budget: per budget, exp and the SoS kernel at each multiple of the recipe's rate tried; 1× is the
 # learning-rate sweep's.
@@ -266,7 +296,74 @@ def pure_tanh() -> dict:
                                    f"tanh: {indexed('c', 'r')} = tanh({indexed('w', 'r')}<sup>⊤</sup>{hat} + "
                                    f"{indexed('β', 'r')}) / <var>r</var>!, with {hat} the layer's raw input at unit L2 "
                                    f"norm; affine: ({indexed('b', 'r')} + {indexed('a', 'r')} tanh({FEATURE})) / "
-                                   "<var>r</var>!. —: not run."}]}
+                                   "<var>r</var>!. —: not run."}, pure_tanh_rates()]}
+
+
+def pure_tanh_rates() -> dict:
+    """Per rate run by more than one kernel, bold marks the lowest perplexity; every value but exp's shows its change
+    from exp at that rate. Rules separate the pure tanh cores, the affine ones and exp."""
+    groups = [[[text(label), *(perplexity(run_id) for run_id in runs)] for label, runs in group]
+              for group in PURE_TANH_RATES]
+    exp = [text("Exp (baseline)"), *(perplexity(EXP_DK4[value]) for value in SOS_RATES)]
+    body = [row for group in groups for row in group]
+    for column in range(1, len(SOS_RATES) + 1):
+        cells = [row[column] for row in body + [exp]]
+        if sum("value" in cell for cell in cells) > 1:
+            bold_lowest(cells)
+        for row in body:
+            versus(row[column], exp[column]["value"])
+    rows = [{"cells": row, "className": "divider" if index and not position else ""}
+            for index, group in enumerate(groups) for position, row in enumerate(group)]
+    top = min(EXP_DK4, key=lambda value: best(EXP_DK4[value]))
+    return {"title": "Degree-16 SoS cores by learning rate, <var>d</var><sub>K</sub> = 4",
+            "head": ["Attention", *(rate(value) for value in SOS_RATES)],
+            "rows": rows + [{"cells": exp, "className": "divider"}],
+            "caption": "PPL (% vs exp at the same rate) at multiples of the recipe's learning rate. Pure tanh as "
+                       "above, on the L2 input unless marked post-RMSNorm, the affine runs' input. "
+                       f"Exp's best is {best(EXP_DK4[top]):.4f}, at {rate(top)}. —: not run."}
+
+
+def cosine() -> dict:
+    """Bold marks each column's lowest perplexity; every cosine value shows its change from the same kernel with the
+    learned score scale."""
+    rows = [[text(label), perplexity(scaled), perplexity(unscaled)] for label, scaled, unscaled in COSINE]
+    for column in (1, 2):
+        bold_lowest([row[column] for row in rows])
+    for row in rows:
+        versus(row[2], row[1]["value"])
+    return {"key": "unscaled-cosine", "title": "Unscaled cosine scores",
+            "tables": [{"head": ["Attention", "Learned score scale", "Unscaled cosine"], "compact": True, "rows": rows,
+                        "caption": "PPL (% vs the same kernel with the learned scale) at the recipe's learning rate. "
+                                   "Unscaled cosine: the rotated queries and keys unit-normalized and no learned head "
+                                   "multiplier, so every score lies in [−1, 1]."}]}
+
+
+def gated_powers() -> dict:
+    """Bold marks the lowest perplexity; every value shows its change from exp. Rules separate the QK-score grid, the
+    variants on the cosine score alone and exp."""
+    groups = [[[text(label), *(perplexity(run_id) for run_id in runs)] for label, runs in group] for group in GATES]
+    bold_lowest([cell for group in groups for row in group for cell in row[1:]])
+    for group in groups:
+        for row in group:
+            for cell in row[1:]:
+                versus(cell, best(EXP_DK4[1]))
+    rows = [{"cells": row, "className": "divider" if index and not position else ""}
+            for index, group in enumerate(groups) for position, row in enumerate(group)]
+    rows.append({"cells": [text("Exp (baseline)"), {**perplexity(EXP_DK4[1]), "colspan": 3}], "className": "divider"})
+    gate, hat = "<var>g</var><sub><var>r</var></sub>", "<var>x&#770;</var><sub><var>t</var></sub>"
+    return {"key": "gated-powers",
+            "tables": [{"head": ["Weight", "QK, gates from ½", "QK, gates from Taylor", "Cosine, gates from ½"],
+                        "rows": rows,
+                        "caption": f"PPL (% vs exp) at <var>d</var><sub>K</sub> = 4 and the recipe's learning "
+                                   f"rate. Weight: Σ<sub><var>r</var></sub> {gate} "
+                                   f"<var>s</var><sup><var>r</var></sup> over the powers listed, each gate {gate} = "
+                                   f"sigmoid({indexed('u', 'r')}<sup>⊤</sup>{hat} + {indexed('β', 'r')}) of the "
+                                   f"block's residual {hat} at unit L2 norm, starting at ½ or at 1/<var>r</var>! "
+                                   "(Taylor); "
+                                   "the gated exponential adds its own gate times <var>e</var><sup><var>s</var></sup>. "
+                                   "QK: the usual score, with its learned scale; cosine: unit-normalized queries and "
+                                   "keys, no learned scale. Gate rates: each "
+                                   "gate's learning rate scaled by its order. —: not run."}]}
 
 
 def budget() -> dict:
@@ -278,7 +375,8 @@ def budget() -> dict:
 
 def main() -> None:
     data = {"dk_scaling": [width_degree(), kernels(), learning_rate()],
-            "dk4": [reference(), sos_variants(), prefactors(), pure_tanh(), budget()]}
+            "dk4": [reference(), sos_variants(), prefactors(), pure_tanh(), budget(), cosine()],
+            "dk4_gated_powers": [gated_powers()]}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote {output.relative_to(ROOT)}")

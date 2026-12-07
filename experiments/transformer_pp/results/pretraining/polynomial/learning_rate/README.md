@@ -7,13 +7,13 @@ The site's Learning-rate sweeps page draws the tables. Sweeps across key widths 
 
 ## Runs
 
-The [selection](selection.yaml) pins 35 runs in three tables:
+The [selection](selection.yaml) pins 38 runs in three tables:
 
 - **Baselines:** exp and the query polynomial (`m = 8`, W decay).
 - **Prefactors on fixed kernels:** softplus(s) e^s.
 - **Prefactors on SoS:** f(s) h(z) with z = softplus(s), and f(s) h(s) on the raw score, for f in
-  softplus, e^s and sigmoid. h is the query SoS core of degree 8, plus e^s h(z) with a degree-12 core
-  and with static factors.
+  softplus, e^s and sigmoid. h is the query SoS core of degree 8, plus e^s h(z) with a degree-12 core,
+  with static factors, and with raw-input L2 on its coefficient generator's input.
 
 Each rate scales the peak and the floor together. The runs at 2× and 4× of exp, query,
 softplus(s) e^s, z h(z), e^s h(z) and sigmoid(s) h(z) trained on ORCD; the rest on Kennel.
@@ -27,6 +27,7 @@ softplus(s) e^s, z h(z), e^s h(z) and sigmoid(s) h(z) trained on ORCD; the rest 
 | softplus(s) e^s | | 14.132 | **14.118** | 14.359 |
 | softplus(s) h(z) | 14.535 | **14.095** | 14.168 | 14.305 |
 | e^s h(z) | | 14.067 | **14.001** | 14.179 |
+| e^s h(z), raw-input L2 | | 14.088 | **14.050** | 14.188 |
 | sigmoid(s) h(z) | | **14.271** | 14.381 | 14.366 |
 | e^s h(z), core 12 | | 14.086 | **14.035** | |
 | e^s h(z), static | | 14.141 | **14.053** | |
@@ -45,6 +46,7 @@ Bold: each model's best rate.
 - **The query polynomial is the most sensitive to the rate:** +2.9% from 1× to 2×.
 - **At 2× the degree-12 core and the static factors tie e^s h(z),** within 0.4% (14.035–14.053
   against 14.001).
+- **Raw-input L2 leaves e^s h(z) where it was:** 0.07–0.35% behind it at every rate.
 
 ## Limits
 

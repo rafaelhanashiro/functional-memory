@@ -1067,3 +1067,37 @@ header { position: relative; }
 .queue-icon:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
 .queue-run.dragging, .queue-group.dragging { border-radius: 9px; background: #fff; box-shadow: 0 14px 36px rgba(24, 24, 27, 0.16); }
 .queue-slot { border: 1.5px dashed #d4d4d8; border-radius: 9px; }
+
+/* Segmented setting switcher for multi-setting synthetic task pages */
+.setting-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 24px 0 6px;
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: #f4f4f5;
+}
+.setting-tab {
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.setting-tab:hover { color: var(--text); }
+.setting-tab[aria-selected="true"] {
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+.setting-tab:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.tab-panel[hidden] { display: none; }
+.tab-panel > .intro { margin-top: 14px; }
+.tab-panel > .result:first-of-type { margin-top: 20px; }

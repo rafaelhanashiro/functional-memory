@@ -1,0 +1,226 @@
+question: How do fixed Hermite and learned static coefficients do at degree m = 12,
+  the cells the degree-scaling collection lists as not run, under the Transformer++
+  recipe at 1x Chinchilla?
+study: transformer_pp
+settings:
+  metric: best_validation_perplexity
+  degree: 12
+runs:
+- study: transformer_pp
+  run_id: rdb9cd149d1ba
+  role: primary
+  family: hermite
+  degree: 12
+  label: fixed Hermite, m = 12
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/rdb9cd149d1ba/config.yaml
+      sha256: e07a535ff22b7bdd8499f8e537b76ae3e19b451ed0b1eb969795325a747ef9f2
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/rdb9cd149d1ba/metrics.jsonl
+      sha256: f27daeeef511b2c02140931e799eb59f93cde83fc3057b33aaa108d9b81f8c65
+    completion.json:
+      path: experiments/transformer_pp/runs/rdb9cd149d1ba/completion.json
+      sha256: a64b3e60e0f38ae4213254ced0a4c906c6ac8ac0b1f5a6f224c604eecf22b062
+    metadata.json:
+      path: experiments/transformer_pp/runs/rdb9cd149d1ba/metadata.json
+      sha256: 413b1e6502dcfa307004e77953375aa41e59371e9ef468c1db7b1144435df69b
+    best_validation.json:
+      path: experiments/transformer_pp/runs/rdb9cd149d1ba/best_validation.json
+      sha256: 375269f80f8f430e9924a3296dd10d09ede9d2e7e605a1cf3cdab91c445d98e7
+- study: transformer_pp
+  run_id: r8d0354aec3c8
+  role: primary
+  family: static
+  degree: 12
+  label: learned static, m = 12
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r8d0354aec3c8/config.yaml
+      sha256: 68b548a6951bd984fdead342ad2777caa879d0ca5d441b852881bb71080c598d
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r8d0354aec3c8/metrics.jsonl
+      sha256: a1413720395e97d6db6f7f8c921622b063f943670bc9fd195791dd41affb28be
+    completion.json:
+      path: experiments/transformer_pp/runs/r8d0354aec3c8/completion.json
+      sha256: 717791d700319dac27455568e04b5c5b3924c011172fa6d523adfd539000710e
+    metadata.json:
+      path: experiments/transformer_pp/runs/r8d0354aec3c8/metadata.json
+      sha256: 6ca6be40baa2e8fea9092c40ee9846672b84a8bea6387cebbd5389ce34e33be7
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r8d0354aec3c8/best_validation.json
+      sha256: f8fc24e7df3f925e87c3b264e7f5a039ad919adbfb44d0e6d6f6abbf03412859
+- study: transformer_pp
+  run_id: ra040de24096c
+  role: comparison
+  family: hermite
+  degree: 8
+  label: fixed Hermite, m = 8
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/ra040de24096c/config.yaml
+      sha256: 1bc4f903083895123ed95bf0f1635b7bf1af870ce8285197ebdb12971ea6a227
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/ra040de24096c/metrics.jsonl
+      sha256: a6e4c20a039c1cc99989379a1faffdaf122fc775d81d7fcdf3037c570337a102
+    completion.json:
+      path: experiments/transformer_pp/runs/ra040de24096c/completion.json
+      sha256: 382b6b0d7050d02b55d62d41208d9540a9661103c5a11a3221720c3f5a49cb06
+    metadata.json:
+      path: experiments/transformer_pp/runs/ra040de24096c/metadata.json
+      sha256: f1dcdc35d8ebed4f846198a3b405c6a1f8301be07b988faf17b8b8c130bc5ce9
+    best_validation.json:
+      path: experiments/transformer_pp/runs/ra040de24096c/best_validation.json
+      sha256: 0c23f161f0fb0459ccd9fdb58aa10264e5aff017e78b78340f2592f321ce8289
+- study: transformer_pp
+  run_id: r9c69dd7cfc8d
+  role: comparison
+  family: static
+  degree: 8
+  label: learned static, m = 8
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r9c69dd7cfc8d/config.yaml
+      sha256: f17be1f96b471b36d6c0369b4e4e7dc1ac93b0960376c920b8b40972760c9b8f
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r9c69dd7cfc8d/metrics.jsonl
+      sha256: 7994e681ec0020b763e35ec84df2e4174fe5e87e0be81e427d59b95e59161652
+    completion.json:
+      path: experiments/transformer_pp/runs/r9c69dd7cfc8d/completion.json
+      sha256: 537356576ae1b09299fc6d9f0042718f58ddfdbe14cd9ed1ce318ceb5e358db2
+    metadata.json:
+      path: experiments/transformer_pp/runs/r9c69dd7cfc8d/metadata.json
+      sha256: 727c612235e3a51db9f1549c44a63e11ddb55470e9a93ad2cf69b38e26b16d57
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r9c69dd7cfc8d/best_validation.json
+      sha256: 7167b5c06e3836695633f652f3926ea4207438153e88b9ed1d16632b774071fb
+- study: transformer_pp
+  run_id: ra7ee8a4b2544
+  role: comparison
+  family: taylor
+  degree: 8
+  label: fixed Taylor, m = 8
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/ra7ee8a4b2544/config.yaml
+      sha256: ad685b374e7caa940ebed20c5a696747e142b3ec252a6811cda322898c484a02
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/ra7ee8a4b2544/metrics.jsonl
+      sha256: e14d16cbbd2f78ec3239aca8e52b60e3231a0914a1a2021da87f33bab8be63e3
+    completion.json:
+      path: experiments/transformer_pp/runs/ra7ee8a4b2544/completion.json
+      sha256: 8a39002416a508c4c5e839eb193e9285442a6493a332803ce658fd043052380d
+    metadata.json:
+      path: experiments/transformer_pp/runs/ra7ee8a4b2544/metadata.json
+      sha256: 76004697a85a8a31da1d09f33fc09e8941ef9ae9c32c715d1c64b6860344b4b8
+    best_validation.json:
+      path: experiments/transformer_pp/runs/ra7ee8a4b2544/best_validation.json
+      sha256: aed0989fd08f1d9b134287e10d61b3baf008ad39b40ee0790e88ef651923c6db
+- study: transformer_pp
+  run_id: rb2b70dae4d21
+  role: comparison
+  family: taylor
+  degree: 12
+  label: fixed Taylor, m = 12
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/rb2b70dae4d21/config.yaml
+      sha256: 67b3a130110f39ddf4bab0f69a99d3935afffac5e37ba0b287366f4a9966a588
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/rb2b70dae4d21/metrics.jsonl
+      sha256: bea8a48bb9d8e5a2e62a2940152dcb1848366a56305fbf23736af118b34ccc68
+    completion.json:
+      path: experiments/transformer_pp/runs/rb2b70dae4d21/completion.json
+      sha256: 8f24ef6db72e3155040a495ebcf498446317cd29feb780cf6dcd4ea1b4837964
+    metadata.json:
+      path: experiments/transformer_pp/runs/rb2b70dae4d21/metadata.json
+      sha256: 47907762560d11f4169b33c6f7322820307729b6882eec0a481cc87b957e2521
+    best_validation.json:
+      path: experiments/transformer_pp/runs/rb2b70dae4d21/best_validation.json
+      sha256: ec01286676823d782682b820d7195f68f5628ec0cb2cd809f153d9ab556fff7b
+- study: transformer_pp
+  run_id: r25fffc16c2f3
+  role: comparison
+  family: query_w_decay
+  degree: 8
+  label: query + W decay, m = 8
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r25fffc16c2f3/config.yaml
+      sha256: ffa72e4d99f016bedfd07b7b858199734d71596b3af18a325813bd810e3620b2
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r25fffc16c2f3/metrics.jsonl
+      sha256: c96c70fccb1c871768e0ad6492289c731db4d31f7ce29d22ef933538f1a0743f
+    completion.json:
+      path: experiments/transformer_pp/runs/r25fffc16c2f3/completion.json
+      sha256: 12867b69419f3ee117455b34cd6d03d3cf047d99b88f28d48cec734ae3675005
+    metadata.json:
+      path: experiments/transformer_pp/runs/r25fffc16c2f3/metadata.json
+      sha256: eb313e0bb5a720bff2f9227dc2c1a69770b64ee878b35ccb67dbba1ee834828d
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r25fffc16c2f3/best_validation.json
+      sha256: 9431d13c1677d2ae10666dd31c31ca4cd674019caad4e7c072a2f082d37d36cc
+- study: transformer_pp
+  run_id: r0fceea0627c8
+  role: comparison
+  family: query_w_decay
+  degree: 12
+  label: query + W decay, m = 12
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r0fceea0627c8/config.yaml
+      sha256: 785e3530949ee2733addde255b679ecf0d295d188fd19fd9ca29ebd9d5a7d2e0
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r0fceea0627c8/metrics.jsonl
+      sha256: 000479e88edd12adbf5180b319433a379c3b5648933414a282aa7b501932e43f
+    completion.json:
+      path: experiments/transformer_pp/runs/r0fceea0627c8/completion.json
+      sha256: 9b54532be8044ed3fd4e34fe221ce19d2f953edc6b69d3175fbab6aa82e16bcd
+    metadata.json:
+      path: experiments/transformer_pp/runs/r0fceea0627c8/metadata.json
+      sha256: 1e93f2b73f698eb0c7819a627f73355d4474afa20267d213442e3ff9d7790af8
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r0fceea0627c8/best_validation.json
+      sha256: 953518103a4f9996ba6baf19ab47ef22d3296c29b9a286d8aed04af444e783ce
+- study: transformer_pp
+  run_id: r6a76e7fbde45
+  role: reference
+  family: exp
+  label: exp
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r6a76e7fbde45/config.yaml
+      sha256: 599dc40917e12a8308ae41fcb39623e1871e43fbd6d35402692d25f02450eee6
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r6a76e7fbde45/metrics.jsonl
+      sha256: adcc711574d95b506246b762fef2fdb724ab1aa00f618c0546cb3f47c4ce165d
+    completion.json:
+      path: experiments/transformer_pp/runs/r6a76e7fbde45/completion.json
+      sha256: 8b7e7bf2d3124fe5dff032355b96a42f3982166f58978f998b47b3415ae4298e
+    metadata.json:
+      path: experiments/transformer_pp/runs/r6a76e7fbde45/metadata.json
+      sha256: 7fa4b1ed64bf0e895b67d2db757a580599e831500a0757ad7787ed7d7a4c92ae
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r6a76e7fbde45/best_validation.json
+      sha256: 92967ac8bad2f14f73e83f00d683ece2be6f4cc261c028b2d3371fb7ba646d0d
+- study: transformer_pp
+  run_id: r9040f12f3d80
+  role: reference
+  family: softmax
+  label: softmax
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r9040f12f3d80/config.yaml
+      sha256: 92b7682b6c95c60ef9bb05ba067e9ceb87f6de0766af48bbbc8ca7e2bd4be897
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r9040f12f3d80/metrics.jsonl
+      sha256: 34a588e7252c6d1485e767e2dfa3146d83dc4c41b42befe8eb2cdc0cabce9a2d
+    completion.json:
+      path: experiments/transformer_pp/runs/r9040f12f3d80/completion.json
+      sha256: 3d542c4558fc8317d2dce5160fcf29b510a35e299e10ae2f277e997254686e39
+    metadata.json:
+      path: experiments/transformer_pp/runs/r9040f12f3d80/metadata.json
+      sha256: a91fc5ba7ac2862a4bed13c480787babfb80e8b875057d6f9e54109f55a1a4c2
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r9040f12f3d80/best_validation.json
+      sha256: eccf08cff33d6449cf1e238e953e7aba1577e3494144137d573e6c8e923a9172

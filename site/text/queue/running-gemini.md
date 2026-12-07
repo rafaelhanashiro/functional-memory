@@ -1,16 +1,23 @@
-*Updated 2026-12-06 at 03:28 EST.*
+*Updated 2026-12-07 at 00:25 EST.*
 
 Every Gemini run not yet on the site.
 
 #### In progress
 
-- **Monotone log-hinge** $\exp(\beta_- s + (\beta_+ - \beta_-)\,\mathrm{softplus}(s - \tau))$, learning rate ×2, $d_K = 64$
-  - Static, initialized at $e^s + e^{2s}$ (in acceptance)
-  - Static, initialized at $e^s$ (allocated)
-  - Query, initialized at $e^s + e^{2s}$ (allocated)
+- **Static positive bases and sharpness/asymmetry controls**, learning rate ×2, $d_K = 64$ (branch `ag/static-poly-diagnostics`)
+  - Exp with initial `head_scale = 2.0` (`r3359e56ed601`)
+  - Fixed log-hinge `(1, 2, 0)`, $e^s + e^{2s}$ (`rec5998f885b5`)
+  - Static $e^s \sum_{r=0}^{8} \theta_r\, z^r / r!$, $\theta = \mathrm{softmax}(\alpha)$, $z = \mathrm{softplus}(s)$ (`r508b60fde072`)
+  - Shifted-cosine positive Bernstein, $m = 8$, $u = (1 + \cos)/2 \in [0, 1]$ (`r62144ea77958`)
+  - Matched unit-cosine exp control, `rms_norm_cosine` (`r79542086b6c3`)
+  - Raw-$s$ unit-L2 orthonormal Hermite SoS, $m = 12$ (`rd147957f4e13`)
 
 #### Finished
 
+- **Monotone log-hinge** $\exp(\beta_- s + (\beta_+ - \beta_-)\,\mathrm{softplus}(s - \tau))$, $d_K = 64$, learning rate ×2 and ×1 (6/6 complete on Kennel, branch `ag/log-hinge-dk64`)
+  - Static, initialized at $e^s + e^{2s}$: ×2 (`ra6e81acc47d9`, 14.057), ×1 (`raa20d58e1545`, 14.141)
+  - Query, initialized at $e^s + e^{2s}$: ×2 (`rd2503a86eb85`, 14.038), ×1 (`r55dd9865a69c`, 14.094)
+  - Static, initialized at $e^s$: ×2 (`r9838d9e6dcbc`, 14.366), ×1 (`r727e11e54a4d`, 14.215)
 - **Continuous state tracking (LDS) and in-context regression** (scaled-down Transformer++, 4 layers, $d_K = d_V = 64$, $H \in \{1, 2, 4\}$, 144/144 complete across 2 seeds on Kennel Ampere, branch `ag/continuous-icl-lds`)
   - Tasks: LDS, switching LDS, linear ICL, quadratic ICL, spherical-RBF ICL, mixed ICL (ID + OOD length & $2\times$ scale evals)
   - Mechanisms: static ($m = 4$), query tanh ($m = 4$), unnormalized exp (`head_rms_norm`), softmax

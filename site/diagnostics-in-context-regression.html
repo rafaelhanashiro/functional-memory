@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In-context regression · Functional Memory</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/marked/marked.min.js"></script>
+<script defer src="vendor/katex/katex.min.js"></script>
+<script type="module" src="text.js"></script>
+<script type="module" src="results.js"></script>
+<script type="module" src="tabs.js"></script>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a class="brand" href="index.html">Functional Memory</a>
+    <nav>
+      <a href="runs.html">Runs</a>
+      <a href="diagnostics.html" aria-current="true">Diagnostics</a>
+      <a href="literature.html">Literature</a>
+      <a href="meeting.html">Meetings</a>
+      <a href="queue.html">Plan</a>
+      <a href="notes.html">Notes</a>
+    </nav>
+  </header>
+  <main>
+    <a class="back" href="diagnostics-bottom-up.html">← Synthetic tasks</a>
+    <h1 class="page-title">In-context regression</h1>
+    <div class="text-block page-text" data-text="page"></div>
+    <div class="setting-tabs" role="tablist" aria-label="Regression setting">
+      <button type="button" class="setting-tab" role="tab" aria-selected="true" data-tab="linear">Linear</button>
+      <button type="button" class="setting-tab" role="tab" aria-selected="false" data-tab="quadratic">Quadratic</button>
+      <button type="button" class="setting-tab" role="tab" aria-selected="false" data-tab="rbf">RBF</button>
+      <button type="button" class="setting-tab" role="tab" aria-selected="false" data-tab="mixed">Mixed</button>
+    </div>
+    <div class="tab-panel" data-panel="linear">
+      <div class="text-block intro" data-text="linear-intro"></div>
+      <div data-source="data/diagnostics.json" data-key="continuous_icl_linear"></div>
+      <section class="result">
+        <h2 data-title="linear-curves">Learning curves</h2>
+        <a class="figure" href="figures/in-context-regression/linear.png"><img src="figures/in-context-regression/linear.png" alt="Held-out late MSE over training updates on in-context linear regression for H = 1, 2, 4" loading="lazy"></a>
+        <div class="text-block note" data-text="linear-notes"></div>
+      </section>
+    </div>
+    <div class="tab-panel" data-panel="quadratic" hidden>
+      <div class="text-block intro" data-text="quadratic-intro"></div>
+      <div data-source="data/diagnostics.json" data-key="continuous_icl_quadratic"></div>
+      <section class="result">
+        <h2 data-title="quadratic-curves">Learning curves</h2>
+        <a class="figure" href="figures/in-context-regression/quadratic.png"><img src="figures/in-context-regression/quadratic.png" alt="Held-out late MSE over training updates on in-context quadratic regression for H = 1, 2, 4" loading="lazy"></a>
+        <div class="text-block note" data-text="quadratic-notes"></div>
+      </section>
+    </div>
+    <div class="tab-panel" data-panel="rbf" hidden>
+      <div class="text-block intro" data-text="rbf-intro"></div>
+      <div data-source="data/diagnostics.json" data-key="continuous_icl_rbf"></div>
+      <section class="result">
+        <h2 data-title="rbf-curves">Learning curves</h2>
+        <a class="figure" href="figures/in-context-regression/rbf.png"><img src="figures/in-context-regression/rbf.png" alt="Held-out late MSE over training updates on in-context RBF regression for H = 1, 2, 4" loading="lazy"></a>
+        <div class="text-block note" data-text="rbf-notes"></div>
+      </section>
+    </div>
+    <div class="tab-panel" data-panel="mixed" hidden>
+      <div class="text-block intro" data-text="mixed-intro"></div>
+      <div data-source="data/diagnostics.json" data-key="continuous_icl_mixed"></div>
+      <section class="result">
+        <h2 data-title="mixed-curves">Learning curves</h2>
+        <a class="figure" href="figures/in-context-regression/mixed.png"><img src="figures/in-context-regression/mixed.png" alt="Held-out late MSE over training updates on mixed in-context regression for H = 1, 2, 4" loading="lazy"></a>
+        <div class="text-block note" data-text="mixed-notes"></div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>

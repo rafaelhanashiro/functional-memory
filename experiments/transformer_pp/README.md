@@ -288,6 +288,23 @@ for RUN in ra7ee8a4b2544 ra040de24096c; do
 done
 ```
 
+At `m = 12`, fixed Hermite `rdb9cd149d1ba` and learned static `r8d0354aec3c8` copy their family's `m = 8` recipe
+(`ra040de24096c`, `r9c69dd7cfc8d`) with degree 12 (and, for Hermite, the degree-12 coefficients), evaluating head
+RMSNorm with the max-abs prescale. They are Kennel's and fill the collection's not-run cells through
+[staging](staging/degree_scaling_m12/README.md). On Kennel, one GPU each on `long`:
+
+```bash
+for RUN in rdb9cd149d1ba r8d0354aec3c8; do
+  sbatch --parsable --partition=long --time=24:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+    --exclude=collie,samoyed,doodle,terrier,dogo,mastiff --nice=1000 \
+    --export=ALL,TRANSFORMER_STALL_MINUTES=60 --job-name=$RUN \
+    --output=experiments/transformer_pp/runs/$RUN/training.log \
+    --error=experiments/transformer_pp/runs/$RUN/training.log \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.acceptance \
+    experiments/transformer_pp/runs/$RUN/config.yaml "$(git rev-parse HEAD)" 1 B300,B200,H100
+done
+```
+
 ## Query coefficients across key width and degree
 
 The [query_width_degree topic](results/pretraining/polynomial/dk_scaling/query_width_degree/README.md) trains
@@ -682,7 +699,7 @@ Requested on ORCD on 2026-11-27: does a trained exponential model gain from swit
 polynomial when both branches get the same next 4B tokens? Two runs fork the completed exponential run `r19dfa87cb7ed`
 (the 15-layer width-896 shape, `d_K = d_V = 64`, seed 42, peak rate 2e-3; [two and four times the learning rate at key
 width 64](#two-and-four-times-the-learning-rate-at-key-width-64)) at its terminal update, 7,570.
-[Results](staging/exp_query_fork/README.md).
+[Results](results/diagnostics/continued_pretraining/exp_query_fork/README.md).
 
 | Run | Label | Branch | Attention |
 | --- | --- | --- | --- |
@@ -764,7 +781,7 @@ requeue a failed job, so the run was submitted again (job 30774057) with `node29
 Requested on ORCD on 2026-12-06: is QK normalization a good idea? Eight runs at the reference shape and 1x budget remove
 it from four kernels, at the recipe's rate and at double: no RMSNorm on q and k, no learned Q/K channel gains and no
 learned per-head score scale, so a score is `<RoPE(q), RoPE(k)> / sqrt(d_K)` (`model.qk_norm: false`,
-`model.qk_norm_head_scale: false`, allocated with `--allow-plain-qk`). [Results](staging/plain_qk/README.md).
+`model.qk_norm_head_scale: false`, allocated with `--allow-plain-qk`). [Results](results/pretraining/polynomial/qk_norm/plain_qk/README.md).
 
 | Kernel | 1x | 2x | QK-norm partner, 1x | QK-norm, 2x |
 | --- | --- | --- | --- | --- |
@@ -1350,7 +1367,7 @@ polynomials of `r4339a245820e` and `rca97cc9db8f2` by quartic B-splines on the f
 [-32, -6, 0, 6, 32], started exactly at T4, on the blocked strips backend
 (`model.attention_kernel_basis: bspline`; scaffold README, "B-spline score function").
 Question, recipe, controls and results are in the
-[spline attention collection](results/pretraining/alternative_attention/splines/spline_attention/README.md).
+[spline attention collection](results/pretraining/alternative_attention/piecewise_kernels/splines/spline_attention/README.md).
 
 `rb1a3a991da6c` calibrates the knots from the two controls' scores at initialization and at their
 retained checkpoints, with forward-only diagnostics on training examples. Home cluster: Kennel. Run it
@@ -1412,7 +1429,7 @@ done
 
 The scaled binomial-quartic comparison uses `ra4c3ada624af` (static) and
 `r78fa0d682f44` (query + W decay), starting from f(s) = (1 + s/4)⁴ / 16.
-The [spline attention collection](results/pretraining/alternative_attention/splines/spline_attention/README.md) records its
+The [spline attention collection](results/pretraining/alternative_attention/piecewise_kernels/splines/spline_attention/README.md) records its
 exact coefficients, controls, unchanged scientific settings, and qualification.
 Home cluster: Kennel. Branch `codex/spline-binomial-init`, worktree
 `worktrees/spline-binomial-init`. Each independent job accepts one B300 or H100
@@ -2567,7 +2584,7 @@ Three runs at the reference shape and 1x budget (7,570 updates), requested 2026-
 (`raeaa47865867`, 14.067; 14.001 at twice the rate), with its coefficient generator reading the raw attention input
 at unit L2 norm, at one, two and four times the schedule's learning rate. With the factor `z` raw-input L2 did not
 help at the recipe's rate (above). Does it help `e^s h_t(z)`, at the recipe's rate or a larger one?
-[Results](staging/exp_prefactor_raw_l2/README.md).
+[Results](results/pretraining/parametrizations/activations/exp_prefactor_raw_l2/README.md).
 
 | Run | Label | Peak, floor rate | Plain-input run |
 | --- | --- | --- | --- |
@@ -3059,7 +3076,7 @@ decay are the partner's.
 - **A, fixed kernel.** `swish(s) = s sigmoid(s)` after the new swish transform on the fixed degree-one coefficients
   `[0, 1]`, as the sigmoid (`r88d8654a8a1d`, 16.135) and softplus (`r266c5dd1f935`, 15.744) baselines; its weights
   are signed (minimum -0.2785). Initialization and decay mask are the exp control `r6a76e7fbde45`'s (198,453,586
-  parameters). Results: [staging/swish](staging/swish/README.md).
+  parameters). Results: [swish](results/pretraining/alternative_attention/fixed_kernels/swish/README.md).
 - **B, key width.** `qk_head_dim` 8 or 16 (`value_head_dim` stays 64) for `z h_t(z)` (`r841f35a24241`, the
   Mosaic `query_softplus` kernel at degree nine). Narrower keys drop 18-21 M Q/K parameters and run QK RMSNorm over
   8 or 16 channels; every other initial array is the partner's, bit for bit. Results:
@@ -4058,7 +4075,7 @@ and none to `beta_j`; seed 42, data order, schedule and every other setting are 
 also doubles the learning-rate schedule (`optim.learning_rate` 0.002, `optim.min_learning_rate` 0.0002; warmup and
 horizon kept), as the doubled-learning-rate runs at `d_K` 4 do for the exponential (`rcc51ed9dbca8`) and the affine
 factors (`rd5cc0aec9712`). Results: [the first run](results/pretraining/polynomial/dk_scaling/dk4/pure_tanh_prefactors/README.md),
-[the second](staging/dk4_pure_tanh_sos_rates/README.md).
+[the second](results/pretraining/polynomial/dk_scaling/dk4/pure_tanh_sos_rates/README.md).
 
 | Run | Label | Weight | Core degree | Learning rate |
 | --- | --- | --- | ---: | ---: |
@@ -4096,7 +4113,7 @@ square-factor SoS core of degree sixteen at `d_K` 4 ([above](#pure-tanh-square-f
 (`rdc43b5c9d2d0`, 18.203), under the softplus input prefactor (`z h_t(z)`) or exp of the raw score (`e^s h_t(z)`,
 codex's affine `r8609e3605f85`), each with its partner's raw-input L2 coefficient normalization or with the affine
 runs' plain input, the gain-applied pre-attention RMSNorm activation.
-[Results](staging/dk4_pure_tanh_sos_rates/README.md).
+[Results](results/pretraining/polynomial/dk_scaling/dk4/pure_tanh_sos_rates/README.md).
 
 | Run | Label | Weight | Coefficient input |
 | --- | --- | --- | --- |
@@ -4378,7 +4395,7 @@ sbatch --parsable --partition=standard,long --time=23:00:00 \
 ### Sigmoid coefficients on even powers at key width four
 
 Three Transformer++ runs vary the score and the gate initialization at the 15-layer, width-896 shape.
-The [even-power comparison](staging/dk4_even_power_gates/README.md)
+The [even-power comparison](results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates/README.md)
 gives their scientific question and selection. The [acceptance adapter](even_gate_acceptance.py) verifies each recipe
 against the query partner at key width four, tests the Mosaic kernel against FP64, and checks a full-shape training
 pilot including a checkpoint restart. Each run uses one GPU on Kennel. The launch from this study worktree is
@@ -4403,7 +4420,7 @@ Dogo is eligible while its faulty H100 is occupied by the existing placeholder. 
 `r4546c6fbc1a8` is the cosine-score even-gate run `rf1185ae8a89c` with gate `r`'s learning rate at `2/r` of the
 schedule (`optim.coefficient_order_learning_rate: two_over_order`), its only change, and `ra3e8edca7d94` the same
 run at `r/2` (`order_over_two`)
-([comparison](staging/dk4_even_power_gates/README.md)).
+([comparison](results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates/README.md)).
 The [even-gate adapter](even_gate_acceptance.py) checks the recipe and adds the rule's CPU tests
 (`test_coefficient_order_learning_rate.py`); the rule scales AdamW's completed update and adds no optimizer state.
 Home cluster Kennel. The degree-eight even-gate runs trained at about 1.3 s per update, so a 6-hour limit leaves
@@ -4422,7 +4439,7 @@ sbatch --partition=standard,long --gres=gpu:1 --cpus-per-task=16 --mem=128G --ti
 
 ### Degree-sixteen even powers with a gated exponential
 
-The [even-power comparison](staging/dk4_even_power_gates/README.md)
+The [even-power comparison](results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates/README.md)
 lists the three variants and their degree-eight controls. Their [acceptance adapter](even_gate_exp_acceptance.py)
 verifies the matched recipes, tests the fused kernel on the allocated GPU and checks a full-size training pilot
 and checkpoint resume. From this worktree on Kennel, submit each independent run with one GPU.
@@ -4440,7 +4457,7 @@ done
 
 ### Degree-eight even powers with a gated exponential
 
-The [even-power comparison](staging/dk4_even_power_gates/README.md)
+The [even-power comparison](results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates/README.md)
 pairs each run with its degree-eight control without the exponential and its degree-sixteen partner. The same
 [acceptance adapter](even_gate_exp_acceptance.py) verifies the recipes at degree eight and repeats the fused
 kernel's GPU tests on the allocated GPU; the kernel is qualified at degree eight on B300. Dogo stays excluded
@@ -4460,7 +4477,7 @@ done
 ### All positive orders with sigmoid coefficients and cosine scores at key width four
 
 At the 15-layer width-896 shape, `ra2bc8265713e` and `r1bf9c0ad2046` use orders 1–8 and 1–16,
-respectively, in the [even-power cosine control's recipe](staging/dk4_even_power_gates/README.md).
+respectively, in the [even-power cosine control's recipe](results/pretraining/polynomial/dk_scaling/dk4/gated_powers/even_power_gates/README.md).
 The [acceptance adapter](cosine_all_power_acceptance.py) checks each recipe against that control, checks
 the attention kernel's output and gradients against a reference on the allocated GPU, and checks the
 cosine range and generated coefficients in the training pilot. Degree eight uses Mosaic. Degree sixteen
@@ -4483,7 +4500,7 @@ These two Kennel runs compare unscaled cosine with the learned-scale QK RMSNorm 
 Both keep the control's Q/K channel gains and RoPE, normalize the resulting directions to
 unit length, and disable the learned head multiplier. They keep seed 42, the 0.001 peak LR,
 the 7,570-update schedule, and the affine-tanh query coefficient generator.
-[Results](staging/dk4_unscaled_cosine/README.md).
+[Results](results/pretraining/polynomial/dk_scaling/dk4/unscaled_cosine/README.md).
 
 | Run | Kernel | Matched QK RMSNorm control |
 | --- | --- | --- |
@@ -4514,7 +4531,7 @@ exponential at `d_K` 4 (`r2739c80cc032`, best 19.190) with QK RMSNorm's rotated 
 (`qk_norm_type: rms_norm_cosine`) and no learned head multiplier, so every score is a cosine in [-1, 1] and each
 weight `e^s` lies within `e^-1` and `e`. Head RMSNorm takes the max-abs prescale. Seed 42, the 0.001 peak learning
 rate, the 7,570-update schedule and every other setting are the partner's.
-[Results](staging/dk4_unscaled_cosine/README.md).
+[Results](results/pretraining/polynomial/dk_scaling/dk4/unscaled_cosine/README.md).
 
 | Run | Label | Kernel | Partner |
 | --- | --- | --- | --- |
@@ -4538,6 +4555,71 @@ sbatch --parsable --partition=standard,long --time=8:00:00 --gres=gpu:1 --cpus-p
   --output="$dir/training.log" --error="$dir/training.log" \
   scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.exp_cosine_acceptance \
   "$dir/config.yaml" "$(git rev-parse HEAD)" 1 B300,H100
+```
+
+### Query SoS with separate negative-score branches
+
+These five runs test how negative scores should be weighted when the positive-score kernel stays a learned degree-eight query SoS. They use the 15-layer width-896 shape, 14 heads, Q/K width 64, RoPE, QK RMSNorm with per-head scales, affine tanh query coefficients and head RMSNorm output scaling. The data, optimizer, seed and 7,570-update schedule match the full exponential-prefactor partner `r6525664e6696`. The raw query SoS partner is `reeefbcc19abf`.
+
+For every query, let `h(s)` be its raw-score SoS. All five use `h(s)` for nonnegative scores, including its learned value at zero. For negative scores write `u = -s`. [Results](results/pretraining/alternative_attention/piecewise_kernels/negative_score_branches/split_score/README.md).
+
+| Run | Weight for a negative score |
+| --- | --- |
+| `r2772a578f438` | `exp(s) h(s)` |
+| `r1c5a4f7eec48` | `exp(s) h(0)` |
+| `r09a659e750af` | `h(0)/D(u)` with positive quartic coefficients |
+| `r8232fb2003bf` | `h(0)/D(u)` with a quartic SoS denominator |
+| `r789a0220b8d8` | `h(0)/D(u)` with unrestricted quartic coefficients |
+
+Each denominator learns four coordinates per query and head. The positive-coefficient and unrestricted variants use `D(u) = 1 + sum_r c_r u^r/r!` for orders 1–4. The former applies softplus to each generated coefficient. The SoS variant uses `D(u) = (epsilon + (1 + a u + b u^2)^2 + (c u + d u^2)^2)/(1 + epsilon)` with `epsilon = 0.0001`. Each denominator starts at the same degree-four Taylor polynomial of the exponential and has a fixed unit intercept. An unrestricted denominator can become negative or cross zero. The implementation preserves its sign and reports numerical failures at sampled poles. Periodic diagnostics record the smallest absolute denominator observed on negative scores and the fraction of absolute attention weight below scores −2 and −8.
+
+From the sweep worktree on Kennel, with its launch commit checked out, submit one GPU per run. The launcher runs GPU qualification and a training pilot before production. All five use blocked causal strips.
+
+```bash
+launch_commit=$(git rev-parse HEAD)
+for run in r2772a578f438 r1c5a4f7eec48 r09a659e750af r8232fb2003bf r789a0220b8d8; do
+  run_dir="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition=long --time=2-00:00:00 --gres=gpu:1 \
+    --cpus-per-task=16 --mem=128G --exclude=collie,dogo,doodle,mastiff,samoyed,terrier \
+    --job-name="$run" --output="$run_dir/training.log" --error="$run_dir/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.split_score_acceptance \
+    "$run_dir/config.yaml" "$launch_commit" 1 B200,B300
+done
+```
+
+### Query polynomial with negative-score branches at key width 64
+
+Three Kennel runs, requested 2026-11-24, give the degree-eight query polynomial with direct coefficients the SoS
+runs' first three negative-score branches above. The control is `r25fffc16c2f3` (`query-m8-dk64-w-decay`, best
+14.323), whose tanh query coefficients `(b_r + a_r tanh(W_r^T x_t))/r!` start at Taylor's `T_8`; it is the SoS
+control `reeefbcc19abf`'s partner. For `s >= 0` each run uses the control's `h_t(s)`; for `s < 0`:
+
+| Run | Label | Weight for a negative score |
+| --- | --- | --- |
+| `r0d95b6ee7e66` | `query-m8-dk64-w-decay-negative-exp-times-query` | `exp(s) h_t(s)` |
+| `r19c58fc28b21` | `query-m8-dk64-w-decay-negative-exp-times-origin` | `exp(s) h_t(0)` |
+| `rdd7def8722ca` | `query-m8-dk64-w-decay-negative-positive-quartic` | `h_t(0)/D(u)` with positive quartic coefficients |
+
+- **Recipe.** The control's, with the branch, the blocked backend's causal strips (as the SoS runs) and head
+  RMSNorm's max-abs prescale. Seed 42, data order, schedule and every other setting are the control's, so the
+  initial parameters are its own, bit for bit; the quartic adds its generator. `split_score.validate` admits the
+  direct coefficients beside the SoS.
+- **Acceptance.** The [adapter](split_score_query_acceptance.py) pins the control and admits these three branches
+  alone, and the shared stages run `tests/test_split_score.py`, whose model cases cover both parameterizations.
+- **Time limit.** The SoS runs took 11.0-11.2 h on a B200 (5.2 s per update); 24 hours, standard's limit, leaves
+  acceptance's two-hour reserve.
+- **Results.** [Negative-score branches](results/pretraining/alternative_attention/piecewise_kernels/negative_score_branches/split_score/README.md), beside the splines on the Piecewise kernels page.
+
+```bash
+launch_commit=$(git rev-parse HEAD)
+for run in r0d95b6ee7e66 r19c58fc28b21 rdd7def8722ca; do
+  run_dir="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition=standard,long --time=24:00:00 --gres=gpu:1 \
+    --cpus-per-task=16 --mem=128G --exclude=collie,dogo,doodle,mastiff,samoyed,terrier \
+    --job-name="$run" --output="$run_dir/training.log" --error="$run_dir/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.split_score_query_acceptance \
+    "$run_dir/config.yaml" "$launch_commit" 1 B200,B300
+done
 ```
 
 ## Exp input to the query sum of squares
