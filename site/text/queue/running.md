@@ -1,4 +1,4 @@
-*Updated 2026-12-06 at 08:21 EST.*
+*Updated 2026-12-06 at 19:13 EST.*
 
 Every run on Kennel since the yellow box's runs, Claude's and Codex's (Codex's are marked), without the stability reruns. The gradient-dynamics runs are in the green box below.
 
@@ -9,9 +9,6 @@ Nothing is training on Kennel. Codex's **fixed Taylor $e^s\,T_8(z)$**, $z = \mat
 #### Finished
 
 - **$e^s\,h_t(z)$ with a degree-4 core** (affine query SoS on $z = \mathrm{softplus}(s)$), $d_K = 64$, learning rate ×1: on the Learned polynomials page
-- **Static $e^s\,h(z)$** (static SoS on $z = \mathrm{softplus}(s)$), $d_K = 64$
-  - Degree-8 core: learning rate ×1 and ×2
-  - Degree-12 core: learning rate ×1 and ×2
 - **Learning rate**, $d_K = 4$
   - Exp: ×½, ×2, ×3, ×4, ×5, ×6
   - $z\,h_t(z)$ with a degree-16 core: ×½, ×2, ×3, ×4, ×5, ×6, ×8
@@ -37,19 +34,11 @@ Nothing is training on Kennel. Codex's **fixed Taylor $e^s\,T_8(z)$**, $z = \mat
   - $z\,h_t(z)$, plain input
   - $e^s\,h_t(z)$, raw-input L2
   - $e^s\,h_t(z)$, plain input
-- **$e^s\,h_t(z)$ with a degree-12 core** ($z = \mathrm{softplus}(s)$), $d_K = 64$: learning rate ×1 and ×2
 - **$e^s\,h_t(z)$ with a degree-8 core and raw-input L2**, $d_K = 64$: learning rate ×1, ×2 and ×4
 - **Flexformer, nonstationary**, $d_K = 64$ · Codex: 64 frequencies, 128 frequencies
 - **Exponential prefactors**, $d_K = 4$
   - $\mathrm{softplus}(s)\,e^s$
   - $\mathrm{sigmoid}(s)\,e^s$
-- **Learning rate**, $d_K = 64$
-  - Exp ×½
-  - $z\,h_t(z)$ with a degree-8 core ×½
-  - $f(s)\,h_t(s)$, query SoS core 8 on the raw score (ORCD runs the softplus-input counterparts):
-    - exp prefactor ×2 and ×4
-    - softplus prefactor ×2 and ×4
-    - sigmoid prefactor ×2 and ×4
 - **Query polynomial under a prefactor of the raw score**, $m = 8$, $d_K = 64$
   - $e^s\,p_t(s)$
   - $\mathrm{softplus}(s)\,p_t(s)$

@@ -1,4 +1,4 @@
-*Updated 2026-12-06 at 17:46 EST.*
+*Updated 2026-12-06 at 19:13 EST.*
 
 Every run on ORCD not yet on the site.
 
@@ -18,13 +18,6 @@ Nothing is training on ORCD.
   replaying its last 70 updates); both got the same next 7,570 batches with a fresh AdamW and the parent's schedule
   - Exp $\to$ exp
   - Exp $\to$ query, $m = 8$, Taylor-initialized
-- **Learning rate at two and four times the schedule**, $d_K = 64$
-  - Query, $m = 8$: $\times 2$, $\times 4$
-  - Exp: $\times 2$, $\times 4$
-  - $z\,h_t(z)$ (softplus prefactor), core 8: $\times 2$, $\times 4$
-  - $\mathrm{softplus}(s)\,e^s$: $\times 2$, $\times 4$
-  - $e^s\,h_t(z)$ (exp prefactor), core 8: $\times 2$, $\times 4$
-  - $\sigma(s)\,h_t(z)$ (sigmoid prefactor), core 8: $\times 2$, $\times 4$
 - **Pure tanh query coefficients** $c_r = \tanh(\hat x\, w_r + \beta_r)/r!$, $d_K = 64$
   - $P_t(s)$, $m = 8$
   - $P_t(s)$, $m = 16$
