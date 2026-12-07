@@ -29,8 +29,8 @@ query-dependent coefficients, and how much does its initial function matter?
   splines train on the blocked causal strips, the controls on Mosaic. Every other start changes only its
   initial function from its Taylor-started partner. All are Transformer++ at the 15-layer width-896
   shape and 1× (7,570 updates), seed 42, RoPE, without a forget gate. Recipes and launch commands are in
-  the [study README](../../../../../README.md#spline-attention); the scaffold's
-  [validation record](../../../../../../../scaffolds/transformer/validation/README.md) qualifies each start.
+  the [study README](../../../../../../README.md#spline-attention); the scaffold's
+  [validation record](../../../../../../../../scaffolds/transformer/validation/README.md) qualifies each start.
 
 ## Results
 
@@ -106,9 +106,9 @@ From the repository root, re-pin the selection after its runs change, then regen
 `training.png`, `initialization_summary.csv` and the table above):
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/alternative_attention/splines/spline_attention
-PYTHONPATH=. scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.pretraining.alternative_attention.splines.spline_attention.summarize
-PYTHONPATH=. scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.pretraining.alternative_attention.splines.spline_attention.plot_training
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/alternative_attention/piecewise_kernels/splines/spline_attention
+PYTHONPATH=. scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.pretraining.alternative_attention.piecewise_kernels.splines.spline_attention.summarize
+PYTHONPATH=. scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.pretraining.alternative_attention.piecewise_kernels.splines.spline_attention.plot_training
 ```
 
 `tests/` checks the pins; that each start's recipe is its Taylor-started partner's apart from the

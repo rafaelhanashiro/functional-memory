@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from experiments.transformer_pp.results.pretraining.alternative_attention.splines.spline_attention import plot_training, summarize
+from experiments.transformer_pp.results.pretraining.alternative_attention.piecewise_kernels.splines.spline_attention import plot_training, summarize
 from scaffolds.records.selections import verify_pinned_runs
 
 

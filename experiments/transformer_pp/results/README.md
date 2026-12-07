@@ -79,7 +79,7 @@ README says otherwise.
 | Fixed kernels: [pointwise_attention](pretraining/alternative_attention/fixed_kernels/pointwise_attention/README.md) | Can a fixed function of the score replace or multiply exp? Alone, softplus (15.744) and sigmoid (16.135) trail exp (14.257) by 10% and 13%; as prefactors, softplus(s) exp(s) 14.132 (−0.88%) and sigmoid(s) exp(s) 14.186 (−0.50%) beat it, and exp(softplus(s)) 14.329 (+0.51%) does not. |
 | Fixed kernels: [swish](pretraining/alternative_attention/fixed_kernels/swish/README.md) | Does swish, `s sigmoid(s)`, replace exp as a fixed score function? No: 18.393, 29% behind exp. |
 | MLP: [score_mlp](pretraining/alternative_attention/mlp/score_mlp/README.md) | A conventional SiLU MLP of the score and the query token in place of exp, at widths `J = 4` and 8, against exp, query `m = 4` and fixed Taylor `m = 4`. |
-| Splines: [spline_attention](pretraining/alternative_attention/splines/spline_attention/README.md) | A learned quartic B-spline of the score, static or query-dependent, in place of the degree-four polynomial, from four initial functions: started at Taylor it ties the polynomial; every other start is 6–22% behind. |
+| Piecewise kernels · Splines: [spline_attention](pretraining/alternative_attention/piecewise_kernels/splines/spline_attention/README.md) | A learned quartic B-spline of the score, static or query-dependent, in place of the degree-four polynomial, from four initial functions: started at Taylor it ties the polynomial; every other start is 6–22% behind. |
 
 ### Other runs
 

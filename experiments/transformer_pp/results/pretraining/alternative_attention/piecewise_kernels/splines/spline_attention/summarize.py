@@ -1,6 +1,6 @@
 """Summarize the pinned spline-knot calibration; every quantile is labeled by its sampling level.
 
-    PYTHONPATH=. scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.pretraining.alternative_attention.splines.spline_attention.summarize
+    PYTHONPATH=. scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.pretraining.alternative_attention.piecewise_kernels.splines.spline_attention.summarize
 
 Writes ``summary.csv``, ``coverage.csv`` and ``score_coverage.png``.
 """

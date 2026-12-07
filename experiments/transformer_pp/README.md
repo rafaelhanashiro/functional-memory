@@ -1350,7 +1350,7 @@ polynomials of `r4339a245820e` and `rca97cc9db8f2` by quartic B-splines on the f
 [-32, -6, 0, 6, 32], started exactly at T4, on the blocked strips backend
 (`model.attention_kernel_basis: bspline`; scaffold README, "B-spline score function").
 Question, recipe, controls and results are in the
-[spline attention collection](results/pretraining/alternative_attention/splines/spline_attention/README.md).
+[spline attention collection](results/pretraining/alternative_attention/piecewise_kernels/splines/spline_attention/README.md).
 
 `rb1a3a991da6c` calibrates the knots from the two controls' scores at initialization and at their
 retained checkpoints, with forward-only diagnostics on training examples. Home cluster: Kennel. Run it
@@ -1412,7 +1412,7 @@ done
 
 The scaled binomial-quartic comparison uses `ra4c3ada624af` (static) and
 `r78fa0d682f44` (query + W decay), starting from f(s) = (1 + s/4)⁴ / 16.
-The [spline attention collection](results/pretraining/alternative_attention/splines/spline_attention/README.md) records its
+The [spline attention collection](results/pretraining/alternative_attention/piecewise_kernels/splines/spline_attention/README.md) records its
 exact coefficients, controls, unchanged scientific settings, and qualification.
 Home cluster: Kennel. Branch `codex/spline-binomial-init`, worktree
 `worktrees/spline-binomial-init`. Each independent job accepts one B300 or H100

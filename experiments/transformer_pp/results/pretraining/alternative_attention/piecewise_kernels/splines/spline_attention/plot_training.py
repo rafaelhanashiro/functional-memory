@@ -1,7 +1,7 @@
 """Quartic spline pretraining: perplexity against the degree-four controls, score coverage, and the
 comparison of initial spline functions.
 
-    PYTHONPATH=. scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.pretraining.alternative_attention.splines.spline_attention.plot_training
+    PYTHONPATH=. scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.pretraining.alternative_attention.piecewise_kernels.splines.spline_attention.plot_training
 
 Reads only the runs pinned in selection.yaml and writes ``training_summary.csv``, ``training.png``,
 ``initialization_summary.csv`` and the generated table in ``README.md``. Coverage pools every layer and
