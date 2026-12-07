@@ -81,22 +81,26 @@ L2_GROUPS = (
 SATURATION = RESULTS / "pretraining/parametrizations/activations/coefficient_input_norm/saturation_by_coordinate.png"
 
 
-# SoS and softplus: per coefficient group, (variant, runs at core degree 4, 8, 12 and 16; None: not run). A
-# prefactor (*) raises the total degree to m + 1.
-SOS = (
-    ("Query coefficients · <var>W</var> decay", (
-        ("SoS", ("r016b914d927a", "reeefbcc19abf", "r3d52b7ab43d1", "rdfc61c988309")),
-        ("Softplus input", (None, "ra3b54e2489f8", "r9eb845aae5bb", None)),
-        ("SoS + softplus input", (None, "r41a4c74c5f58", "rc5aac8f37a2e", None)),
-        ("SoS + softplus input + prefactor*", (None, "r841f35a24241", "rf637de9b65b1", None)),
-    )),
-    ("Static coefficients", (
-        ("SoS", (None, "r0e32dd2bd3f7", "rdc8b04b223af", None)),
-        ("SoS + softplus input", ("r6d4217061453", "r54f771e54722", "r1b9e2e69f7f0", None)),
-        ("SoS + softplus input + prefactor*", ("r91e0c1bb8458", "ra3bffee9a528", "r28a991faed4f", None)),
-    )),
+# SoS and softplus, one table per coefficient type: rows grouped by input, the raw score s and then z = softplus(s),
+# each (attention weight, runs at core degree m; None: not run). A prefactor z (*) raises the total degree to m + 1.
+S, Z, P, H = "<var>s</var>", "<var>z</var>", "<var>p</var>", "<var>h</var>"
+EXP_S = "<var>e</var><sup><var>s</var></sup>"
+SOS_QUERY = (
+    ((f"{H}({S})", ("r016b914d927a", "reeefbcc19abf", "r3d52b7ab43d1", "rdfc61c988309")),
+     (f"{EXP_S} {P}({S})", (None, "rdb8deaab4c91", None, None)),
+     (f"softplus({S}) {P}({S})", (None, "r7aa6c853dafd", None, None))),
+    ((f"{P}({Z})", (None, "ra3b54e2489f8", "r9eb845aae5bb", None)),
+     (f"{Z} {P}({Z})*", (None, "r7f80334aafbd", None, None)),
+     (f"{H}({Z})", (None, "r41a4c74c5f58", "rc5aac8f37a2e", None)),
+     (f"{Z} {H}({Z})*", (None, "r841f35a24241", "rf637de9b65b1", None))),
 )
-SOS_DEGREES = (4, 8, 12, 16)
+SOS_STATIC = (
+    ((f"{H}({S})", (None, "r0e32dd2bd3f7", "rdc8b04b223af")),),
+    ((f"{P}({Z})", (None, "r2026eaa99f9a", None)),
+     (f"{Z} {P}({Z})*", (None, "rd00848e00f1d", None)),
+     (f"{H}({Z})", ("r6d4217061453", "r54f771e54722", "r1b9e2e69f7f0")),
+     (f"{Z} {H}({Z})*", ("r91e0c1bb8458", "ra3bffee9a528", "r28a991faed4f"))),
+)
 EXP = "r6a76e7fbde45"
 FIXED_KERNELS = (("Exp (baseline)", EXP), ("Sigmoid", "r88d8654a8a1d"), ("Softplus", "r266c5dd1f935"))
 
@@ -131,27 +135,37 @@ def dense() -> list[dict]:
     ]
 
 
-def sos() -> list[dict]:
-    """Bold marks the lowest polynomial perplexity; every value shows its change from exp."""
-    band = lambda label: {"className": "band", "cells": [{"text": label, "colspan": 1 + len(SOS_DEGREES)}]}
-    rows, polynomials = [], []
-    for group, variants in SOS:
-        rows.append(band(group))
-        for variant, runs in variants:
-            cells = [perplexity(run_id) for run_id in runs]
-            polynomials += cells
-            rows.append([text(variant), *cells])
-    bold_lowest(polynomials)
-    rows.append(band("Fixed kernels"))
-    rows += [[text(label), {**perplexity(run_id), "colspan": len(SOS_DEGREES)}] for label, run_id in FIXED_KERNELS]
+def versus_exp(cell: dict) -> dict:
+    if "value" in cell:
+        cell["text"] += f' <span class="change">({change(cell["value"], best(EXP))})</span>'
+    return cell
+
+
+def polynomial_table(title: str, groups: tuple, degrees: tuple, caption: str) -> dict:
+    """Bold marks the table's lowest perplexity; a rule separates the inputs."""
+    rows = [{"cells": [text(weight), *(perplexity(run_id) for run_id in runs)],
+             "className": "divider" if index and not position else ""}
+            for index, group in enumerate(groups) for position, (weight, runs) in enumerate(group)]
+    bold_lowest([cell for row in rows for cell in row["cells"][1:]])
     for row in rows:
-        for cell in row if isinstance(row, list) else []:
-            if "value" in cell:
-                cell["text"] += f' <span class="change">({change(cell["value"], best(EXP))})</span>'
-    return [{"key": "sos", "title": "SoS and softplus",
-             "tables": [{"head": ["Variant", *(f"<var>m</var> = {degree}" for degree in SOS_DEGREES)], "rows": rows,
-                         "caption": "PPL (% vs exp) at core degree <var>m</var>. * Total degree <var>m</var> + 1. "
-                                    "<var>m</var> = 16 ran on the blocked kernel."}]}]
+        for cell in row["cells"][1:]:
+            versus_exp(cell)
+    return {"title": title, "head": ["Attention weight", *(f"<var>m</var> = {degree}" for degree in degrees)],
+            "rows": rows, "caption": caption}
+
+
+def sos() -> list[dict]:
+    """The query and static polynomials, then the fixed kernels; every value shows its change from exp."""
+    total = "* Total degree <var>m</var> + 1."
+    return [{"key": "sos", "title": "SoS and softplus", "tables": [
+        polynomial_table("Query coefficients · <var>W</var> decay", SOS_QUERY, (4, 8, 12, 16),
+                         f"PPL (% vs exp) at core degree <var>m</var>: {P} a polynomial, {H} an SoS; {Z} = "
+                         f"softplus({S}). {total} <var>m</var> = 16 ran on the blocked kernel."),
+        polynomial_table("Static coefficients", SOS_STATIC, (4, 8, 12),
+                         f"PPL (% vs exp) at core degree <var>m</var>. {total}"),
+        {"title": "Fixed kernels", "head": ["Kernel", "PPL"], "compact": True, "caption": "PPL (% vs exp).",
+         "rows": [[text(label), versus_exp(perplexity(run_id))] for label, run_id in FIXED_KERNELS]},
+    ]}]
 
 
 def main() -> None:

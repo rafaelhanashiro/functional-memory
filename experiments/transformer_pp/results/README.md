@@ -60,6 +60,8 @@ README says otherwise.
 | SoS / Softplus: [static_sos](pretraining/parametrizations/sos/static_sos/README.md) | Do static SoS coefficients match query-conditioned SoS, with raw scores, softplus inputs, and the softplus prefactor? |
 | SoS / Softplus: [softplus_sos](pretraining/parametrizations/sos/softplus_sos/README.md) | Does composing softplus inputs with query SoS help, and should the negative-score tail vanish? The degree-twelve prefactor form reaches 14.093 (−1.15% against exp). |
 | SoS / Softplus: [softplus_inputs](pretraining/parametrizations/sos/softplus_inputs/README.md) | Does the query polynomial improve at softplus(s) in place of s? 14.262 at m = 8 (−0.42% against its control, level with exp) and 14.222 at m = 12 (−0.02%). |
+| SoS / Softplus: [softplus_input_prefactors](pretraining/parametrizations/sos/softplus_input_prefactors/README.md) | Do static coefficients or a factor `z` help the direct polynomial of `z = softplus(s)`? The factor helps: static `z p(z)` 14.114 and query `z p_t(z)` 14.159 beat exp by 1.00% and 0.69%; static `p(z)` (14.351) does not. |
+| SoS / Softplus: [raw_score_prefactors](pretraining/parametrizations/sos/raw_score_prefactors/README.md) | Does a prefactor of the raw score help the query polynomial `p_t(s)`? `e^s p_t(s)` and `softplus(s) p_t(s)` both reach 14.118: 1.43% below the control and 0.98% below exp. |
 
 ### Alternative attention mechanisms
 

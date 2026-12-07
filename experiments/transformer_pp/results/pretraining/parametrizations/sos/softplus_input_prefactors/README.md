@@ -21,7 +21,7 @@ gradient-event capture, from the partner's exact initial parameters. Validation-
 - The factor `z` is the parameter-free score prefactor `f = softplus` on the Mosaic transformed kernels
   (`query_softplus` for `p(z)`, `query_softplus_times_softplus` for `z p(z)`; static coefficients are broadcast
   over queries), on one B200 or H100
-  ([methods and launch](../../README.md#score-prefactors-swish-and-narrow-keys)).
+  ([methods and launch](../../../../../README.md#score-prefactors-swish-and-narrow-keys)).
 - The static constant `c_0` stays learnable from its Taylor start of 1: no scaffold option starts a learnable
   static constant at zero (`rc28ef4dbe26d` removes it), so `p(z)` starts near `1 + e^s`, where the query runs and
   `rc28ef4dbe26d` start near `e^s`.
@@ -30,5 +30,5 @@ gradient-event capture, from the partner's exact initial parameters. Validation-
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/staging/softplus_input_prefactors
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/parametrizations/sos/softplus_input_prefactors
 ```

@@ -3069,7 +3069,7 @@ decay are the partner's.
   `c_r = 1/r!` including `c_0 = 1`, so `p` starts at `T_8(z)`, about `1 + e^s`; a zero-start static control would
   need a new scaffold option); static `z p(z)` and query `z p_t(z)` multiply by the prefactor `f = softplus` on
   `phi = softplus`, the latter from `ra3b54e2489f8`'s exact start `z (T_8(z) - 1)`, about `softplus(s) e^s`.
-  Results: [staging/softplus_input_prefactors](staging/softplus_input_prefactors/README.md).
+  Results: [softplus_input_prefactors](results/pretraining/parametrizations/sos/softplus_input_prefactors/README.md).
 - **D, prefactor times SoS.** `W = f(s) h_t(g(s))` with input power zero, `f` a parameter-free prefactor of the raw
   score and `g` the identity or softplus, from `reeefbcc19abf`'s recipe and exact initial parameters (`h_t(s)`,
   14.196). The control `softplus(s) h_t(softplus(s))` is `r841f35a24241` itself, trained through the input power
@@ -3770,7 +3770,7 @@ query polynomial (`r25fffc16c2f3`, best 14.323) with `W = f(s) p_t(s)` over the 
 softplus of the raw score. The split-score query runs apply `e^s` to negative scores alone; on the degree-eight SoS
 core, `e^s` over the whole range (`r6525664e6696`, 14.089) beat every such split (14.196-14.205), which tied the plain
 core (14.196). Do the query polynomial's splits (14.258 and below) trail its whole-range prefactors the same way?
-[Results](staging/raw_score_prefactors/README.md).
+[Results](results/pretraining/parametrizations/sos/raw_score_prefactors/README.md).
 
 | Run | Label | Kernel | Partner |
 | --- | --- | --- | --- |
