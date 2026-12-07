@@ -443,7 +443,7 @@ Two degree-four query/tanh runs test weight decay on the projection and a higher
 learning rate on the coefficient offsets and amplitudes, separately. Both copy
 `query-m4-head-scale` (`r2b22f2ff6461`) at the 1x Chinchilla budget and keep
 factorial scaling on the entire coefficient. Their methods, explicit control,
-and findings belong to the [query optimization topic](results/pretraining/other/query_optimization/README.md).
+and findings belong to the [query optimization topic](results/pretraining/polynomial/coefficient_optimization/query_optimization/README.md).
 Their home cluster is Kennel; each uses one GPU with no dependency on the other.
 Both runs are complete.
 
@@ -476,7 +476,7 @@ weight decay 0.1 on the coefficient projections W
 (`model.attention_coefficient_kernel_weight_decay: true`; for key–query, both the query
 W and the key W_k). Each recipe is otherwise its control's; the query m = 4 recipe takes
 ORCD's FineWeb manifests. The question, controls, and findings belong to the
-[query optimization topic](results/pretraining/other/query_optimization/README.md#projection-decay-at-25).
+[query optimization topic](results/pretraining/polynomial/coefficient_optimization/query_optimization/README.md#projection-decay-at-25).
 Home cluster: **ORCD**. All four are complete: they ran from launch commit `7662886`,
 one H100 each, and their retained checkpoints and logs are under ORCD's artifact root
 at the paths recorded in each run. Key–query keeps its controls' fused query–key kernel
@@ -1325,7 +1325,7 @@ at their Taylor initialization until update 455, then train, all at once (`all`)
 at a time from order 0 through update 1,500 (`by_order`). The schedule and its masks are
 described in the [scaffold README](../../scaffolds/transformer/README.md#coefficient-release-schedule);
 question, controls and results are in the
-[coefficient-release topic](results/pretraining/other/coefficient_release/README.md).
+[coefficient-release topic](results/pretraining/polynomial/coefficient_optimization/coefficient_release/README.md).
 
 Home cluster: Kennel. Branch `claude/coefficient-release`, worktree
 `worktrees/coefficient-release`. After committing the inputs and checking live allowances,

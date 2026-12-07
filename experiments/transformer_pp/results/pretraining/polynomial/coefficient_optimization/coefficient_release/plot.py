@@ -4,7 +4,7 @@ Reads only the runs pinned in selection.yaml. Static runs report the stored coef
 u_r (raw, before the 1/r! scale); query runs report the generator bias b_r, its value at
 zero modulation. Each curve is the mean over layers and heads at every evaluation.
 
-    scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.pretraining.other.coefficient_release.plot
+    scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.pretraining.polynomial.coefficient_optimization.coefficient_release.plot
 """
 from __future__ import annotations
 

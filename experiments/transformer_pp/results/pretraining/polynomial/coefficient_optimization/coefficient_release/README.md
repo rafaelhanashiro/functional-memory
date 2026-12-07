@@ -79,7 +79,7 @@ for static runs; b, a and the effective-coefficient summary for query runs.
 further schedule variant.
 
 Regenerate `summary.csv` and `coefficients.png` with
-`scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.pretraining.other.coefficient_release.plot`.
+`scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.pretraining.polynomial.coefficient_optimization.coefficient_release.plot`.
 
-Launch commands are in the [study README](../../../../README.md#coefficient-release); the runs
+Launch commands are in the [study README](../../../../../README.md#coefficient-release); the runs
 are listed in [selection.yaml](selection.yaml).

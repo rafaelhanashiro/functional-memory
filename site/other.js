@@ -46,18 +46,6 @@ function zeroConstant(data, host) {
 
 // Subsections of one heading, each a table whose cells are text or a run's perplexity, with its
 // own text and notes.
-function parts(data, host) {
-  section(host, data.title).querySelector("h2").dataset.title = host.dataset.result;
-  for (const part of data.parts) {
-    const rows = part.rows.map((row) => row.map((entry) => typeof entry === "string" ? {text: entry}
-      : {...value(entry), colspan: entry?.colspan}));
-    const heading = html("h3", "", part.title);
-    heading.dataset.title = part.key;
-    host.append(heading, slot(part.key, "intro"),
-      table(part.head, rows, {compact: Boolean(part.compact)}), slot(`${part.key}-notes`));
-  }
-}
-
 (async () => {
   const main = document.querySelector("main");
   try {
@@ -69,7 +57,6 @@ function parts(data, host) {
     gates(data.gates, host("gates"));
     inputNorm(data.input_norm, host("input-norm"));
     zeroConstant(data.zero_constant, host("zero-constant"));
-    parts(data.decay_and_lr, host("decay-and-lr"));
     mountText(main);
   } catch {
     main.append(Object.assign(document.createElement("p"), {className: "empty", textContent: "Could not load the results."}));

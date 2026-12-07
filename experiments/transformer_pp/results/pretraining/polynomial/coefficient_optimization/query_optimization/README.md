@@ -22,7 +22,7 @@ The existing control and the three fresh training runs share seed 42, initializa
 data order, global batch 256, 2,048 prediction tokens per sequence, and 7,570 updates
 (3,968,860,160 prediction tokens). The base LR peaks at 0.001, warms up for 455
 updates, and follows cosine decay to 0.0001. Each new run uses one GPU on Kennel.
-Execution and launch instructions are in the [study README](../../../../README.md).
+Execution and launch instructions are in the [study README](../../../../../README.md).
 
 | Role | Run | W decay | a,b LR multiplier | W LR multiplier |
 | --- | --- | ---: | ---: | ---: |
@@ -93,7 +93,7 @@ are within 0.007 of it.
 
 Does W decay still help at 2.5× Chinchilla, at degree 8, and with key–query
 coefficients? Four fresh runs each copy a completed 2.5× run from the
-[token_budget topic](../../scalings/token_budget/README.md) (18,925 updates, warmup 1,138) and
+[token_budget topic](../../../scalings/token_budget/README.md) (18,925 updates, warmup 1,138) and
 change only `model.attention_coefficient_kernel_weight_decay: true`, which applies the
 shared weight decay 0.1 to the projections W. With key–query coefficients
 `[b_r + a_r tanh(w_r^T x_t)] [1 + a^k_r tanh(w_k_r^T x_i)] / r!`, both the query
@@ -142,7 +142,7 @@ After collecting run measurements, refresh their scientific input hashes with:
 
 ```bash
 scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh \
-  experiments/transformer_pp/results/pretraining/other/query_optimization
+  experiments/transformer_pp/results/pretraining/polynomial/coefficient_optimization/query_optimization
 ```
 
 At 2.5× the W-decay improvement holds for query coefficients at a smaller size and is

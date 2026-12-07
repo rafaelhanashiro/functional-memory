@@ -75,8 +75,8 @@ README says otherwise.
 | [order_gates](pretraining/other/order_gates/README.md) | Do independent query-dependent gates on each polynomial order help query + W decay attention? At m = 8 and 10 they end 8.4% and 7.1% worse than the ungated control. |
 | [coefficient_input_norm](pretraining/other/coefficient_input_norm/README.md) | Does coefficient-input L2 reduce tanh saturation and improve query and SoS perplexity? It improves query m = 8 and regresses SoS m = 8 and both m = 12 forms. |
 | [zero_constant](pretraining/other/zero_constant/README.md) | Does a structurally zero constant help? On softplus inputs SoS reaches 14.128 (−1.47% against a learned constant), static 14.192, query 14.250 (a tie); on raw scores it hurts: query +18.4%, static +21.4%, SoS +3.7% against raw-score controls. |
-| [query_optimization](pretraining/other/query_optimization/README.md) | Does projection weight decay or 3× learning rate on a, b improve degree-four query attention? At 2.5×, W decay lowers query perplexity by 0.1–0.3% at m = 4 and 8. |
-| [coefficient_release](pretraining/other/coefficient_release/README.md) | Do degree-eight learned coefficients held at Taylor through warmup, then released, reach fixed Taylor? None does; query released at update 455 ends 14.229, 0.011 above Taylor. |
+| Coefficient optimization: [query_optimization](pretraining/polynomial/coefficient_optimization/query_optimization/README.md) | Does projection weight decay or 3× learning rate on a, b improve degree-four query attention? At 2.5×, W decay lowers query perplexity by 0.1–0.3% at m = 4 and 8. |
+| Coefficient optimization: [coefficient_release](pretraining/polynomial/coefficient_optimization/coefficient_release/README.md) | Do degree-eight learned coefficients held at Taylor through warmup, then released, reach fixed Taylor? None does; query released at update 455 ends 14.229, 0.011 above Taylor. |
 
 ## Diagnostics
 
