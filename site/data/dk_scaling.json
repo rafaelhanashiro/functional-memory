@@ -289,7 +289,7 @@
               }
             ]
           ],
-          "caption": "PPL (% vs exp). Fixed Taylor, static and query: degree <var>m</var> = 8 in the score <var>s</var>. SoS + softplus prefactor: <var>z</var> <var>h</var>(<var>z</var>), <var>z</var> = softplus(<var>s</var>), with a degree-8 query SoS core <var>h</var>. Only the query and key width changes; values stay 64 wide."
+          "caption": "PPL (% vs exp). Fixed Taylor, static and query: degree <var>m</var> = 8 in the score <var>s</var>. SoS + softplus prefactor: sp(<var>s</var>) <var>h</var>(sp(<var>s</var>)), sp = softplus, with a degree-8 query SoS core <var>h</var>. Only the query and key width changes; values stay 64 wide."
         }
       ]
     },
@@ -624,7 +624,7 @@
             {
               "cells": [
                 {
-                  "text": "softplus(<var>s</var>) <var>h</var>(<var>s</var>), core 8"
+                  "text": "sp(<var>s</var>) <var>h</var>(<var>s</var>), core 8"
                 },
                 {
                   "text": "19.8410 <span class=\"change\">(+3.39%)</span>",
@@ -647,7 +647,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>h</var>(<var>z</var>), core 8"
+                  "text": "<var>h</var>(sp(<var>s</var>)), core 8"
                 },
                 {
                   "text": "19.7525 <span class=\"change\">(+2.93%)</span>",
@@ -668,7 +668,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>z</var> <var>h</var>(<var>z</var>), core 8"
+                  "text": "sp(<var>s</var>) <var>h</var>(sp(<var>s</var>)), core 8"
                 },
                 {
                   "text": "19.4630 <span class=\"change\">(+1.42%)</span>",
@@ -691,7 +691,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>z</var> <var>h</var>(<var>z</var>), core 16"
+                  "text": "sp(<var>s</var>) <var>h</var>(sp(<var>s</var>)), core 16"
                 },
                 {
                   "text": "19.1922 <span class=\"change\">(+0.01%)</span>",
@@ -715,7 +715,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), core 16"
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(sp(<var>s</var>)), core 16"
                 },
                 {
                   "text": "19.1008 <span class=\"change\">(−0.47%)</span>",
@@ -740,7 +740,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>z</var> <var>h</var>(<var>z</var>), static, core 8"
+                  "text": "sp(<var>s</var>) <var>h</var>(sp(<var>s</var>)), static, core 8"
                 },
                 {
                   "text": "19.6796 <span class=\"change\">(+2.55%)</span>",
@@ -782,7 +782,7 @@
               "className": "divider"
             }
           ],
-          "caption": "PPL (% vs exp at the same rate) at multiples of the recipe's learning rate. <var>h</var>: query SoS core of the degree given, on the raw score <var>s</var> or on <var>z</var> = softplus(<var>s</var>), so <var>z</var> <var>h</var>(<var>z</var>) is softplus(<var>s</var>) <var>h</var>(<var>z</var>); static: static SoS factors. Exp's best is 18.5532, at 3×. —: not run."
+          "caption": "PPL (% vs exp at the same rate) at multiples of the recipe's learning rate. <var>h</var>: query SoS core of the degree given, on the raw score <var>s</var> or on sp(<var>s</var>), sp = softplus; static: static SoS factors. Exp's best is 18.5532, at 3×. —: not run."
         }
       ]
     },
@@ -799,7 +799,7 @@
           "rows": [
             [
               {
-                "text": "softplus(<var>s</var>) <var>e</var><sup><var>s</var></sup>"
+                "text": "sp(<var>s</var>) <var>e</var><sup><var>s</var></sup>"
               },
               {
                 "text": "19.5524 <span class=\"change\">(+1.89%)</span>",
@@ -926,7 +926,7 @@
             {
               "cells": [
                 {
-                  "text": "softplus(<var>s</var>) <var>p</var><sub><var>t</var></sub>(<var>s</var>), pure tanh"
+                  "text": "sp(<var>s</var>) <var>p</var><sub><var>t</var></sub>(<var>s</var>), pure tanh"
                 },
                 {
                   "text": "20.0204 <span class=\"change\">(+4.33%)</span>",
@@ -1065,7 +1065,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>z</var> <var>h</var>(<var>z</var>), pure tanh"
+                  "text": "sp(<var>s</var>) <var>h</var>(sp(<var>s</var>)), pure tanh"
                 },
                 {
                   "text": "19.3855 <span class=\"change\">(+1.02%)</span>",
@@ -1088,7 +1088,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>z</var> <var>h</var>(<var>z</var>), pure tanh, post-RMSNorm input"
+                  "text": "sp(<var>s</var>) <var>h</var>(sp(<var>s</var>)), pure tanh, post-RMSNorm input"
                 },
                 {
                   "text": "—",
@@ -1109,7 +1109,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), pure tanh"
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(sp(<var>s</var>)), pure tanh"
                 },
                 {
                   "text": "—",
@@ -1130,7 +1130,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), pure tanh, post-RMSNorm input"
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(sp(<var>s</var>)), pure tanh, post-RMSNorm input"
                 },
                 {
                   "text": "—",
@@ -1151,7 +1151,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>z</var> <var>h</var>(<var>z</var>), affine"
+                  "text": "sp(<var>s</var>) <var>h</var>(sp(<var>s</var>)), affine"
                 },
                 {
                   "text": "19.1922 <span class=\"change\">(+0.01%)</span>",
@@ -1175,7 +1175,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), affine"
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(sp(<var>s</var>)), affine"
                 },
                 {
                   "text": "19.1008 <span class=\"change\">(−0.47%)</span>",
@@ -1386,7 +1386,7 @@
             ],
             [
               {
-                "text": "<var>z</var> <var>h</var>(<var>z</var>), core 8"
+                "text": "sp(<var>s</var>) <var>h</var>(sp(<var>s</var>)), core 8"
               },
               {
                 "text": "19.4630",

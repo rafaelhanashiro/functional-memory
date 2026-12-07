@@ -85,7 +85,7 @@
           "rows": [
             [
               {
-                "text": "softplus(<var>s</var>) <var>e</var><sup><var>s</var></sup>"
+                "text": "sp(<var>s</var>) <var>e</var><sup><var>s</var></sup>"
               },
               {
                 "text": "—",
@@ -159,7 +159,7 @@
             {
               "cells": [
                 {
-                  "text": "softplus(<var>s</var>) <var>h</var>(<var>z</var>)"
+                  "text": "sp(<var>s</var>) <var>h</var>(sp(<var>s</var>))"
                 },
                 {
                   "text": "14.5349 <span class=\"change\">(−0.26%)</span>",
@@ -188,7 +188,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>)"
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(sp(<var>s</var>))"
                 },
                 {
                   "text": "—",
@@ -218,7 +218,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), raw-input L2"
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(sp(<var>s</var>)), raw-input L2"
                 },
                 {
                   "text": "—",
@@ -245,7 +245,7 @@
             {
               "cells": [
                 {
-                  "text": "sigmoid(<var>s</var>) <var>h</var>(<var>z</var>)"
+                  "text": "sigmoid(<var>s</var>) <var>h</var>(sp(<var>s</var>))"
                 },
                 {
                   "text": "—",
@@ -272,7 +272,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), core 12"
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(sp(<var>s</var>)), core 12"
                 },
                 {
                   "text": "—",
@@ -298,7 +298,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), static"
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(sp(<var>s</var>)), static"
                 },
                 {
                   "text": "—",
@@ -324,7 +324,7 @@
             {
               "cells": [
                 {
-                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), static, core 12"
+                  "text": "<var>e</var><sup><var>s</var></sup> <var>h</var>(sp(<var>s</var>)), static, core 12"
                 },
                 {
                   "text": "—",
@@ -350,7 +350,7 @@
             {
               "cells": [
                 {
-                  "text": "softplus(<var>s</var>) <var>h</var>(<var>s</var>)"
+                  "text": "sp(<var>s</var>) <var>h</var>(<var>s</var>)"
                 },
                 {
                   "text": "—",
@@ -457,7 +457,7 @@
               "className": "divider"
             }
           ],
-          "caption": "PPL (% vs exp at the same rate) at multiples of the recipe's learning rate (peak 10<sup>−3</sup>, floor scaled with it). Bold: the lowest at each rate. —: not run. <var>h</var>: query SoS core of degree 8 unless noted, on <var>z</var> = softplus(<var>s</var>) or the raw score <var>s</var>; softplus(<var>s</var>) <var>h</var>(<var>z</var>) is <var>z</var> <var>h</var>(<var>z</var>); static: static SoS factors."
+          "caption": "PPL (% vs exp at the same rate) at multiples of the recipe's learning rate (peak 10<sup>−3</sup>, floor scaled with it). Bold: the lowest at each rate. —: not run. <var>h</var>: query SoS core of degree 8 unless noted, on sp(<var>s</var>) or the raw score <var>s</var>; sp = softplus; static: static SoS factors."
         }
       ]
     }

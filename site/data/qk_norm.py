@@ -21,7 +21,7 @@ KERNELS = (
     ("Static, <var>m</var> = 8", {1: ("r9c69dd7cfc8d", "r31455b1aff9b"), 2: (None, "r5c251173cc80")}),
     ("Query + <var>W</var> decay, <var>m</var> = 8",
      {1: ("r25fffc16c2f3", "r95245f5f58ce"), 2: ("r90776a5d4175", "rd177a4600b08")}),
-    ("<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), core 8",
+    ("<var>e</var><sup><var>s</var></sup> <var>h</var>(sp(<var>s</var>)), core 8",
      {1: ("raeaa47865867", "rb5bb8108531a"), 2: ("r39d0469cc122", "re3780dce6dd6")}),
 )
 
@@ -53,7 +53,7 @@ def qk_norm() -> dict:
                                    "recipe's RMSNorm on queries and keys, with learned Q/K gains and a learned per-head "
                                    "score scale; plain scores: ⟨RoPE(<var>q</var>), RoPE(<var>k</var>)⟩ / "
                                    "√<var>d</var><sub>K</sub>. Rate: multiple of the recipe's learning rate. Without QK "
-                                   "norm, <var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>) overflows FP32 "
+                                   "norm, <var>e</var><sup><var>s</var></sup> <var>h</var>(sp(<var>s</var>)) overflows FP32 "
                                    "in warmup: its kernel evaluates <var>e</var><sup><var>s</var></sup> unshifted."}]}
 
 

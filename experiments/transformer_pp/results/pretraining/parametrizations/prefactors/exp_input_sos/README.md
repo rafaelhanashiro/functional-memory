@@ -3,7 +3,7 @@
 Opened 2026-12-06. Degree-eight query SoS polynomials at Q/K width 64 and the recipe's rate, with the polynomial's
 input `z` the raw score `s`, its softplus, or `e^s`, each alone or times a prefactor of the raw score. The two `e^s`
 rows are this topic's runs; the others are placed in
-[SoS score prefactors](../../results/pretraining/parametrizations/prefactors/sos_score_prefactors/README.md). Runs
+[SoS score prefactors](../sos_score_prefactors/README.md). Runs
 and pins: [selection.yaml](selection.yaml).
 
 | Input `z` | `h(z)` | `softplus(s) h(z)` | `e^s h(z)` |

@@ -70,6 +70,7 @@ README says otherwise.
 | Prefactors: [sos_score_prefactors](pretraining/parametrizations/prefactors/sos_score_prefactors/README.md) | Is softplus the best prefactor `f(s)` in front of a query SoS core? exp and softplus tie (14.067–14.097); sigmoid is 0.4–1.2% worse; swish 17% worse and unstable. |
 | Prefactors: [exp_prefactor_core_degree](pretraining/parametrizations/prefactors/exp_prefactor_core_degree/README.md) | Does `e^s h_t(z)` depend on its SoS core's degree (four, eight or twelve) at `d_K` 64? No: 14.060, 14.067 and 14.086 at the recipe's rate, within 0.2% of one another; at double the rate core twelve trails core eight, 14.036 against 14.001. |
 | Prefactors: [static_exp_prefactor_sos](pretraining/parametrizations/prefactors/static_exp_prefactor_sos/README.md) | Does static SoS keep the query SoS's lead over exp under exp of the raw score at `d_K` 64? Yes: with the degree-twelve core 14.091 and 14.038 at the recipe's and double rate, 1.16% and 1.22% below exp at the same rate and tying query (+0.04%, +0.02%); the degree-eight core's 14.141 and 14.053 trail query by 0.53% and 0.37%. |
+| Prefactors: [exp_input_sos](pretraining/parametrizations/prefactors/exp_input_sos/README.md) | How does the degree-eight query SoS do on z = e^s, alone and times softplus(s)? h(e^s) 14.144 (−0.79% vs exp), the best input without a prefactor; softplus(s) h(e^s) 14.203, worse than on the raw score (14.097) |
 
 ### Alternative attention mechanisms
 
