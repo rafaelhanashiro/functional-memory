@@ -1,5 +1,6 @@
-// The Prefactors page's grid: the runs of the page's tables by input (rows) and prefactor (columns), for one kernel,
-// core and degree at a time, each value against exp's. parametrizations.py writes the cells as prefactor_grid.
+// The Inputs and prefactors page's grid: the runs of the page's tables by input (rows) and prefactor (columns), for
+// one kernel, core and degree at a time, each value against exp's. parametrizations.py writes the cells as
+// prefactor_grid.
 import {html, table} from "./tables.js";
 
 // A diverging tint from the validated palette: blue below exp, red above, deepest FULL percent from it.

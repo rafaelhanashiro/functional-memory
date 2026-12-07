@@ -1,4 +1,4 @@
-"""Write parametrizations.json, the tables of the Activations, Dense and Prefactors pages, from the
+"""Write parametrizations.json, the tables of the Activations, Dense, and Inputs and prefactors pages, from the
 runs' records, and copy the Activations page's saturation figure from the collection that generates it.
 
     python3 site/data/parametrizations.py

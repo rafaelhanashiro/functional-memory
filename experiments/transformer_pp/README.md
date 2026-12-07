@@ -4645,7 +4645,7 @@ degree-eight core at Q/K width 64 and the recipe's rate.
   alone and checks the initial arrays; acceptance runs the shifted kernel's GPU cases, its width-64 exp-input cases
   and models, and the exp-input module. On a B200 the two kernels averaged 3.6 and 6.5 s per update over their
   first few hundred updates, validation every 100 updates included.
-- **Results.** [Exp input to the query sum of squares](results/pretraining/parametrizations/prefactors/exp_input_sos/README.md), on the Prefactors page.
+- **Results.** [Exp input to the query sum of squares](results/pretraining/parametrizations/prefactors/exp_input_sos/README.md), on the Inputs and prefactors page.
 
 Submit from the study's worktree after committing the frozen execution set and checking the live allowances,
 `squeue -u lucastor`, node `AllocTRES` and whether jobs on dogo and mastiff can read Slurm's configuration (exclude
