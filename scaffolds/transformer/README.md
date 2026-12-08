@@ -380,7 +380,11 @@ rational kernel at linear attention divided by the number of visible keys,
 `sum_(j<=i) s_ij v_j / (i + 1)`. A sum-of-squares denominator with constant 1 and all
 `w_r = 0` gives every `w_r` a zero gradient, so its linear start sets `w_1 = 10^-3`, a
 denominator of `1 + 10^-6 s^2`; with a learned constant it starts exactly at 1 as
-`q1 = q2 = 1/sqrt(2)`. Sum-of-squares kernels always start at `T_m`.
+`q1 = q2 = 1/sqrt(2)`. Sum-of-squares kernels start at `T_m`, or, with `square` (diagonal tanh query
+square factors without an input power or zero constants), at `h(z) = z^2 + 10^-4`: the generator's bias
+makes `q1 = z` and `q2 = 0.01` for every query (`q2 = 0` would be a saddle, `dh/dq2 = 2 q2`, leaving `h` a
+single square). On `z = e^s` that kernel is `e^(2s) + 10^-4`, where `T_m(e^s)` would be
+about `exp(e^s)`.
 
 `optim.coefficient_penalty` adds `lambda` times
 `sum over polynomials [a_0^2 + sum_(r>=2) r^2 a_r^2 + sum_(r>=1) r^2 b_r^2]` to the
@@ -701,8 +705,14 @@ coordinates. It never maintains a separate coefficient table or optimizer for
 each sequence. `static_coefficients` uses the same optimizer over one
 `[layer,head,order]` table, shared across query positions as well as sequences.
 Its initialization averages captured effective coefficients over all fitting
-sequences and query positions. This mode accepts one sequence or a full batch
-without changing its trainable parameter count. All modes verify input identity, forward
+sequences and query positions; a static or fixed-Taylor parent's coefficients are
+taken exactly, without averaging. This mode accepts one sequence or a full batch
+without changing its trainable parameter count. With
+`oracle.generator_initialization: taylor_parent`, generator mode attaches a query
+generator to a fixed-Taylor parent: the run's model is the parent's with a query
+recipe's coefficient settings, starting at zero amplitude. Every parent array is
+reused, only the generator's are new, and each captured microbatch checks the
+attached model against the parent's forward. All modes verify input identity, forward
 replay, an improving update, frozen-parameter checksums, and exact checkpoint
 resume before fitting. The study provides the frozen recipe and launches:
 `python -m scaffolds.transformer.training.coefficient_fit --run <run-directory>`.
@@ -854,6 +864,14 @@ linear pointwise kernel below, at a parameter-free function of the score (`atten
 | `abs` | `abs(s)` | the weight of `-s` |
 | `sigmoid` | `1 / (1 + exp(-s))`, evaluated using `exp(-abs(s))` | `z -> 0`, so `W -> c_0` |
 | `swish` | `s sigmoid(s)`, signed (minimum `-0.2785` at `s = -1.2785`) | `z -> 0`, so `W -> c_0` |
+| `exp` | `e^s`, only in the row-power shifted polynomial (below) | `z -> 0`, so `W -> c_0` |
+
+`exp` makes the polynomial a learned mixture of exponentials, `sum_r c_r(x_t) e^(r s)`. Its powers
+overflow FP32 above `s = 88.7 / r`, so it runs only with `attention_polynomial_shift: row_power` (the
+blocked reference or the fused kernel, under head RMSNorm's max-abs prescale), for diagonal tanh query
+coefficients, direct or sum of squares. The shift takes `log max(1, z) = max(0, s)` from the score, and
+each key's factor `e^(s - shift / M)` is at most one, so neither `z` nor its powers are formed. Its
+prefactor may be softplus of the raw score but not exp: `e^s p(e^s)` is itself a polynomial in `e^s`.
 
 Fixed sigmoid, softplus and swish attention use `attention_degree: 1`, `attention_coefficients: fixed`,
 `attention_fixed_coefficients: [0, 1]`, static conditioning, direct parameterization, identity coefficient

@@ -217,7 +217,7 @@ node of every allocation.
 ## Degree scaling
 
 The [degree scaling collection](results/pretraining/polynomial/degree_scaling/README.md) plots 1× terminal validation
-perplexity against polynomial degree `m = 1-8` and 12 (Taylor and query only) for four coefficient families of
+perplexity against polynomial degree `m = 1-8` and 12 for four coefficient families of
 unnormalized polynomial attention with per-head output RMSNorm and the canonical QK
 setup: fixed Taylor (`c_r = 1/r!`), fixed Hermite (`exp(1/2) sum_r He_r(s)/r!` in
 monomial form, the attention_scaling study's coefficients), learned static coefficients,
@@ -285,6 +285,23 @@ for RUN in ra7ee8a4b2544 ra040de24096c; do
     --error=experiments/transformer_pp/runs/$RUN/training.log \
     scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.acceptance \
     experiments/transformer_pp/runs/$RUN/config.yaml "$(git rev-parse HEAD)" 1 H100
+done
+```
+
+At `m = 12`, fixed Hermite `rdb9cd149d1ba` and learned static `r8d0354aec3c8` copy their family's `m = 8` recipe
+(`ra040de24096c`, `r9c69dd7cfc8d`) with degree 12 (and, for Hermite, the degree-12 coefficients), evaluating head
+RMSNorm with the max-abs prescale. They are Kennel's and the collection's Hermite and static cells at `m = 12`.
+On Kennel, one GPU each on `long`:
+
+```bash
+for RUN in rdb9cd149d1ba r8d0354aec3c8; do
+  sbatch --parsable --partition=long --time=24:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+    --exclude=collie,samoyed,doodle,terrier,dogo,mastiff --nice=1000 \
+    --export=ALL,TRANSFORMER_STALL_MINUTES=60 --job-name=$RUN \
+    --output=experiments/transformer_pp/runs/$RUN/training.log \
+    --error=experiments/transformer_pp/runs/$RUN/training.log \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.acceptance \
+    experiments/transformer_pp/runs/$RUN/config.yaml "$(git rev-parse HEAD)" 1 B300,B200,H100
 done
 ```
 
@@ -523,6 +540,32 @@ scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.launch_coef
 The shared fitting runtime qualifies the frozen-backbone update and checkpoint
 resume before production. The launcher checks frozen inputs at each start and
 requeue and selects the locked CUDA environment for its GPU.
+
+#### Static and generator fits on the Taylor backbone
+
+The topic's fits use their own families' backbones. These two share the fixed Taylor backbone `r816ab0fbe119` with
+the free table `rda6029c3286f`, on the same 256 sequences:
+
+| Run | Fit | Start |
+| --- | --- | --- |
+| `rc4a01e9b78d7` | Static `[layer, head, order]` table | Taylor's exact `1/r!` |
+| `r1eef696f4e4a` | Query generator of `r2b22f2ff6461`'s recipe, attached to the backbone | Its own initialization, amplitude zero: the Taylor model |
+
+Neither joins the coefficient-fitting selection (`--no-register`); the results are in
+[taylor_backbone_fits](results/diagnostics/overfitting/taylor_backbone_fits/README.md).
+
+```bash
+P=experiments/transformer_pp/runs
+JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.launch_coefficient_fit prepare \
+  --parent $P/r816ab0fbe119 --parameterization static_coefficients --sequence-count 256 --no-register
+JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.launch_coefficient_fit prepare \
+  --parent $P/r816ab0fbe119 --generator-from $P/r2b22f2ff6461 --sequence-count 256 --no-register
+# Commit the frozen inputs, then submit behind codex's runs, without JAX_PLATFORMS in the environment (sbatch exports it):
+scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.launch_coefficient_fit submit rc4a01e9b78d7 \
+  --partition long --time-limit 04:00:00 --nice 1000
+scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.launch_coefficient_fit submit r1eef696f4e4a \
+  --gpu-type B300 --partition long --time-limit 06:00:00 --nice 1000
+```
 
 ## Learned weight captures
 
@@ -1384,7 +1427,7 @@ polynomials of `r4339a245820e` and `rca97cc9db8f2` by quartic B-splines on the f
 [-32, -6, 0, 6, 32], started exactly at T4, on the blocked strips backend
 (`model.attention_kernel_basis: bspline`; scaffold README, "B-spline score function").
 Question, recipe, controls and results are in the
-[spline attention collection](results/pretraining/alternative_attention/splines/spline_attention/README.md).
+[spline attention collection](results/pretraining/alternative_attention/piecewise_kernels/splines/spline_attention/README.md).
 
 `rb1a3a991da6c` calibrates the knots from the two controls' scores at initialization and at their
 retained checkpoints, with forward-only diagnostics on training examples. Home cluster: Kennel. Run it
@@ -1446,7 +1489,7 @@ done
 
 The scaled binomial-quartic comparison uses `ra4c3ada624af` (static) and
 `r78fa0d682f44` (query + W decay), starting from f(s) = (1 + s/4)⁴ / 16.
-The [spline attention collection](results/pretraining/alternative_attention/splines/spline_attention/README.md) records its
+The [spline attention collection](results/pretraining/alternative_attention/piecewise_kernels/splines/spline_attention/README.md) records its
 exact coefficients, controls, unchanged scientific settings, and qualification.
 Home cluster: Kennel. Branch `codex/spline-binomial-init`, worktree
 `worktrees/spline-binomial-init`. Each independent job accepts one B300 or H100
@@ -4572,4 +4615,112 @@ sbatch --parsable --partition=standard,long --time=8:00:00 --gres=gpu:1 --cpus-p
   --output="$dir/training.log" --error="$dir/training.log" \
   scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.exp_cosine_acceptance \
   "$dir/config.yaml" "$(git rev-parse HEAD)" 1 B300,H100
+```
+
+### Query SoS with separate negative-score branches
+
+These five runs test how negative scores should be weighted when the positive-score kernel stays a learned degree-eight query SoS. They use the 15-layer width-896 shape, 14 heads, Q/K width 64, RoPE, QK RMSNorm with per-head scales, affine tanh query coefficients and head RMSNorm output scaling. The data, optimizer, seed and 7,570-update schedule match the full exponential-prefactor partner `r6525664e6696`. The raw query SoS partner is `reeefbcc19abf`.
+
+For every query, let `h(s)` be its raw-score SoS. All five use `h(s)` for nonnegative scores, including its learned value at zero. For negative scores write `u = -s`. [Results](results/pretraining/alternative_attention/piecewise_kernels/negative_score_branches/split_score/README.md).
+
+| Run | Weight for a negative score |
+| --- | --- |
+| `r2772a578f438` | `exp(s) h(s)` |
+| `r1c5a4f7eec48` | `exp(s) h(0)` |
+| `r09a659e750af` | `h(0)/D(u)` with positive quartic coefficients |
+| `r8232fb2003bf` | `h(0)/D(u)` with a quartic SoS denominator |
+| `r789a0220b8d8` | `h(0)/D(u)` with unrestricted quartic coefficients |
+
+Each denominator learns four coordinates per query and head. The positive-coefficient and unrestricted variants use `D(u) = 1 + sum_r c_r u^r/r!` for orders 1–4. The former applies softplus to each generated coefficient. The SoS variant uses `D(u) = (epsilon + (1 + a u + b u^2)^2 + (c u + d u^2)^2)/(1 + epsilon)` with `epsilon = 0.0001`. Each denominator starts at the same degree-four Taylor polynomial of the exponential and has a fixed unit intercept. An unrestricted denominator can become negative or cross zero. The implementation preserves its sign and reports numerical failures at sampled poles. Periodic diagnostics record the smallest absolute denominator observed on negative scores and the fraction of absolute attention weight below scores −2 and −8.
+
+From the sweep worktree on Kennel, with its launch commit checked out, submit one GPU per run. The launcher runs GPU qualification and a training pilot before production. All five use blocked causal strips.
+
+```bash
+launch_commit=$(git rev-parse HEAD)
+for run in r2772a578f438 r1c5a4f7eec48 r09a659e750af r8232fb2003bf r789a0220b8d8; do
+  run_dir="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition=long --time=2-00:00:00 --gres=gpu:1 \
+    --cpus-per-task=16 --mem=128G --exclude=collie,dogo,doodle,mastiff,samoyed,terrier \
+    --job-name="$run" --output="$run_dir/training.log" --error="$run_dir/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.split_score_acceptance \
+    "$run_dir/config.yaml" "$launch_commit" 1 B200,B300
+done
+```
+
+### Query polynomial with negative-score branches at key width 64
+
+Three Kennel runs, requested 2026-11-24, give the degree-eight query polynomial with direct coefficients the SoS
+runs' first three negative-score branches above. The control is `r25fffc16c2f3` (`query-m8-dk64-w-decay`, best
+14.323), whose tanh query coefficients `(b_r + a_r tanh(W_r^T x_t))/r!` start at Taylor's `T_8`; it is the SoS
+control `reeefbcc19abf`'s partner. For `s >= 0` each run uses the control's `h_t(s)`; for `s < 0`:
+
+| Run | Label | Weight for a negative score |
+| --- | --- | --- |
+| `r0d95b6ee7e66` | `query-m8-dk64-w-decay-negative-exp-times-query` | `exp(s) h_t(s)` |
+| `r19c58fc28b21` | `query-m8-dk64-w-decay-negative-exp-times-origin` | `exp(s) h_t(0)` |
+| `rdd7def8722ca` | `query-m8-dk64-w-decay-negative-positive-quartic` | `h_t(0)/D(u)` with positive quartic coefficients |
+
+- **Recipe.** The control's, with the branch, the blocked backend's causal strips (as the SoS runs) and head
+  RMSNorm's max-abs prescale. Seed 42, data order, schedule and every other setting are the control's, so the
+  initial parameters are its own, bit for bit; the quartic adds its generator. `split_score.validate` admits the
+  direct coefficients beside the SoS.
+- **Acceptance.** The [adapter](split_score_query_acceptance.py) pins the control and admits these three branches
+  alone, and the shared stages run `tests/test_split_score.py`, whose model cases cover both parameterizations.
+- **Time limit.** The SoS runs took 11.0-11.2 h on a B200 (5.2 s per update); 24 hours, standard's limit, leaves
+  acceptance's two-hour reserve.
+- **Results.** [Negative-score branches](results/pretraining/alternative_attention/piecewise_kernels/negative_score_branches/split_score/README.md), beside the splines on the Piecewise kernels page.
+
+```bash
+launch_commit=$(git rev-parse HEAD)
+for run in r0d95b6ee7e66 r19c58fc28b21 rdd7def8722ca; do
+  run_dir="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition=standard,long --time=24:00:00 --gres=gpu:1 \
+    --cpus-per-task=16 --mem=128G --exclude=collie,dogo,doodle,mastiff,samoyed,terrier \
+    --job-name="$run" --output="$run_dir/training.log" --error="$run_dir/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.split_score_query_acceptance \
+    "$run_dir/config.yaml" "$launch_commit" 1 B200,B300
+done
+```
+
+## Exp input to the query sum of squares
+
+Kennel runs, requested 2026-12-06. Every sum-of-squares polynomial so far reads the raw score or its softplus. These two
+read `z = e^s`, so each query's kernel is a learned mixture of exponentials, `sum_r c_r(x_t) e^(r s)`, with a
+degree-eight core at Q/K width 64 and the recipe's rate.
+
+| Run | Label | Kernel | Partner (the same recipe on another input) |
+| --- | --- | --- | --- |
+| `r241d84b3b149` | `query-sos-m8-exp-input-square-start-w-decay` | `h_t(e^s)` | `r41a4c74c5f58`: `h_t(softplus(s))`, 14.339 |
+| `r56617bc95cc7` | `query-sos-m8-softplus-prefactor-exp-input-square-start-w-decay` | `softplus(s) h_t(e^s)` | `r41662adb22fa`: `softplus(s) h_t(s)`, 14.097 |
+
+- **Start.** Both take the square start: the generator's bias makes every query's factors `q1 = z`, `q2 = 0.01`, so
+  the kernels start at `e^(2s) + 10^-4` and `softplus(s) (e^(2s) + 10^-4)`, exponential attention at twice the score,
+  with every square factor free to learn (`q2 = 0` would be a saddle that keeps `h` a single square). The Taylor start,
+  `T_8(e^s)`, about `exp(e^s)`, would start them near hard-max attention. Every other initial array is the
+  partner's, bit for bit, and the two runs differ in their prefactor alone.
+- **Kernel.** `e^(8s)` overflows FP32 above `s = 11`, so both run the row-power shifted polynomial on its fused kernel
+  (`attention_polynomial_shift: row_power`, with head RMSNorm's max-abs prescale), which takes `e^s`'s units from
+  `s`. The exp prefactor is left out: `e^s h(e^s)` is itself a polynomial in `e^s`.
+- **Acceptance.** The [adapter](exp_input_sos_acceptance.py) pins both partners, admits each recipe with the exp input
+  alone and checks the initial arrays; acceptance runs the shifted kernel's GPU cases, its width-64 exp-input cases
+  and models, and the exp-input module. On a B200 the two kernels averaged 3.6 and 6.5 s per update over their
+  first few hundred updates, validation every 100 updates included.
+- **Results.** [Exp input to the query sum of squares](results/pretraining/parametrizations/prefactors/exp_input_sos/README.md), on the Inputs and prefactors page.
+
+Submit from the study's worktree after committing the frozen execution set and checking the live allowances,
+`squeue -u lucastor`, node `AllocTRES` and whether jobs on dogo and mastiff can read Slurm's configuration (exclude
+them otherwise, and dogo unless a job holds its faulty GPU 4). At the user's request these two run after every other
+run of ours: `--nice=2147483645`, Slurm's largest, holds them at priority 1, on `long`. The launcher excludes shiba,
+the B200 node, unless `--exclude` replaces its list:
+
+```sh
+for run in r241d84b3b149 r56617bc95cc7; do
+  d="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition=long --time=20:00:00 --gres=gpu:1 --cpus-per-task=16 --mem=128G \
+    --exclude=collie,samoyed,doodle,terrier,dogo,mastiff --nice=2147483645 \
+    --export=ALL,TRANSFORMER_STALL_MINUTES=60 \
+    --job-name="$run" --output="$d/training.log" --error="$d/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.exp_input_sos_acceptance \
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 B300,B200,H100
+done
 ```

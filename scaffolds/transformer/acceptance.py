@@ -88,6 +88,7 @@ SCORE_MLP_OFF = {"attention_score_mlp_architecture": "dynamic_readout", "attenti
                  "attention_score_mlp_kernel_weight_decay": False}
 DENSE_MIXING_SCALE_TESTS = "scaffolds/transformer/tests/test_dense_mixing_scale.py"
 QK_HEAD_SCALE_TESTS = "scaffolds/transformer/tests/test_qk_head_scale.py"
+QK_HEAD_SCALE_INITIAL_TESTS = "scaffolds/transformer/tests/test_qk_head_scale_initial.py"
 QK_HEAD_SCALE_BACKEND_TESTS = (
     "scaffolds/transformer/tests/test_qk_rms_attention_backends.py::test_full_context_qk_rms_head_scale_backend")
 QUERY_KEY_HEAD_SCALE_DEGREES = (4, 8, 12)
@@ -438,6 +439,11 @@ def test_paths(spec: AcceptanceSpec, config: dict, *, resolved_backend: str, cpu
                 paths.append(CUBIC_GDN_TESTS)
             elif resolved_backend == "fused":
                 paths.append(CUBIC_GDN_KERNEL_TESTS)
+    if model.get("qk_norm_head_scale_initial", 1.0) != 1.0:
+        if cpu:
+            paths.append(QK_HEAD_SCALE_INITIAL_TESTS)
+        else:
+            paths.append(f"{QK_HEAD_SCALE_INITIAL_TESTS}::test_gpu_qk_head_scale_initial")
     conditioning = model.get("attention_coefficient_conditioning", "static")
     if (conditioning == "static" and model.get("attention_coefficients", "fixed") == "learned"
             and model.get("attention_coefficient_parameterization", "direct") == "sum_of_squares"
@@ -987,7 +993,7 @@ def matches_softmax_initialization(config) -> dict:
     control = replace(config, model=replace(config.model, attention_backend="blocked",
                                            attention_degree=None, attention_normalization=True,
                                            attention_output_scaling="none", attention_exp_shift="none",
-                                           attention_polynomial_shift="none", attention_head_rms_prescale="none",
+                                           attention_polynomial_shift="none", attention_negative_score_branch="none", attention_head_rms_prescale="none",
                                            attention_fixed_coefficients=None, attention_fixed_square_factors=None,
                                            attention_coefficient_parameterization="direct",
                                            attention_static_sos_parameterization="direct",
@@ -1061,7 +1067,7 @@ def matches_softmax_backbone_initialization(config) -> dict:
     control = replace(config, model=replace(
         config.model, attention_backend="blocked",  # as in matches_softmax_initialization
         attention_degree=None, attention_normalization=True, attention_output_scaling="none",
-        attention_exp_shift="none", attention_polynomial_shift="none", attention_head_rms_prescale="none",
+        attention_exp_shift="none", attention_polynomial_shift="none", attention_negative_score_branch="none", attention_head_rms_prescale="none",
         quadratic_mode="fixed", attention_coefficients="fixed", attention_fixed_coefficients=None,
         attention_fixed_square_factors=None,
         attention_coefficient_parameterization="direct", attention_coefficient_initialization="taylor",
@@ -1089,6 +1095,7 @@ def matches_softmax_backbone_initialization(config) -> dict:
         attention_denominator_degree=None, attention_denominator_parameterization="direct",
         attention_denominator_constant="fixed", qk_norm=False, qk_norm_type="cosine_log_scale",
         qk_norm_sharing="global", qk_norm_initial_scale=None, qk_norm_head_scale=False,
+        qk_norm_head_scale_initial=1.0,
         qk_norm_token_scale="none", qk_norm_token_scale_kernel_weight_decay=False,
         attention_kernel_basis="polynomial", attention_spline_knots=None,
         attention_spline_initial_intercept=None, attention_spline_initial_slope=None,

@@ -1,0 +1,986 @@
+{
+  "acceptance": {
+    "sha256": "25e891446765001f84197cea95bb365cdc16d65f1815581cfe585733fe16cf0c",
+    "summary": {
+      "allocation_seconds": 72000,
+      "checks": [
+        "cpu-tests",
+        "cpu-distributed-tests",
+        "gpu-tests",
+        "initialization",
+        "pilot",
+        "resume"
+      ],
+      "completed_utc": "2026-12-07T06:42:12.369347+00:00",
+      "hardware": {
+        "attention_backend": "fused",
+        "device_kinds": [
+          "NVIDIA B300 SXM6 AC"
+        ],
+        "devices": [
+          "cuda:0"
+        ],
+        "runtime_test_paths": [],
+        "versions": {
+          "flax": "0.12.7",
+          "jax": "0.10.0",
+          "optax": "0.2.8",
+          "orbax-checkpoint": "0.11.40"
+        }
+      },
+      "identity": "346b8d3ac6956bbc218604cabab920538309b713529ba1f8ba1f93c9655ced41",
+      "reused_tests": {
+        "cpu-distributed-tests": {
+          "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r56617bc95cc7/.runtime/acceptance/B200-1",
+          "completed_utc": "2026-12-07T05:44:54.254651+00:00",
+          "junit_sha256": "b162e2651b245c20310c17d25fad30f31912b0c0bcaf19eaa85a217bdcb43835",
+          "slurm_job_id": "30716",
+          "test_identity": "37ac8210c8eb22877fdbd2e78ca1a3216f7196296df3e19940989c71ae2ab462"
+        },
+        "cpu-tests": {
+          "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r56617bc95cc7/.runtime/acceptance/B200-1",
+          "completed_utc": "2026-12-07T05:44:15.153792+00:00",
+          "junit_sha256": "ba7b5ceafd57f0c7237e14b627d52427e7e4e3215968f812616e801ebf230917",
+          "slurm_job_id": "30716",
+          "test_identity": "59d3621d1db913292fa7bfafc8712c3d956eccf5dd74376c35e136aa26b7b23f"
+        }
+      },
+      "slurm_job_id": "30715",
+      "slurm_restart_count": "6",
+      "source_commit": "ee716c649ff151e9f83b616dc4b6a5492eccf549",
+      "status": "passed"
+    }
+  },
+  "artifacts": [
+    {
+      "path": "experiments/transformer_pp/runs/r241d84b3b149/best_validation.json",
+      "sha256": "6b1c33ba1164eaa5ec3260c0fa4b25ddeace848b23e5d014e1692a0ca52d59ac",
+      "size_bytes": 184
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r241d84b3b149/completion.json",
+      "sha256": "78f297b7a2874f20bca61bcf3096c0ec353cd028d462c3fff5b8b8af2ccf6c59",
+      "size_bytes": 801171
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r241d84b3b149/config.json",
+      "sha256": "93d240ecb6fbd88038bce6492ae97c2f8aa84a7d7af77b66051529bfb42d11b5",
+      "size_bytes": 6844
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r241d84b3b149/data_identity.json",
+      "sha256": "6aad8549d983f9bc8dfb2e3bd7ff15954d112c6aeb15656635a91019c0b2c1ba",
+      "size_bytes": 291
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r241d84b3b149/gradient_events.jsonl",
+      "sha256": "6a31037fa39cbc5638654cc69569b480ce84ec55dea4903c8a6ec6bf2ed3afc0",
+      "size_bytes": 259581
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r241d84b3b149/metadata.json",
+      "sha256": "53fd80c448c13d06473643222e47cdf200c255675a7abea0567eecb45c1c56cd",
+      "size_bytes": 802030
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r241d84b3b149/metrics.jsonl",
+      "sha256": "75bf2273d85ccb9a70ca6c67be173cafa9b1b0d30de8dd541c61950be60d00d3",
+      "size_bytes": 12023845
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r241d84b3b149/retention.json",
+      "sha256": "37c0b87ef2a0a4115e244489c1b29b9c501f1e899623d113fdd49905ca9b7764",
+      "size_bytes": 508
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r241d84b3b149/wandb_run.json",
+      "sha256": "6513d30c11355e99cbff97199fee0d17741933471dcd70139ac2ed7d5e4bb7fc",
+      "size_bytes": 205
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r241d84b3b149/training.log",
+      "sha256": "014ad87c9f7a98602ee62050917a76011ebb63ec1a65259ec165675ef3fef2fb",
+      "size_bytes": 740213
+    }
+  ],
+  "attempts": [
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/.runtime/acceptance/B200-1",
+      "allocation": "JobId=30715 JobName=r241d84b3b149 UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=1 Nice=2147483645 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:06 TimeLimit=20:00:00 TimeMin=N/A SubmitTime=2026-12-07T00:16:27 EligibleTime=2026-12-07T00:16:27 AccrueTime=2026-12-07T00:16:27 StartTime=2026-12-07T00:18:48 EndTime=2026-12-07T20:18:48 Deadline=N/A PreemptEligibleTime=2026-12-07T00:18:48 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-07T00:18:48 Scheduler=Main Partition=long AllocNode:Sid=kennel:3509284 ReqNodeList=(null) ExcNodeList=collie,dogo,doodle,mastiff,samoyed,terrier NodeList=shiba BatchHost=shiba NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/scaffolds/transformer/launchers/kennel.sbatch WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 72000,
+      "config_path": "experiments/transformer_pp/runs/r241d84b3b149/config.yaml",
+      "config_sha256": "24f0e9a5cfd96a4821acf87931a1c80f8a97c20f473c940707990261ac389ba7",
+      "exit_code": 143,
+      "finished_utc": "2026-12-07T05:19:59.664816+00:00",
+      "gpu_count": 1,
+      "gpu_type": "B200",
+      "home_cluster": "kennel",
+      "launch_commit": "ee716c649ff151e9f83b616dc4b6a5492eccf549",
+      "slurm_job_id": "30715",
+      "slurm_partition": "long",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-12-07T05:18:54.195795+00:00",
+      "stop_after_step": null
+    },
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/.runtime/acceptance/B200-1",
+      "allocation": "JobId=30715 JobName=r241d84b3b149 UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=1 Nice=2147483645 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=1 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:06 TimeLimit=20:00:00 TimeMin=N/A SubmitTime=2026-12-07T00:20:01 EligibleTime=2026-12-07T00:22:02 AccrueTime=2026-12-07T00:22:02 StartTime=2026-12-07T00:22:35 EndTime=2026-12-07T20:22:35 Deadline=N/A PreemptEligibleTime=2026-12-07T00:22:35 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-07T00:22:35 Scheduler=Main Partition=long AllocNode:Sid=kennel:3509284 ReqNodeList=(null) ExcNodeList=collie,dogo,doodle,mastiff,samoyed,terrier NodeList=shiba BatchHost=shiba NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/scaffolds/transformer/launchers/kennel.sbatch WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 72000,
+      "config_path": "experiments/transformer_pp/runs/r241d84b3b149/config.yaml",
+      "config_sha256": "24f0e9a5cfd96a4821acf87931a1c80f8a97c20f473c940707990261ac389ba7",
+      "exit_code": 143,
+      "finished_utc": "2026-12-07T05:26:56.786422+00:00",
+      "gpu_count": 1,
+      "gpu_type": "B200",
+      "home_cluster": "kennel",
+      "launch_commit": "ee716c649ff151e9f83b616dc4b6a5492eccf549",
+      "slurm_job_id": "30715",
+      "slurm_partition": "long",
+      "slurm_restart_count": "1",
+      "started_utc": "2026-12-07T05:22:41.314487+00:00",
+      "stop_after_step": null
+    },
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/.runtime/acceptance/B200-1",
+      "allocation": "JobId=30715 JobName=r241d84b3b149 UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=1 Nice=2147483645 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=2 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:06 TimeLimit=20:00:00 TimeMin=N/A SubmitTime=2026-12-07T00:26:58 EligibleTime=2026-12-07T00:28:59 AccrueTime=2026-12-07T00:28:59 StartTime=2026-12-07T00:32:16 EndTime=2026-12-07T20:32:16 Deadline=N/A PreemptEligibleTime=2026-12-07T00:32:16 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-07T00:32:16 Scheduler=Main Partition=long AllocNode:Sid=kennel:3509284 ReqNodeList=(null) ExcNodeList=collie,dogo,doodle,mastiff,samoyed,terrier NodeList=shiba BatchHost=shiba NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/scaffolds/transformer/launchers/kennel.sbatch WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 72000,
+      "config_path": "experiments/transformer_pp/runs/r241d84b3b149/config.yaml",
+      "config_sha256": "24f0e9a5cfd96a4821acf87931a1c80f8a97c20f473c940707990261ac389ba7",
+      "exit_code": 143,
+      "finished_utc": "2026-12-07T05:33:49.098106+00:00",
+      "gpu_count": 1,
+      "gpu_type": "B200",
+      "home_cluster": "kennel",
+      "launch_commit": "ee716c649ff151e9f83b616dc4b6a5492eccf549",
+      "slurm_job_id": "30715",
+      "slurm_partition": "long",
+      "slurm_restart_count": "2",
+      "started_utc": "2026-12-07T05:32:22.404582+00:00",
+      "stop_after_step": null
+    },
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/.runtime/acceptance/B200-1",
+      "allocation": "JobId=30715 JobName=r241d84b3b149 UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=1 Nice=2147483645 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=3 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:06 TimeLimit=20:00:00 TimeMin=N/A SubmitTime=2026-12-07T00:33:50 EligibleTime=2026-12-07T00:35:51 AccrueTime=2026-12-07T00:35:51 StartTime=2026-12-07T00:38:45 EndTime=2026-12-07T20:38:45 Deadline=N/A PreemptEligibleTime=2026-12-07T00:38:45 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-07T00:38:45 Scheduler=Main Partition=long AllocNode:Sid=kennel:3509284 ReqNodeList=(null) ExcNodeList=collie,dogo,doodle,mastiff,samoyed,terrier NodeList=shiba BatchHost=shiba NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/scaffolds/transformer/launchers/kennel.sbatch WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 72000,
+      "config_path": "experiments/transformer_pp/runs/r241d84b3b149/config.yaml",
+      "config_sha256": "24f0e9a5cfd96a4821acf87931a1c80f8a97c20f473c940707990261ac389ba7",
+      "exit_code": 143,
+      "finished_utc": "2026-12-07T05:40:29.562832+00:00",
+      "gpu_count": 1,
+      "gpu_type": "B200",
+      "home_cluster": "kennel",
+      "launch_commit": "ee716c649ff151e9f83b616dc4b6a5492eccf549",
+      "slurm_job_id": "30715",
+      "slurm_partition": "long",
+      "slurm_restart_count": "3",
+      "started_utc": "2026-12-07T05:38:51.281988+00:00",
+      "stop_after_step": null
+    },
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/.runtime/acceptance/B200-1",
+      "allocation": "JobId=30715 JobName=r241d84b3b149 UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=1 Nice=2147483645 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=4 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:06 TimeLimit=20:00:00 TimeMin=N/A SubmitTime=2026-12-07T00:40:30 EligibleTime=2026-12-07T00:42:31 AccrueTime=2026-12-07T00:42:31 StartTime=2026-12-07T00:55:53 EndTime=2026-12-07T20:55:53 Deadline=N/A PreemptEligibleTime=2026-12-07T00:55:53 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-07T00:55:53 Scheduler=Main Partition=long AllocNode:Sid=kennel:3509284 ReqNodeList=(null) ExcNodeList=collie,dogo,doodle,mastiff,samoyed,terrier NodeList=shiba BatchHost=shiba NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/scaffolds/transformer/launchers/kennel.sbatch WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 72000,
+      "config_path": "experiments/transformer_pp/runs/r241d84b3b149/config.yaml",
+      "config_sha256": "24f0e9a5cfd96a4821acf87931a1c80f8a97c20f473c940707990261ac389ba7",
+      "exit_code": 143,
+      "finished_utc": "2026-12-07T05:58:01.289685+00:00",
+      "gpu_count": 1,
+      "gpu_type": "B200",
+      "home_cluster": "kennel",
+      "launch_commit": "ee716c649ff151e9f83b616dc4b6a5492eccf549",
+      "slurm_job_id": "30715",
+      "slurm_partition": "long",
+      "slurm_restart_count": "4",
+      "started_utc": "2026-12-07T05:55:59.720195+00:00",
+      "stop_after_step": null
+    },
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/.runtime/acceptance/B200-1",
+      "allocation": "JobId=30715 JobName=r241d84b3b149 UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=1 Nice=2147483645 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=5 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:07 TimeLimit=20:00:00 TimeMin=N/A SubmitTime=2026-12-07T00:58:02 EligibleTime=2026-12-07T01:00:03 AccrueTime=2026-12-07T01:00:03 StartTime=2026-12-07T01:07:04 EndTime=2026-12-07T21:07:04 Deadline=N/A PreemptEligibleTime=2026-12-07T01:07:04 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-07T01:07:04 Scheduler=Main Partition=long AllocNode:Sid=kennel:3509284 ReqNodeList=(null) ExcNodeList=collie,dogo,doodle,mastiff,samoyed,terrier NodeList=shiba BatchHost=shiba NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/scaffolds/transformer/launchers/kennel.sbatch WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 72000,
+      "config_path": "experiments/transformer_pp/runs/r241d84b3b149/config.yaml",
+      "config_sha256": "24f0e9a5cfd96a4821acf87931a1c80f8a97c20f473c940707990261ac389ba7",
+      "exit_code": 143,
+      "finished_utc": "2026-12-07T06:08:29.530639+00:00",
+      "gpu_count": 1,
+      "gpu_type": "B200",
+      "home_cluster": "kennel",
+      "launch_commit": "ee716c649ff151e9f83b616dc4b6a5492eccf549",
+      "slurm_job_id": "30715",
+      "slurm_partition": "long",
+      "slurm_restart_count": "5",
+      "started_utc": "2026-12-07T06:07:11.515759+00:00",
+      "stop_after_step": null
+    },
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/.runtime/acceptance/B300-1",
+      "allocation": "JobId=30715 JobName=r241d84b3b149 UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=1 Nice=2147483645 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=6 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:32 TimeLimit=20:00:00 TimeMin=N/A SubmitTime=2026-12-07T01:08:30 EligibleTime=2026-12-07T01:10:31 AccrueTime=2026-12-07T01:10:31 StartTime=2026-12-07T01:23:58 EndTime=2026-12-07T21:23:58 Deadline=N/A PreemptEligibleTime=2026-12-07T01:23:58 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-07T01:23:58 Scheduler=Main Partition=long AllocNode:Sid=kennel:3509284 ReqNodeList=(null) ExcNodeList=collie,dogo,doodle,mastiff,samoyed,terrier NodeList=akita BatchHost=akita NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/scaffolds/transformer/launchers/kennel.sbatch WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 72000,
+      "config_path": "experiments/transformer_pp/runs/r241d84b3b149/config.yaml",
+      "config_sha256": "24f0e9a5cfd96a4821acf87931a1c80f8a97c20f473c940707990261ac389ba7",
+      "exit_code": 0,
+      "finished_utc": "2026-12-07T12:35:00.652773+00:00",
+      "gpu_count": 1,
+      "gpu_type": "B300",
+      "home_cluster": "kennel",
+      "launch_commit": "ee716c649ff151e9f83b616dc4b6a5492eccf549",
+      "slurm_job_id": "30715",
+      "slurm_partition": "long",
+      "slurm_restart_count": "6",
+      "started_utc": "2026-12-07T06:24:30.688839+00:00",
+      "stop_after_step": null
+    }
+  ],
+  "best_validation": {
+    "path": "experiments/transformer_pp/runs/r241d84b3b149/best_validation.json",
+    "sha256": "6b1c33ba1164eaa5ec3260c0fa4b25ddeace848b23e5d014e1692a0ca52d59ac",
+    "size_bytes": 184
+  },
+  "checkpoint_retention": {
+    "best_checkpoint_step": 7500,
+    "completion_sha256": "78f297b7a2874f20bca61bcf3096c0ec353cd028d462c3fff5b8b8af2ccf6c59",
+    "format": "shared-transformer-checkpoint-retention",
+    "retained_gradient_event_updates": [
+      549,
+      1193,
+      5987
+    ],
+    "seed": 42,
+    "selection_rule": "lowest_validation_nll_latest_on_tie",
+    "source_commit": "ee716c649ff151e9f83b616dc4b6a5492eccf549",
+    "terminal_metrics_preserved": true,
+    "terminal_step": 7570,
+    "validation_nll": 2.6493010991498043,
+    "version": 1
+  },
+  "completion": {
+    "path": "experiments/transformer_pp/runs/r241d84b3b149/completion.json",
+    "sha256": "78f297b7a2874f20bca61bcf3096c0ec353cd028d462c3fff5b8b8af2ccf6c59",
+    "size_bytes": 801171
+  },
+  "config": {
+    "path": "experiments/transformer_pp/runs/r241d84b3b149/config.yaml",
+    "sha256": "24f0e9a5cfd96a4821acf87931a1c80f8a97c20f473c940707990261ac389ba7"
+  },
+  "data_identity": {
+    "batch_size": 256,
+    "eval_manifest_sha256": "0e8615538d9dccad17956d8d9839394d05a56f8ec210dc67716db829a543634f",
+    "format": "ofm-packed-run-data",
+    "path": "experiments/transformer_pp/runs/r241d84b3b149/data_identity.json",
+    "sequence_length": 2049,
+    "sha256": "6aad8549d983f9bc8dfb2e3bd7ff15954d112c6aeb15656635a91019c0b2c1ba",
+    "size_bytes": 291,
+    "train_manifest_sha256": "9de775ed836ab7c61857207335a981c09630caa3226d2dc0ee0b799cdcb2f4f4",
+    "version": 2
+  },
+  "diagnostic_checkpoints": [
+    {
+      "event": "gradient_spike",
+      "file_count": 25,
+      "files": [
+        {
+          "path": "548/default/_CHECKPOINT_METADATA",
+          "sha256": "c0e924a163683fed1fb48f1c4605802e92815b9532868ebd88c3d1fdee268438",
+          "size_bytes": 262
+        },
+        {
+          "path": "548/default/_METADATA",
+          "sha256": "da58a2c0504f0867c781f4cc1142882b08cc4d86645820f396d4b022b1c4fbc6",
+          "size_bytes": 218972
+        },
+        {
+          "path": "548/default/_sharding",
+          "sha256": "685fc0fda7fc9d09df558b2be4e60758098c7d454a93c829c5e55f8ca5f1896c",
+          "size_bytes": 68787
+        },
+        {
+          "path": "548/default/array_metadatas/process_0",
+          "sha256": "88d50fff15d39110ade923cf4dedfa1da6db118f38fdc9b1f47f6a60ab46bad4",
+          "size_bytes": 75263
+        },
+        {
+          "path": "548/default/d/5aa42069c9e54d4c2c193751c538981d",
+          "sha256": "6a1b294163f910e5cd42f98744ffb19ec0f28f26bc3e8d52ef42959ece0d249d",
+          "size_bytes": 7343
+        },
+        {
+          "path": "548/default/manifest.ocdbt",
+          "sha256": "b96a51f4e858a937908a16e990567c626a0b05f76a9e87f5f6bbc2e49fa61c00",
+          "size_bytes": 118
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/09ddc7bdf00ef83e760ae1d3338e2c7e",
+          "sha256": "c212a8d632214841820055bab5757fafc8505d083d1b678cdd67f35060e392db",
+          "size_bytes": 415
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/0c2b91437c53e14afae1b6d4958ef72f",
+          "sha256": "c3e8656957198d9204f3d7035a8aeef4ce10dade61a6a8b83541bf5801630504",
+          "size_bytes": 3826
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/170e1efe6645678cfa0cfaf9a7da28e8",
+          "sha256": "a58e5559457ff52b2a54ed0af639271d358d2cdae5e91c158da76ed449ebc30a",
+          "size_bytes": 940
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/321275ec9961106a5c347a4cd8983637",
+          "sha256": "9244392cc03ac73aaae8bbb9684f4f3fa84dbff87b6d945232c246dffa2d4486",
+          "size_bytes": 880
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/3408958d3f77e3c5d862578f0d974dea",
+          "sha256": "6b56f9ce82eea5d860f1362c4b86d545438d0609ee9217f6ea280a5651207d92",
+          "size_bytes": 911
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/371bd058c41b98aca7a75dc6746bdcf5",
+          "sha256": "faa699d9f174c570cb73c9afc8962a02edb16e92f807787d6242ed19f1c931f0",
+          "size_bytes": 870
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/3a60853c084bf246bb56d9d908c11913",
+          "sha256": "2ca1626e007e334458308550ab3c18ae7cf2427c42b20cf6d2cd60e3417897be",
+          "size_bytes": 914
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/4345d6cd128292d078961a7c5ba629c3",
+          "sha256": "97f9e7a949cbc5fb631b3b97763cfdc54556737dba992ddb4418e1c89056fd6a",
+          "size_bytes": 786
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/5bd56d592ec662cf3e11534c288a87fb",
+          "sha256": "86f5d294f0565b161c8140d0403a63441b2b7d35f321d214d1cadca0c6935e28",
+          "size_bytes": 1139355648
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/68c9940cfb3c8f65804a4b36f5a5e05b",
+          "sha256": "603dd0ae32d55316c3a52bba93690dd50cdb075436878b7c890fbb71a8ad30aa",
+          "size_bytes": 907
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/85c4c60cc2689a5ba54db69d46320c82",
+          "sha256": "d9d6c995903eb7ec0521293657057ca315da586284d9c47f6764e2b75a11a26e",
+          "size_bytes": 196
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/9b02d9724f1df8120475e1e8b65623a7",
+          "sha256": "d8baed738301fdd808b80b34cc2fe78a3d5c9f95d15e29387755018e877faa84",
+          "size_bytes": 1061621760
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/a2a50aee8f55c180b87d52000e6b487f",
+          "sha256": "6b24c3dfaeada0f46a87ef86f11fcd751850426b386c4e313299061afda0b439",
+          "size_bytes": 440
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/bb55be1b5dbdd73e735b9fb2aea469ee",
+          "sha256": "68eee6fae6017fcffef54e42b2181436e5d0b7d02e1b6aaa1a7ad8919b9cc6f8",
+          "size_bytes": 845
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/d12231267d1e5a83e7311c5980bc3896",
+          "sha256": "2181c9e5567e15f4225a19328529dd55b2cf448263d852b2b870a5aeaae6fd8f",
+          "size_bytes": 787
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/de8d4337385270a1cc90919c1a459502",
+          "sha256": "7f9069109d870b32c8fd5efd245ddfed9ae13e514f5811d879a4858b5c59f511",
+          "size_bytes": 887
+        },
+        {
+          "path": "548/default/ocdbt.process_0/d/ede4df325c114ca3f6cf756287b0cd08",
+          "sha256": "39bea3d2262e36f1c58a950712d6eba86d8f9a29febc8b6678a6bdc34526311f",
+          "size_bytes": 934
+        },
+        {
+          "path": "548/default/ocdbt.process_0/manifest.ocdbt",
+          "sha256": "447aed98e515afef1e0ad032d30d04bd2bc86cacb1e1e7a0b836a15a94ff9d95",
+          "size_bytes": 140
+        },
+        {
+          "path": "event.json",
+          "sha256": "40f5897c966091aed8c71795049b62413a68a02626074e6c98697441ee44cd8c",
+          "size_bytes": 16454
+        }
+      ],
+      "gradient_norm_pre_clip": 7.069007396697998,
+      "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+      "justification": "pre-update state of gradient event at update 549, norm 7.06901",
+      "kind": "directory",
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r241d84b3b149/checkpoints/gradient_events/549",
+      "pre_update_state_sha256": "afdcdf9088f1a3b653b24f750a12330999d2b05c6b226682dc0a2d198dab8481",
+      "pre_update_step": 548,
+      "sha256": "b20a68469efc2f617f5d7cc18bcc3e7b9bafcb4ef2d658b920c89d18e5150262",
+      "size_bytes": 2201379285,
+      "update": 549
+    },
+    {
+      "event": "gradient_spike",
+      "file_count": 17,
+      "files": [
+        {
+          "path": "1192/default/_CHECKPOINT_METADATA",
+          "sha256": "afdaffcd894d3542e7f41ed26d65d30a63b27fbfc04fc5c491418c44c469c280",
+          "size_bytes": 262
+        },
+        {
+          "path": "1192/default/_METADATA",
+          "sha256": "da58a2c0504f0867c781f4cc1142882b08cc4d86645820f396d4b022b1c4fbc6",
+          "size_bytes": 218972
+        },
+        {
+          "path": "1192/default/_sharding",
+          "sha256": "685fc0fda7fc9d09df558b2be4e60758098c7d454a93c829c5e55f8ca5f1896c",
+          "size_bytes": 68787
+        },
+        {
+          "path": "1192/default/array_metadatas/process_0",
+          "sha256": "88d50fff15d39110ade923cf4dedfa1da6db118f38fdc9b1f47f6a60ab46bad4",
+          "size_bytes": 75263
+        },
+        {
+          "path": "1192/default/d/05e96f9273bda82041645abc21a138dc",
+          "sha256": "d610d7a36415e678c513ae0fd3332d8dfbb65d91d8f3576b86270d7df274d3f6",
+          "size_bytes": 7274
+        },
+        {
+          "path": "1192/default/manifest.ocdbt",
+          "sha256": "9511b46e1c702ee7e65f77252c48d9e48867aa070d61371209bb0f10a9096206",
+          "size_bytes": 118
+        },
+        {
+          "path": "1192/default/ocdbt.process_0/d/08dde40c9a888605fcad863904a5072f",
+          "sha256": "dd0a545f782597d2cbf355a6ae5e8dc001b8f2839864671c9e21b6e6ad34c244",
+          "size_bytes": 1801486336
+        },
+        {
+          "path": "1192/default/ocdbt.process_0/d/2fb4b88d15a526c995aff4133d4087ea",
+          "sha256": "9244392cc03ac73aaae8bbb9684f4f3fa84dbff87b6d945232c246dffa2d4486",
+          "size_bytes": 880
+        },
+        {
+          "path": "1192/default/ocdbt.process_0/d/3cecd8845f99d5c29dcd6eeadf102664",
+          "sha256": "2841cb2651175c71980e41262b460351210c2719c2f6aac591c056a46d1374e4",
+          "size_bytes": 788
+        },
+        {
+          "path": "1192/default/ocdbt.process_0/d/3eaa4b7dd8a05d5018a3e918c45a40e9",
+          "sha256": "f9b1805945b64ae9c5ce1fa4a25dc6651ebd6088ef3de6ec8f82b06e5a13e7d2",
+          "size_bytes": 402100224
+        },
+        {
+          "path": "1192/default/ocdbt.process_0/d/4d09ba8fbb1cc22a4d0c6a5b9aba8a28",
+          "sha256": "8b704bacc6dc66552d8ec4340068213a89bca54247b9a221ffa67635c1ff3f9f",
+          "size_bytes": 912
+        },
+        {
+          "path": "1192/default/ocdbt.process_0/d/a75f3ec59d5c5eda8ea3e5e7228fba01",
+          "sha256": "244b9586ab030bffd35a6c1b5da60b2f9a51bc51d9f6ea486fafe307aa33e5de",
+          "size_bytes": 909
+        },
+        {
+          "path": "1192/default/ocdbt.process_0/d/c3d1dedb10640603041b3205e5598ef1",
+          "sha256": "cc1f688376cce70192ad8f798309c5a6d26afb77cf73bf7bcc9babe57d50dff0",
+          "size_bytes": 981
+        },
+        {
+          "path": "1192/default/ocdbt.process_0/d/c607a99dc058929aba2f0966e53074ea",
+          "sha256": "82964296cfbea42fd81cfeca5ca07a7258e929e0d54a27b8731380bc0d34d1dc",
+          "size_bytes": 211
+        },
+        {
+          "path": "1192/default/ocdbt.process_0/d/efc4bdd523796f35a54f261c1bb47e93",
+          "sha256": "00ac6084e5b62bcae074871ffbd54ec0ee837c649857663f2a4999eafe87f9fe",
+          "size_bytes": 912
+        },
+        {
+          "path": "1192/default/ocdbt.process_0/manifest.ocdbt",
+          "sha256": "d08df3ce84a1b04f055efc6379fd559570fa0261e397ff6a93bf1b2137cb547f",
+          "size_bytes": 450
+        },
+        {
+          "path": "event.json",
+          "sha256": "3cc6340312b6aea465f50be5d9de3fa745ee5187556068a3b4151c86004a0a18",
+          "size_bytes": 16437
+        }
+      ],
+      "gradient_norm_pre_clip": 3.6589062213897705,
+      "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+      "justification": "pre-update state of gradient event at update 1193, norm 3.65891",
+      "kind": "directory",
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r241d84b3b149/checkpoints/gradient_events/1193",
+      "pre_update_state_sha256": "9a9aed7402520734e7db5c68870c7fdc289fb953b02df28998840b137ffab305",
+      "pre_update_step": 1192,
+      "sha256": "b65775a926636c8e949805566f8b346a821820c9e1cbcdbe722edc70fa264a3f",
+      "size_bytes": 2203979716,
+      "update": 1193
+    },
+    {
+      "event": "gradient_spike",
+      "file_count": 17,
+      "files": [
+        {
+          "path": "5986/default/_CHECKPOINT_METADATA",
+          "sha256": "e64ed8ba04dafa0025c72d69fae841f525b56294fedf11131280a8da7d255b9a",
+          "size_bytes": 262
+        },
+        {
+          "path": "5986/default/_METADATA",
+          "sha256": "da58a2c0504f0867c781f4cc1142882b08cc4d86645820f396d4b022b1c4fbc6",
+          "size_bytes": 218972
+        },
+        {
+          "path": "5986/default/_sharding",
+          "sha256": "685fc0fda7fc9d09df558b2be4e60758098c7d454a93c829c5e55f8ca5f1896c",
+          "size_bytes": 68787
+        },
+        {
+          "path": "5986/default/array_metadatas/process_0",
+          "sha256": "88d50fff15d39110ade923cf4dedfa1da6db118f38fdc9b1f47f6a60ab46bad4",
+          "size_bytes": 75263
+        },
+        {
+          "path": "5986/default/d/ad6d7484c3260a7e834da7a2df3e7e01",
+          "sha256": "aa622572906ac92f6b41b3ebfcd35dd81622b8199a5c349b5606b54223aa58ad",
+          "size_bytes": 7340
+        },
+        {
+          "path": "5986/default/manifest.ocdbt",
+          "sha256": "aa54ee03497130b9436e6af336d7965e29fe68a3a0d7c455ee664929abc430e5",
+          "size_bytes": 118
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/14b77706584d871b1a65307abb6cfbee",
+          "sha256": "757b26280d1c95f1fbdc5ee28f23e5125dfbcdc699eb47ff59e9f1ad41995137",
+          "size_bytes": 5672960
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/213ff926a5064b09dc5575c7eef1ee08",
+          "sha256": "3f2775f69742f99367d5df58690dc3936d89269560e44630d1b7902f48ce9116",
+          "size_bytes": 1026
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/592a7bf6d01f51209566b73f99d22685",
+          "sha256": "d9a59533ad06f81750c3c0e0390868c6df3f6f9a73a98c92b4f00043137f75d0",
+          "size_bytes": 789
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/6270081a1abbb35eddd2616103ed0d10",
+          "sha256": "d524348fd9607b3056cbfd1a333c390caac599bee5d005946d96b2663e85053c",
+          "size_bytes": 627
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/adf0fb382bc15441efff77f7eab4589e",
+          "sha256": "5134777481dba59aa39199343688ecb959ce819bd499f08cdceb110c98e71bb0",
+          "size_bytes": 425
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/bd101d2389278c0d6a514cfb3c99013d",
+          "sha256": "7997f0bb250d8c4210c3c18af5ca1bdb1d593c28665a827fa5661f72238a37a1",
+          "size_bytes": 1784541184
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/bee87f27d2feb7e94fec23d4f3829118",
+          "sha256": "d9d6c995903eb7ec0521293657057ca315da586284d9c47f6764e2b75a11a26e",
+          "size_bytes": 196
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/c46a570f5dff9a6e1b6e9643b38c7e38",
+          "sha256": "4a5b3bdbadae6777ff771410ade336a685e5c24c5f09ade05349d6ecc61f14e5",
+          "size_bytes": 393801728
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/d/ed653431c37faba50fb6f41c6c31d255",
+          "sha256": "0cb643b5213ed9682b9d8e07b98c1e1a79b4d77e32ba9549421b825d91850115",
+          "size_bytes": 16601088
+        },
+        {
+          "path": "5986/default/ocdbt.process_0/manifest.ocdbt",
+          "sha256": "1ab49c2107efe2ba91d9bd7e3852627cc7892f8193bc7d8d004e6441c51087dc",
+          "size_bytes": 471
+        },
+        {
+          "path": "event.json",
+          "sha256": "97d4c98ff73c4a0d05305e18631b6ab3e9f4f6f7eb0bfb13d289ffa068335e14",
+          "size_bytes": 16462
+        }
+      ],
+      "gradient_norm_pre_clip": 3.6364047527313232,
+      "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+      "justification": "pre-update state of gradient event at update 5987, norm 3.6364",
+      "kind": "directory",
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r241d84b3b149/checkpoints/gradient_events/5987",
+      "pre_update_state_sha256": "21b3e273e4f0957c54e14a910c4cc28b86698687420cffe0fe26422fceb86005",
+      "pre_update_step": 5986,
+      "sha256": "2bdbff7561ca5f916d7c1843ec0417f8866547f127fc2bafb8ceb54571d967aa",
+      "size_bytes": 2201007698,
+      "update": 5987
+    }
+  ],
+  "error": null,
+  "execution": {
+    "attention_backend": "fused",
+    "raw_config": {
+      "path": "config.json",
+      "sha256": "93d240ecb6fbd88038bce6492ae97c2f8aa84a7d7af77b66051529bfb42d11b5"
+    },
+    "raw_metadata": {
+      "path": "metadata.json",
+      "sha256": "53fd80c448c13d06473643222e47cdf200c255675a7abea0567eecb45c1c56cd"
+    },
+    "resolved_config": {
+      "continuation": {
+        "allow_appended_train_shards": false,
+        "data_start_sequence": null,
+        "new_parameter_learning_rate": null,
+        "optimizer": "parent",
+        "parent_checkpoint": "",
+        "parent_checkpoint_sha256": "",
+        "parent_config": "",
+        "parent_config_sha256": "",
+        "parent_data_identity_sha256": "",
+        "parent_step": 0,
+        "preserve_all_parameters": false,
+        "skipped_sequences": 0
+      },
+      "data": {
+        "batch_size": 256,
+        "dataset_config": "sample-100BT",
+        "dataset_name": "HuggingFaceFW/fineweb-edu",
+        "eval_manifest": "/data/cl/u/rafah/home/datasets/fineweb_12b/eval/manifest.json",
+        "sequence_length": 2049,
+        "shuffle_seed": 0,
+        "source": "packed",
+        "split": "train",
+        "synthetic_vocab_size": 32000,
+        "text_field": "text",
+        "tokenizer_name": "NousResearch/Llama-2-7b-hf",
+        "train_manifest": "/data/cl/u/rafah/home/datasets/fineweb_12b/train/manifest.json"
+      },
+      "model": {
+        "attention_backend": "fused",
+        "attention_blocked_implementation": "scan",
+        "attention_coefficient_activation": "tanh",
+        "attention_coefficient_amplitude_initial": 0.0,
+        "attention_coefficient_amplitude_scale": "none",
+        "attention_coefficient_conditioning": "query",
+        "attention_coefficient_constant_initial": null,
+        "attention_coefficient_exp_gate": false,
+        "attention_coefficient_feature_count": null,
+        "attention_coefficient_gate": "none",
+        "attention_coefficient_initialization": "square",
+        "attention_coefficient_input_normalization": "none",
+        "attention_coefficient_input_power": 0,
+        "attention_coefficient_input_source": "post_rmsnorm",
+        "attention_coefficient_kernel_weight_decay": true,
+        "attention_coefficient_orders": null,
+        "attention_coefficient_parameterization": "sum_of_squares",
+        "attention_coefficient_projection_initial_std": 0.03340765523905305,
+        "attention_coefficient_readout": "diagonal",
+        "attention_coefficient_readout_scale": 1.0,
+        "attention_coefficient_scale": "none",
+        "attention_coefficient_sharing": "per_head",
+        "attention_coefficient_sigmoid_bias_initial": "none",
+        "attention_coefficient_tanh_bias": false,
+        "attention_coefficient_tanh_bias_initial": 0.0,
+        "attention_coefficient_zero_constant": false,
+        "attention_coefficients": "learned",
+        "attention_degree": 8,
+        "attention_denominator_constant": "fixed",
+        "attention_denominator_degree": null,
+        "attention_denominator_parameterization": "direct",
+        "attention_exp_shift": "none",
+        "attention_fixed_coefficients": null,
+        "attention_fixed_square_factors": null,
+        "attention_forget_gate": false,
+        "attention_forget_gate_conditioning": "query",
+        "attention_forget_gate_constant_rate": "learned",
+        "attention_forget_gate_form": "input",
+        "attention_forget_gate_mode": "cumulative",
+        "attention_forget_gate_per_order": false,
+        "attention_forget_gate_rate_activation": "softplus",
+        "attention_head_rms_prescale": "max_abs",
+        "attention_kernel_basis": "polynomial",
+        "attention_mechanism": "dot_product",
+        "attention_normalization": false,
+        "attention_output_scaling": "head_rms_norm",
+        "attention_polynomial_shift": "row_power",
+        "attention_score_bias": "none",
+        "attention_score_mlp_activation": "silu",
+        "attention_score_mlp_amplitude_initial": null,
+        "attention_score_mlp_architecture": "dynamic_readout",
+        "attention_score_mlp_form": "kernel",
+        "attention_score_mlp_kernel_weight_decay": false,
+        "attention_score_mlp_offset_initial": null,
+        "attention_score_mlp_slope_initial": null,
+        "attention_score_mlp_width": null,
+        "attention_score_prefactor": "none",
+        "attention_score_transform": "exp",
+        "attention_spline_initial_intercept": null,
+        "attention_spline_initial_power_coefficients": null,
+        "attention_spline_initial_slope": null,
+        "attention_spline_knots": null,
+        "attention_static_sos_parameterization": "direct",
+        "dropout": 0.0,
+        "gdn_conv_size": 4,
+        "gdn_erase_mode": "tied",
+        "gdn_polynomial_degree": 1,
+        "gdn_write_activation": "sigmoid",
+        "gla_chunk_size": 64,
+        "gla_gate_rank": 16,
+        "gla_gate_tau": 16.0,
+        "gla_inner_chunk_size": 16,
+        "gla_use_rope": true,
+        "hidden_size": 896,
+        "initialization": "transformer_truncated_reference",
+        "intermediate_size": 2304,
+        "kind": "transformer",
+        "max_seq_len": 2048,
+        "num_heads": 14,
+        "num_kv_heads": 14,
+        "num_layers": 15,
+        "path_conv_size": 3,
+        "path_w_rank": 32,
+        "positional_encoding": "rope",
+        "qk_head_dim": 64,
+        "qk_norm": true,
+        "qk_norm_eps": 1e-06,
+        "qk_norm_head_scale": true,
+        "qk_norm_initial_scale": null,
+        "qk_norm_sharing": "per_layer",
+        "qk_norm_token_scale": "none",
+        "qk_norm_token_scale_kernel_weight_decay": false,
+        "qk_norm_type": "rms_norm",
+        "quadratic_mode": "fixed",
+        "quadratic_sharing": "global",
+        "remat": false,
+        "rms_norm_eps": 1e-06,
+        "rms_norm_fp32": true,
+        "rope_theta": 10000.0,
+        "tie_embeddings": false,
+        "value_head_dim": 64,
+        "vocab_size": 32000
+      },
+      "optim": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "coefficient_order_learning_rate": "constant",
+        "coefficient_penalty": 0.0,
+        "coefficient_penalty_denominator": true,
+        "coefficient_release_end_step": null,
+        "coefficient_release_schedule": null,
+        "coefficient_release_step": null,
+        "cosine_decay_steps": null,
+        "grad_clip_norm": 1.0,
+        "learning_rate": 0.001,
+        "min_learning_rate": 0.0001,
+        "query_coefficient_learning_rate_scale": 1.0,
+        "total_steps": 7570,
+        "warmup_steps": 455,
+        "weight_decay": 0.1,
+        "weight_decay_policy": "exclude_embeddings_norms_biases_v1"
+      },
+      "train": {
+        "checkpoint_dir": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149/checkpoints",
+        "ckpt_every": 500,
+        "dtype": "bfloat16",
+        "eval_batches": 19,
+        "eval_early_every": 100,
+        "eval_early_until": 1500,
+        "eval_every": 500,
+        "gradient_event_capture": true,
+        "gradient_event_factor": 5.0,
+        "gradient_event_history": 100,
+        "gradient_event_max_states": 3,
+        "gradient_event_min_history": 20,
+        "gradient_event_min_norm": 1.0,
+        "log_every": 10,
+        "micro_batch_size": 16,
+        "query_gradient_dynamics": false,
+        "retain_terminal_checkpoint": false,
+        "seed": 42,
+        "source_commit": "ee716c649ff151e9f83b616dc4b6a5492eccf549",
+        "wandb_dir": null,
+        "wandb_entity": "rafah-massachusetts-institute-of-technology",
+        "wandb_group": "transformer_pp",
+        "wandb_mode": "online",
+        "wandb_project": "functional-memory",
+        "wandb_run_name": "query-sos-m8-exp-input-square-start-w-decay",
+        "workdir": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/exp-input-sos/experiments/transformer_pp/runs/r241d84b3b149"
+      }
+    },
+    "resolved_config_sha256": "90a6fa784e6bf1dd171bb2316a384ce1e242de658a361a9f276a42a32928930b",
+    "runtime": {
+      "batch_transfer": "host_to_shard",
+      "devices": [
+        {
+          "id": 0,
+          "kind": "NVIDIA B300 SXM6 AC",
+          "platform": "gpu"
+        }
+      ],
+      "environment": {
+        "NCCL_P2P_DISABLE": null,
+        "TRANSFORMER_HOST_STAGING": "0",
+        "XLA_FLAGS": "--xla_gpu_disable_async_collectives=ALLCOLLECTIVES",
+        "XLA_PYTHON_CLIENT_MEM_FRACTION": null,
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "state_transfer": "direct"
+    },
+    "runtime_history": [
+      {
+        "runtime": {
+          "batch_transfer": "host_to_shard",
+          "devices": [
+            {
+              "id": 0,
+              "kind": "NVIDIA B300 SXM6 AC",
+              "platform": "gpu"
+            }
+          ],
+          "environment": {
+            "NCCL_P2P_DISABLE": null,
+            "TRANSFORMER_HOST_STAGING": "0",
+            "XLA_FLAGS": "--xla_gpu_disable_async_collectives=ALLCOLLECTIVES",
+            "XLA_PYTHON_CLIENT_MEM_FRACTION": null,
+            "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+          },
+          "state_transfer": "direct"
+        },
+        "slurm_job_id": "30715",
+        "timestamp_utc": "2026-12-07T06:42:58.031362+00:00"
+      }
+    ]
+  },
+  "frozen_execution_sha256": "b809413484ab06290e9f88703b9b871994f94ec1ee6d04d63ecae1fb70add38c",
+  "home_cluster": "kennel",
+  "label": "query-sos-m8-exp-input-square-start-w-decay",
+  "log": {
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r241d84b3b149/training.log",
+    "sha256": "014ad87c9f7a98602ee62050917a76011ebb63ec1a65259ec165675ef3fef2fb",
+    "size_bytes": 740213
+  },
+  "log_path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r241d84b3b149/training.log",
+  "metadata": {
+    "path": "experiments/transformer_pp/runs/r241d84b3b149/metadata.json",
+    "sha256": "53fd80c448c13d06473643222e47cdf200c255675a7abea0567eecb45c1c56cd",
+    "size_bytes": 802030
+  },
+  "metrics": {
+    "path": "experiments/transformer_pp/runs/r241d84b3b149/metrics.jsonl",
+    "sha256": "75bf2273d85ccb9a70ca6c67be173cafa9b1b0d30de8dd541c61950be60d00d3",
+    "size_bytes": 12023845
+  },
+  "name": "query-sos-m8-exp-input-square-start-w-decay",
+  "numerical_failure_path": null,
+  "receipt": {
+    "arrays_count": 56,
+    "digest": "861001ff911d06e08b5529aadb06c5ea1034e1bb003c7fd90c6d21debe94220f",
+    "loss": 5.5594940185546875,
+    "version": 1
+  },
+  "record_schema_version": 1,
+  "retained_best_checkpoint_step": 7500,
+  "retained_terminal_checkpoint_step": null,
+  "retention": {
+    "path": "experiments/transformer_pp/runs/r241d84b3b149/retention.json",
+    "sha256": "37c0b87ef2a0a4115e244489c1b29b9c501f1e899623d113fdd49905ca9b7764",
+    "size_bytes": 508
+  },
+  "run_id": "r241d84b3b149",
+  "seed": 42,
+  "selected_checkpoint": {
+    "file_count": 14,
+    "files": [
+      {
+        "path": "_CHECKPOINT_METADATA",
+        "sha256": "1ba390ee8ae3d4493498757254105af9b84a2ae4feb166a29a77af9f30add0a0",
+        "size_bytes": 366
+      },
+      {
+        "path": "default/_METADATA",
+        "sha256": "da58a2c0504f0867c781f4cc1142882b08cc4d86645820f396d4b022b1c4fbc6",
+        "size_bytes": 218972
+      },
+      {
+        "path": "default/_sharding",
+        "sha256": "685fc0fda7fc9d09df558b2be4e60758098c7d454a93c829c5e55f8ca5f1896c",
+        "size_bytes": 68787
+      },
+      {
+        "path": "default/array_metadatas/process_0",
+        "sha256": "88d50fff15d39110ade923cf4dedfa1da6db118f38fdc9b1f47f6a60ab46bad4",
+        "size_bytes": 75263
+      },
+      {
+        "path": "default/d/6f22239f69617aed8a746b646270ddc4",
+        "sha256": "b0c276fa5967746bbe47230570f49e81a20dc2f299ba9317542d45cf19c334be",
+        "size_bytes": 7590
+      },
+      {
+        "path": "default/manifest.ocdbt",
+        "sha256": "7f684bc2c2b29c3a4008a2f3b1ff6005525ccf8d11c4be95fa5239169d853c59",
+        "size_bytes": 118
+      },
+      {
+        "path": "default/ocdbt.process_0/d/2ea037260e2aeb18cbbf7cd7bf74f356",
+        "sha256": "1e462bb73c8f77eebf8fbeff20cafa5888209bd8a1920e04b246557141f3180a",
+        "size_bytes": 3893
+      },
+      {
+        "path": "default/ocdbt.process_0/d/343677f3c1e94c64e6f25dc2c289b682",
+        "sha256": "c2a5b142fc51ed6d0295ceab07b85e8e75a1c7dc52c391ac04c09ca369dfd0c8",
+        "size_bytes": 1582514176
+      },
+      {
+        "path": "default/ocdbt.process_0/d/83469e916f866738ab047cf797f466c6",
+        "sha256": "725392870f0215e3487196e225e13647d808f8976f480de48a55ec1694fe04e6",
+        "size_bytes": 531681280
+      },
+      {
+        "path": "default/ocdbt.process_0/d/83fc450d8c1280bd527474c44546ed20",
+        "sha256": "ee6ea50f568251fc0708881bf6e2cae9bb59ce7fa99feb731b01afdd4e83e852",
+        "size_bytes": 86589440
+      },
+      {
+        "path": "default/ocdbt.process_0/d/a47769046a31ff4ac542dbe3ab1bc3aa",
+        "sha256": "d9d6c995903eb7ec0521293657057ca315da586284d9c47f6764e2b75a11a26e",
+        "size_bytes": 196
+      },
+      {
+        "path": "default/ocdbt.process_0/d/bdbaede95217574014841c4ba1a70747",
+        "sha256": "0c518b8379247dfe54971202c91b6e74e93f068f99e57ddc0b68d07fe3a32b41",
+        "size_bytes": 784
+      },
+      {
+        "path": "default/ocdbt.process_0/manifest.ocdbt",
+        "sha256": "3795c2f318b35efac26c7df440b2d6be20b6f0b27a65b09919edf57b6f8acc5f",
+        "size_bytes": 366
+      },
+      {
+        "path": "metrics/metrics",
+        "sha256": "89449f725bc9adfbafc4da04a216ef4877dea435d9a9cef23c9ce37a21fd4817",
+        "size_bytes": 138
+      }
+    ],
+    "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+    "kind": "directory",
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r241d84b3b149/checkpoints/7500",
+    "sha256": "9a118d8e1a733dd7ff7fb1e0d82f11c41199bdccaa338e22b4fefacf3671835c",
+    "size_bytes": 2201161369,
+    "step": 7500,
+    "validation_nll": 2.6493010991498043
+  },
+  "source_commit": "ee716c649ff151e9f83b616dc4b6a5492eccf549",
+  "status": "complete",
+  "step": 7570,
+  "training_tokens": 3968860160,
+  "updated_utc": "2026-12-07T12:34:27.971912+00:00",
+  "wandb_run": {
+    "path": "experiments/transformer_pp/runs/r241d84b3b149/wandb_run.json",
+    "sha256": "6513d30c11355e99cbff97199fee0d17741933471dcd70139ac2ed7d5e4bb7fc",
+    "size_bytes": 205
+  }
+}

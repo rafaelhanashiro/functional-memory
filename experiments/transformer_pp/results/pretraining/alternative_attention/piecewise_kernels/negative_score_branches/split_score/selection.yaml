@@ -1,0 +1,263 @@
+schema_version: 1
+opened: '2026-11-23'
+question: Does a degree-eight query kernel need its own weights for negative scores?
+study: transformer_pp
+settings:
+  metric: validation perplexity
+  report:
+  - validation-best
+  qk_head_dim: 64
+  degree: 8
+  shape:
+    num_layers: 15
+    hidden_size: 896
+  training_updates: 7570
+  seed: 42
+runs:
+- study: transformer_pp
+  run_id: r25fffc16c2f3
+  role: query_control
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r25fffc16c2f3/config.yaml
+      sha256: ffa72e4d99f016bedfd07b7b858199734d71596b3af18a325813bd810e3620b2
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r25fffc16c2f3/metrics.jsonl
+      sha256: c96c70fccb1c871768e0ad6492289c731db4d31f7ce29d22ef933538f1a0743f
+    completion.json:
+      path: experiments/transformer_pp/runs/r25fffc16c2f3/completion.json
+      sha256: 12867b69419f3ee117455b34cd6d03d3cf047d99b88f28d48cec734ae3675005
+    metadata.json:
+      path: experiments/transformer_pp/runs/r25fffc16c2f3/metadata.json
+      sha256: eb313e0bb5a720bff2f9227dc2c1a69770b64ee878b35ccb67dbba1ee834828d
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r25fffc16c2f3/best_validation.json
+      sha256: 9431d13c1677d2ae10666dd31c31ca4cd674019caad4e7c072a2f082d37d36cc
+- study: transformer_pp
+  run_id: reeefbcc19abf
+  role: sos_control
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/reeefbcc19abf/config.yaml
+      sha256: 7d3fca30ff8fb22520f5bdb6df9bffc3a962b2dc5ab539436a17b4d2b0e3d326
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/reeefbcc19abf/metrics.jsonl
+      sha256: d647b2f1e82f45fbd72d0e68be0d03897f7427477fcbb68ab78d7524b0085ffb
+    completion.json:
+      path: experiments/transformer_pp/runs/reeefbcc19abf/completion.json
+      sha256: e3fae2b3368b9bf83a8ecaf40eba19c127dc51556d4d0802f2bc11600923c0c0
+    metadata.json:
+      path: experiments/transformer_pp/runs/reeefbcc19abf/metadata.json
+      sha256: 622b437d7c55de06d920c91df1d58cf1e18248eb4feb612e970c9ddcde6b6adf
+    best_validation.json:
+      path: experiments/transformer_pp/runs/reeefbcc19abf/best_validation.json
+      sha256: f6433184e61ec98f2794dc448c6f7a2eb9e00910feba32e1234a6b31c8c96ef2
+- study: transformer_pp
+  run_id: r0d95b6ee7e66
+  role: query_exp_times_kernel
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r0d95b6ee7e66/config.yaml
+      sha256: a2fdd6ab3d99427500aa2491978133c2aae9ee550eb423eaf823fb5952dee097
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r0d95b6ee7e66/metrics.jsonl
+      sha256: 9fe8c6d78c7e3e02a3c69842ba53c4f4a761a28069350edebad0611268aa5399
+    completion.json:
+      path: experiments/transformer_pp/runs/r0d95b6ee7e66/completion.json
+      sha256: 0a84230d8e1a6076f138affde0fec0652f93e6d30c28d950e7d88343b2f6b897
+    metadata.json:
+      path: experiments/transformer_pp/runs/r0d95b6ee7e66/metadata.json
+      sha256: d93ae98e5aeabaf4516c3f51e25ee580e7456c37b92f135504c794fb5f6f63b8
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r0d95b6ee7e66/best_validation.json
+      sha256: 5de73ebefad6eb76291b753e3470a9db42e7fcca763aff3564bc645b47e06889
+- study: transformer_pp
+  run_id: r2772a578f438
+  role: sos_exp_times_kernel
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r2772a578f438/config.yaml
+      sha256: 0ea2444eb05bfcc3d84fb5e420d104e72086eb50cc19fe9dd81b6b71e7ea9c11
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r2772a578f438/metrics.jsonl
+      sha256: a2e17fcafe2c0bbb9236e0a1c6f66d07e1dfc65ce879728aabb7d55be612500c
+    completion.json:
+      path: experiments/transformer_pp/runs/r2772a578f438/completion.json
+      sha256: 77c2d814011f6e8b8be2b0adf6ed51be179cb89b7bcf2b08c756058eb80015f3
+    metadata.json:
+      path: experiments/transformer_pp/runs/r2772a578f438/metadata.json
+      sha256: 9a1d8e4173d1a1f22ec0bfa40d29d9c4c85c27d2ca9d9e2d4d61c0bcbe511e2a
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r2772a578f438/best_validation.json
+      sha256: 7b21dcce7413443a05c05e3bae704714f1886cef2dc2319007fed4f4c6ffb240
+- study: transformer_pp
+  run_id: r19c58fc28b21
+  role: query_exp_times_origin
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r19c58fc28b21/config.yaml
+      sha256: 21f3f9584b72f348c758c190fa448eb48946c9962ae9b68a0329988490fcab5e
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r19c58fc28b21/metrics.jsonl
+      sha256: 61116b901f2f0043f40f7b10ef68c378f733e87778ec45e552348340466f1492
+    completion.json:
+      path: experiments/transformer_pp/runs/r19c58fc28b21/completion.json
+      sha256: 5e2252a008beb99b55fef882f15bd58bb948118bc84fa6dc03ec209af23b0da8
+    metadata.json:
+      path: experiments/transformer_pp/runs/r19c58fc28b21/metadata.json
+      sha256: f7cb22f8794a818bd44fc6a8146ad5c7132b45b114bb0ee8fccb470fb5ce176c
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r19c58fc28b21/best_validation.json
+      sha256: 7ef2a6af691513753f4e33ec47810d77c6eaf6d49b9c7ddb1381ed04f0490a9f
+- study: transformer_pp
+  run_id: r1c5a4f7eec48
+  role: sos_exp_times_origin
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r1c5a4f7eec48/config.yaml
+      sha256: df089297adc6a5c8010e30be06a903a75ff50db7b164f464f707464b84f8b1d0
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r1c5a4f7eec48/metrics.jsonl
+      sha256: bf7ea375a4e0a9a2346f17257522c55fccce1823ce04ecaf06f643b463cf139b
+    completion.json:
+      path: experiments/transformer_pp/runs/r1c5a4f7eec48/completion.json
+      sha256: b8844f941b919c4cee8b921065a70358efa5c5bcc9d541c9a46a4858c1e4d153
+    metadata.json:
+      path: experiments/transformer_pp/runs/r1c5a4f7eec48/metadata.json
+      sha256: 1f417d1300ff6a8c346323164cf1985bd03e615e16d1f9ba3618dfbedd935e17
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r1c5a4f7eec48/best_validation.json
+      sha256: a17e4bbe5acd240cc9c98881780974a714436bb9266fe508cddb4764ddbcf433
+- study: transformer_pp
+  run_id: rdd7def8722ca
+  role: query_positive_quartic
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/rdd7def8722ca/config.yaml
+      sha256: 191ceec449b36fe97cf66fa66851e885923a3e99e4c81dabd0b0b26bebc4125a
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/rdd7def8722ca/metrics.jsonl
+      sha256: 47b97b8e7125027edb9289ff2b3b25b117067bb31c5fab50eebcf113970c2b51
+    completion.json:
+      path: experiments/transformer_pp/runs/rdd7def8722ca/completion.json
+      sha256: cc5d7c3de6da37a6c83b04812e91e8732cb219a8c76a36b4074c7a6103142fbc
+    metadata.json:
+      path: experiments/transformer_pp/runs/rdd7def8722ca/metadata.json
+      sha256: 38ab9a91d6d3ac606700b18d23a1e07f7d3282e2df38d4d3edf52b77d2b2ff21
+    best_validation.json:
+      path: experiments/transformer_pp/runs/rdd7def8722ca/best_validation.json
+      sha256: 65fd78a2652eb21f1218e59f5d04ed653756bb9834f35a2935451709187fe190
+- study: transformer_pp
+  run_id: r09a659e750af
+  role: sos_positive_quartic
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r09a659e750af/config.yaml
+      sha256: 340779eea76c6668f2de52935b604e82e2137bbb92c45434117b043056fcdf2d
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r09a659e750af/metrics.jsonl
+      sha256: 8c9f09407bfb6c410a7033fef26c39a7d6b291feaf73ed16faa109ad4e19e624
+    completion.json:
+      path: experiments/transformer_pp/runs/r09a659e750af/completion.json
+      sha256: 418d42a2b77ac1add731de6a6fab7682630439bbcd3e6f10fd1b3f27818ed149
+    metadata.json:
+      path: experiments/transformer_pp/runs/r09a659e750af/metadata.json
+      sha256: 3a0bcd71aa00e7d8599a6b0ca724a3cd685f5d8cbe0df3458c69ad74ac59e281
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r09a659e750af/best_validation.json
+      sha256: 0368f585ad014655114e14e36a1548a08a7a842159971eed9cc09a8aa34aec7b
+- study: transformer_pp
+  run_id: r8232fb2003bf
+  role: sos_sos_quartic
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r8232fb2003bf/config.yaml
+      sha256: dbd5ec48f5184d93f3765d87e89f70bdc18fe55db2db1191f1c0ea8961313be3
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r8232fb2003bf/metrics.jsonl
+      sha256: 8f508e0a55ab5eca3b3f83a7266e1708b234247500582e37b89f47a7885e8c0a
+    completion.json:
+      path: experiments/transformer_pp/runs/r8232fb2003bf/completion.json
+      sha256: 9536b552ef8ec116274e15155d40ca17285c0822035c6d15b664ba1061328695
+    metadata.json:
+      path: experiments/transformer_pp/runs/r8232fb2003bf/metadata.json
+      sha256: 92a8747af8ce9a38c816bd46b0c03902cc3a99cff289c919a1a9c749cafdd2b9
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r8232fb2003bf/best_validation.json
+      sha256: 8f5baacc29c40886e93b19c88f6f61ca74a2afc43da3d1629e9cc1e0d4722d2a
+- study: transformer_pp
+  run_id: r789a0220b8d8
+  role: sos_signed_quartic
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r789a0220b8d8/config.yaml
+      sha256: 9296f41b9563642000e3b92f8929d86ee865a178d7b5db1e51e243d947dc0fd5
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r789a0220b8d8/metrics.jsonl
+      sha256: 3fc80bb84f25ef9b8e9dd134b5931b128fc41b23c463140e9000cd1517f98a1e
+    metadata.json:
+      path: experiments/transformer_pp/runs/r789a0220b8d8/metadata.json
+      sha256: 7dfae4ce717d799fded9a1b45433e53b92c127a37b3fdb666f23055fcf46e94a
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r789a0220b8d8/best_validation.json
+      sha256: 33a34684218c9f1d57a57aade73ea23335253b3e1ca685fcd822ab5867a3e126
+    numerical_failure_step_00002136.json:
+      path: experiments/transformer_pp/runs/r789a0220b8d8/numerical_failure_step_00002136.json
+      sha256: be2f9487e7d5aabec71a2d8749e3c098bb90dba3abfb60b1a08b0fe31b6534e1
+- study: transformer_pp
+  run_id: rdb8deaab4c91
+  role: query_whole_range_exp
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/rdb8deaab4c91/config.yaml
+      sha256: a0b428981c98e9ceef5be1d0f823d138d3a07b0cb8973593c37ce9e8a7c36654
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/rdb8deaab4c91/metrics.jsonl
+      sha256: 5cb89d0286902644e934f0b37ba2995c577b9be39825bff6981d77bf11588ac3
+    completion.json:
+      path: experiments/transformer_pp/runs/rdb8deaab4c91/completion.json
+      sha256: 1668f52497a42df5cf90170da8973e5572bdba8f120c0f8276b22bf3765535f7
+    metadata.json:
+      path: experiments/transformer_pp/runs/rdb8deaab4c91/metadata.json
+      sha256: 9fd9fd8a92e89576fffc20bd4f53dfbddefe90286117b25521a04634a2482ed1
+    best_validation.json:
+      path: experiments/transformer_pp/runs/rdb8deaab4c91/best_validation.json
+      sha256: bd543ba97b03b2be4339f98da5d9e8584062f8cbb6c61f22d970c8ac2bc83199
+- study: transformer_pp
+  run_id: r6525664e6696
+  role: sos_whole_range_exp
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r6525664e6696/config.yaml
+      sha256: 6a67ae627625f3ba560cd7169835848db9a330270c4f18d80156c7964d98e856
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r6525664e6696/metrics.jsonl
+      sha256: fdf76e10ce58ec1e81b3386726f58219d9b4857910d9b203a3fd67067238e247
+    completion.json:
+      path: experiments/transformer_pp/runs/r6525664e6696/completion.json
+      sha256: 21d8379519d81d2b950663c8e9c858b8f75950281cd0bc6b3af7b32ef1e2b6f2
+    metadata.json:
+      path: experiments/transformer_pp/runs/r6525664e6696/metadata.json
+      sha256: f972f92f0029baa45ddc3a1ffd441cdb199c4cc0f1d997f11aa48c2601756207
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r6525664e6696/best_validation.json
+      sha256: f9f575fc8ca1be58e2220219052f1773112cce67cbbb3eeae5b6e716929aa38b
+- study: transformer_pp
+  run_id: r6a76e7fbde45
+  role: exp
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r6a76e7fbde45/config.yaml
+      sha256: 599dc40917e12a8308ae41fcb39623e1871e43fbd6d35402692d25f02450eee6
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r6a76e7fbde45/metrics.jsonl
+      sha256: adcc711574d95b506246b762fef2fdb724ab1aa00f618c0546cb3f47c4ce165d
+    completion.json:
+      path: experiments/transformer_pp/runs/r6a76e7fbde45/completion.json
+      sha256: 8b7e7bf2d3124fe5dff032355b96a42f3982166f58978f998b47b3415ae4298e
+    metadata.json:
+      path: experiments/transformer_pp/runs/r6a76e7fbde45/metadata.json
+      sha256: 7fa4b1ed64bf0e895b67d2db757a580599e831500a0757ad7787ed7d7a4c92ae
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r6a76e7fbde45/best_validation.json
+      sha256: 92967ac8bad2f14f73e83f00d683ece2be6f4cc261c028b2d3371fb7ba646d0d

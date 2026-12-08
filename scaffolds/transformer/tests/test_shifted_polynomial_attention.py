@@ -19,6 +19,8 @@ DEGREES = (9, 17)
 
 
 def _phi(s, transform):
+    if transform == "exp":
+        return jnp.exp(s)
     return jnp.logaddexp(s, 0.0) if transform == "softplus" else s
 
 
@@ -26,6 +28,19 @@ def _oracle(q, k, v, c, transform, prefactor="none"):
     scores = jnp.einsum("bqhd,bkhd->bhqk", q, k) / math.sqrt(q.shape[-1])
     causal = jnp.arange(q.shape[1])[:, None] >= jnp.arange(q.shape[1])[None, :]
     scores = jnp.where(causal, scores, 0)
+    degree = c.shape[-1] - 1
+    if transform == "exp":
+        # e^(r s) passes FP64's range at the stress scores: each term in units e^(-M m), m = max(0, max_i s_i) per row,
+        # and head RMSNorm's epsilon times e^(-2 M m), the same normalized function.
+        m = jax.lax.stop_gradient(jnp.maximum(0.0, jnp.max(jnp.where(causal, scores, -jnp.inf), axis=-1,
+                                                           keepdims=True)))
+        weights = sum(c[..., r].transpose(0, 2, 1)[..., None] * jnp.exp(r * scores - degree * m)
+                      for r in range(degree + 1))
+        if prefactor == "softplus":
+            weights = jnp.logaddexp(scores, 0.0) * weights
+        output = jnp.einsum("bhqk,bkhd->bqhd", jnp.where(causal, weights, 0), v)
+        eps = 1e-6 * jnp.exp(-2.0 * degree * m).transpose(0, 2, 1, 3)
+        return output / jnp.sqrt(jnp.mean(jnp.square(output), axis=-1, keepdims=True) + eps)
     z = _phi(scores, transform)
     weights = sum(c[..., r].transpose(0, 2, 1)[..., None] * z ** r for r in range(c.shape[-1]))
     shift = jnp.zeros(weights.shape[:-1] + (1,), weights.dtype)
@@ -42,7 +57,7 @@ def _oracle(q, k, v, c, transform, prefactor="none"):
     return output / jnp.sqrt(jnp.mean(jnp.square(output), axis=-1, keepdims=True) + eps)
 
 
-def _inputs(time, stress, degree, prefactor="none"):
+def _inputs(time, stress, degree, prefactor="none", transform="identity"):
     rng = np.random.default_rng(124 + degree)
     q, k, v = (rng.normal(size=(1, time, 1, d)).astype(np.float32) / 2 for d in (4, 4, 8))
     if stress:
@@ -59,6 +74,13 @@ def _inputs(time, stress, degree, prefactor="none"):
             k[0, time // 2, 0] = [100., 0., 0., 0.]
             k[0, time // 2 + 1, 0] = [99.5, 0., 0., 0.]
             k[0, -1, 0] = [100.5, 0., 0., 0.]
+        if transform == "exp":
+            # e^(M s) overflows FP32 above s = 88.7 / M, about 5.2 at degree seventeen: keep the positive keys near 8.
+            # Farther out e^-s separates successive orders beyond FP32's resolution, one order dominates its rows, and
+            # under head RMSNorm that order's coefficient gradient is a near-cancellation FP32 holds only as rounding.
+            k[0, time // 2, 0] = [8., 0., 0., 0.]
+            k[0, time // 2 + 1, 0] = [7.5, 0., 0., 0.]
+            k[0, -1, 0] = [8.5, 0., 0., 0.]
     # A sum of squares' coefficients need not all be positive; keep the polynomial positive with signed lower orders.
     c = (rng.uniform(0.1, 0.9, size=(*q.shape[:-1], degree + 1))
          / np.array([math.factorial(r) for r in range(degree + 1)])).astype(np.float32)
@@ -67,8 +89,9 @@ def _inputs(time, stress, degree, prefactor="none"):
     return (q, k, v, c), cot
 
 
-# Each transform alone, and each prefactor of the raw score.
-SCORE_FUNCTIONS = (*((transform, "none") for transform in TRANSFORMS), ("identity", "softplus"), ("identity", "exp"))
+# Each transform alone, and each prefactor of the raw score on another input.
+SCORE_FUNCTIONS = (*((transform, "none") for transform in TRANSFORMS), ("identity", "softplus"), ("identity", "exp"),
+                   ("exp", "softplus"))
 
 
 @pytest.mark.parametrize("transform,prefactor,degree", [
@@ -81,7 +104,7 @@ def test_shifted_composition_and_all_gradients(backend, stress, transform, prefa
     # 65 includes masked tail rows/columns and changes the running maximum on a later causal tile.
     if backend == "fused" and jax.default_backend() != "gpu":
         pytest.skip("The fused Triton program requires a GPU")
-    args, cot = _inputs(65, stress, degree, prefactor)
+    args, cot = _inputs(65, stress, degree, prefactor, transform)
     with jax.enable_x64(True):
         oracle, pull = jax.vjp(lambda *a: _oracle(*a, transform, prefactor),
                                *(jnp.asarray(x, jnp.float64) for x in args))
@@ -95,11 +118,25 @@ def test_shifted_composition_and_all_gradients(backend, stress, transform, prefa
     grads = pull(jnp.asarray(cot))
     np.testing.assert_allclose(y, oracle, rtol=2e-4, atol=1e-5)
     # Where one key dominates a stress row, head RMSNorm leaves its coefficient's gradient a near-cancellation of
-    # terms of the gradient's largest scale, which FP32 resolves only to about 1e-3 of that scale.
-    for name, actual, expected in zip("qkvc", grads, oracle_grads, strict=True):
+    # terms of the gradient's largest scale, which FP32 resolves only to about 1e-3 of that scale. On z = e^s one order
+    # also dominates (successive orders differ by e^-s), its coefficient's gradient a deeper cancellation: the bound
+    # is at least four times the dense FP32 evaluation's own error (exp_input_floors), which no FP32 arithmetic
+    # resolves further.
+    floors = exp_input_floors(args, cot, oracle_grads, transform, prefactor) if stress else [0.0] * 4
+    for name, actual, expected, floor in zip("qkvc", grads, oracle_grads, floors, strict=True):
         scale = float(jnp.max(jnp.abs(expected)))
-        np.testing.assert_allclose(actual, expected, rtol=2e-3, atol=(2e-3 if stress else 1e-4) * max(1.0, scale),
-                                   err_msg=name)
+        np.testing.assert_allclose(actual, expected, rtol=2e-3,
+                                   atol=max((2e-3 if stress else 1e-4) * max(1.0, scale), floor), err_msg=name)
+
+
+def exp_input_floors(args, cot, oracle_grads, transform, prefactor="none"):
+    """Per gradient, four times the dense FP32 evaluation's largest error against FP64 (zero off z = e^s): what FP32
+    resolves of the gradients where one order of z = e^s dominates its row and head RMSNorm nearly cancels it."""
+    if transform != "exp":
+        return [0.0] * len(oracle_grads)
+    _, pull32 = jax.vjp(lambda *a: _oracle(*a, transform, prefactor), *map(jnp.asarray, args))
+    return [4 * float(np.max(np.abs(np.asarray(g32, np.float64) - np.asarray(g64))))
+            for g32, g64 in zip(pull32(jnp.asarray(cot)), oracle_grads, strict=True)]
 
 
 def test_unshifted_evaluation_overflows_where_the_shift_stays_finite():
@@ -135,31 +172,41 @@ def test_fused_horner_arithmetic_matches_the_shifted_terms(scale, transform, deg
                          for r in range(degree + 1))
     dp = jnp.asarray(rng.normal(size=(rows, keys)), jnp.float32)
     z, dz = fused._transformed(s, transform)
-    shift = fused._row_shift(z, degree)
+    shift = fused._row_shift(z, degree, scores=s, transform=transform)
     half, units, horner = fused._row_units(shift, coefficients)
-    value, u, slope = fused._polynomial(z, half, horner, slope=True)
-    slope = slope if dz is None else slope * dz
+    u = fused._shifted_input(s, z, half, shift, degree, transform)
+    value, slope = fused._polynomial(u, half, horner, slope=True, dz=dz, transform=transform)
     product, moments = dp, [jnp.sum(dp, axis=1)]
     for _ in range(degree):
         product = product * u
         moments.append(jnp.sum(product, axis=1))
     with jax.enable_x64(True):
         s64, shift64 = jnp.asarray(s, jnp.float64), jnp.asarray(shift, jnp.float64)[:, None]
-        z64 = _phi(s64, transform)
-        dz64 = jax.nn.sigmoid(s64) if transform == "softplus" else jnp.ones_like(s64)
         c64 = [jnp.asarray(c, jnp.float64)[:, None] for c in coefficients]
-        terms = [c * z64 ** r * jnp.exp(-shift64) for r, c in enumerate(c64)]
-        slope_terms = [r * c * z64 ** (r - 1) * dz64 * jnp.exp(-shift64) for r, c in enumerate(c64) if r]
-        bases = [z64 ** r * jnp.exp(-shift64) for r in range(degree + 1)]
+        if transform == "exp":
+            # z^r e^-shift = e^(r s - shift), never formed in powers of z.
+            bases = [jnp.exp(r * s64 - shift64) for r in range(degree + 1)]
+            slope_bases = [r * b for r, b in enumerate(bases) if r]
+        else:
+            z64 = _phi(s64, transform)
+            dz64 = jax.nn.sigmoid(s64) if transform == "softplus" else jnp.ones_like(s64)
+            bases = [z64 ** r * jnp.exp(-shift64) for r in range(degree + 1)]
+            slope_bases = [r * z64 ** (r - 1) * dz64 * jnp.exp(-shift64) for r in range(1, degree + 1)]
+        terms = [c * b for c, b in zip(c64, bases)]
+        slope_terms = [c * b for c, b in zip(c64[1:], slope_bases)]
         # Signed sums lose FP32 resolution relative to their terms: compare at the scale of the terms' magnitudes.
         exact = [(np.asarray(sum(x)), np.asarray(sum(jnp.abs(t) for t in x))) for x in (terms, slope_terms)]
         exact_moments = [(np.asarray(jnp.sum(jnp.asarray(dp, jnp.float64) * b, axis=1)),
                           np.asarray(jnp.sum(jnp.abs(b), axis=1))) for b in bases]
     floor = keys * np.finfo(np.float32).tiny
+    # FP32 holds s - shift/M only to about twice |s| times its epsilon, a relative error up to M times that in e^(M s):
+    # the representation of an exponential's argument, not the arithmetic under test.
+    exponent = 2 * degree * float(jnp.max(jnp.abs(s))) * float(np.finfo(np.float32).eps) if transform == "exp" else 0.0
     for got, (want, size) in zip((value, slope), exact):
-        np.testing.assert_array_less(np.abs(np.asarray(got, np.float64) - want), 8e-6 * size + floor)
+        np.testing.assert_array_less(np.abs(np.asarray(got, np.float64) - want), (8e-6 + exponent) * size + floor)
     for got, unit, (want, size) in zip(moments, units, exact_moments, strict=True):
-        np.testing.assert_array_less(np.abs(np.asarray(got * unit, np.float64) - want), 2e-5 * size + floor)
+        np.testing.assert_array_less(np.abs(np.asarray(got * unit, np.float64) - want),
+                                     (2e-5 + exponent) * size + floor)
 
 
 def _model_outputs(config, tokens, cotangent):

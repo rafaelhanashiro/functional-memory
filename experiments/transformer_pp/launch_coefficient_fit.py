@@ -73,8 +73,11 @@ def fitting_role(role, degree):
     return role if degree == 8 else f"{role}_m{degree}"
 
 
-def parent_degree(model, parameterization="query_coefficient_generator"):
-    """Check the requested fitted family against the unchanged source checkpoint."""
+def parent_degree(model, parameterization="query_coefficient_generator", attach_generator=False):
+    """Check the requested fitted family against the unchanged source checkpoint.
+
+    A fixed-Taylor parent takes free and static tables, and a query generator only when one is attached to it
+    (``attach_generator``) from a query recipe."""
     from dataclasses import fields
     from scaffolds.transformer.configs import ModelConfig
 
@@ -98,11 +101,14 @@ def parent_degree(model, parameterization="query_coefficient_generator"):
               and model.get("attention_fixed_coefficients") is None
               and model.get("attention_fixed_square_factors") is None
               and model.get("attention_coefficient_initialization", "taylor") == "taylor")
-    if parameterization == "query_coefficient_generator" and not (query or query_key):
+    if attach_generator and not (taylor and parameterization == "query_coefficient_generator"):
+        raise ValueError("A query generator attaches to a fixed Taylor parent's generator fit only")
+    if parameterization == "query_coefficient_generator" and not (query or query_key or attach_generator):
         raise ValueError("Expected a 4B factorial-scaled query-key or query-only parent")
-    if (not (query or query_key or static
+    if (not (query or query_key or static or attach_generator
              or (taylor and parameterization in {"free_per_example_query_coefficients",
-                                                 "free_per_example_query_key_coefficients"}))
+                                                 "free_per_example_query_key_coefficients",
+                                                 "static_coefficients"}))
             or model["attention_normalization"]
             or model.get("attention_coefficient_parameterization", "direct") != "direct"
             or model["initialization"] != "transformer_truncated_reference"
@@ -116,8 +122,26 @@ def parent_degree(model, parameterization="query_coefficient_generator"):
     return degree
 
 
+def attached_generator_settings(parent_model, generator_recipe: Path):
+    """The coefficient settings a query recipe's generator adds to a fixed-Taylor parent's model.
+
+    The query recipe must be the parent's but for its coefficients, start at Taylor (amplitude zero) and keep the
+    diagonal readout, so the attached model computes the parent's function before fitting."""
+    query = yaml.safe_load((generator_recipe / "config.yaml").read_text())["model"]
+    changed = sorted(key for key in set(parent_model) | set(query) if parent_model.get(key) != query.get(key))
+    if any(not key.startswith("attention_coefficient") for key in changed):
+        raise ValueError(f"The generator recipe differs from the parent beyond its coefficients: {changed}")
+    if (query.get("attention_coefficient_conditioning") != "query"
+            or query.get("attention_coefficient_activation") != "tanh"
+            or query.get("attention_coefficient_amplitude_initial") != 0.0
+            or query.get("attention_coefficient_readout", "diagonal") != "diagonal"):
+        raise ValueError("The attached generator is a diagonal tanh query generator starting at zero amplitude")
+    return {key: query[key] for key in changed}
+
+
 def prepare(parent: Path, *, parameterization="query_coefficient_generator", sequence_count=None,
-            generator_readout="diagonal", home_cluster="kennel"):
+            generator_readout="diagonal", home_cluster="kennel", generator_recipe: Path | None = None,
+            register=True):
     if parameterization not in PARAMETERIZATIONS:
         raise ValueError(f"Unknown coefficient parameterization: {parameterization}")
     if generator_readout not in {"diagonal", "dense"}:
@@ -140,7 +164,12 @@ def prepare(parent: Path, *, parameterization="query_coefficient_generator", seq
     source = yaml.safe_load((parent / "config.yaml").read_text())
     count, role = fitting_scope(parameterization, int(source["data"]["batch_size"]), sequence_count)
     model = source["model"]
-    degree = parent_degree(model, parameterization)
+    degree = parent_degree(model, parameterization, attach_generator=generator_recipe is not None)
+    # Static tables and attached generators on a fixed-Taylor parent share one backbone with its free tables.
+    taylor_backbone = model["attention_coefficients"] == "fixed" and parameterization in {
+        "static_coefficients", "query_coefficient_generator"}
+    if generator_recipe is not None and generator_readout != "diagonal":
+        raise ValueError("An attached generator keeps the query recipe's diagonal readout")
     if model.get("attention_coefficient_readout", "diagonal") != "diagonal":
         raise ValueError("The fitting parent must have the original diagonal query readout")
     query_key = model["attention_coefficient_conditioning"] == "query_key" and not table
@@ -153,6 +182,8 @@ def prepare(parent: Path, *, parameterization="query_coefficient_generator", seq
     role = fitting_role(role, degree)
     if model.get("qk_norm_head_scale", False):
         role += "_head_scale"
+    if taylor_backbone:
+        role += "_taylor_backbone"
     best = json.loads((parent / "best_validation.json").read_text())
     descriptor = record["selected_checkpoint"]
     checkpoint = Path(descriptor["path"])
@@ -189,6 +220,8 @@ def prepare(parent: Path, *, parameterization="query_coefficient_generator", seq
             "single-sequence" if count == 1 else "full-batch")
     if model.get("qk_norm_head_scale", False):
         label += "-head-scale"
+    if taylor_backbone:
+        label += "-taylor-backbone"
     recipe.update(schema_version=1, experiment_kind="fixed_input_coefficient_fit",
                   condition=f"coefficient_oracle/{role}")
     if not table and (sequence_count is not None or generator_readout == "dense"):
@@ -241,6 +274,15 @@ def prepare(parent: Path, *, parameterization="query_coefficient_generator", seq
                                    "Q/K/V projections, normalization gains, and per-head QK score scales"),
                 initialization="restore the trained query and key coefficient generators without resetting parameters",
             )
+    if generator_recipe is not None:
+        recipe["model"].update(attached_generator_settings(model, generator_recipe.resolve()))
+        recipe["oracle"].update(
+            generator_initialization="taylor_parent", generator_recipe_run_id=generator_recipe.resolve().name,
+            generator_recipe_config_sha256=sha256(generator_recipe / "config.yaml"),
+            frozen_parameters="every parameter of the fixed Taylor parent",
+            initialization=("the generator recipe's query generator at its initialization (b = 1, a = 0, W drawn as "
+                            "that recipe draws it), so the coefficients start at the Taylor parent's 1/r!"),
+        )
     if shared:
         recipe["oracle"].update(
             trainable_parameters=["shared_effective_monomial_coefficients"],
@@ -284,6 +326,8 @@ def prepare(parent: Path, *, parameterization="query_coefficient_generator", seq
             gradient_scaling="per-sequence mean NLL; each sequence's c and g clipped jointly",
             fit_backend="fused",
         )
+    if static and taylor_backbone:
+        recipe["oracle"]["initialization"] = "the Taylor parent's exact coefficients, 1/r! in every layer and head"
     run = create_run(STUDY, recipe, label=label)
     update_record(run, {
         "home_cluster": home_cluster, "seed": source["train"]["seed"],
@@ -300,16 +344,18 @@ def prepare(parent: Path, *, parameterization="query_coefficient_generator", seq
         "checkpoint_retention": "best fitting parameters; backbone referenced by source checkpoint",
         "source_checkpoint": {**descriptor, "path": str(checkpoint)},
     })
-    previous_parent = selection["settings"].pop("parent_run_id", None)
-    for entry in selection["runs"]:
-        if previous_parent:
-            entry.setdefault("parent_run_id", previous_parent)
-    selection["question"] = "How much can polynomial coefficients fit fixed inputs with a frozen 4B backbone?"
-    selection["settings"]["comparison"] = "Different source backbones; compare fitting capacity, not a matched-backbone parameterization ablation"
-    selection["runs"].append({"study": STUDY.name, "run_id": run.name, "role": role,
-                              "parent_run_id": parent.name, "sources": {}})
-    selection_path.write_text(yaml.safe_dump(selection, sort_keys=False))
-    refresh_selection(TOPIC)
+    # Without registration the run joins no placed selection: its results go to staging at close-out.
+    if register:
+        previous_parent = selection["settings"].pop("parent_run_id", None)
+        for entry in selection["runs"]:
+            if previous_parent:
+                entry.setdefault("parent_run_id", previous_parent)
+        selection["question"] = "How much can polynomial coefficients fit fixed inputs with a frozen 4B backbone?"
+        selection["settings"]["comparison"] = "Different source backbones; compare fitting capacity, not a matched-backbone parameterization ablation"
+        selection["runs"].append({"study": STUDY.name, "run_id": run.name, "role": role,
+                                  "parent_run_id": parent.name, "sources": {}})
+        selection_path.write_text(yaml.safe_dump(selection, sort_keys=False))
+        refresh_selection(TOPIC)
     regenerate_index(STUDY)
     print(run.name, flush=True)
 
@@ -326,7 +372,7 @@ def live_job_state(job_id):
 
 
 def submit(run_id, *, partition=None, time_limit=None, gpu_type=None,
-           qualify_only=False, cluster="kennel"):
+           qualify_only=False, cluster="kennel", nice=0):
     if cluster not in CLUSTERS:
         raise ValueError(f"Cluster must be one of {sorted(CLUSTERS)}")
     policy = CLUSTERS[cluster]
@@ -354,7 +400,9 @@ def submit(run_id, *, partition=None, time_limit=None, gpu_type=None,
         raise ValueError(f"Run {run_id} belongs to {record.get('home_cluster')}, not {cluster}")
     log = run / "training.log"
     gpu_request = f"gpu:{gpu_type.lower()}:1" if gpu_type else "gpu:1"
-    command = ["sbatch", "--parsable", "--nice=0", f"--partition={partition}",
+    if type(nice) is not int or nice < 0:
+        raise ValueError("--nice takes a nonnegative integer")
+    command = ["sbatch", "--parsable", f"--nice={nice}", f"--partition={partition}",
                f"--gres={gpu_request}", f"--exclude={policy['exclude']}",
                f"--cpus-per-task={policy['cpus']}", f"--mem={policy['memory']}", f"--time={time_limit}",
                *([f"--time-min={policy['time_min']}"] if policy["time_min"] else []),
@@ -388,6 +436,10 @@ def main():
     prep.add_argument("--sequence-count", type=int)
     prep.add_argument("--generator-readout", choices=("diagonal", "dense"), default="diagonal")
     prep.add_argument("--home-cluster", choices=sorted(CLUSTERS), default="kennel")
+    prep.add_argument("--generator-from", type=Path,
+                      help="a query run whose generator, at its initialization, is attached to a fixed Taylor parent")
+    prep.add_argument("--no-register", action="store_true",
+                      help="leave the placed coefficient_oracle selection unchanged; the results go to staging")
     launch = sub.add_parser("submit")
     launch.add_argument("run_id")
     launch.add_argument("--cluster", choices=sorted(CLUSTERS), default="kennel")
@@ -395,13 +447,15 @@ def main():
     launch.add_argument("--time-limit", help="default: the cluster's job limit")
     launch.add_argument("--gpu-type", choices=("B300", "H100"))
     launch.add_argument("--qualify-only", action="store_true")
+    launch.add_argument("--nice", type=int, default=0, help="Slurm nice; ours run behind codex's at 1000 or more")
     args = parser.parse_args()
     if args.command == "prepare":
         prepare(args.parent, parameterization=args.parameterization, sequence_count=args.sequence_count,
-                generator_readout=args.generator_readout, home_cluster=args.home_cluster)
+                generator_readout=args.generator_readout, home_cluster=args.home_cluster,
+                generator_recipe=args.generator_from, register=not args.no_register)
     else:
         submit(args.run_id, partition=args.partition, time_limit=args.time_limit, gpu_type=args.gpu_type,
-               qualify_only=args.qualify_only, cluster=args.cluster)
+               qualify_only=args.qualify_only, cluster=args.cluster, nice=args.nice)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1 @@
+All three fit the same frozen fixed-Taylor model on the same 256 sequences, starting from its coefficients: free coefficients for every sequence and query, the query model's coefficient generator attached at its initialization, and one static polynomial per head. Perplexity is on that batch.

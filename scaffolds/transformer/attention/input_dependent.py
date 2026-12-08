@@ -87,7 +87,8 @@ def parameter_specs(*, hidden_size: int, degree: int = 1, activation: str = "ide
                     constant_initial: float | None = None, tanh_bias_initial: float = 0.0,
                     sigmoid_bias_initial: str = "none"):
     """b starts at 1/r! (the Hermite start's coefficients under "hermite"; 1 under sum_of_squares,
-    where b + a tanh is relative to the Taylor square factors), or for diagonal tanh query coefficients
+    where b + a tanh is relative to the Taylor square factors, or under "square" the factors q1 = z, q2 = 0.01,
+    nonnegative_polynomial.square_start), or for diagonal tanh query coefficients
     with ``constant_initial`` b_0 at that value and b_r at 1/r! for r >= 1; W at zero or N(0,
     projection_initial_std^2); tanh's a at amplitude_initial
     and its optional inner bias beta at tanh_bias_initial (zero by default). "query_key" adds the key factor's W_k (same draw
@@ -159,7 +160,15 @@ def parameter_specs(*, hidden_size: int, degree: int = 1, activation: str = "ide
             initial=tuple(1.0 if output == feature else 0.0 for output in range(count) for feature in range(features)),
             initial_shape=(count, features), sharing="per_head", weight_decay=False,
         ))
-    bias = (1.0,) * count if parameterization == "sum_of_squares" else initial_coefficients(degree, initialization)
+    if parameterization == "sum_of_squares":
+        from scaffolds.transformer.attention.nonnegative_polynomial import square_start
+
+        # g = 1 reproduces the Taylor square factors; the square start makes them q1 = z, q2 = 0.01.
+        bias = square_start(degree) if initialization == "square" else (1.0,) * count
+    elif initialization == "square":
+        raise ValueError("The square start applies to sum-of-squares query coefficients")
+    else:
+        bias = initial_coefficients(degree, initialization)
     if constant_initial is not None:
         bias = (float(constant_initial), *bias[1:])
     specs = (

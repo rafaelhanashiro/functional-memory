@@ -58,8 +58,9 @@ writes the files without committing them.
 The result pages draw their tables from `data/*.json`, each written by the generator beside it
 from the Transformer++ runs' records and result summaries: `polynomial.py` (Polynomial, with its
 chart, and its Initialization and Query-key attention subpages, which `polynomial.js` also draws), `other.py` (Other runs), `dk_scaling.py` (Polynomial's d_K scaling subpage, its d_K = 4 page and that page's Gated powers subpage), `learning_rate.py` (Polynomial's Learning-rate sweeps subpage, the d_K = 64 sweeps), `coefficient_optimization.py` (Polynomial's Coefficient optimization subpage), `qk_norm.py` (Polynomial's QK Norm subpage), `scaling.py` (2.5× Chinchilla, 4k sequences and 100M),
-`parametrizations.py` (Activations, Dense, and Prefactors), `alternatives.py` (Fixed
-kernels, MLP and Splines), `fox.py` (FoX / ALiBi / PaTH), `diagnostics.py` (the Diagnostics
+`parametrizations.py` (Activations, Dense, and the Inputs and prefactors grid, which `prefactor-grid.js`
+draws one kernel, core and degree at a time), `alternatives.py` (Fixed
+kernels, MLP, and Piecewise kernels' Splines and Negative-score branches), `fox.py` (FoX / ALiBi / PaTH), `diagnostics.py` (the Diagnostics
 pages; it also copies their figures from the result collections that draw them into `figures/`),
 `learned_polynomials.py` (`data/learned-polynomials/`: the models and one file per layer of the
 learned-weight measurement, which `learned-polynomials.js` draws one layer and head at a time),
@@ -102,7 +103,8 @@ write, reset, or regenerate it, and commit it only when asked.
 A blue box under both lists holds another of the user's texts (`text/queue/running.md`), hidden
 while empty, a violet box under it does the same for ORCD's runs (`text/queue/running-orcd.md`),
 and an orange box under that does the same for Gemini's runs (`text/queue/running-gemini.md`).
-The last box tracks the polynomial gradient-dynamics diagnostics (`text/queue/polynomial-gradient-dynamics.md`).
+A cyan box under Gemini's tracks the temperature-sweep experiments (`text/queue/temperature-sweep.md`),
+and the last box tracks the polynomial gradient-dynamics diagnostics (`text/queue/polynomial-gradient-dynamics.md`).
 
 The Notes tab (`notes.html`) lists the user's notes, most recently edited first with the date of
 that edit, and adds one under a chosen name. A note's page (`notes.html?note=<id>`) shows its

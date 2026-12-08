@@ -233,7 +233,7 @@ def attention_parameter_specs(config) -> tuple[AttentionParameterSpec, ...]:
                   if config.qk_norm_type in ("rms_norm", "rms_norm_cosine") else
                   qk_norm_specs(initial_scale=initial_scale(config), sharing=config.qk_norm_sharing))
         if config.qk_norm_head_scale:
-            specs += rms_head_scale_specs()
+            specs += rms_head_scale_specs(initial_scale=getattr(config, "qk_norm_head_scale_initial", 1.0))
         if getattr(config, "qk_norm_token_scale", "none") == "cosine":
             specs += token_scale_specs(
                 hidden_size=config.hidden_size,
@@ -264,6 +264,11 @@ def attention_parameter_specs(config) -> tuple[AttentionParameterSpec, ...]:
         from scaffolds.transformer.attention.output_scaling import parameter_specs as output_specs
 
         specs += output_specs(value_head_dim=config.value_head_dim)
+    if getattr(config, "attention_negative_score_branch", "none") != "none":
+        from scaffolds.transformer.attention import split_score
+
+        if config.attention_negative_score_branch in split_score.DENOMINATORS:
+            specs += split_score.parameter_specs(config)
     return specs
 
 

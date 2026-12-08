@@ -87,6 +87,7 @@ def config_dicts_equal(left: dict, right: dict) -> bool:
         value["model"].setdefault("attention_exp_shift", "none")
         value["model"].setdefault("attention_head_rms_prescale", "none")
         value["model"].setdefault("attention_polynomial_shift", "none")
+        value["model"].setdefault("attention_negative_score_branch", "none")
         value["model"].setdefault("initialization", "flax_default")
         value["model"].setdefault("rms_norm_fp32", False)
         value["model"].setdefault("gdn_conv_size", 4)
@@ -103,6 +104,7 @@ def config_dicts_equal(left: dict, right: dict) -> bool:
         # Runs recorded before QK-norm existed trained without it, whatever the current default.
         value["model"].setdefault("qk_norm", False)
         value["model"].setdefault("qk_norm_head_scale", False)
+        value["model"].setdefault("qk_norm_head_scale_initial", 1.0)
         value["model"].setdefault("qk_norm_token_scale", "none")
         value["model"].setdefault("qk_norm_token_scale_kernel_weight_decay", False)
         value["continuation"].setdefault("new_parameter_learning_rate", None)

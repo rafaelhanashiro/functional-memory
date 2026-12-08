@@ -107,6 +107,77 @@
       ]
     },
     {
+      "key": "shared_backbone",
+      "title": "Shared Taylor backbone",
+      "tables": [
+        {
+          "head": [
+            "Fit",
+            "Trainable parameters",
+            "Start PPL",
+            "Best fitted PPL"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Free per-token table"
+              },
+              {
+                "text": "550,502,400"
+              },
+              {
+                "text": "15.600",
+                "value": 15.60003948168285,
+                "run_id": "rda6029c3286f"
+              },
+              {
+                "text": "1.003",
+                "value": 1.0029790477271927,
+                "run_id": "rda6029c3286f",
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Query generator"
+              },
+              {
+                "text": "942,900"
+              },
+              {
+                "text": "15.600",
+                "value": 15.599801445787108,
+                "run_id": "r1eef696f4e4a"
+              },
+              {
+                "text": "8.622",
+                "value": 8.621690157174504,
+                "run_id": "r1eef696f4e4a"
+              }
+            ],
+            [
+              {
+                "text": "Static table"
+              },
+              {
+                "text": "1,050"
+              },
+              {
+                "text": "15.600",
+                "value": 15.599704744741958,
+                "run_id": "rc4a01e9b78d7"
+              },
+              {
+                "text": "15.565",
+                "value": 15.56547310187617,
+                "run_id": "rc4a01e9b78d7"
+              }
+            ]
+          ]
+        }
+      ]
+    },
+    {
       "key": "regression",
       "title": "Regression",
       "tables": [
@@ -827,6 +898,4841 @@
             ]
           ],
           "caption": "Normalized coefficients c / max|c| for (c₀, c₁, c₂, c₃, c₄) at update 8,192. All polynomial students start from Taylor [1.00, 1.00, 0.50, 0.17, 0.04]."
+        }
+      ]
+    }
+  ],
+  "continuous_lds_id": [
+    {
+      "key": "lds-mse",
+      "title": "Held-out late MSE at <var>T</var> = 512 (<var>d</var> × <var>H</var>)",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0461",
+                "value": 0.046050533186644316,
+                "best": true
+              },
+              {
+                "text": "0.0460",
+                "value": 0.04601091332733631
+              },
+              {
+                "text": "0.0462",
+                "value": 0.046199043397791684
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0465",
+                "value": 0.04645943711511791
+              },
+              {
+                "text": "0.0461",
+                "value": 0.04607191612012684
+              },
+              {
+                "text": "0.0463",
+                "value": 0.0462615133728832
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.0478",
+                "value": 0.04779656475875527
+              },
+              {
+                "text": "0.0457",
+                "value": 0.04569630522746593,
+                "best": true
+              },
+              {
+                "text": "0.0459",
+                "value": 0.04594501049723476
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.0475",
+                "value": 0.04748478368856013
+              },
+              {
+                "text": "0.0457",
+                "value": 0.04574265982955694,
+                "best": true
+              },
+              {
+                "text": "0.0458",
+                "value": 0.045831646071746945,
+                "best": true
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.0460",
+                  "value": 0.04601177456788719,
+                  "best": true
+                },
+                {
+                  "text": "0.0456",
+                  "value": 0.045581715763546526
+                },
+                {
+                  "text": "0.0456",
+                  "value": 0.04557592503260821
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.0460",
+                  "value": 0.04598960734438151,
+                  "best": true
+                },
+                {
+                  "text": "0.0456",
+                  "value": 0.04564437025692314
+                },
+                {
+                  "text": "0.0456",
+                  "value": 0.04559294460341334
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.0469",
+                  "value": 0.04688864096533507
+                },
+                {
+                  "text": "0.0455",
+                  "value": 0.04551569512113929,
+                  "best": true
+                },
+                {
+                  "text": "0.0455",
+                  "value": 0.04548074898775667
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.0467",
+                  "value": 0.0467469833092764
+                },
+                {
+                  "text": "0.0455",
+                  "value": 0.045463516376912594,
+                  "best": true
+                },
+                {
+                  "text": "0.0454",
+                  "value": 0.045418499619700015,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0463",
+                "value": 0.04627627751324326
+              },
+              {
+                "text": "0.0455",
+                "value": 0.045486694551073015
+              },
+              {
+                "text": "0.0454",
+                "value": 0.04537806415464729
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0467",
+                "value": 0.04674583103042096
+              },
+              {
+                "text": "0.0456",
+                "value": 0.045588374021463096
+              },
+              {
+                "text": "0.0454",
+                "value": 0.04535524139646441
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.0478",
+                "value": 0.047821493237279356
+              },
+              {
+                "text": "0.0454",
+                "value": 0.0453870736528188,
+                "best": true
+              },
+              {
+                "text": "0.0453",
+                "value": 0.045328657259233296,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.0457",
+                "value": 0.04571489617228508,
+                "best": true
+              },
+              {
+                "text": "0.0454",
+                "value": 0.045387165737338364,
+                "best": true
+              },
+              {
+                "text": "0.0453",
+                "value": 0.04531916370615363,
+                "best": true
+              }
+            ]
+          ],
+          "caption": "Mean best-validation late MSE over the last 256 steps across seeds 11 and 23 (noise floor ≈ 0.0444; fixed SwiGLU = 384, <var>d</var><sub>K</sub> = <var>d</var><sub>V</sub> = <var>d</var> / <var>H</var>)."
+        }
+      ]
+    }
+  ],
+  "continuous_lds_operator": [
+    {
+      "key": "lds-operator",
+      "title": "Operator recovery at <var>T</var> = 512 (<var>d</var> × <var>H</var>)",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.9998",
+                "value": 0.9998326034515267,
+                "best": true
+              },
+              {
+                "text": "0.9999",
+                "value": 0.999873519157283,
+                "best": true
+              },
+              {
+                "text": "0.9997",
+                "value": 0.9997498303937963
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.9998",
+                "value": 0.9997686712409959,
+                "best": true
+              },
+              {
+                "text": "0.9999",
+                "value": 0.9998826043471312,
+                "best": true
+              },
+              {
+                "text": "0.9997",
+                "value": 0.999729007917397
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.9993",
+                "value": 0.9993161283635053
+              },
+              {
+                "text": "0.9999",
+                "value": 0.9998688683116101,
+                "best": true
+              },
+              {
+                "text": "0.9998",
+                "value": 0.9997677870825216,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.9994",
+                "value": 0.999397152352757
+              },
+              {
+                "text": "0.9998",
+                "value": 0.9998379926165015
+              },
+              {
+                "text": "0.9998",
+                "value": 0.9998210871528375,
+                "best": true
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.9998",
+                  "value": 0.999834804297635,
+                  "best": true
+                },
+                {
+                  "text": "0.9999",
+                  "value": 0.9999419160201848,
+                  "best": true
+                },
+                {
+                  "text": "0.9999",
+                  "value": 0.9999377059453622,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.9998",
+                  "value": 0.9998449152403297,
+                  "best": true
+                },
+                {
+                  "text": "0.9999",
+                  "value": 0.999930084785239,
+                  "best": true
+                },
+                {
+                  "text": "0.9999",
+                  "value": 0.999937809260167,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.9996",
+                  "value": 0.9996030100912736
+                },
+                {
+                  "text": "0.9999",
+                  "value": 0.9999114836366656,
+                  "best": true
+                },
+                {
+                  "text": "0.9999",
+                  "value": 0.9999271361319317,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.9996",
+                  "value": 0.9995935609129847
+                },
+                {
+                  "text": "0.9999",
+                  "value": 0.9999372581870731,
+                  "best": true
+                },
+                {
+                  "text": "0.9999",
+                  "value": 0.9999463247411966,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.9998",
+                "value": 0.9997902285804524
+              },
+              {
+                "text": "1.0000",
+                "value": 0.9999514898627512,
+                "best": true
+              },
+              {
+                "text": "1.0000",
+                "value": 0.999968406733049,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.9996",
+                "value": 0.9995650537172869
+              },
+              {
+                "text": "0.9999",
+                "value": 0.9999390436932589
+              },
+              {
+                "text": "1.0000",
+                "value": 0.9999741260109413,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.9994",
+                "value": 0.999357664022592
+              },
+              {
+                "text": "1.0000",
+                "value": 0.9999634462817385,
+                "best": true
+              },
+              {
+                "text": "1.0000",
+                "value": 0.9999708131009639,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.9999",
+                "value": 0.9998576378782282,
+                "best": true
+              },
+              {
+                "text": "1.0000",
+                "value": 0.9999588300142037,
+                "best": true
+              },
+              {
+                "text": "1.0000",
+                "value": 0.9999757039478843,
+                "best": true
+              }
+            ]
+          ],
+          "caption": "Linearity <var>R</var><sup>2</sup> of an unregularized OLS fit <var>Â</var> (no intercept) on the last 32 predicted pairs (<var>x</var><sub><var>t</var></sub>, <var>x̂</var><sub><var>t</var>+1</sub>) across 256 held-out sequences (2-seed mean; higher is better).",
+          "title": "Linearity R²"
+        },
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "value": 0.03529761111699627,
+                "text": "3.53%",
+                "best": true
+              },
+              {
+                "value": 0.03560033400218904,
+                "text": "3.56%"
+              },
+              {
+                "value": 0.03953841330210711,
+                "text": "3.95%"
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "value": 0.03929152340790221,
+                "text": "3.93%"
+              },
+              {
+                "value": 0.03672813780215181,
+                "text": "3.67%"
+              },
+              {
+                "value": 0.04099636310608155,
+                "text": "4.10%"
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "value": 0.04583462845867417,
+                "text": "4.58%"
+              },
+              {
+                "value": 0.028938900998330158,
+                "text": "2.89%",
+                "best": true
+              },
+              {
+                "value": 0.03508197918862546,
+                "text": "3.51%"
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "value": 0.04398854026346957,
+                "text": "4.40%"
+              },
+              {
+                "value": 0.029295031717686194,
+                "text": "2.93%"
+              },
+              {
+                "value": 0.03166332523264439,
+                "text": "3.17%",
+                "best": true
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "value": 0.03419839663804322,
+                  "text": "3.42%"
+                },
+                {
+                  "value": 0.027609452620334363,
+                  "text": "2.76%"
+                },
+                {
+                  "value": 0.028094865028914083,
+                  "text": "2.81%"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "value": 0.03303380028686296,
+                  "text": "3.30%",
+                  "best": true
+                },
+                {
+                  "value": 0.02877322219830939,
+                  "text": "2.88%"
+                },
+                {
+                  "value": 0.028346230647436917,
+                  "text": "2.83%"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "value": 0.03987147888692191,
+                  "text": "3.99%"
+                },
+                {
+                  "value": 0.02480145816079229,
+                  "text": "2.48%"
+                },
+                {
+                  "value": 0.025032785743815962,
+                  "text": "2.50%"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "value": 0.0394338510811443,
+                  "text": "3.94%"
+                },
+                {
+                  "value": 0.024172649639741434,
+                  "text": "2.42%",
+                  "best": true
+                },
+                {
+                  "value": 0.023659031512986265,
+                  "text": "2.37%",
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "value": 0.036637842867060955,
+                "text": "3.66%"
+              },
+              {
+                "value": 0.02503077711087045,
+                "text": "2.50%"
+              },
+              {
+                "value": 0.02300037741254377,
+                "text": "2.30%"
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "value": 0.04158467301622958,
+                "text": "4.16%"
+              },
+              {
+                "value": 0.02709370901477138,
+                "text": "2.71%"
+              },
+              {
+                "value": 0.02249438730008226,
+                "text": "2.25%"
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "value": 0.04922623124210056,
+                "text": "4.92%"
+              },
+              {
+                "value": 0.02232118978316465,
+                "text": "2.23%"
+              },
+              {
+                "value": 0.021623834828562245,
+                "text": "2.16%"
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "value": 0.0275786910659772,
+                "text": "2.76%",
+                "best": true
+              },
+              {
+                "value": 0.022095247861938734,
+                "text": "2.21%",
+                "best": true
+              },
+              {
+                "value": 0.020984314002588118,
+                "text": "2.10%",
+                "best": true
+              }
+            ]
+          ],
+          "caption": "Relative Frobenius error ‖<var>Â</var> − <var>A</var>‖<sub>F</sub> / ‖<var>A</var>‖<sub>F</sub> against the true dynamics <var>A</var> = <var>rQ</var> from the same OLS fit (2-seed mean; lower is better).",
+          "title": "Relative Frobenius error vs. rQ"
+        }
+      ]
+    }
+  ],
+  "continuous_lds_horizon": [
+    {
+      "key": "lds-horizon-mse",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Shape",
+            "Mechanism",
+            "<var>T</var> = 64",
+            "<var>T</var> = 256",
+            "<var>T</var> = 512"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64, <var>H</var> = 1",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0135",
+                "value": 0.013520210716936069
+              },
+              {
+                "text": "0.0029",
+                "value": 0.002900204091014172
+              },
+              {
+                "text": "0.0013",
+                "value": 0.0013005078054271059,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0087",
+                "value": 0.00873649323434446,
+                "best": true
+              },
+              {
+                "text": "0.0076",
+                "value": 0.007644592292311514
+              },
+              {
+                "text": "0.0017",
+                "value": 0.0017153371411227877
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.0123",
+                "value": 0.012257740767534053
+              },
+              {
+                "text": "0.0077",
+                "value": 0.0077374286369975695
+              },
+              {
+                "text": "0.0030",
+                "value": 0.0029916505765113562
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.0120",
+                "value": 0.011982672159571517
+              },
+              {
+                "text": "0.0026",
+                "value": 0.002562690032503079,
+                "best": true
+              },
+              {
+                "text": "0.0027",
+                "value": 0.0026622835752482
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 256, <var>H</var> = 4",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.0045",
+                  "value": 0.004467044763818702,
+                  "best": true
+                },
+                {
+                  "text": "0.0012",
+                  "value": 0.0012340730115431332,
+                  "best": true
+                },
+                {
+                  "text": "0.0006",
+                  "value": 0.0006113748830007429,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.0046",
+                  "value": 0.004619598065158365
+                },
+                {
+                  "text": "0.0013",
+                  "value": 0.0012522182543033091
+                },
+                {
+                  "text": "0.0006",
+                  "value": 0.0005938856674943694,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.0046",
+                  "value": 0.004611917676698279
+                },
+                {
+                  "text": "0.0012",
+                  "value": 0.0011743490910421873,
+                  "best": true
+                },
+                {
+                  "text": "0.0006",
+                  "value": 0.0005593946438851611,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.0048",
+                  "value": 0.0047764034530212215
+                },
+                {
+                  "text": "0.0012",
+                  "value": 0.0011652539629503997,
+                  "best": true
+                },
+                {
+                  "text": "0.0006",
+                  "value": 0.0005522816583921397,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            }
+          ],
+          "caption": "Excess late MSE above the true noiseless dynamics <var>rQx</var><sub><var>t</var></sub> (last <var>T</var>/2 steps, 256 held-out sequences, 2-seed mean; approaches 0 as <var>T</var> grows)."
+        }
+      ]
+    }
+  ],
+  "continuous_switching_lds_id": [
+    {
+      "key": "switching-lds-mse",
+      "title": "Held-out late MSE at <var>T</var> = 512 (<var>d</var> × <var>H</var>)",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.1737",
+                "value": 0.17371256416663527
+              },
+              {
+                "text": "0.1457",
+                "value": 0.145721519831568,
+                "best": true
+              },
+              {
+                "text": "0.1939",
+                "value": 0.19388313218951225
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.1707",
+                "value": 0.17065962217748165,
+                "best": true
+              },
+              {
+                "text": "0.1463",
+                "value": 0.14628538582473993
+              },
+              {
+                "text": "0.1692",
+                "value": 0.1691665044054389,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.2502",
+                "value": 0.250186369754374
+              },
+              {
+                "text": "0.1872",
+                "value": 0.18724544579163194
+              },
+              {
+                "text": "0.1825",
+                "value": 0.1824731850065291
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.2037",
+                "value": 0.20371620077639818
+              },
+              {
+                "text": "0.1674",
+                "value": 0.16737604653462768
+              },
+              {
+                "text": "0.1788",
+                "value": 0.17878215201199055
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.1681",
+                  "value": 0.16808471642434597,
+                  "best": true
+                },
+                {
+                  "text": "0.1251",
+                  "value": 0.12513431417755783,
+                  "best": true
+                },
+                {
+                  "text": "0.1096",
+                  "value": 0.10961449053138494
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.1756",
+                  "value": 0.1756177730858326
+                },
+                {
+                  "text": "0.1287",
+                  "value": 0.1287433640100062
+                },
+                {
+                  "text": "0.1094",
+                  "value": 0.1093816114589572,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.2481",
+                  "value": 0.24806516990065575
+                },
+                {
+                  "text": "0.1667",
+                  "value": 0.16674018185585737
+                },
+                {
+                  "text": "0.1159",
+                  "value": 0.11594536295160651
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.2242",
+                  "value": 0.22422187868505716
+                },
+                {
+                  "text": "0.1786",
+                  "value": 0.17862120596691966
+                },
+                {
+                  "text": "0.1439",
+                  "value": 0.14385700039565563
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.1679",
+                "value": 0.16792548494413495,
+                "best": true
+              },
+              {
+                "text": "0.1275",
+                "value": 0.12747512920759618
+              },
+              {
+                "text": "0.1017",
+                "value": 0.10167969460599124
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.1853",
+                "value": 0.1852884143590927
+              },
+              {
+                "text": "0.1270",
+                "value": 0.127035744022578,
+                "best": true
+              },
+              {
+                "text": "0.1034",
+                "value": 0.10338753182440996
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.2453",
+                "value": 0.24533246597275138
+              },
+              {
+                "text": "0.1434",
+                "value": 0.1434123320505023
+              },
+              {
+                "text": "0.0982",
+                "value": 0.0982078337110579,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.1867",
+                "value": 0.1866714535281062
+              },
+              {
+                "text": "0.1444",
+                "value": 0.14440343878231943
+              },
+              {
+                "text": "0.1346",
+                "value": 0.134612247813493
+              }
+            ]
+          ],
+          "caption": "Mean best-validation late MSE over the last 256 steps across seeds 11 and 23 (noise floor ≈ 0.0444; fixed SwiGLU = 384, <var>d</var><sub>K</sub> = <var>d</var><sub>V</sub> = <var>d</var> / <var>H</var>)."
+        }
+      ]
+    }
+  ],
+  "continuous_switching_lds_operator": [
+    {
+      "key": "switching-lds-operator",
+      "title": "Operator recovery at <var>T</var> = 512 (<var>d</var> × <var>H</var>)",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.9296",
+                "value": 0.9296404330493151
+              },
+              {
+                "text": "0.9431",
+                "value": 0.9430745952027766,
+                "best": true
+              },
+              {
+                "text": "0.9199",
+                "value": 0.9199118891318261
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.9311",
+                "value": 0.931082905004829
+              },
+              {
+                "text": "0.9428",
+                "value": 0.9428435573553867
+              },
+              {
+                "text": "0.9303",
+                "value": 0.9302674885482924,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.9287",
+                "value": 0.9286940623859794
+              },
+              {
+                "text": "0.9264",
+                "value": 0.9264283182696103
+              },
+              {
+                "text": "0.9242",
+                "value": 0.9241925801954225
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.9352",
+                "value": 0.9352451888495958,
+                "best": true
+              },
+              {
+                "text": "0.9344",
+                "value": 0.9344465275800155
+              },
+              {
+                "text": "0.9298",
+                "value": 0.9298431277350857
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.9312",
+                  "value": 0.9312182042615806
+                },
+                {
+                  "text": "0.9525",
+                  "value": 0.9525265899153047,
+                  "best": true
+                },
+                {
+                  "text": "0.9604",
+                  "value": 0.9604191056756154,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.9289",
+                  "value": 0.9289371900458443
+                },
+                {
+                  "text": "0.9513",
+                  "value": 0.9513222251311708
+                },
+                {
+                  "text": "0.9604",
+                  "value": 0.9603981857261703,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.9288",
+                  "value": 0.9288118813813808
+                },
+                {
+                  "text": "0.9338",
+                  "value": 0.9337921291820486
+                },
+                {
+                  "text": "0.9565",
+                  "value": 0.9564506026752821
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.9324",
+                  "value": 0.9323941449006447,
+                  "best": true
+                },
+                {
+                  "text": "0.9271",
+                  "value": 0.9270725213426534
+                },
+                {
+                  "text": "0.9392",
+                  "value": 0.939195229691031
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.9314",
+                "value": 0.9314041295936788,
+                "best": true
+              },
+              {
+                "text": "0.9523",
+                "value": 0.9522551254867804
+              },
+              {
+                "text": "0.9644",
+                "value": 0.9643886440350657
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.9256",
+                "value": 0.9255811328279775
+              },
+              {
+                "text": "0.9524",
+                "value": 0.9524195366189416,
+                "best": true
+              },
+              {
+                "text": "0.9633",
+                "value": 0.9632651288392392
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.9284",
+                "value": 0.928362001279452
+              },
+              {
+                "text": "0.9438",
+                "value": 0.943793368552643
+              },
+              {
+                "text": "0.9662",
+                "value": 0.9662137302384123,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.9309",
+                "value": 0.930882871733149
+              },
+              {
+                "text": "0.9397",
+                "value": 0.9396927450541879
+              },
+              {
+                "text": "0.9454",
+                "value": 0.9454117422407771
+              }
+            ]
+          ],
+          "caption": "Per-regime linearity <var>R</var><sup>2</sup> of separate unregularized OLS fits <var>Â</var><sub>+</sub>, <var>Â</var><sub>−</sub> (no intercept) on up to the last 32 late predicted pairs (<var>x</var><sub><var>t</var></sub>, <var>x̂</var><sub><var>t</var>+1</sub>) in each half-space (<var>u</var><sup>⊤</sup><var>x</var><sub><var>t</var></sub> ≥ 0 vs. &lt; 0), averaged across 256 held-out sequences (2-seed mean; higher is better).",
+          "title": "Linearity R²"
+        },
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "value": 0.3374790852212205,
+                "text": "33.75%"
+              },
+              {
+                "value": 0.2841645378505615,
+                "text": "28.42%"
+              },
+              {
+                "value": 0.37812834051203387,
+                "text": "37.81%"
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "value": 0.33115305959672847,
+                "text": "33.12%",
+                "best": true
+              },
+              {
+                "value": 0.2834673465927475,
+                "text": "28.35%",
+                "best": true
+              },
+              {
+                "value": 0.33541089919534,
+                "text": "33.54%",
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "value": 0.45462207189857085,
+                "text": "45.46%"
+              },
+              {
+                "value": 0.3521874566109455,
+                "text": "35.22%"
+              },
+              {
+                "value": 0.3470077549760611,
+                "text": "34.70%"
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "value": 0.38994650561903166,
+                "text": "38.99%"
+              },
+              {
+                "value": 0.32509876631435564,
+                "text": "32.51%"
+              },
+              {
+                "value": 0.3412377065155459,
+                "text": "34.12%"
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "value": 0.31720075154141736,
+                  "text": "31.72%",
+                  "best": true
+                },
+                {
+                  "value": 0.24004838881787322,
+                  "text": "24.00%",
+                  "best": true
+                },
+                {
+                  "value": 0.2104970496199124,
+                  "text": "21.05%"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "value": 0.3295221305567784,
+                  "text": "32.95%"
+                },
+                {
+                  "value": 0.24620825585071554,
+                  "text": "24.62%"
+                },
+                {
+                  "value": 0.20954196632336167,
+                  "text": "20.95%",
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "value": 0.45290533589675863,
+                  "text": "45.29%"
+                },
+                {
+                  "value": 0.3143626454481526,
+                  "text": "31.44%"
+                },
+                {
+                  "value": 0.22599958289943303,
+                  "text": "22.60%"
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "value": 0.42057501533358477,
+                  "text": "42.06%"
+                },
+                {
+                  "value": 0.3343421973734418,
+                  "text": "33.43%"
+                },
+                {
+                  "value": 0.27568658936275786,
+                  "text": "27.57%"
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "value": 0.322089618761484,
+                "text": "32.21%",
+                "best": true
+              },
+              {
+                "value": 0.240117838756496,
+                "text": "24.01%"
+              },
+              {
+                "value": 0.19169298313043212,
+                "text": "19.17%"
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "value": 0.35014199999893464,
+                "text": "35.01%"
+              },
+              {
+                "value": 0.23955125727781817,
+                "text": "23.96%",
+                "best": true
+              },
+              {
+                "value": 0.19537318757382113,
+                "text": "19.54%"
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "value": 0.4505951540148892,
+                "text": "45.06%"
+              },
+              {
+                "value": 0.27221383905442653,
+                "text": "27.22%"
+              },
+              {
+                "value": 0.1839593892054115,
+                "text": "18.40%",
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "value": 0.35358394090878076,
+                "text": "35.36%"
+              },
+              {
+                "value": 0.2713800783697021,
+                "text": "27.14%"
+              },
+              {
+                "value": 0.2552908711065506,
+                "text": "25.53%"
+              }
+            ]
+          ],
+          "caption": "Per-regime relative Frobenius error ‖<var>Â</var><sub>±</sub> − <var>rQ</var><sub>±</sub>‖<sub>F</sub> / ‖<var>rQ</var><sub>±</sub>‖<sub>F</sub> from the same half-space OLS fits (2-seed mean; lower is better).",
+          "title": "Relative Frobenius error vs. rQ±"
+        }
+      ]
+    }
+  ],
+  "continuous_switching_lds_horizon": [
+    {
+      "key": "switching-lds-horizon-mse",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Shape",
+            "Mechanism",
+            "<var>T</var> = 64",
+            "<var>T</var> = 256",
+            "<var>T</var> = 512"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64, <var>H</var> = 1",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.3267",
+                "value": 0.32665706027076724
+              },
+              {
+                "text": "0.1767",
+                "value": 0.1767324189807144
+              },
+              {
+                "text": "0.1270",
+                "value": 0.1269990733787506
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.3263",
+                "value": 0.3263004559521243,
+                "best": true
+              },
+              {
+                "text": "0.1619",
+                "value": 0.16186943595576592,
+                "best": true
+              },
+              {
+                "text": "0.1239",
+                "value": 0.1239068664599258,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.3734",
+                "value": 0.3734070499958858
+              },
+              {
+                "text": "0.2454",
+                "value": 0.24542262057242126
+              },
+              {
+                "text": "0.2030",
+                "value": 0.20300261700169664
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.3327",
+                "value": 0.33274374639124776
+              },
+              {
+                "text": "0.2006",
+                "value": 0.200599966478471
+              },
+              {
+                "text": "0.1573",
+                "value": 0.1573321131061268
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 256, <var>H</var> = 4",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.2138",
+                  "value": 0.21375499311254237
+                },
+                {
+                  "text": "0.0934",
+                  "value": 0.09340978633474215,
+                  "best": true
+                },
+                {
+                  "text": "0.0564",
+                  "value": 0.05640061496941867
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.1894",
+                  "value": 0.18937857881221123
+                },
+                {
+                  "text": "0.0948",
+                  "value": 0.09475338174675522
+                },
+                {
+                  "text": "0.0581",
+                  "value": 0.058115338718698464
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.1650",
+                  "value": 0.1650313665764798,
+                  "best": true
+                },
+                {
+                  "text": "0.1102",
+                  "value": 0.11016411378833806
+                },
+                {
+                  "text": "0.0526",
+                  "value": 0.05255503831923288,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.2292",
+                  "value": 0.22922846074169223
+                },
+                {
+                  "text": "0.0990",
+                  "value": 0.09898551289244574
+                },
+                {
+                  "text": "0.0894",
+                  "value": 0.0893799917298903
+                }
+              ],
+              "className": "shade"
+            }
+          ],
+          "caption": "Excess late MSE above the true noiseless switching dynamics <var>rQ</var><sub>±</sub><var>x</var><sub><var>t</var></sub> (last <var>T</var>/2 steps, 256 held-out sequences, 2-seed mean)."
+        }
+      ]
+    }
+  ],
+  "continuous_icl_linear_id": [
+    {
+      "key": "linear-mse",
+      "title": "Held-out ID late MSE (<var>d</var> × <var>H</var>)",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0046",
+                "value": 0.00461778836324811,
+                "best": true
+              },
+              {
+                "text": "0.0044",
+                "value": 0.004388430766994134,
+                "best": true
+              },
+              {
+                "text": "0.0044",
+                "value": 0.004446617851499468,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0046",
+                "value": 0.004576829873258248,
+                "best": true
+              },
+              {
+                "text": "0.0044",
+                "value": 0.004386496031656861,
+                "best": true
+              },
+              {
+                "text": "0.0044",
+                "value": 0.004424158745678142,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.0077",
+                "value": 0.0076636844605673105
+              },
+              {
+                "text": "0.0046",
+                "value": 0.004641118313884363
+              },
+              {
+                "text": "0.0045",
+                "value": 0.004466649785172194
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.0071",
+                "value": 0.007109791738912463
+              },
+              {
+                "text": "0.0048",
+                "value": 0.00479814168647863
+              },
+              {
+                "text": "0.0044",
+                "value": 0.004425346356583759,
+                "best": true
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.0046",
+                  "value": 0.004595563077600673
+                },
+                {
+                  "text": "0.0045",
+                  "value": 0.0045230299001559615
+                },
+                {
+                  "text": "0.0043",
+                  "value": 0.004306108196033165,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.0045",
+                  "value": 0.00448460373445414,
+                  "best": true
+                },
+                {
+                  "text": "0.0044",
+                  "value": 0.004351337673142552,
+                  "best": true
+                },
+                {
+                  "text": "0.0043",
+                  "value": 0.004348089394625276,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.0089",
+                  "value": 0.008876984938979149
+                },
+                {
+                  "text": "0.0049",
+                  "value": 0.0049136768211610615
+                },
+                {
+                  "text": "0.0043",
+                  "value": 0.00433322339085862,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.0062",
+                  "value": 0.006162500008940697
+                },
+                {
+                  "text": "0.0046",
+                  "value": 0.004618845938239247
+                },
+                {
+                  "text": "0.0044",
+                  "value": 0.004357454658020288
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0046",
+                "value": 0.004580844921292737
+              },
+              {
+                "text": "0.0044",
+                "value": 0.004413774440763518,
+                "best": true
+              },
+              {
+                "text": "0.0043",
+                "value": 0.004273712576832622,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0045",
+                "value": 0.004519695590715855,
+                "best": true
+              },
+              {
+                "text": "0.0044",
+                "value": 0.004350758594227955,
+                "best": true
+              },
+              {
+                "text": "0.0043",
+                "value": 0.004271747631719336,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.0112",
+                "value": 0.011240126739721745
+              },
+              {
+                "text": "0.0048",
+                "value": 0.004776134272105992
+              },
+              {
+                "text": "0.0043",
+                "value": 0.004341534513514489,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.0062",
+                "value": 0.006195717985974625
+              },
+              {
+                "text": "0.0045",
+                "value": 0.0045128659112378955
+              },
+              {
+                "text": "0.0043",
+                "value": 0.004309507348807529,
+                "best": true
+              }
+            ]
+          ],
+          "caption": "Mean best-validation ID late MSE across seeds 11 and 23 (lower is better; zero predictor = 1.000; fixed SwiGLU = 384, <var>d</var><sub>K</sub> = <var>d</var><sub>V</sub> = <var>d</var> / <var>H</var>). Lowest mechanism bolded in each (<var>d</var>, <var>H</var>) cell."
+        }
+      ]
+    }
+  ],
+  "continuous_icl_linear_ood": [
+    {
+      "key": "linear-ood",
+      "title": "OOD length (<var>T</var> = 128)",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0079",
+                "value": 0.007887161045800894
+              },
+              {
+                "text": "0.0048",
+                "value": 0.004829266399610788,
+                "best": true
+              },
+              {
+                "text": "0.0069",
+                "value": 0.006914151192177087,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0078",
+                "value": 0.007785369467455894,
+                "best": true
+              },
+              {
+                "text": "0.0048",
+                "value": 0.004831735917832702,
+                "best": true
+              },
+              {
+                "text": "0.0096",
+                "value": 0.009596533025614917
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.0314",
+                "value": 0.031446579028852284
+              },
+              {
+                "text": "0.0661",
+                "value": 0.06606373901013285
+              },
+              {
+                "text": "0.0702",
+                "value": 0.0701778216753155
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.0270",
+                "value": 0.0269559514708817
+              },
+              {
+                "text": "0.0803",
+                "value": 0.08029871777398512
+              },
+              {
+                "text": "0.1374",
+                "value": 0.13742984272539616
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.0454",
+                  "value": 0.04536560591077432
+                },
+                {
+                  "text": "0.0065",
+                  "value": 0.006500542163848877
+                },
+                {
+                  "text": "0.0257",
+                  "value": 0.02574256289517507
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.0293",
+                  "value": 0.029291687300428748
+                },
+                {
+                  "text": "0.0043",
+                  "value": 0.004319023748394102,
+                  "best": true
+                },
+                {
+                  "text": "0.0078",
+                  "value": 0.007824982574675232,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.0615",
+                  "value": 0.06146227661520243
+                },
+                {
+                  "text": "0.0413",
+                  "value": 0.0412967202719301
+                },
+                {
+                  "text": "0.0261",
+                  "value": 0.026133574196137488
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.0138",
+                  "value": 0.013847821101080626,
+                  "best": true
+                },
+                {
+                  "text": "0.0608",
+                  "value": 0.060820270562544465
+                },
+                {
+                  "text": "0.0743",
+                  "value": 0.0742535765748471
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0242",
+                "value": 0.024235206190496683
+              },
+              {
+                "text": "0.0098",
+                "value": 0.009782595850992948
+              },
+              {
+                "text": "0.0117",
+                "value": 0.011719293601345271
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0161",
+                "value": 0.016069636621978134,
+                "best": true
+              },
+              {
+                "text": "0.0070",
+                "value": 0.006958079902688041,
+                "best": true
+              },
+              {
+                "text": "0.0136",
+                "value": 0.013606216904008761
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.3890",
+                "value": 0.38895977032370865
+              },
+              {
+                "text": "0.2936",
+                "value": 0.293617453193292
+              },
+              {
+                "text": "0.0365",
+                "value": 0.0365160588407889
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.0404",
+                "value": 0.04038962605409324
+              },
+              {
+                "text": "0.0169",
+                "value": 0.016922886890824884
+              },
+              {
+                "text": "0.0088",
+                "value": 0.00876964337658137,
+                "best": true
+              }
+            ]
+          ],
+          "caption": "Held-out late MSE at 2× length (<var>T</var> = 128), evaluated at the ID validation-best checkpoint."
+        }
+      ]
+    }
+  ],
+  "continuous_icl_quadratic_id": [
+    {
+      "key": "quadratic-mse",
+      "title": "Held-out ID late MSE (<var>d</var> × <var>H</var>)",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.3751",
+                "value": 0.3751289378851652,
+                "best": true
+              },
+              {
+                "text": "0.3778",
+                "value": 0.37776075676083565
+              },
+              {
+                "text": "0.4403",
+                "value": 0.44029745273292065
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.4369",
+                "value": 0.4368686340749264
+              },
+              {
+                "text": "0.3672",
+                "value": 0.3672309201210737
+              },
+              {
+                "text": "0.4464",
+                "value": 0.4463667441159487
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.4015",
+                "value": 0.4015427641570568
+              },
+              {
+                "text": "0.4442",
+                "value": 0.44421602971851826
+              },
+              {
+                "text": "0.4315",
+                "value": 0.43154588900506496
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.4024",
+                "value": 0.4023958742618561
+              },
+              {
+                "text": "0.3208",
+                "value": 0.32075244933366776,
+                "best": true
+              },
+              {
+                "text": "0.3448",
+                "value": 0.34476590156555176,
+                "best": true
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.6517",
+                  "value": 0.6517007909715176
+                },
+                {
+                  "text": "0.4453",
+                  "value": 0.4452994242310524
+                },
+                {
+                  "text": "0.4407",
+                  "value": 0.4406984131783247
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.6575",
+                  "value": 0.6575047094374895
+                },
+                {
+                  "text": "0.4551",
+                  "value": 0.4551357328891754
+                },
+                {
+                  "text": "0.4336",
+                  "value": 0.43363999016582966
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.5153",
+                  "value": 0.5153081826865673
+                },
+                {
+                  "text": "0.3856",
+                  "value": 0.3856336250901222
+                },
+                {
+                  "text": "0.4583",
+                  "value": 0.4583103973418474
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.3973",
+                  "value": 0.39727816730737686,
+                  "best": true
+                },
+                {
+                  "text": "0.3058",
+                  "value": 0.30580287240445614,
+                  "best": true
+                },
+                {
+                  "text": "0.2060",
+                  "value": 0.205967141315341,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.4552",
+                "value": 0.45524928718805313
+              },
+              {
+                "text": "0.4404",
+                "value": 0.4403921738266945
+              },
+              {
+                "text": "0.4490",
+                "value": 0.44900852628052235
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.4547",
+                "value": 0.4546540267765522
+              },
+              {
+                "text": "0.4329",
+                "value": 0.43294287845492363
+              },
+              {
+                "text": "0.4372",
+                "value": 0.43724193423986435
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.7444",
+                "value": 0.7443890534341335
+              },
+              {
+                "text": "0.4571",
+                "value": 0.4570599514991045
+              },
+              {
+                "text": "0.4318",
+                "value": 0.43181406147778034
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.4166",
+                "value": 0.41657523065805435,
+                "best": true
+              },
+              {
+                "text": "0.2872",
+                "value": 0.287187859416008,
+                "best": true
+              },
+              {
+                "text": "0.3187",
+                "value": 0.31868182867765427,
+                "best": true
+              }
+            ]
+          ],
+          "caption": "Mean best-validation ID late MSE across seeds 11 and 23 (lower is better; zero predictor = 1.000; fixed SwiGLU = 384, <var>d</var><sub>K</sub> = <var>d</var><sub>V</sub> = <var>d</var> / <var>H</var>). Lowest mechanism bolded in each (<var>d</var>, <var>H</var>) cell."
+        }
+      ]
+    }
+  ],
+  "continuous_icl_quadratic_ood": [
+    {
+      "key": "quadratic-ood",
+      "title": "OOD length (<var>T</var> = 128)",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2520",
+                "value": 0.2519732415676117,
+                "best": true
+              },
+              {
+                "text": "0.2769",
+                "value": 0.2769409343600273
+              },
+              {
+                "text": "0.7125",
+                "value": 0.7124865651130676
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.3132",
+                "value": 0.3131535444408655
+              },
+              {
+                "text": "0.2908",
+                "value": 0.2908384334295988
+              },
+              {
+                "text": "0.6773",
+                "value": 0.6772852167487144
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.3578",
+                "value": 0.35782163962721825
+              },
+              {
+                "text": "0.4466",
+                "value": 0.4466095231473446
+              },
+              {
+                "text": "0.4227",
+                "value": 0.42267547734081745,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.2922",
+                "value": 0.2921525426208973
+              },
+              {
+                "text": "0.1934",
+                "value": 0.19339049700647593,
+                "best": true
+              },
+              {
+                "text": "0.5421",
+                "value": 0.5420930348336697
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.5917",
+                  "value": 0.5916828457266092
+                },
+                {
+                  "text": "0.3611",
+                  "value": 0.3610837124288082
+                },
+                {
+                  "text": "0.4000",
+                  "value": 0.40000913105905056
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.6067",
+                  "value": 0.6066568475216627
+                },
+                {
+                  "text": "0.5525",
+                  "value": 0.5525109451264143
+                },
+                {
+                  "text": "0.5816",
+                  "value": 0.5816008504480124
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.3972",
+                  "value": 0.3971938444301486
+                },
+                {
+                  "text": "0.2950",
+                  "value": 0.2949662422761321
+                },
+                {
+                  "text": "0.6353",
+                  "value": 0.6352930776774883
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.2540",
+                  "value": 0.25398771837353706,
+                  "best": true
+                },
+                {
+                  "text": "0.2922",
+                  "value": 0.2921662861481309,
+                  "best": true
+                },
+                {
+                  "text": "0.1025",
+                  "value": 0.10250318562611938,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.3239",
+                "value": 0.32385764084756374,
+                "best": true
+              },
+              {
+                "text": "0.3502",
+                "value": 0.3501645401120186
+              },
+              {
+                "text": "0.3627",
+                "value": 0.3626865819096565
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.3687",
+                "value": 0.3687413278967142
+              },
+              {
+                "text": "0.3597",
+                "value": 0.3597073070704937
+              },
+              {
+                "text": "0.3700",
+                "value": 0.37004792131483555
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.7040",
+                "value": 0.7040255777537823
+              },
+              {
+                "text": "0.3517",
+                "value": 0.3517179936170578
+              },
+              {
+                "text": "0.3431",
+                "value": 0.34310747869312763
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.5353",
+                "value": 0.5353066325187683
+              },
+              {
+                "text": "0.1709",
+                "value": 0.17090971395373344,
+                "best": true
+              },
+              {
+                "text": "0.2082",
+                "value": 0.20817446429282427,
+                "best": true
+              }
+            ]
+          ],
+          "caption": "Held-out late MSE at 2× length (<var>T</var> = 128), evaluated at the ID validation-best checkpoint."
+        }
+      ]
+    }
+  ],
+  "continuous_icl_rbf_id": [
+    {
+      "key": "rbf-mse",
+      "title": "Held-out ID late MSE (<var>d</var> × <var>H</var>)",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2607",
+                "value": 0.26066218595951796,
+                "best": true
+              },
+              {
+                "text": "0.2474",
+                "value": 0.24744447972625494
+              },
+              {
+                "text": "0.2423",
+                "value": 0.2422823579981923,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2615",
+                "value": 0.2614616621285677
+              },
+              {
+                "text": "0.2456",
+                "value": 0.24563319701701403,
+                "best": true
+              },
+              {
+                "text": "0.2430",
+                "value": 0.24296507332473993
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.2867",
+                "value": 0.28672476671636105
+              },
+              {
+                "text": "0.2583",
+                "value": 0.25829711463302374
+              },
+              {
+                "text": "0.2518",
+                "value": 0.2517526652663946
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.3049",
+                "value": 0.304944533854723
+              },
+              {
+                "text": "0.2607",
+                "value": 0.260711919516325
+              },
+              {
+                "text": "0.2501",
+                "value": 0.2501466032117605
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.2668",
+                  "value": 0.2668101442977786,
+                  "best": true
+                },
+                {
+                  "text": "0.2438",
+                  "value": 0.2438470246270299
+                },
+                {
+                  "text": "0.2330",
+                  "value": 0.23297403007745743,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.2737",
+                  "value": 0.27373789343982935
+                },
+                {
+                  "text": "0.2427",
+                  "value": 0.24271390959620476,
+                  "best": true
+                },
+                {
+                  "text": "0.2339",
+                  "value": 0.23393738362938166
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.2983",
+                  "value": 0.2982736360281706
+                },
+                {
+                  "text": "0.2628",
+                  "value": 0.2627989426255226
+                },
+                {
+                  "text": "0.2457",
+                  "value": 0.24567984323948622
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.2740",
+                  "value": 0.27402205020189285
+                },
+                {
+                  "text": "0.2511",
+                  "value": 0.25107551738619804
+                },
+                {
+                  "text": "0.2365",
+                  "value": 0.2364810872823
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2796",
+                "value": 0.27963319793343544
+              },
+              {
+                "text": "0.2462",
+                "value": 0.2461674576625228
+              },
+              {
+                "text": "0.2332",
+                "value": 0.2331592096015811,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2757",
+                "value": 0.27574146538972855
+              },
+              {
+                "text": "0.2440",
+                "value": 0.24398924876004457,
+                "best": true
+              },
+              {
+                "text": "0.2337",
+                "value": 0.23374276794493198
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.3178",
+                "value": 0.3178039286285639
+              },
+              {
+                "text": "0.2629",
+                "value": 0.2628829572349787
+              },
+              {
+                "text": "0.2479",
+                "value": 0.2479236526414752
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.2754",
+                "value": 0.27536885626614094,
+                "best": true
+              },
+              {
+                "text": "0.2482",
+                "value": 0.2482185261324048
+              },
+              {
+                "text": "0.2379",
+                "value": 0.23789209965616465
+              }
+            ]
+          ],
+          "caption": "Mean best-validation ID late MSE across seeds 11 and 23 (lower is better; zero predictor = 1.000; fixed SwiGLU = 384, <var>d</var><sub>K</sub> = <var>d</var><sub>V</sub> = <var>d</var> / <var>H</var>). Lowest mechanism bolded in each (<var>d</var>, <var>H</var>) cell."
+        }
+      ]
+    }
+  ],
+  "continuous_icl_rbf_ood": [
+    {
+      "key": "rbf-ood",
+      "title": "OOD length (<var>T</var> = 128)",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2012",
+                "value": 0.20124539639800787,
+                "best": true
+              },
+              {
+                "text": "0.1689",
+                "value": 0.1688524791970849
+              },
+              {
+                "text": "0.3027",
+                "value": 0.30274068377912045
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2067",
+                "value": 0.20672878343611956
+              },
+              {
+                "text": "0.1549",
+                "value": 0.15491658728569746,
+                "best": true
+              },
+              {
+                "text": "0.3409",
+                "value": 0.34087417274713516
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.2031",
+                "value": 0.2030711518600583
+              },
+              {
+                "text": "0.1654",
+                "value": 0.16540092881768942
+              },
+              {
+                "text": "0.1908",
+                "value": 0.19077025074511766
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.4573",
+                "value": 0.45725780725479126
+              },
+              {
+                "text": "0.1947",
+                "value": 0.19471871480345726
+              },
+              {
+                "text": "0.1649",
+                "value": 0.16494685411453247,
+                "best": true
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.2901",
+                  "value": 0.2900769440457225
+                },
+                {
+                  "text": "0.3364",
+                  "value": 0.3364065270870924
+                },
+                {
+                  "text": "0.4940",
+                  "value": 0.4940206725150347
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.3000",
+                  "value": 0.29998067021369934
+                },
+                {
+                  "text": "0.2397",
+                  "value": 0.23966057319194078
+                },
+                {
+                  "text": "0.3753",
+                  "value": 0.3753184136003256
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.3534",
+                  "value": 0.35339236352592707
+                },
+                {
+                  "text": "0.1764",
+                  "value": 0.17644960526376963,
+                  "best": true
+                },
+                {
+                  "text": "0.1501",
+                  "value": 0.15009210538119078,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.1849",
+                  "value": 0.1848975531756878,
+                  "best": true
+                },
+                {
+                  "text": "0.2350",
+                  "value": 0.23501394875347614
+                },
+                {
+                  "text": "0.2068",
+                  "value": 0.2068223338574171
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2340",
+                "value": 0.2339760074391961
+              },
+              {
+                "text": "0.1743",
+                "value": 0.17432458512485027,
+                "best": true
+              },
+              {
+                "text": "0.1883",
+                "value": 0.18826344143599272
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2302",
+                "value": 0.2301662638783455
+              },
+              {
+                "text": "0.2304",
+                "value": 0.23040861915796995
+              },
+              {
+                "text": "0.2174",
+                "value": 0.21740899421274662
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.2603",
+                "value": 0.26027931459248066
+              },
+              {
+                "text": "0.1835",
+                "value": 0.18352837581187487
+              },
+              {
+                "text": "0.1596",
+                "value": 0.1596390837803483
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.1943",
+                "value": 0.19431609008461237,
+                "best": true
+              },
+              {
+                "text": "0.1750",
+                "value": 0.1749507738277316
+              },
+              {
+                "text": "0.1449",
+                "value": 0.14485488273203373,
+                "best": true
+              }
+            ]
+          ],
+          "caption": "Held-out late MSE at 2× length (<var>T</var> = 128), evaluated at the ID validation-best checkpoint."
+        }
+      ]
+    }
+  ],
+  "continuous_icl_mixed_id": [
+    {
+      "key": "mixed-mse",
+      "title": "Held-out ID late MSE (<var>d</var> × <var>H</var>)",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2180",
+                "value": 0.21802138164639473
+              },
+              {
+                "text": "0.1882",
+                "value": 0.18819635082036257
+              },
+              {
+                "text": "0.2067",
+                "value": 0.20668289717286825
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2157",
+                "value": 0.21569548174738884,
+                "best": true
+              },
+              {
+                "text": "0.1866",
+                "value": 0.18664291501045227,
+                "best": true
+              },
+              {
+                "text": "0.2042",
+                "value": 0.2041992237791419,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.2494",
+                "value": 0.24937328230589628
+              },
+              {
+                "text": "0.2251",
+                "value": 0.2251012409105897
+              },
+              {
+                "text": "0.2284",
+                "value": 0.2283600578084588
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.2599",
+                "value": 0.25987001694738865
+              },
+              {
+                "text": "0.2156",
+                "value": 0.21555074583739042
+              },
+              {
+                "text": "0.2123",
+                "value": 0.21229658834636211
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.2300",
+                  "value": 0.23001567460596561
+                },
+                {
+                  "text": "0.1821",
+                  "value": 0.1821299334987998
+                },
+                {
+                  "text": "0.1689",
+                  "value": 0.16885375138372183
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.2231",
+                  "value": 0.22310855239629745,
+                  "best": true
+                },
+                {
+                  "text": "0.1762",
+                  "value": 0.1762409694492817,
+                  "best": true
+                },
+                {
+                  "text": "0.1614",
+                  "value": 0.16135609429329634,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.2727",
+                  "value": 0.2726702615618706
+                },
+                {
+                  "text": "0.2245",
+                  "value": 0.22448414284735918
+                },
+                {
+                  "text": "0.1958",
+                  "value": 0.19584712758660316
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.2379",
+                  "value": 0.23790849652141333
+                },
+                {
+                  "text": "0.1971",
+                  "value": 0.19714399334043264
+                },
+                {
+                  "text": "0.1776",
+                  "value": 0.17764108907431364
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2074",
+                "value": 0.20736115891486406
+              },
+              {
+                "text": "0.1784",
+                "value": 0.17838609777390957,
+                "best": true
+              },
+              {
+                "text": "0.1681",
+                "value": 0.16807052213698626
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2063",
+                "value": 0.20634670369327068,
+                "best": true
+              },
+              {
+                "text": "0.1794",
+                "value": 0.1793952714651823
+              },
+              {
+                "text": "0.1583",
+                "value": 0.15833739936351776,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.2571",
+                "value": 0.2570873023942113
+              },
+              {
+                "text": "0.2112",
+                "value": 0.21122792921960354
+              },
+              {
+                "text": "0.1916",
+                "value": 0.19159903097897768
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.2441",
+                "value": 0.24413758236914873
+              },
+              {
+                "text": "0.1925",
+                "value": 0.1925428593531251
+              },
+              {
+                "text": "0.1617",
+                "value": 0.16172242909669876
+              }
+            ]
+          ],
+          "caption": "Mean best-validation ID late MSE across seeds 11 and 23 (lower is better; zero predictor = 1.000; fixed SwiGLU = 384, <var>d</var><sub>K</sub> = <var>d</var><sub>V</sub> = <var>d</var> / <var>H</var>). Lowest mechanism bolded in each (<var>d</var>, <var>H</var>) cell."
+        }
+      ]
+    }
+  ],
+  "continuous_icl_mixed_ood": [
+    {
+      "key": "mixed-subtasks",
+      "title": "Per-subtask ID late MSE (<var>d</var> × <var>H</var>)",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0149",
+                "value": 0.014870126091758024
+              },
+              {
+                "text": "0.0106",
+                "value": 0.0105662370817931,
+                "best": true
+              },
+              {
+                "text": "0.0109",
+                "value": 0.010945270175370806
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0124",
+                "value": 0.012376091129308243,
+                "best": true
+              },
+              {
+                "text": "0.0114",
+                "value": 0.011392507474858336
+              },
+              {
+                "text": "0.0090",
+                "value": 0.008964563526135096,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.0231",
+                "value": 0.023134366681654295
+              },
+              {
+                "text": "0.0154",
+                "value": 0.015364087207666681
+              },
+              {
+                "text": "0.0173",
+                "value": 0.01729481563970313
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.0258",
+                "value": 0.025793212758722955
+              },
+              {
+                "text": "0.0112",
+                "value": 0.011236488373676861
+              },
+              {
+                "text": "0.0100",
+                "value": 0.009991622133623854
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.0122",
+                  "value": 0.01223840455393569,
+                  "best": true
+                },
+                {
+                  "text": "0.0089",
+                  "value": 0.008875711348735934,
+                  "best": true
+                },
+                {
+                  "text": "0.0075",
+                  "value": 0.007500682092372127
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.0150",
+                  "value": 0.014959947205382863
+                },
+                {
+                  "text": "0.0096",
+                  "value": 0.009580412388829413
+                },
+                {
+                  "text": "0.0072",
+                  "value": 0.007217947569672955,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.0323",
+                  "value": 0.03227249812892454
+                },
+                {
+                  "text": "0.0095",
+                  "value": 0.009515904582002407
+                },
+                {
+                  "text": "0.0081",
+                  "value": 0.008132044452487932
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.0181",
+                  "value": 0.018064036381202277
+                },
+                {
+                  "text": "0.0099",
+                  "value": 0.00992481305938727
+                },
+                {
+                  "text": "0.0081",
+                  "value": 0.008140133836370765
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0130",
+                "value": 0.012951404482271233
+              },
+              {
+                "text": "0.0090",
+                "value": 0.008979049905114054
+              },
+              {
+                "text": "0.0076",
+                "value": 0.007554166006066551
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.0123",
+                "value": 0.012272388698717211,
+                "best": true
+              },
+              {
+                "text": "0.0090",
+                "value": 0.00903649503835003
+              },
+              {
+                "text": "0.0075",
+                "value": 0.007497788288401897
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.0195",
+                "value": 0.01947546183287785
+              },
+              {
+                "text": "0.0103",
+                "value": 0.010288288715033386
+              },
+              {
+                "text": "0.0080",
+                "value": 0.00797400252599392
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.0193",
+                "value": 0.01933927906113872
+              },
+              {
+                "text": "0.0080",
+                "value": 0.008047437723684207,
+                "best": true
+              },
+              {
+                "text": "0.0074",
+                "value": 0.007378224561598799,
+                "best": true
+              }
+            ]
+          ],
+          "caption": "Linear prompts inside the mixed test split.",
+          "title": "Linear"
+        },
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.3403",
+                "value": 0.3402504912212244,
+                "best": true
+              },
+              {
+                "text": "0.2741",
+                "value": 0.2741337557997328
+              },
+              {
+                "text": "0.3216",
+                "value": 0.32162364209019345
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.3405",
+                "value": 0.34051398066443633
+              },
+              {
+                "text": "0.2676",
+                "value": 0.2675940119018212,
+                "best": true
+              },
+              {
+                "text": "0.3169",
+                "value": 0.31688419159357717,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.4072",
+                "value": 0.40720223831990476
+              },
+              {
+                "text": "0.3566",
+                "value": 0.3566155950873267
+              },
+              {
+                "text": "0.3611",
+                "value": 0.36110889324043666
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.4175",
+                "value": 0.41745283803516664
+              },
+              {
+                "text": "0.3441",
+                "value": 0.3441465258063203
+              },
+              {
+                "text": "0.3366",
+                "value": 0.3365573255005627
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.3792",
+                  "value": 0.3791613391811512
+                },
+                {
+                  "text": "0.2638",
+                  "value": 0.26379955800775007
+                },
+                {
+                  "text": "0.2344",
+                  "value": 0.23438407289306762
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.3583",
+                  "value": 0.3582664145187614,
+                  "best": true
+                },
+                {
+                  "text": "0.2454",
+                  "value": 0.24538799347510326,
+                  "best": true
+                },
+                {
+                  "text": "0.2168",
+                  "value": 0.21675153398752542,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.4580",
+                  "value": 0.4580243411602566
+                },
+                {
+                  "text": "0.3781",
+                  "value": 0.37808104786630825
+                },
+                {
+                  "text": "0.3070",
+                  "value": 0.30695782834406715
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.3910",
+                  "value": 0.39100894786787954
+                },
+                {
+                  "text": "0.3057",
+                  "value": 0.3056813247748831
+                },
+                {
+                  "text": "0.2578",
+                  "value": 0.25776351076545634
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.3136",
+                "value": 0.3136249243575071,
+                "best": true
+              },
+              {
+                "text": "0.2569",
+                "value": 0.25692221329892206,
+                "best": true
+              },
+              {
+                "text": "0.2366",
+                "value": 0.23660552586063496
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.3155",
+                "value": 0.31545648578739627
+              },
+              {
+                "text": "0.2595",
+                "value": 0.25946423944435726
+              },
+              {
+                "text": "0.2109",
+                "value": 0.210860810443265,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.4417",
+                "value": 0.44167859011550964
+              },
+              {
+                "text": "0.3433",
+                "value": 0.34326393333217387
+              },
+              {
+                "text": "0.2972",
+                "value": 0.2972243825869007
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.4016",
+                "value": 0.4016336692980804
+              },
+              {
+                "text": "0.2982",
+                "value": 0.2981672275976087
+              },
+              {
+                "text": "0.2229",
+                "value": 0.22286797784145368
+              }
+            ]
+          ],
+          "caption": "Quadratic prompts inside the mixed test split.",
+          "title": "Quadratic"
+        },
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2900",
+                "value": 0.28998960853304445
+              },
+              {
+                "text": "0.2742",
+                "value": 0.2742302411054147,
+                "best": true
+              },
+              {
+                "text": "0.2791",
+                "value": 0.27914575371527817
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2850",
+                "value": 0.2849771178486507,
+                "best": true
+              },
+              {
+                "text": "0.2758",
+                "value": 0.2757567513631884
+              },
+              {
+                "text": "0.2786",
+                "value": 0.27863951665690034,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.3056",
+                "value": 0.30556144600552393
+              },
+              {
+                "text": "0.2935",
+                "value": 0.2935281185228832
+              },
+              {
+                "text": "0.2968",
+                "value": 0.2967768632693262
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.3243",
+                "value": 0.3243110822854427
+              },
+              {
+                "text": "0.2817",
+                "value": 0.281676631386778
+              },
+              {
+                "text": "0.2812",
+                "value": 0.28116083607395614
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.2872",
+                  "value": 0.2871707860471272
+                },
+                {
+                  "text": "0.2684",
+                  "value": 0.2684180610586049
+                },
+                {
+                  "text": "0.2608",
+                  "value": 0.26083530093793095
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.2859",
+                  "value": 0.285896620304301,
+                  "best": true
+                },
+                {
+                  "text": "0.2696",
+                  "value": 0.26963548807472715
+                },
+                {
+                  "text": "0.2572",
+                  "value": 0.25717618520848634,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.3129",
+                  "value": 0.3128979477304511
+                },
+                {
+                  "text": "0.2739",
+                  "value": 0.27386617888810066
+                },
+                {
+                  "text": "0.2644",
+                  "value": 0.2643677398062697
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.2928",
+                  "value": 0.29280388624430065
+                },
+                {
+                  "text": "0.2680",
+                  "value": 0.26799976287364236,
+                  "best": true
+                },
+                {
+                  "text": "0.2618",
+                  "value": 0.26181488381925877
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2880",
+                "value": 0.28804827390647514
+              },
+              {
+                "text": "0.2642",
+                "value": 0.26421499282984834
+              },
+              {
+                "text": "0.2559",
+                "value": 0.25588390972783287
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.2836",
+                "value": 0.283551215353172,
+                "best": true
+              },
+              {
+                "text": "0.2645",
+                "value": 0.2645015685660083
+              },
+              {
+                "text": "0.2540",
+                "value": 0.25396836411616786
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.2953",
+                "value": 0.2953199521047858
+              },
+              {
+                "text": "0.2701",
+                "value": 0.2701206244755445
+              },
+              {
+                "text": "0.2620",
+                "value": 0.2620087432357051
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.2992",
+                "value": 0.2992261552660749
+              },
+              {
+                "text": "0.2638",
+                "value": 0.26383996907076457,
+                "best": true
+              },
+              {
+                "text": "0.2514",
+                "value": 0.25140620379640566,
+                "best": true
+              }
+            ]
+          ],
+          "caption": "Spherical-RBF prompts inside the mixed test split.",
+          "title": "RBF"
+        }
+      ]
+    },
+    {
+      "key": "mixed-ood",
+      "title": "OOD length (<var>T</var> = 128)",
+      "tables": [
+        {
+          "compact": true,
+          "grouped": true,
+          "head": [
+            "Width",
+            "Mechanism",
+            "<var>H</var> = 1",
+            "<var>H</var> = 2",
+            "<var>H</var> = 4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "<var>d</var> = 64",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.1662",
+                "value": 0.16624616272747517
+              },
+              {
+                "text": "0.1090",
+                "value": 0.10902005061507225
+              },
+              {
+                "text": "0.1869",
+                "value": 0.18686671368777752
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.1597",
+                "value": 0.15965407248586416,
+                "best": true
+              },
+              {
+                "text": "0.1061",
+                "value": 0.10613260790705681,
+                "best": true
+              },
+              {
+                "text": "0.1527",
+                "value": 0.15272874664515257,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.1998",
+                "value": 0.19981784280389547
+              },
+              {
+                "text": "0.1516",
+                "value": 0.15158029086887836
+              },
+              {
+                "text": "0.1688",
+                "value": 0.16877501644194126
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.2049",
+                "value": 0.20488080568611622
+              },
+              {
+                "text": "0.1638",
+                "value": 0.16381145548075438
+              },
+              {
+                "text": "0.1712",
+                "value": 0.1712458934634924
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "<var>d</var> = 128",
+                  "rowspan": 4,
+                  "label": true
+                },
+                {
+                  "text": "Static poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.2176",
+                  "value": 0.217567790299654
+                },
+                {
+                  "text": "0.1310",
+                  "value": 0.13099213829264045
+                },
+                {
+                  "text": "0.2711",
+                  "value": 0.27114455262199044
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Query poly (<var>m</var> = 4)"
+                },
+                {
+                  "text": "0.2768",
+                  "value": 0.27684493735432625
+                },
+                {
+                  "text": "0.1242",
+                  "value": 0.12422219198197126,
+                  "best": true
+                },
+                {
+                  "text": "0.1959",
+                  "value": 0.1959192268550396
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Exp (unnorm)"
+                },
+                {
+                  "text": "0.2369",
+                  "value": 0.23693198896944523
+                },
+                {
+                  "text": "0.1614",
+                  "value": 0.16141663491725922
+                },
+                {
+                  "text": "0.1847",
+                  "value": 0.18470163270831108
+                }
+              ],
+              "className": "shade"
+            },
+            {
+              "cells": [
+                {
+                  "text": "Softmax"
+                },
+                {
+                  "text": "0.1661",
+                  "value": 0.16614072863012552,
+                  "best": true
+                },
+                {
+                  "text": "0.1423",
+                  "value": 0.14226065017282963
+                },
+                {
+                  "text": "0.1292",
+                  "value": 0.12915687542408705,
+                  "best": true
+                }
+              ],
+              "className": "shade"
+            },
+            [
+              {
+                "text": "<var>d</var> = 256",
+                "rowspan": 4,
+                "label": true
+              },
+              {
+                "text": "Static poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.1847",
+                "value": 0.18473528418689966
+              },
+              {
+                "text": "0.2099",
+                "value": 0.20985121559351683
+              },
+              {
+                "text": "0.2427",
+                "value": 0.24274723045527935
+              }
+            ],
+            [
+              {
+                "text": "Query poly (<var>m</var> = 4)"
+              },
+              {
+                "text": "0.1641",
+                "value": 0.16413173731416464,
+                "best": true
+              },
+              {
+                "text": "0.2733",
+                "value": 0.273346533998847
+              },
+              {
+                "text": "0.2517",
+                "value": 0.25165210384875536
+              }
+            ],
+            [
+              {
+                "text": "Exp (unnorm)"
+              },
+              {
+                "text": "0.1930",
+                "value": 0.19296257942914963
+              },
+              {
+                "text": "0.1747",
+                "value": 0.17469810880720615
+              },
+              {
+                "text": "0.1803",
+                "value": 0.18032291904091835
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.1780",
+                "value": 0.17795413173735142
+              },
+              {
+                "text": "0.1213",
+                "value": 0.12134727882221341,
+                "best": true
+              },
+              {
+                "text": "0.1000",
+                "value": 0.10004706541076303,
+                "best": true
+              }
+            ]
+          ],
+          "caption": "Held-out late MSE at 2× length (<var>T</var> = 128), evaluated at the ID validation-best checkpoint."
         }
       ]
     }

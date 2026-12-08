@@ -157,6 +157,27 @@ def unnormalized_square_attention(q, k, v, factors, *, attention_degree: int, in
                                       blocked_implementation=blocked_implementation, **prefactor)
 
 
+# q2's constant at the square start. q2 = 0 would be a saddle: dh/dq2_j = 2 q2(z) z^j vanishes there, so no q2
+# factor could ever leave zero and h would stay a single square q1^2.
+SQUARE_START_Q2 = 1e-2
+
+
+def square_start(degree: int) -> tuple[float, ...]:
+    """The generator's starting g (the query bias b, amplitudes zero) that makes every query's factors q1 = z and
+    q2 = SQUARE_START_Q2, so h(z) = z^2 + 10^-4: g_j = 2 F_j / f_j - 1 for the target factors F and the Taylor factors
+    f of ``query_square_coefficients``. On z = e^s the kernel starts at e^(2s) + 10^-4, exponential attention at twice
+    the score, where the Taylor start would give T_m(e^s), about exp(e^s). Every factor's gradient is nonzero there:
+    2 q1(z) z^j = 2 z^(j+1) for q1 and 2 q2(z) z^j = 0.02 z^j for q2."""
+    half = _validate_degree(degree)
+    taylor = taylor_square_factors(degree)
+    if taylor[1] == 0.0 or taylor[half + 1] == 0.0:
+        raise ValueError(f"T_{degree}'s factors have no z term in q1 or no constant in q2 to scale")
+    target = [0.0] * (degree + 1)
+    target[1] = 1.0  # q1 = z
+    target[half + 1] = SQUARE_START_Q2  # q2's constant; its other entries start at zero
+    return tuple(2.0 * value / factor - 1.0 if value else -1.0 for value, factor in zip(target, taylor))
+
+
 def query_square_coefficients(generated: jax.Array, degree: int, *, input_power: int = 0,
                               zero_constant: bool = False, pure: bool = False) -> jax.Array:
     """Actual coefficients of z^input_power (q1(z)^2 + q2(z)^2), of TOTAL degree ``degree``.

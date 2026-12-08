@@ -1,10 +1,11 @@
 """The row-power shifted kernel at Q/K widths 64, the reference shape's width, and 8. Its tiles were tuned and
 qualified at Q/K width 4 (test_shifted_polynomial_attention.py); these cases run the same programs at value width 64:
-the kernel against FP64 with signed tanh coefficients, at width 64 on the raw score at degrees 8 and 16 and on
-z = softplus(s) at degree 8 under the exp prefactor (e^s h_t(z) with a degree-eight core), and at width 8 on
-z = softplus(s) at degree seventeen (z h_t(z) with a degree-sixteen core); the fused pure tanh and tanh query models
-at width 64, the fused e^s h_t(z) model at width 64 without QK normalization and the fused sum-of-squares z h_t(z)
-model at width 8 against the blocked reference's. Without QK normalization nothing bounds the scores, so at width 64
+the kernel against FP64 with signed tanh coefficients, at width 64 on the raw score at degrees 8 and 16, on
+z = softplus(s) at degree 8 under the exp prefactor (e^s h_t(z) with a degree-eight core) and on z = e^s at degree
+eight, alone and times softplus(s), and at width 8 on z = softplus(s) at degree seventeen (z h_t(z) with a
+degree-sixteen core); the fused pure tanh and tanh query models at width 64, the fused e^s h_t(z) model at width 64
+without QK normalization, the fused sum-of-squares z h_t(z) model at width 8 and the exp-input sum-of-squares models
+at width 64 against the blocked reference's. Without QK normalization nothing bounds the scores, so at width 64
 e^s h_t(z) also meets FP64 at row maxima of 100 and 300, where e^s overflows FP32, and stays finite at score scales
 to 2,000."""
 import math
@@ -17,7 +18,7 @@ import pytest
 from scaffolds.transformer.attention.output_scaling import max_abs_head_rms
 from scaffolds.transformer.attention.shifted_polynomial import shifted_polynomial_attention
 from scaffolds.transformer.tests.test_shifted_polynomial_attention import (
-    LOGIT_ATOL, _assert_models_agree, _oracle, _pure_tanh_config, _source_config,
+    LOGIT_ATOL, _assert_models_agree, _oracle, _pure_tanh_config, _source_config, exp_input_floors,
 )
 from scaffolds.transformer.tests.test_softplus_sos import _config
 
@@ -40,8 +41,9 @@ def _inputs(time, degree, width=WIDTH):
 
 def _stress_inputs(time, degree):
     """Rows whose largest scores are 100 and 300, where e^s overflows FP32 (past 88.7) and the unshifted Mosaic
-    e^s h_t(z) turned rows nonfinite (above about 65), each such key within e^0.5 of another so that no row is one
-    key's alone; a far negative key every row sees, whose e^s and softplus(s) underflow; and a last key only the last
+    e^s h_t(z) turned rows nonfinite (above about 65), each such key followed by one 0.5 lower, so that every later
+    row weighs two keys within e^0.5 of each other (the row at each such key, whose causal mask hides the next, weighs
+    it alone); a far negative key every row sees, whose e^s and softplus(s) underflow; and a last key only the last
     row sees. Every query is sqrt(64) e_0, so each score is its key's first entry, exact in FP32: near 300 FP32 holds
     the key bound s + M log s to 3e-5, within the comparison. A sum of squares' coefficients, positive with signed
     lower orders."""
@@ -69,6 +71,9 @@ def _stress_inputs(time, degree):
     (WIDTH, "softplus", "exp", 8, True),
     # z h_t(z) with a degree-sixteen core at Q/K width 8: a polynomial of degree seventeen in z = softplus(s).
     (8, "softplus", "none", 17, False),
+    # h_t(e^s) and softplus(s) h_t(e^s) with a degree-eight core: e^(8 s) overflows FP32 above s = 11.
+    (WIDTH, "exp", "none", 8, False),
+    (WIDTH, "exp", "softplus", 8, False),
 ])
 @pytest.mark.parametrize("backend", ["blocked", pytest.param("fused", marks=pytest.mark.gpu)])
 def test_shifted_composition_and_all_gradients_across_widths(backend, width, transform, prefactor, degree, stress):
@@ -90,20 +95,25 @@ def test_shifted_composition_and_all_gradients_across_widths(backend, width, tra
     # At scores to about 20, a degree-16 row whose signed terms cancel resolves in FP32 (the fused kernel's TF32x3
     # products) to about 1e-5 of the output's largest entry (H200, 2026-11-23): bound the error by 1e-4 of it.
     np.testing.assert_allclose(y, oracle, rtol=2e-4, atol=1e-4 * float(jnp.max(jnp.abs(oracle))))
-    # Where two keys dominate a stress row, head RMSNorm leaves their coefficients' gradients near-cancellations of
-    # terms of the gradient's largest scale, which FP32 resolves to about 1e-3 of it (as at width 4).
-    for name, actual, expected in zip("qkvc", grads, oracle_grads, strict=True):
+    # Where one key or two dominate a stress row, head RMSNorm leaves their coefficients' gradients near-cancellations
+    # of terms of the gradient's largest scale, which FP32 resolves to about 1e-3 of it (as at width 4). On z = e^s the
+    # largest order of a row's largest key dominates rows at these scores (orders differ by e^s), and its
+    # coefficient's gradient nearly cancels under head RMSNorm: there the bound is at least four times the dense FP32
+    # evaluation's own error.
+    floors = exp_input_floors(args, cot, oracle_grads, transform, prefactor)
+    for name, actual, expected, floor in zip("qkvc", grads, oracle_grads, floors, strict=True):
         scale = float(jnp.max(jnp.abs(expected)))
-        np.testing.assert_allclose(actual, expected, rtol=2e-3, atol=(2e-3 if stress else 1e-4) * max(1.0, scale),
-                                   err_msg=name)
+        np.testing.assert_allclose(actual, expected, rtol=2e-3,
+                                   atol=max((2e-3 if stress else 1e-4) * max(1.0, scale), floor), err_msg=name)
 
 
 @pytest.mark.parametrize("scale", [100.0, 1000.0, 2000.0])
 @pytest.mark.parametrize("backend", ["blocked", pytest.param("fused", marks=pytest.mark.gpu)])
 def test_exp_prefactor_sos_stays_finite_at_unbounded_scores(backend, scale):
-    """Without QK normalization nothing bounds a score (the plain-score runs' largest reached 1,069): e^s h_t(z) at
-    degree eight keeps every output and gradient finite at score standard deviations to 2,000, with BF16 Q/K/V as the
-    runs train, though e^s, z^8 and their product overflow FP32 long before."""
+    """Without QK normalization nothing bounds a score (the plain-score runs' validation diagnostics recorded scores
+    to 1,318.9): e^s h_t(z) at degree eight keeps every output and gradient finite at score standard deviations to
+    2,000, with BF16 Q/K/V as the runs train, though e^s and its product with z^8 overflow FP32 long before (z^8 alone
+    only past z = 65,536)."""
     if backend == "fused" and jax.default_backend() != "gpu":
         pytest.skip("The fused Triton program requires a GPU")
     rng = np.random.default_rng(int(scale))
@@ -163,5 +173,17 @@ def test_fused_sos_model_matches_the_blocked_shifted_model_at_width_8():
     assert jax.default_backend() == "gpu"
     blocked, fused = (_config(1, core_degree=16, attention_head_rms_prescale="max_abs", attention_backend=backend,
                               attention_polynomial_shift="row_power", value_head_dim=64)
+                      for backend in ("blocked", "fused"))
+    _assert_models_agree(fused, blocked, rtol=2e-4, grad_rtol=2e-3, grad_atol=1e-3, logit_atol=LOGIT_ATOL)
+
+
+@pytest.mark.gpu
+@pytest.mark.parametrize("prefactor", ("none", "softplus"))
+def test_fused_exp_input_sos_models_match_the_blocked_shifted_models_at_width_64(prefactor):
+    """h_t(e^s) and softplus(s) h_t(e^s) from the square start, degree-eight core, as the exp-input runs train them."""
+    from scaffolds.transformer.tests.test_exp_input_sos import _exp_config
+
+    assert jax.default_backend() == "gpu"
+    blocked, fused = (_exp_config(prefactor, attention_backend=backend, qk_head_dim=WIDTH, value_head_dim=WIDTH)
                       for backend in ("blocked", "fused"))
     _assert_models_agree(fused, blocked, rtol=2e-4, grad_rtol=2e-3, grad_atol=1e-3, logit_atol=LOGIT_ATOL)

@@ -93,8 +93,12 @@ def test_head_scaled_parent_families_accept_only_compatible_fits(parent_id, mode
         with pytest.raises(ValueError, match='query-only parent'):
             launcher.parent_degree(source['model'], 'query_coefficient_generator')
     if mode == 'free_per_example_query_coefficients':
-        with pytest.raises(ValueError, match='compatible 4B'):
-            launcher.parent_degree(source['model'], 'static_coefficients')
+        # The fixed Taylor backbone also takes a static table, and a query generator attached to it.
+        assert launcher.parent_degree(source['model'], 'static_coefficients') == 4
+        assert launcher.parent_degree(source['model'], 'query_coefficient_generator', attach_generator=True) == 4
+    else:
+        with pytest.raises(ValueError, match='fixed Taylor parent'):
+            launcher.parent_degree(source['model'], mode, attach_generator=True)
 
 
 @pytest.mark.parametrize('parameterization,sequence_count,degree,readout', [
@@ -272,6 +276,11 @@ def test_submit_selects_gpu_without_changing_run_recipe(tmp_path, monkeypatch, g
     assert captured['record']['submission']['slurm_job_id'] == '225100'
     assert ('--qualify-only' in captured['command']) == qualify_only
     assert captured['record']['submission']['phase'] == ('qualification' if qualify_only else 'training')
+    assert '--nice=0' in captured['command']
+    launcher.submit('r000000000008', partition='long', time_limit='06:00:00', gpu_type=gpu_type, nice=1000)
+    assert '--nice=1000' in captured['command'] and '--nice=0' not in captured['command']
+    with pytest.raises(ValueError, match='nonnegative integer'):
+        launcher.submit('r000000000008', nice=-1)
 
 
 @pytest.mark.parametrize('count', (512, 1024))
@@ -383,3 +392,89 @@ def test_orcd_submission_requests_a_typed_hopper_and_requeues(tmp_path, monkeypa
     assert command[-5].endswith('coefficient_fit_orcd.sbatch') and command[-1] == 'H100'
     submission = captured['record']['submission']
     assert submission['cluster'] == 'orcd' and submission['gpu_type'] == 'H100' and submission['gpu_count'] == 1
+
+
+RUNS = Path(__file__).parents[1] / 'runs'
+
+
+def _prepare_on_taylor(tmp_path, monkeypatch, parameterization, **options):
+    """prepare() on the fixed Taylor parent r816ab0fbe119's recipe, with records and data stubbed."""
+    import numpy as np
+    from scaffolds.transformer.data import packed
+
+    source = yaml.safe_load((RUNS / 'r816ab0fbe119' / 'config.yaml').read_text())
+    tmp_path.mkdir(parents=True, exist_ok=True)
+    manifest = tmp_path / 'eval-manifest.json'
+    manifest.write_text('{}\n')
+    source['data']['eval_manifest'] = str(manifest)
+    parent = tmp_path / 'source/experiments/transformer_pp/runs/r816ab0fbe119'
+    parent.mkdir(parents=True)
+    (parent / 'config.yaml').write_text(yaml.safe_dump(source))
+    (parent / 'best_validation.json').write_text(json.dumps({'step': 7500}))
+    checkpoint = parent / 'checkpoints/7500'
+    checkpoint.mkdir(parents=True)
+    descriptor = {'path': str(checkpoint), 'step': 7500, 'sha256': 'c' * 64}
+    monkeypatch.setattr(launcher, 'load_run', lambda _: {
+        'status': 'complete', 'home_cluster': 'kennel', 'selected_checkpoint': descriptor})
+    monkeypatch.setattr(launcher, 'validate_record', lambda *a, **kw: None)
+    study = tmp_path / 'child/experiments/transformer_pp'
+    topic = study / 'results/diagnostics/overfitting/coefficient_oracle'
+    topic.mkdir(parents=True)
+    placed = {'settings': {}, 'runs': [{'run_id': 'rd7bf9bc37cb6', 'role': 'static_coefficients_full_batch_m4_head_scale'}]}
+    (topic / 'selection.yaml').write_text(yaml.safe_dump(placed))
+    (study / 'sweep.yaml').write_text(yaml.safe_dump({'data_manifests': {'eval': {'sha256': launcher.sha256(manifest)}}}))
+    monkeypatch.setattr(launcher, 'STUDY', study)
+    monkeypatch.setattr(launcher, 'TOPIC', topic)
+    captured = {}
+    monkeypatch.setattr(launcher, 'create_run', lambda _, recipe, label: captured.update(recipe=recipe, label=label)
+                        or study / 'runs/r000000000004')
+    monkeypatch.setattr(launcher, 'update_record', lambda *a, **kw: None)
+    monkeypatch.setattr(launcher, 'refresh_selection', lambda *a: None)
+    monkeypatch.setattr(launcher, 'regenerate_index', lambda *a: None)
+    batch = np.arange(256 * 5, dtype=np.int32).reshape(256, 5)
+    monkeypatch.setattr(packed, 'PackedBatchIterator', lambda *a, **kw: iter([batch]))
+    launcher.prepare(parent, parameterization=parameterization, sequence_count=256, register=False, **options)
+    assert yaml.safe_load((topic / 'selection.yaml').read_text()) == placed  # unregistered: staging at close-out
+    return source, captured
+
+
+def test_a_static_table_on_the_taylor_backbone_starts_at_its_exact_coefficients(tmp_path, monkeypatch):
+    source, captured = _prepare_on_taylor(tmp_path, monkeypatch, 'static_coefficients')
+    recipe = captured['recipe']
+    assert recipe['model'] == source['model']
+    assert recipe['oracle']['static_initialization'] == 'checkpoint'
+    assert recipe['oracle']['initialization'] == "the Taylor parent's exact coefficients, 1/r! in every layer and head"
+    assert recipe['condition'] == 'coefficient_oracle/static_coefficients_full_batch_m4_head_scale_taylor_backbone'
+    assert captured['label'] == 'static-coefficients-m4-full-batch-head-scale-taylor-backbone'
+
+
+def test_a_generator_attached_to_the_taylor_backbone_takes_the_query_recipes_coefficient_settings(
+        tmp_path, monkeypatch):
+    source, captured = _prepare_on_taylor(tmp_path, monkeypatch, 'query_coefficient_generator',
+                                          generator_recipe=RUNS / 'r2b22f2ff6461')
+    recipe = captured['recipe']
+    query = yaml.safe_load((RUNS / 'r2b22f2ff6461' / 'config.yaml').read_text())['model']
+    assert recipe['model'] == query and recipe['model']['attention_coefficient_amplitude_initial'] == 0.0
+    assert recipe['oracle']['generator_initialization'] == 'taylor_parent'
+    assert recipe['oracle']['generator_recipe_run_id'] == 'r2b22f2ff6461'
+    assert recipe['oracle']['generator_recipe_config_sha256'] == launcher.sha256(RUNS / 'r2b22f2ff6461' / 'config.yaml')
+    assert recipe['oracle']['trainable_parameters'] == [
+        'query_polynomial_bias', 'query_polynomial_amplitude', 'query_polynomial_kernel']
+    assert recipe['oracle']['learning_rate'] == 0.001
+    assert recipe['condition'] == 'coefficient_oracle/query_generator_full_batch_m4_head_scale_taylor_backbone'
+    assert captured['label'] == 'query-generator-m4-full-batch-head-scale-taylor-backbone'
+
+
+def test_an_attached_generator_changes_coefficient_settings_alone_and_keeps_the_diagonal_readout(
+        tmp_path, monkeypatch):
+    with pytest.raises(ValueError, match='diagonal readout'):
+        _prepare_on_taylor(tmp_path / 'dense', monkeypatch, 'query_coefficient_generator',
+                           generator_recipe=RUNS / 'r2b22f2ff6461', generator_readout='dense')
+    other = tmp_path / 'other/runs/r000000000009'
+    other.mkdir(parents=True)
+    query = yaml.safe_load((RUNS / 'r2b22f2ff6461' / 'config.yaml').read_text())
+    query['model']['qk_norm'] = False
+    (other / 'config.yaml').write_text(yaml.safe_dump(query))
+    with pytest.raises(ValueError, match='beyond its coefficients'):
+        _prepare_on_taylor(tmp_path / 'beyond', monkeypatch, 'query_coefficient_generator', generator_recipe=other)
+

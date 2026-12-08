@@ -1,5 +1,5 @@
-"""Per-query polynomials p_t(z) = sum_r c_tr z^r of degree M, z = s or softplus(s), in common row units e^(-m_t), or
-f(s) p_t(z) for a prefactor f of the raw score (softplus or exp), in units of the row's largest key bound.
+"""Per-query polynomials p_t(z) = sum_r c_tr z^r of degree M, z = s, softplus(s) or exp(s), in common row units
+e^(-m_t), or f(s) p_t(z) for a prefactor f of the raw score (softplus or exp), in units of the row's largest key bound.
 
 m_t = M log max(1, max_i |z_ti|) over query t's causal row bounds every term: with half = e^(-m_t / (2M)) and
 u = (z half) half, |u| <= 1 and c_r z^r e^(-m_t) = c_r e^(-(M - r) m_t / M) u^r. Head RMSNorm divides the row factor
@@ -11,6 +11,9 @@ With a prefactor each key has bound b = log f(s) + M log S, S = max(1, |z|).
 The row shift is its largest causal bound with a floor of zero. Evaluate p_t(z) / S^M
 by Horner in z for |z| <= 1 and by reversed Horner in 1/z otherwise, then multiply
 by exp(b - shift). This keeps both the prefactor and the powers representable.
+
+For z = exp(s), log S = max(0, s): the shift, u = exp(s - m_t / M) and, under a prefactor, Horner in exp(min(s, 0))
+or in exp(-max(s, 0)) all come from s, so neither z, which overflows FP32 above s = 88.7, nor z^M is ever formed.
 """
 import math
 
@@ -19,24 +22,34 @@ from jax import lax
 import jax.numpy as jnp
 
 
-TRANSFORMS = ("identity", "softplus")
+TRANSFORMS = ("identity", "softplus", "exp")
 # Multipliers f(s) always take the raw score.
 PREFACTORS = ("none", "softplus", "exp")
 
 
 def transformed(scores, transform):
-    """z = phi(s) in FP32."""
+    """z = phi(s) in FP32. Exp's z overflows above s = 88.7: the shifted weights take it from s (log_magnitude,
+    shifted_terms, exp_keyed_polynomial), and only the diagnostics read z itself."""
     if transform == "identity":
         return scores
     if transform == "softplus":
         return jax.nn.softplus(scores)
+    if transform == "exp":
+        return jnp.exp(scores)
     raise ValueError(f"The shifted polynomial takes the transforms {TRANSFORMS}, not {transform!r}")
 
 
-def row_shift(z, degree):
+def log_magnitude(scores, z, transform):
+    """log max(1, |z|) per key: max(0, s) for z = exp(s), without forming z."""
+    if transform == "exp":
+        return jnp.maximum(scores, 0.0)
+    return jnp.log(jnp.maximum(1.0, jnp.abs(z)))
+
+
+def row_shift(z, degree, *, scores=None, transform="identity"):
     """M log max(1, max |z|) over the last axis, the log of the row's largest power. Entries of magnitude at most one
-    (masked ones, say) leave it unchanged."""
-    return lax.stop_gradient(degree * jnp.log(jnp.maximum(1.0, jnp.max(jnp.abs(z), axis=-1))))
+    (masked ones, say) leave it unchanged. Exp's comes from the scores."""
+    return lax.stop_gradient(degree * jnp.max(log_magnitude(scores, z, transform), axis=-1))
 
 
 def log_prefactor(scores, prefactor):
@@ -49,10 +62,10 @@ def log_prefactor(scores, prefactor):
     raise ValueError(f"The shifted polynomial takes the prefactors {PREFACTORS}, not {prefactor!r}")
 
 
-def key_bound(scores, prefactor, degree, *, z=None):
+def key_bound(scores, prefactor, degree, *, z=None, transform="identity"):
     """b = log f(s) + M log max(1, |z|): the log of f(s) |z|^r's largest value over r <= M."""
     z = scores if z is None else z
-    return log_prefactor(scores, prefactor) + degree * jnp.log(jnp.maximum(1.0, jnp.abs(z)))
+    return log_prefactor(scores, prefactor) + degree * log_magnitude(scores, z, transform)
 
 
 def keyed_polynomial(scores, coefficients):
@@ -70,11 +83,29 @@ def keyed_polynomial(scores, coefficients):
     return jnp.where(small, low, (jnp.where(scores < 0, -1.0, 1.0) if degree % 2 else 1.0) * high)
 
 
-def shifted_terms(z, shift, degree):
+def exp_keyed_polynomial(scores, coefficients):
+    """p(z) / max(1, z)^M for z = exp(s): Horner in exp(min(s, 0)) where s <= 0, in exp(-max(s, 0)) over the reversed
+    coefficients elsewhere, both at most one, so z is never formed."""
+    degree = coefficients.shape[-1] - 1
+    small = scores <= 0.0
+    inner = jnp.exp(jnp.minimum(scores, 0.0))
+    inverse = jnp.exp(-jnp.maximum(scores, 0.0))
+    c = [coefficients[..., r, None] for r in range(degree + 1)]
+    low, high = c[degree], c[0]
+    for r in range(1, degree + 1):
+        low = low * inner + c[degree - r]
+        high = high * inverse + c[r]
+    return jnp.where(small, low, high)
+
+
+def shifted_terms(z, shift, degree, *, scores=None, transform="identity"):
     """e^-shift z^r for r = 0..M as u^r e^(-(M - r) shift / M); shift broadcasts against z. Applying the scale in two
-    halves keeps it normal where its reciprocal would not be."""
-    half = jnp.exp(shift * (-0.5 / degree))
-    u = (z * half) * half
+    halves keeps it normal where its reciprocal would not be. For z = exp(s), u = exp(s - shift / M) directly."""
+    if transform == "exp":
+        u = jnp.exp(scores - shift / degree)
+    else:
+        half = jnp.exp(shift * (-0.5 / degree))
+        u = (z * half) * half
     return [(u ** r) * (1.0 if r == degree else jnp.exp(shift * (-(degree - r) / degree))) for r in range(degree + 1)]
 
 
@@ -92,19 +123,20 @@ def _reference(q, k, v, c, transform, return_diagnostics, prefactor="none"):
                             precision=lax.Precision.HIGHEST) * (1.0 / math.sqrt(width))
         causal = positions[None, None, None, :] <= index[None, None, :, None]
         scores = jnp.where(causal, scores, 0.0)
-        # A masked score is zero, so its z (0, or log 2 for softplus) is below the shift's floor of one.
+        # A masked score is zero, so its z (0, log 2 for softplus, 1 for exp) is at most the shift's floor of one.
         z = transformed(scores, transform)
         coefficients = c[:, index].swapaxes(1, 2)
         if prefactor == "none":
-            shift = row_shift(z, degree)
-            terms = shifted_terms(z, shift[..., None], degree)
+            shift = row_shift(z, degree, scores=scores, transform=transform)
+            terms = shifted_terms(z, shift[..., None], degree, scores=scores, transform=transform)
             weights = sum(coefficients[..., r, None] * term for r, term in enumerate(terms))
         else:
             # Each key in units of its own bound, the row in units of the largest.
-            bound = key_bound(scores, prefactor, degree, z=z)
+            bound = key_bound(scores, prefactor, degree, z=z, transform=transform)
             shift = lax.stop_gradient(jnp.maximum(0.0, jnp.max(jnp.where(causal, bound, -jnp.inf), axis=-1)))
             unit = jnp.exp(bound - shift[..., None])
-            weights = unit * keyed_polynomial(z, coefficients)
+            weights = unit * (exp_keyed_polynomial(scores, coefficients) if transform == "exp"
+                              else keyed_polynomial(z, coefficients))
         weights = jnp.where(causal, weights, 0.0)
         output = jnp.einsum("bhqk,bkhd->bqhd", weights, v.astype(jnp.float32), precision=lax.Precision.HIGHEST)
         outputs = output, shift.swapaxes(1, 2)
@@ -147,7 +179,7 @@ def _reference(q, k, v, c, transform, return_diagnostics, prefactor="none"):
             from scaffolds.transformer.attention.backends.reference import _score_transform_statistics
 
             stats.update(_score_transform_statistics(scores, z, measured, lambda r: coefficients[..., r, None],
-                                                     degree))
+                                                     degree, scaled_slope=transform == "exp"))
         return outputs, stats
 
     result = lax.map(rows, jnp.arange((time + block - 1) // block))
@@ -187,9 +219,10 @@ def shifted_polynomial_attention(q, k, v, coefficients, *, transform="identity",
         raise ValueError("The shifted polynomial requires BF16 or FP32 Q/K/V and FP32 coefficients")
     if transform not in TRANSFORMS:
         raise ValueError(f"The shifted polynomial takes the transforms {TRANSFORMS}, not {transform!r}")
-    if prefactor not in PREFACTORS or (prefactor == "softplus" and transform != "identity"):
-        raise ValueError(f"The shifted polynomial takes raw-score prefactors {PREFACTORS}; "
-                         "the softplus prefactor requires identity polynomial input")
+    if prefactor not in PREFACTORS or prefactor == transform:
+        raise ValueError(f"The shifted polynomial takes raw-score prefactors {PREFACTORS}, but not the prefactor of "
+                         "its own input: softplus(s) p(softplus(s)) is the input power z p(z), and e^s p(e^s) the "
+                         "polynomial z p(z) in e^s")
     if backend == "blocked":
         return _reference(q, k, v, coefficients, transform, return_diagnostics, prefactor)
     if backend != "fused" or max(q.shape[-1], v.shape[-1]) > 128:

@@ -72,6 +72,27 @@ ABSENT = {
     "model.attention_forget_gate_per_order": False, "model.attention_kernel_basis": "polynomial",
     "model.attention_spline_knots": None, "optim.coefficient_release_step": None,
     "optim.coefficient_release_schedule": None, "optim.coefficient_release_end_step": None,
+    # Keys later recipes write at their defaults; the older recipes predate them.
+    "continuation.allow_appended_train_shards": False, "continuation.data_start_sequence": None,
+    "continuation.optimizer": "parent", "continuation.skipped_sequences": 0,
+    "model.attention_coefficient_constant_initial": None, "model.attention_coefficient_exp_gate": False,
+    "model.attention_coefficient_input_normalization": "none", "model.attention_coefficient_input_power": 0,
+    "model.attention_coefficient_input_source": "post_rmsnorm",
+    "model.attention_coefficient_sigmoid_bias_initial": "none", "model.attention_coefficient_tanh_bias_initial": 0.0,
+    "model.attention_coefficient_zero_constant": False, "model.attention_exp_shift": "none",
+    "model.attention_negative_score_branch": "none", "model.attention_polynomial_shift": "none",
+    "model.attention_score_bias": "none", "model.attention_score_mlp_activation": "silu",
+    "model.attention_score_mlp_amplitude_initial": None, "model.attention_score_mlp_architecture": "dynamic_readout",
+    "model.attention_score_mlp_form": "kernel", "model.attention_score_mlp_kernel_weight_decay": False,
+    "model.attention_score_mlp_offset_initial": None, "model.attention_score_mlp_slope_initial": None,
+    "model.attention_score_mlp_width": None, "model.attention_score_prefactor": "none",
+    "model.attention_score_transform": "identity", "model.attention_spline_initial_intercept": None,
+    "model.attention_spline_initial_power_coefficients": None, "model.attention_spline_initial_slope": None,
+    "model.attention_static_sos_parameterization": "direct", "optim.coefficient_order_learning_rate": "constant",
+    "optim.cosine_decay_steps": None, "train.gradient_event_capture": False, "train.gradient_event_factor": 5.0,
+    "train.gradient_event_history": 100, "train.gradient_event_max_states": 3, "train.gradient_event_min_history": 20,
+    "train.gradient_event_min_norm": 1.0, "train.query_gradient_dynamics": False,
+    "train.retain_terminal_checkpoint": False,
 }
 # Within a family only the degree changes, with the Hermite coefficients it determines;
 # between families the coefficient parameterization changes too, and the references also

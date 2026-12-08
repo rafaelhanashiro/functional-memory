@@ -990,6 +990,7 @@ header { position: relative; }
 .queue-box-orcd { border-color: #ddd6fe; background: #f5f3ff; }
 /* The same box for Gemini's runs (text/queue/running-gemini.md), in orange. */
 .queue-box-gemini { border-color: #fed7aa; background: #fff7ed; }
+.queue-box-temperature { border-color: #a5f3fc; background: #ecfeff; }
 .queue-box-diagnostics { border-color: #bbf7d0; background: #f0fdf4; }
 .queue-head { display: flex; align-items: center; gap: 10px; min-height: 34px; margin: 0 4px 8px; }
 .queue-head h2 { margin: 0; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
@@ -1067,3 +1068,73 @@ header { position: relative; }
 .queue-icon:focus-visible { outline: 2px solid var(--text); outline-offset: 1px; }
 .queue-run.dragging, .queue-group.dragging { border-radius: 9px; background: #fff; box-shadow: 0 14px 36px rgba(24, 24, 27, 0.16); }
 .queue-slot { border: 1.5px dashed #d4d4d8; border-radius: 9px; }
+
+/* Segmented setting switcher for multi-setting synthetic task pages */
+.setting-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 24px 0 6px;
+  padding: 4px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: #f4f4f5;
+}
+.setting-tab {
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, box-shadow 0.15s;
+}
+.setting-tab:hover { color: var(--text); }
+.setting-tab[aria-selected="true"] {
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+}
+.setting-tab:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.tab-panel[hidden] { display: none; }
+.tab-panel > .intro { margin-top: 14px; }
+.tab-panel > .result:first-of-type { margin-top: 20px; }
+
+/* Minimal collapsible detail section at the bottom of a result tab */
+.collapsible-section {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.collapsible-section > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.collapsible-section > summary::-webkit-details-marker { display: none; }
+.collapsible-section > summary::before {
+  content: "▸";
+  font-size: 0.85em;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.collapsible-section[open] > summary::before { transform: rotate(90deg); }
+.collapsible-section > summary:hover { color: #09090b; }
+.collapsible-section[open] > .collapsible-body { margin-top: 14px; }
+
+/* Prefactors page: the grid of runs by input and prefactor, and its kernel, core and degree controls. */
+.grid-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin: 16px 0 4px; }
+.grid-control { display: flex; align-items: center; gap: 10px; }
+.grid-control-label { color: var(--muted); font-size: 0.85rem; }
+.grid-controls .setting-tabs { margin: 0; }
+.setting-tab:disabled { opacity: 0.35; cursor: default; }
+.prefactor-grid .results-table td { transition: background-color 0.15s; }

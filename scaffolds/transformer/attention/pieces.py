@@ -98,17 +98,19 @@ def exp_shift_problem(model) -> str | None:
     return None
 
 
-# How a per-query polynomial p_t(z) = sum_r c_tr z^r of degree M, z = s or softplus(s), is evaluated before head
-# RMSNorm: "none" (every historical recipe) directly; "row_power" in units e^(-m_t), m_t = M log max(1, max_i |z_ti|),
-# where each term c_tr z^r e^(-m_t) = c_tr e^(-(M - r) m_t / M) u^r with |u| = |z| e^(-m_t / M) <= 1, and RMSNorm's
-# epsilon is scaled by e^(-2 m_t) (attention/shifted_polynomial.py): the same function, finite where z^M overflows FP32.
+# How a per-query polynomial p_t(z) = sum_r c_tr z^r of degree M, z = s, softplus(s) or exp(s), is evaluated before
+# head RMSNorm: "none" (every historical recipe) directly; "row_power" in units e^(-m_t),
+# m_t = M log max(1, max_i |z_ti|), where each term c_tr z^r e^(-m_t) = c_tr e^(-(M - r) m_t / M) u^r with
+# |u| = |z| e^(-m_t / M) <= 1, and RMSNorm's epsilon is scaled by e^(-2 m_t) (attention/shifted_polynomial.py): the
+# same function, finite where z^M overflows FP32.
 POLYNOMIAL_SHIFTS = ("none", "row_power")
 
 
 def polynomial_shift_problem(model) -> str | None:
     """Why the row-power shift cannot evaluate this recipe's attention, or None. It evaluates a plain per-query
-    polynomial on the raw score or its softplus, unnormalized and without gates, decay, score biases or a score
-    prefactor other than softplus or exp of the raw score (with the raw score as its input), whose output goes straight
+    polynomial on the raw score, its softplus or its exponential (whose powers no other kernel takes), unnormalized
+    and without gates, decay, score biases or a score prefactor other than softplus or exp of the raw score (not the
+    prefactor of its own input, which is an input power), whose output goes straight
     into head RMSNorm with the max-abs prescale; with RoPE or no positional encoding, on its blocked reference or fused
     kernel. Its coefficients come from the diagonal tanh or pure tanh query generator, direct or sum of squares (any
     input power; pure tanh with or without its inner bias), or are static direct coefficients, fixed (Taylor's or a
@@ -130,11 +132,12 @@ def polynomial_shift_problem(model) -> str | None:
     if (model.attention_fixed_square_factors is not None or model.attention_kernel_basis != "polynomial"
             or model.attention_score_mlp_width is not None or model.quadratic_mode != "fixed"):
         return "it evaluates a polynomial from its coefficients, not square factors, splines, a score MLP or a quadratic"
-    if model.attention_score_transform not in ("identity", "softplus"):
-        return "it takes the raw score or its softplus"
-    if model.attention_score_prefactor not in ("none", "softplus", "exp") or (
-            model.attention_score_prefactor == "softplus" and model.attention_score_transform != "identity"):
-        return "its prefactors are exp of the raw score, or softplus of the raw score with identity polynomial input"
+    if model.attention_score_transform not in ("identity", "softplus", "exp"):
+        return "it takes the raw score, its softplus or its exponential"
+    if (model.attention_score_prefactor not in ("none", "softplus", "exp")
+            or model.attention_score_prefactor == model.attention_score_transform):
+        return ("its prefactors are softplus or exp of the raw score, not the prefactor of the polynomial's own input: "
+                "softplus(s) p(softplus(s)) is the input power z p(z), and e^s p(e^s) a polynomial in e^s")
     if (model.attention_forget_gate or model.attention_score_bias != "none"
             or model.attention_coefficient_gate != "none" or model.attention_coefficient_orders is not None):
         return "it evaluates the plain polynomial, without gates, decay, score biases or selected orders"
