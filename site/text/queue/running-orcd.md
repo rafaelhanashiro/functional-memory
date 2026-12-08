@@ -1,4 +1,4 @@
-*Updated 2026-12-07 at 17:59 EST.*
+*Updated 2026-12-07 at 20:34 EST.*
 
 Every run on ORCD not yet on the site.
 
@@ -6,8 +6,8 @@ Every run on ORCD not yet on the site.
 
 - **Plain scaled dot-product attention, follow-ups**, $d_K = 64$
   - $e^s\,h_t(z)$ (exp prefactor), core 8, no QK norm, on the overflow-safe row-power shifted kernel, $\times 1$:
-    training (update 5,780 of 7,570)
-- **Query-dependent temperature** (`qk_norm_token_scale: cosine`, `W` decay), $d_K = 64$, $m = 8$, Mosaic on H200
+    training (update 6,726 of 7,570)
+- **Query-dependent temperature** (`qk_norm_token_scale: cosine`, `W` decay), $d_K = 64$, $m = 8$, Mosaic on H100
   - Static $e^s\,h(\mathrm{sp}(s))$, $\times 2$: queued
   - Query $e^s\,h_t(\mathrm{sp}(s))$, $\times 2$: queued
   - Static $h(\mathrm{sp}(s))$, no prefactor, initial head scale 2, $\times 2$: queued

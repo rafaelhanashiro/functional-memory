@@ -1,6 +1,6 @@
 ### Temperature sweep
 
-*Updated 2026-12-07 at 17:59 EST.*
+*Updated 2026-12-07 at 20:34 EST.*
 
 Sweeping initial QK RMSNorm per-head scale (`qk_norm_head_scale_initial`, i.e., $\gamma_h(0) = \log c$ on $s' = \exp(\gamma_h)\, s$) and query-dependent temperature (`qk_norm_token_scale: cosine` and `tanh`), at $d_K = 64$, learning rate ×2 (branch `ag/temperature-sweep`). Motivated by plain `exp` jumping from 14.212 to 14.068 when initialized at `head_scale = 2.0`.
 
@@ -18,7 +18,7 @@ Sweeping initial QK RMSNorm per-head scale (`qk_norm_head_scale_initial`, i.e., 
   - Exp with initial `head_scale`: 3.0 (`r311e26680a92`), 4.0 (`r31326de52dca`)
   - Exp + query-dependent temperature (`qk_norm_token_scale: cosine`, `W` decay) at initial `head_scale = 2.0` (`rf9b0c45bdc99`)
   - Exp + query-dependent temperature (`qk_norm_token_scale: tanh`, `W` decay) at initial `head_scale = 2.0` (`r9c999660e1c1`; branch `ag/exp-tanh-tokscale`)
-- **Query-dependent temperature on ORCD** (`qk_norm_token_scale: cosine`, `W` decay; $m = 8$, Mosaic on H200, $d_K = 64$; branch `claude/query-temperature-dk64`) — queued, the four SoS runs first
+- **Query-dependent temperature on ORCD** (`qk_norm_token_scale: cosine`, `W` decay; $m = 8$, Mosaic on H100, $d_K = 64$; branch `claude/query-temperature-dk64`) — queued, the four SoS runs first
   - Static $e^s\,h(\mathrm{sp}(s))$, learning rate ×2, initial `head_scale` 1.0 (`r414a5cec9cef`) *(baseline: 14.053)*
   - Query $e^s\,h_t(\mathrm{sp}(s))$, learning rate ×2, initial `head_scale` 1.0 (`r863e2d890568`) *(baseline: 14.001)*
   - Static $h(\mathrm{sp}(s))$, no prefactor, learning rate ×2, initial `head_scale` 2.0 (`r22f47442a482`) *(baseline: `r95e8d1e6374f`)*
