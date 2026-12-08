@@ -49,6 +49,7 @@ LEARNING = RESULTS / "diagnostics/learning_dynamics"
 RANDOM_TEACHER = ROOT / "results/bottom_up/random_teacher"
 CONTINUOUS_ICL_LDS_2D = ROOT / "results/bottom_up/continuous_icl_lds_2d"
 LDS_T512 = ROOT / "results/bottom_up/lds_t512"
+SWITCHING_LDS_T512 = ROOT / "results/bottom_up/switching_lds_t512"
 BOTTOM_UP_RUNS = ROOT / "experiments/bottom_up/runs"
 FIGURES = {
     "length-extrapolation": tuple((EXTRAPOLATION / name, name) for name in (
@@ -68,7 +69,8 @@ FIGURES = {
     "dynamical-systems": (
         (LDS_T512 / "lds_t512.png", "lds.png"),
         (LDS_T512 / "lds_horizon_scaling.png", "lds-horizon.png"),
-        (CONTINUOUS_ICL_LDS_2D / "switching_lds.png", "switching-lds.png"),
+        (SWITCHING_LDS_T512 / "switching_lds_t512.png", "switching-lds.png"),
+        (SWITCHING_LDS_T512 / "switching_lds_horizon_scaling.png", "switching-lds-horizon.png"),
     ),
     "in-context-regression": (
         (CONTINUOUS_ICL_LDS_2D / "icl_linear.png", "linear.png"),
@@ -367,11 +369,16 @@ def continuous_task_sections(task_name: str, slug: str) -> tuple[list[dict], lis
     return id_sections, ood_sections
 
 
-def lds_t512_sections() -> tuple[list[dict], list[dict], list[dict]]:
+def lds_t512_sections(
+    summary_dir: Path,
+    *,
+    slug: str,
+    switching: bool = False,
+) -> tuple[list[dict], list[dict], list[dict]]:
     def mean(values: list[float]) -> float:
         return sum(values) / len(values)
 
-    all_rows = read_rows(LDS_T512 / "summary.csv")
+    all_rows = read_rows(summary_dir / "summary.csv")
     t512_rows = [r for r in all_rows if int(r["sequence_length"]) == 512]
     mechs = (
         ("static", "Static poly (<var>m</var> = 4)"),
@@ -433,7 +440,7 @@ def lds_t512_sections() -> tuple[list[dict], list[dict], list[dict]]:
         return spec
 
     id_sections = [
-        {"key": "lds-mse", "title": "Held-out late MSE at <var>T</var> = 512 (<var>d</var> × <var>H</var>)",
+        {"key": f"{slug}-mse", "title": "Held-out late MSE at <var>T</var> = 512 (<var>d</var> × <var>H</var>)",
          "tables": [grid_table(
              "best_val_mse_late",
              "Mean best-validation late MSE over the last 256 steps across seeds 11 and 23 (noise floor ≈ 0.0444; "
@@ -441,29 +448,60 @@ def lds_t512_sections() -> tuple[list[dict], list[dict], list[dict]]:
          )]},
     ]
 
+    if switching:
+        r2_caption = (
+            "Per-regime linearity <var>R</var><sup>2</sup> of separate unregularized OLS fits "
+            "<var>Â</var><sub>+</sub>, <var>Â</var><sub>−</sub> (no intercept) on up to the last 32 late predicted "
+            "pairs (<var>x</var><sub><var>t</var></sub>, <var>x̂</var><sub><var>t</var>+1</sub>) in each half-space "
+            "(<var>u</var><sup>⊤</sup><var>x</var><sub><var>t</var></sub> ≥ 0 vs. &lt; 0), averaged across 256 "
+            "held-out sequences (2-seed mean; higher is better)."
+        )
+        frob_title = "Relative Frobenius error vs. rQ±"
+        frob_caption = (
+            "Per-regime relative Frobenius error ‖<var>Â</var><sub>±</sub> − <var>rQ</var><sub>±</sub>‖<sub>F</sub> / "
+            "‖<var>rQ</var><sub>±</sub>‖<sub>F</sub> from the same half-space OLS fits (2-seed mean; lower is better)."
+        )
+        horizon_caption = (
+            "Excess late MSE above the true noiseless switching dynamics "
+            "<var>rQ</var><sub>±</sub><var>x</var><sub><var>t</var></sub> (last <var>T</var>/2 steps, 256 held-out "
+            "sequences, 2-seed mean)."
+        )
+    else:
+        r2_caption = (
+            "Linearity <var>R</var><sup>2</sup> of an unregularized OLS fit <var>Â</var> (no intercept) on the "
+            "last 32 predicted pairs (<var>x</var><sub><var>t</var></sub>, <var>x̂</var><sub><var>t</var>+1</sub>) "
+            "across 256 held-out sequences (2-seed mean; higher is better)."
+        )
+        frob_title = "Relative Frobenius error vs. rQ"
+        frob_caption = (
+            "Relative Frobenius error ‖<var>Â</var> − <var>A</var>‖<sub>F</sub> / ‖<var>A</var>‖<sub>F</sub> "
+            "against the true dynamics <var>A</var> = <var>rQ</var> from the same OLS fit (2-seed mean; lower is better)."
+        )
+        horizon_caption = (
+            "Excess late MSE above the true noiseless dynamics <var>rQx</var><sub><var>t</var></sub> "
+            "(last <var>T</var>/2 steps, 256 held-out sequences, 2-seed mean; approaches 0 as <var>T</var> grows)."
+        )
+
     operator_sections = [
-        {"key": "lds-operator", "title": "Operator recovery at <var>T</var> = 512 (<var>d</var> × <var>H</var>)",
+        {"key": f"{slug}-operator", "title": "Operator recovery at <var>T</var> = 512 (<var>d</var> × <var>H</var>)",
          "tables": [
              grid_table(
                  "linearity_r2",
-                 "Linearity <var>R</var><sup>2</sup> of an unregularized OLS fit <var>Â</var> (no intercept) on the "
-                 "last 32 predicted pairs (<var>x</var><sub><var>t</var></sub>, <var>x̂</var><sub><var>t</var>+1</sub>) "
-                 "across 256 held-out sequences (2-seed mean; higher is better).",
+                 r2_caption,
                  title="Linearity R²",
                  digits=4,
                  higher_best=True,
              ),
              grid_table(
                  "rel_frob_error",
-                 "Relative Frobenius error ‖<var>Â</var> − <var>A</var>‖<sub>F</sub> / ‖<var>A</var>‖<sub>F</sub> "
-                 "against the true dynamics <var>A</var> = <var>rQ</var> from the same OLS fit (2-seed mean; lower is better).",
-                 title="Relative Frobenius error vs. rQ",
+                 frob_caption,
+                 title=frob_title,
                  pct=True,
              ),
          ]},
     ]
 
-    # Collapsible horizon-scaling table: Excess MSE above rQx_t across T in {64, 256, 512}
+    # Collapsible horizon-scaling table: Excess MSE across T in {64, 256, 512}
     horizon_rows = []
     horizons = (64, 256, 512)
     shapes = ((64, 1, "<var>d</var> = 64, <var>H</var> = 1"), (256, 4, "<var>d</var> = 256, <var>H</var> = 4"))
@@ -494,13 +532,11 @@ def lds_t512_sections() -> tuple[list[dict], list[dict], list[dict]]:
             horizon_rows.append({"cells": cells, "className": "shade"} if group_index % 2 else cells)
 
     horizon_sections = [
-        {"key": "lds-horizon-mse",
+        {"key": f"{slug}-horizon-mse",
          "tables": [{"compact": True, "grouped": True,
                      "head": ["Shape", "Mechanism", "<var>T</var> = 64", "<var>T</var> = 256", "<var>T</var> = 512"],
                      "rows": horizon_rows,
-                     "caption": "Excess late MSE above the true noiseless dynamics <var>rQx</var><sub><var>t</var></sub> "
-                                "(last <var>T</var>/2 steps, 256 held-out sequences, 2-seed mean; approaches 0 as "
-                                "<var>T</var> grows)."}]},
+                     "caption": horizon_caption}]},
     ]
     return id_sections, operator_sections, horizon_sections
 
@@ -515,12 +551,15 @@ def copy_figures() -> None:
 
 def main() -> None:
     continuous: dict[str, list[dict]] = {}
-    lds_id, lds_op, lds_hor = lds_t512_sections()
+    lds_id, lds_op, lds_hor = lds_t512_sections(LDS_T512, slug="lds", switching=False)
     continuous["continuous_lds_id"] = lds_id
     continuous["continuous_lds_operator"] = lds_op
     continuous["continuous_lds_horizon"] = lds_hor
+    sw_id, sw_op, sw_hor = lds_t512_sections(SWITCHING_LDS_T512, slug="switching-lds", switching=True)
+    continuous["continuous_switching_lds_id"] = sw_id
+    continuous["continuous_switching_lds_operator"] = sw_op
+    continuous["continuous_switching_lds_horizon"] = sw_hor
     for task_name, key_base, slug in (
-        ("switching_lds", "continuous_switching_lds", "switching-lds"),
         ("icl_linear", "continuous_icl_linear", "linear"),
         ("icl_quadratic", "continuous_icl_quadratic", "quadratic"),
         ("icl_rbf", "continuous_icl_rbf", "rbf"),

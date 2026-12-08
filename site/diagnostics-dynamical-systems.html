@@ -57,10 +57,19 @@
       <div data-source="data/diagnostics.json" data-key="continuous_switching_lds_id"></div>
       <section class="result">
         <h2 data-title="switching-lds-curves">Learning curves</h2>
-        <a class="figure" href="figures/dynamical-systems/switching-lds.png"><img src="figures/dynamical-systems/switching-lds.png" alt="Held-out late MSE over 60k updates on switching LDS across a 3x3 grid of d in {64, 128, 256} and H in {1, 2, 4}" loading="lazy"></a>
+        <a class="figure" href="figures/dynamical-systems/switching-lds.png"><img src="figures/dynamical-systems/switching-lds.png" alt="Held-out late MSE over 30k updates on switching LDS at T = 512 across a 3x3 grid of d in {64, 128, 256} and H in {1, 2, 4}" loading="lazy"></a>
         <div class="text-block note" data-text="switching-lds-notes"></div>
       </section>
-      <div data-source="data/diagnostics.json" data-key="continuous_switching_lds_ood"></div>
+      <div data-source="data/diagnostics.json" data-key="continuous_switching_lds_operator"></div>
+      <details class="collapsible-section">
+        <summary>Horizon scaling (<var>T</var> = 64 → 256 → 512)</summary>
+        <div class="collapsible-body">
+          <div data-source="data/diagnostics.json" data-key="continuous_switching_lds_horizon"></div>
+          <section class="result">
+            <a class="figure" href="figures/dynamical-systems/switching-lds-horizon.png"><img src="figures/dynamical-systems/switching-lds-horizon.png" alt="Excess MSE above rQ_±x_t across T in {64, 256, 512} for d = 64 H = 1 and d = 256 H = 4" loading="lazy"></a>
+          </section>
+        </div>
+      </details>
     </div>
   </main>
 </div>
