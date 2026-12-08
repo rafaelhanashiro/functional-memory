@@ -742,7 +742,8 @@ def finalize_stopped(run: Path, reason: str) -> dict:
 
 def qualify(run: Path, functions, params, tokens, table, optimizer, learning_rate,
             *, graph=None, external_nll_atol=1e-5, external_nll_rtol=1e-5, generator=False,
-            shared=False, parent_nll=None, capture_logit_error=None, parent_preserving=False):
+            shared=False, parent_nll=None, capture_logit_error=None, parent_preserving=False,
+            zero_amplitude_start=False):
     capture, _, train_step, evaluate = functions
     frozen = split_generator_parameters(params)[1] if generator else params
     frozen_sha256 = state_sha256(frozen)
@@ -781,7 +782,11 @@ def qualify(run: Path, functions, params, tokens, table, optimizer, learning_rat
     updated, updated_opt, before, norms, finite = result[:5]
     group_norms = ({name: float(value) for name, value in jax.device_get(result[5]).items()}
                    if generator else {})
-    if generator and not all(np.isfinite(value) and value > 0 for value in group_norms.values()):
+    # A generator starting at zero amplitude passes its kernel W no gradient until the amplitude moves
+    # (dc/dW = a sech^2(W^T x) x); the check after one update below then requires it.
+    waiting = {"query_polynomial_kernel"} if zero_amplitude_start else set()
+    if generator and not all(np.isfinite(value) and (value > 0 or name in waiting)
+                             for name, value in group_norms.items()):
         raise RuntimeError(f"Generator parameter group has no finite nonzero gradient: {group_norms}")
     before, norms, finite = jax.device_get((before, norms, finite))
     projected = shared and not parent_preserving
@@ -1175,7 +1180,7 @@ def main(argv=None):
                          generator=generator, shared=shared,
                          parent_nll=original_parent_losses if shared or generator else None,
                          capture_logit_error=maximum_capture_error if shared or generator else None,
-                         parent_preserving=exact_static)
+                         parent_preserving=exact_static, zero_amplitude_start=attached)
     if generator:
         acceptance.update(generator_readout=runtime["generator_readout"],
                           generator_shared_across_sequences=True, optimizer_updates_per_step=1,

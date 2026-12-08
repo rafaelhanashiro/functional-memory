@@ -12,7 +12,7 @@ from scaffolds.transformer.tests.test_coefficient_override import _config, _toke
 from scaffolds.transformer.training.checkpointing import state_sha256
 from scaffolds.transformer.training.coefficient_fit import (
     attach_query_generator, attached_generator_model, conversion_reproduces_parent, make_conversion_diagnostics,
-    split_generator_parameters,
+    make_generator_functions, qualify, split_generator_parameters,
 )
 
 # The coefficient settings that separate the query recipe r2b22f2ff6461 from the fixed Taylor recipe r816ab0fbe119.
@@ -82,3 +82,21 @@ def test_an_attached_generators_parity_is_its_coefficients_and_nll_not_its_separ
     assert not conversion_reproduces_parent({**measured, "coefficient_relative_l2_error": 1e-3},
                                             **tolerance, logit_bound=None)
     assert not conversion_reproduces_parent({**measured, "all_finite": False}, **tolerance, logit_bound=None)
+
+
+def test_a_zero_amplitude_generator_qualifies_once_its_kernel_receives_gradient(tmp_path):
+    """At zero amplitude the kernel W has no gradient (dc/dW = a sech^2(W^T x) x). The first update's check waits for
+    it; the check after one update, with the amplitude moved, requires it."""
+    config = _taylor()
+    graph, params = nnx.split(build_model(config.model, nnx.Rngs(params=11)), nnx.Param)
+    attached_graph, attached = attach_query_generator(
+        config, attached_generator_model(config, _recipe(config, **QUERY)), graph, params)
+    functions = make_generator_functions(attached_graph, {"clip_norm": 1.0, "beta1": 0.9, "beta2": 0.95,
+                                                          "epsilon": 1e-8})
+    generator, _ = split_generator_parameters(attached)
+    with pytest.raises(RuntimeError, match="no finite nonzero gradient"):
+        qualify(tmp_path, functions, attached, _tokens(), generator, functions[1](generator), 0.001, generator=True)
+    report = qualify(tmp_path, functions, attached, _tokens(), generator, functions[1](generator), 0.001,
+                     generator=True, zero_amplitude_start=True)
+    assert report["checkpoint_resume_exact"]
+
