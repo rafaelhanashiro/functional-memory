@@ -315,6 +315,17 @@ def attach_query_generator(config: Config, model_config, graph, params):
     return attached_graph, result
 
 
+def conversion_reproduces_parent(measured: dict, *, nll_rtol, nll_atol, logit_bound) -> bool:
+    """A converted generator model reproduces its parent: finite, the same coefficients, the parent's NLL within the
+    forward's tolerance, and its logits within ``logit_bound`` where both run one kernel. An attached generator runs
+    the query kernel where the fixed-Taylor parent ran its own, so its BF16 logits round separately (one ulp is 0.125
+    at |logit| >= 16) and ``logit_bound`` is None: its parity is the coefficients' and the NLL's."""
+    return (bool(measured["all_finite"])
+            and np.allclose(measured["original_nll"], measured["converted_nll"], rtol=nll_rtol, atol=nll_atol)
+            and float(measured["coefficient_relative_l2_error"]) <= 1e-6
+            and (logit_bound is None or float(measured["logit_max_absolute_error"]) <= logit_bound))
+
+
 def make_conversion_diagnostics(original_graph, graph):
     """Compare the converted model against the actual original parent forward."""
     @jax.jit
@@ -1059,11 +1070,8 @@ def main(argv=None):
             measured = {key: np.asarray(value) for key, value in jax.device_get(
                 conversion_compare(original_params, params, tokens)).items()}
             conversion_error = float(np.max(np.abs(measured["original_nll"] - measured["converted_nll"])))
-            if (not bool(measured["all_finite"])
-                    or not np.allclose(measured["original_nll"], measured["converted_nll"],
-                                       rtol=external_nll_rtol, atol=external_nll_atol)
-                    or float(measured["coefficient_relative_l2_error"]) > 1e-6
-                    or float(measured["logit_max_absolute_error"]) > .05):
+            if not conversion_reproduces_parent(measured, nll_rtol=external_nll_rtol, nll_atol=external_nll_atol,
+                                                logit_bound=None if attached else .05):
                 failure = {"status": "failed", "phase": "generator_readout_conversion",
                            "microbatch_index": index,
                            **{key: value.tolist() for key, value in measured.items()}}

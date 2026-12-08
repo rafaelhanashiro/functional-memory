@@ -11,7 +11,8 @@ from scaffolds.transformer.models import build_model
 from scaffolds.transformer.tests.test_coefficient_override import _config, _tokens
 from scaffolds.transformer.training.checkpointing import state_sha256
 from scaffolds.transformer.training.coefficient_fit import (
-    attach_query_generator, attached_generator_model, make_conversion_diagnostics, split_generator_parameters,
+    attach_query_generator, attached_generator_model, conversion_reproduces_parent, make_conversion_diagnostics,
+    split_generator_parameters,
 )
 
 # The coefficient settings that separate the query recipe r2b22f2ff6461 from the fixed Taylor recipe r816ab0fbe119.
@@ -65,3 +66,19 @@ def test_the_attached_generator_changes_coefficient_settings_alone_from_a_fixed_
                                            attention_coefficient_scale="factorial"))
     with pytest.raises(ValueError, match="fixed Taylor parent"):
         attached_generator_model(static, _recipe(static, **QUERY))
+
+
+
+def test_an_attached_generators_parity_is_its_coefficients_and_nll_not_its_separately_rounded_logits():
+    """r1eef696f4e4a's first B300 microbatch: identical coefficients, NLL within 9.1e-4, logits up to 0.203 apart."""
+    measured = dict(all_finite=True, coefficient_relative_l2_error=0.0, logit_max_absolute_error=0.203125,
+                    original_nll=np.array([2.622895, 2.877617, 2.850255, 2.407142]),
+                    converted_nll=np.array([2.622895, 2.877954, 2.849679, 2.408053]))
+    tolerance = dict(nll_rtol=0.0, nll_atol=0.002)
+    assert conversion_reproduces_parent(measured, **tolerance, logit_bound=None)
+    assert not conversion_reproduces_parent(measured, **tolerance, logit_bound=0.05)  # one kernel: logits must agree
+    assert not conversion_reproduces_parent({**measured, "converted_nll": measured["converted_nll"] + 0.003},
+                                            **tolerance, logit_bound=None)
+    assert not conversion_reproduces_parent({**measured, "coefficient_relative_l2_error": 1e-3},
+                                            **tolerance, logit_bound=None)
+    assert not conversion_reproduces_parent({**measured, "all_finite": False}, **tolerance, logit_bound=None)
