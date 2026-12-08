@@ -339,17 +339,11 @@ def continuous_task_sections(task_name: str, slug: str) -> tuple[list[dict], lis
              ]},
         )
     ood_sections.append(
-        {"key": f"{slug}-ood", "title": "OOD extrapolation (<var>d</var> × <var>H</var>)",
+        {"key": f"{slug}-ood", "title": "OOD length (<var>T</var> = 128)",
          "tables": [
              grid_table(
                  "ood_length_mse_late",
-                 "Held-out late MSE at 2× length (T = 128), evaluated at the ID validation-best checkpoint.",
-                 title="OOD length (T = 128)",
-             ),
-             grid_table(
-                 "ood_scale_norm_mse_late",
-                 "Normalized late MSE at 2× input scale (zero predictor = 1.000), evaluated at the ID validation-best checkpoint.",
-                 title="OOD 2× scale",
+                 "Held-out late MSE at 2× length (<var>T</var> = 128), evaluated at the ID validation-best checkpoint.",
              ),
          ]},
     )
