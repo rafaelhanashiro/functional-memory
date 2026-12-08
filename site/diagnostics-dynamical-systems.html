@@ -38,10 +38,19 @@
       <div data-source="data/diagnostics.json" data-key="continuous_lds_id"></div>
       <section class="result">
         <h2 data-title="lds-curves">Learning curves</h2>
-        <a class="figure" href="figures/dynamical-systems/lds.png"><img src="figures/dynamical-systems/lds.png" alt="Held-out late MSE over 60k updates on LDS across a 3x3 grid of d in {64, 128, 256} and H in {1, 2, 4}" loading="lazy"></a>
+        <a class="figure" href="figures/dynamical-systems/lds.png"><img src="figures/dynamical-systems/lds.png" alt="Held-out late MSE over 30k updates on LDS at T = 512 across a 3x3 grid of d in {64, 128, 256} and H in {1, 2, 4}" loading="lazy"></a>
         <div class="text-block note" data-text="lds-notes"></div>
       </section>
-      <div data-source="data/diagnostics.json" data-key="continuous_lds_ood"></div>
+      <div data-source="data/diagnostics.json" data-key="continuous_lds_operator"></div>
+      <details class="collapsible-section">
+        <summary>Horizon scaling (<var>T</var> = 64 → 256 → 512)</summary>
+        <div class="collapsible-body">
+          <div data-source="data/diagnostics.json" data-key="continuous_lds_horizon"></div>
+          <section class="result">
+            <a class="figure" href="figures/dynamical-systems/lds-horizon.png"><img src="figures/dynamical-systems/lds-horizon.png" alt="Excess MSE above rQx_t across T in {64, 256, 512} for d = 64 H = 1 and d = 256 H = 4" loading="lazy"></a>
+          </section>
+        </div>
+      </details>
     </div>
     <div class="tab-panel" data-panel="switching-lds" hidden>
       <div class="text-block intro" data-text="switching-lds-intro"></div>
