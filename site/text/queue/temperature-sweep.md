@@ -1,6 +1,6 @@
 ### Temperature sweep
 
-*Updated 2026-12-08 at 11:55 EST.*
+*Updated 2026-12-08 at 13:03 EST.*
 
 Sweeping initial QK RMSNorm per-head scale (`qk_norm_head_scale_initial`, i.e., $\gamma_h(0) = \log c$ on $s' = \exp(\gamma_h)\, s$) and query-dependent temperature (`qk_norm_token_scale: cosine` and `tanh`), at $d_K = 64$, learning rate ×2 (branch `ag/temperature-sweep`). Motivated by plain `exp` jumping from 14.212 to 14.068 when initialized at `head_scale = 2.0`.
 
@@ -8,7 +8,6 @@ Sweeping initial QK RMSNorm per-head scale (`qk_norm_head_scale_initial`, i.e., 
 
 - **Query-dependent temperature on ORCD** (`qk_norm_token_scale: cosine`, `W` decay; $m = 8$, Mosaic on H100, $d_K = 64$; branch `claude/query-temperature-dk64`)
   - Static $h(\mathrm{sp}(s))$, no prefactor, learning rate ×2, initial `head_scale` 2.0 (`r22f47442a482`) *(baseline `r95e8d1e6374f`: 14.126)*: queued to resume from its checkpoint at 500 (preempted at update 599)
-  - Query $h_t(\mathrm{sp}(s))$, no prefactor, learning rate ×2, initial `head_scale` 2.0 (`r429be5b94855`) *(baseline `r6de407844e3a`: 14.087)*: queued to resume from its checkpoint at 7,000 (preempted at update 7,500 of 7,570)
 
 #### Finished
 
@@ -27,6 +26,7 @@ Sweeping initial QK RMSNorm per-head scale (`qk_norm_head_scale_initial`, i.e., 
 - **Query-dependent temperature on ORCD** (`qk_norm_token_scale: cosine`, `W` decay; $m = 8$, Mosaic on H100, $d_K = 64$; branch `claude/query-temperature-dk64`)
   - Static $e^s\,h(\mathrm{sp}(s))$, learning rate ×2, initial `head_scale` 1.0 (`r414a5cec9cef`): numerical failure at update 3,962 (NaN in the forward pass) *(baseline: 14.053)*
   - Query $e^s\,h_t(\mathrm{sp}(s))$, learning rate ×2, initial `head_scale` 1.0 (`r863e2d890568`, 14.021) *(baseline: 14.001)*
+  - Query $h_t(\mathrm{sp}(s))$, no prefactor, learning rate ×2, initial `head_scale` 2.0 (`r429be5b94855`, 14.077) *(baseline `r6de407844e3a`: 14.087)*
   - Static direct polynomial, learning rate ×1, initial `head_scale` 1.0 (`r79751bcd40fb`, 14.311) *(baseline: 14.294)*
   - Query direct polynomial, learning rate ×1, initial `head_scale` 1.0 (`rf9362e573e4f`, 14.273) *(baseline: 14.323)*
 
