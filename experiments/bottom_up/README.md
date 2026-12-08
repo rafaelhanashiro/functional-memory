@@ -63,6 +63,7 @@ Two sweeps test scaled-down Transformer++ models (`num_layers = 4`, RoPE `theta 
 
 1. **Diagonal 1×-data sweep (144 runs):** `qk_head_dim = value_head_dim = 64`, `num_heads ∈ {1, 2, 4}` paired with widths `{64, 128, 256}` and SwiGLU `{192, 384, 640}`, 15,000 AdamW updates of 64 fresh sequences (`lr = 1e-3 → 1e-4`, `warmup = 300`, `wd = 0.01`, `T = 64`, FP32 on blocked causal strips). [Results and selection](../../results/bottom_up/continuous_icl_lds/README.md)
 2. **2D `(d × H)` 4×-data sweep (432 runs):** fixed `intermediate_size = 384`, crossing `hidden_size ∈ {64, 128, 256}` × `num_heads ∈ {1, 2, 4}` with `qk_head_dim = value_head_dim = hidden_size / num_heads`, trained for 60,000 AdamW updates of 64 fresh sequences (3.84M sequences/run) with a lower LR floor (`lr = 1e-3 → 1e-5`, `warmup = 300`, `wd = 0.01`, `eval_every = 3000`, `ckpt_every = 15000`, `T = 64`, FP32 on blocked causal strips). [Results and selection](../../results/bottom_up/continuous_icl_lds_2d/README.md)
+3. **Large-$T$ LDS horizon sweep (32 runs):** `lds` at `T ∈ {256, 512}` (`max_seq_len = T`, `batch_size = 32`, 30,000 updates, `lr = 1e-3 → 1e-5`, `eval_every = 5000`, `ckpt_every = 15000`) for the two corners `(d = 64, H = 1)` and `(d = 256, H = 4)` (`d_K = d_V = 64`, `SwiGLU = 384`) across all four mechanisms and seeds `11`, `23`, paired with the committed `T = 64` runs from the 2D sweep.
 
 ```bash
 sbatch -p "$partition" --exclude=collie,mastiff,dogo,doodle,akita,shiba \

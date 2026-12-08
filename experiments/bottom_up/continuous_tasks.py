@@ -210,16 +210,29 @@ def sample_batch(
     return _sample_icl(key, task_name, batch_size, length, scale)
 
 
-def build_eval_suite(task_name: str, num_sequences: int = 1024) -> tuple[dict[str, dict], dict]:
+def build_eval_suite(
+    task_name: str,
+    num_sequences: int = 1024,
+    *,
+    seq_len: int | None = None,
+    max_seq_len: int | None = None,
+) -> tuple[dict[str, dict], dict]:
     """Build fixed deterministic ID, OOD-length, and OOD-scale evaluation splits + SHA256 identity."""
     spec = TASK_SPECS[task_name]
     base_seed = 900_000 + TASK_ORDER.index(task_name) * 100
+    if seq_len is None or seq_len == spec.train_seq_len:
+        id_len, id_late = spec.train_seq_len, spec.late_start
+        ood_len, ood_late = spec.ood_seq_len, spec.ood_late_start
+    else:
+        id_len, id_late = seq_len, seq_len // 2
+        ood_len = min(2 * seq_len, max_seq_len) if max_seq_len is not None else 2 * seq_len
+        ood_late = ood_len // 2
     splits = {}
     fingerprints = {}
     configs = (
-        ("id", spec.train_seq_len, 1.0, spec.late_start, base_seed + 1),
-        ("ood_length", spec.ood_seq_len, 1.0, spec.ood_late_start, base_seed + 2),
-        ("ood_scale", spec.train_seq_len, 2.0, spec.late_start, base_seed + 3),
+        ("id", id_len, 1.0, id_late, base_seed + 1),
+        ("ood_length", ood_len, 1.0, ood_late, base_seed + 2),
+        ("ood_scale", id_len, 2.0, id_late, base_seed + 3),
     )
     for split_name, seq_len, scale, late_start, seed in configs:
         inputs, targets, mask, subtask_ids = sample_batch(

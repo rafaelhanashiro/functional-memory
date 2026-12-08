@@ -102,9 +102,12 @@ def build_train_and_eval_fns(
     task_name: str,
     batch_size: int,
     data_rng: jax.Array,
+    *,
+    seq_len: int | None = None,
 ):
     """Build JIT-compiled chunked scan trainer and batched evaluator."""
     spec = TASK_SPECS[task_name]
+    train_len = spec.train_seq_len if seq_len is None else seq_len
 
     def loss_fn(params, inputs, targets, mask):
         model = nnx.merge(graphdef, params)
@@ -135,7 +138,7 @@ def build_train_and_eval_fns(
                 step_idx = start_step + offset
                 step_key = jax.random.fold_in(data_rng, step_idx)
                 inputs, targets, mask, _ = sample_batch(
-                    task_name, step_key, batch_size, seq_len=spec.train_seq_len, scale=1.0,
+                    task_name, step_key, batch_size, seq_len=train_len, scale=1.0,
                 )
                 loss, grads = value_and_grad(cur_params, inputs, targets, mask)
                 grad_norm = optax.tree.norm(grads)
@@ -312,9 +315,15 @@ def run_training_loop(
     tx = make_optimizer(config)
     lr_schedule = make_learning_rate_schedule(config)
     data_rng = jax.random.fold_in(jax.random.PRNGKey(config.train.seed), 777)
-    splits, eval_identity = build_eval_suite(task_name, num_sequences=eval_sequences)
+    splits, eval_identity = build_eval_suite(
+        task_name,
+        num_sequences=eval_sequences,
+        seq_len=config.data.sequence_length,
+        max_seq_len=config.model.max_seq_len,
+    )
     eval_identity["train_seed"] = config.train.seed
     eval_identity["batch_size"] = config.data.batch_size
+    eval_identity["sequence_length"] = config.data.sequence_length
     eval_identity["total_steps"] = config.optim.total_steps
 
     params = state.params
@@ -338,12 +347,16 @@ def run_training_loop(
 
     make_chunk_fn, eval_batch_fn = build_train_and_eval_fns(
         state.graphdef, tx, task_name, config.data.batch_size, data_rng,
+        seq_len=config.data.sequence_length,
     )
+    eval_bs = 128 if config.data.sequence_length <= 128 else 64
     chunk_cache: dict[int, object] = {}
 
     t0 = time.perf_counter()
     if current_step == 0:
-        eval_metrics = evaluate_suite(eval_batch_fn, state.graphdef, params, config, task_name, splits)
+        eval_metrics = evaluate_suite(
+            eval_batch_fn, state.graphdef, params, config, task_name, splits, eval_batch_size=eval_bs,
+        )
         row0 = {
             "step": 0,
             "train_mse": float(eval_metrics["val_mse_all"]),
@@ -394,7 +407,9 @@ def run_training_loop(
         current_step += chunk_steps
         losses_np = np.asarray(losses, dtype=np.float64)
         gnorms_np = np.asarray(grad_norms, dtype=np.float64)
-        eval_metrics = evaluate_suite(eval_batch_fn, state.graphdef, params, config, task_name, splits)
+        eval_metrics = evaluate_suite(
+            eval_batch_fn, state.graphdef, params, config, task_name, splits, eval_batch_size=eval_bs,
+        )
         if not math.isfinite(eval_metrics["val_mse_late"]) or not math.isfinite(eval_metrics["val_mse_all"]):
             failure = {
                 "status": "numerical_failure",
