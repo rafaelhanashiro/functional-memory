@@ -551,8 +551,8 @@ the free table `rda6029c3286f`, on the same 256 sequences:
 | `rc4a01e9b78d7` | Static `[layer, head, order]` table | Taylor's exact `1/r!` |
 | `r1eef696f4e4a` | Query generator of `r2b22f2ff6461`'s recipe, attached to the backbone | Its own initialization, amplitude zero: the Taylor model |
 
-The static fit also tests whether a static table can move to a better polynomial than Taylor when one exists. Neither
-joins the placed selection (`--no-register`); their results go to staging.
+Neither joins the placed selection (`--no-register`); the results are in
+[staging](staging/taylor_backbone_fits/README.md).
 
 ```bash
 P=experiments/transformer_pp/runs

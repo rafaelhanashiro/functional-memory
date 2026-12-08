@@ -57,9 +57,53 @@
     "training_forward_max_nll_error": 0.0015399456024169922,
     "training_forward_reference": "original_parent"
   },
+  "artifacts": [
+    {
+      "path": "experiments/transformer_pp/runs/rc4a01e9b78d7/coefficient_projection.json",
+      "sha256": "5ba7a8b5b2178b5ed94a75b27b3519805f228b260f02fcebf41e9627f590e52b",
+      "size_bytes": 12527
+    },
+    {
+      "path": "experiments/transformer_pp/runs/rc4a01e9b78d7/completion.json",
+      "sha256": "cae43aaa8dd9ab06b43f77d478b7e0473c2c240b523dc1ddfb42c8d45d921992",
+      "size_bytes": 833
+    },
+    {
+      "path": "experiments/transformer_pp/runs/rc4a01e9b78d7/data_identity.json",
+      "sha256": "28fe9d9f3c5503078a5df226fcc398e9983b73f8140ae71c4a504e47f18f929c",
+      "size_bytes": 450
+    },
+    {
+      "path": "experiments/transformer_pp/runs/rc4a01e9b78d7/metadata.json",
+      "sha256": "9e20cb9be7e0ea366357a4d943c687ad5ae0be01b93e6d25fc98a69abc6011f1",
+      "size_bytes": 2371
+    },
+    {
+      "path": "experiments/transformer_pp/runs/rc4a01e9b78d7/metrics.jsonl",
+      "sha256": "c06760e447a48b5ce8e3700cd597d8c21efc4534eea2754dad39c4f8a8409754",
+      "size_bytes": 14219847
+    },
+    {
+      "path": "experiments/transformer_pp/runs/rc4a01e9b78d7/oracle_acceptance.json",
+      "sha256": "b6efa9672e8f57da142868e34eca143dfff55f37cc97363e34ab6784fd7c78e9",
+      "size_bytes": 1902
+    },
+    {
+      "path": "experiments/transformer_pp/runs/rc4a01e9b78d7/wandb_run.json",
+      "sha256": "bab92af011dc32b1db056d65d82c9ba1fb2e9970962ec1853ecfcc867707a8d4",
+      "size_bytes": 231
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/rc4a01e9b78d7/training.log",
+      "sha256": "6698c7d0a7d76662d848278999d00e9d09eeeed2f3575cd4dd3075eff0ebecf8",
+      "size_bytes": 20734
+    }
+  ],
   "attempts": [
     {
       "dependency_lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T00:00:44.977684+00:00",
       "gpu_count": 1,
       "gpu_type": "NVIDIA B300 SXM6 AC",
       "node": "akita.csail.mit.edu",
@@ -76,18 +120,60 @@
   "checkpoint_retention": "best fitting parameters; backbone referenced by source checkpoint",
   "coefficient_parameterization": "static_coefficients",
   "coefficient_sharing": "shared across query positions, sequences, and causal keys; separate per layer/head/order",
+  "completion": {
+    "path": "experiments/transformer_pp/runs/rc4a01e9b78d7/completion.json",
+    "sha256": "cae43aaa8dd9ab06b43f77d478b7e0473c2c240b523dc1ddfb42c8d45d921992",
+    "size_bytes": 833
+  },
   "config": {
     "path": "experiments/transformer_pp/runs/rc4a01e9b78d7/config.yaml",
     "sha256": "188548c8253e631143b4d89b0f7709297add7c796d5874366ee894f7b2409e21"
   },
+  "data_identity": {
+    "path": "experiments/transformer_pp/runs/rc4a01e9b78d7/data_identity.json",
+    "sha256": "28fe9d9f3c5503078a5df226fcc398e9983b73f8140ae71c4a504e47f18f929c",
+    "size_bytes": 450
+  },
   "frozen_execution_sha256": "1b5cd91a087ce7f7c9bd9cafd8cd9e67ab0e8491402ed0a5ba54b5184e3b4835",
   "home_cluster": "kennel",
   "label": "static-coefficients-m4-full-batch-head-scale-taylor-backbone",
-  "log_path": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/taylor-backbone-fits/experiments/transformer_pp/runs/rc4a01e9b78d7/training.log",
+  "log": {
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/rc4a01e9b78d7/training.log",
+    "sha256": "6698c7d0a7d76662d848278999d00e9d09eeeed2f3575cd4dd3075eff0ebecf8",
+    "size_bytes": 20734
+  },
+  "log_path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/rc4a01e9b78d7/training.log",
+  "metadata": {
+    "path": "experiments/transformer_pp/runs/rc4a01e9b78d7/metadata.json",
+    "sha256": "9e20cb9be7e0ea366357a4d943c687ad5ae0be01b93e6d25fc98a69abc6011f1",
+    "size_bytes": 2371
+  },
+  "metrics": {
+    "path": "experiments/transformer_pp/runs/rc4a01e9b78d7/metrics.jsonl",
+    "sha256": "c06760e447a48b5ce8e3700cd597d8c21efc4534eea2754dad39c4f8a8409754",
+    "size_bytes": 14219847
+  },
   "name": "static-coefficients-m4-full-batch-head-scale-taylor-backbone",
   "oracle_outcome": {
-    "best_nll": 2.7472519874572754,
-    "best_step": 0
+    "best_fit_nll": 2.7450551986694336,
+    "best_nll": 2.7450551986694336,
+    "best_step": 1679,
+    "coefficient_sharing": "one table shared across every fitting sequence and query position",
+    "finished_utc": "2026-12-08T00:00:41.857427+00:00",
+    "fit_nll": 2.7452194690704346,
+    "fit_perplexity": 15.5680302584112,
+    "frozen_parameter_scope": "all_pretrained_parameters",
+    "frozen_parameters_unchanged": true,
+    "initial_nll": 2.7472519874572754,
+    "interpretation": "Fixed-input coefficient fitting, not held-out generalization.",
+    "learning_rate_reduced_at": 2000,
+    "nll_reduction": 0.002196788787841797,
+    "optimizer_updates_per_step": 1,
+    "original_parent_nll": 2.7472496065311134,
+    "parameterization": "static_coefficients",
+    "projected_initial_evaluation_nll": 2.7472493648529053,
+    "status": "complete",
+    "step": 2500
   },
   "oracle_runtime": {
     "coefficient_layout": "layer,head,order",
@@ -130,8 +216,69 @@
   "parent_run_id": "r816ab0fbe119",
   "parent_study": "transformer_pp",
   "record_schema_version": 1,
+  "retained_best_checkpoint_step": 1679,
   "run_id": "rc4a01e9b78d7",
   "seed": 42,
+  "selected_checkpoint": {
+    "file_count": 10,
+    "files": [
+      {
+        "path": "best/_CHECKPOINT_METADATA",
+        "sha256": "426d6d246ad54013a83f24d69fb33facdf3cc34298ce835a7349ec063cf87435",
+        "size_bytes": 262
+      },
+      {
+        "path": "best/_METADATA",
+        "sha256": "b401ce5df6c3a3d618310ec024c714246ae051d32d197bef237550da4747987e",
+        "size_bytes": 345
+      },
+      {
+        "path": "best/_sharding",
+        "sha256": "c45b6cc2aa2b264af7cf844ca8997cb1ff8787f4d3a453cf87585f33ab63e5b9",
+        "size_bytes": 100
+      },
+      {
+        "path": "best/array_metadatas/process_0",
+        "sha256": "b029ba10e36099de9b6cccf011824cd610188dfc908a1862aa98ecf5240a4a1e",
+        "size_bytes": 153
+      },
+      {
+        "path": "best/d/39331175ffbfc6653762d2d8f81095b0",
+        "sha256": "333c0477e7369344812217b06e5ec87e545b9f20a7980bf6cfbe5a89939cf911",
+        "size_bytes": 244
+      },
+      {
+        "path": "best/manifest.ocdbt",
+        "sha256": "65bd037d8d2ccfbf543df0c0d27bc108df19dda9fba1fca8a555ebdea7ca3ab5",
+        "size_bytes": 114
+      },
+      {
+        "path": "best/ocdbt.process_0/d/7760d6010ff5b853f20ba744a1a2c887",
+        "sha256": "f1df943cd12b1d289b358eae8e481a34867253095515b20def7a013b6fc64f50",
+        "size_bytes": 4229
+      },
+      {
+        "path": "best/ocdbt.process_0/d/edf449f67d0ca48335633cbf5017b3c8",
+        "sha256": "810382133c192785086532e2c789a2727c3b0524f605158bc74fe563833959bc",
+        "size_bytes": 187
+      },
+      {
+        "path": "best/ocdbt.process_0/manifest.ocdbt",
+        "sha256": "7be5d76f3ba6ceb9cae86b7bf3b5f1a601380ce8348e7d2b7256fb0d0a97f665",
+        "size_bytes": 168
+      },
+      {
+        "path": "coefficient_identity.json",
+        "sha256": "e636c62c5b4e16f319000adeca9df4aa11bbdd981c3c30723b90cea0b216d9ec",
+        "size_bytes": 420
+      }
+    ],
+    "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+    "kind": "directory",
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/rc4a01e9b78d7/checkpoints/1679",
+    "sha256": "16c4f15a23a4324c18557664a49094a0a535f361afa9ee7aae5dfd23d486e8c1",
+    "size_bytes": 6222
+  },
   "source_checkpoint": {
     "file_count": 15,
     "files": [
@@ -221,8 +368,8 @@
   },
   "source_commit": "8eccf4ce60f73371fb0ff1f5fe30948c403ada4a",
   "started_utc": "2026-12-07T23:22:10.701371+00:00",
-  "status": "running",
-  "step": 0,
+  "status": "complete",
+  "step": 2500,
   "submission": {
     "cluster": "kennel",
     "command": [
@@ -253,5 +400,10 @@
   "wandb": {
     "id": "rc4a01e9b78d7",
     "url": "https://wandb.ai/rafah-massachusetts-institute-of-technology/functional-memory/runs/rc4a01e9b78d7"
+  },
+  "wandb_run": {
+    "path": "experiments/transformer_pp/runs/rc4a01e9b78d7/wandb_run.json",
+    "sha256": "bab92af011dc32b1db056d65d82c9ba1fb2e9970962ec1853ecfcc867707a8d4",
+    "size_bytes": 231
   }
 }
