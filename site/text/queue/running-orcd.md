@@ -1,4 +1,4 @@
-*Updated 2026-12-08 at 10:08 EST.*
+*Updated 2026-12-08 at 10:45 EST.*
 
 Every run on ORCD not yet on the site.
 
@@ -6,12 +6,11 @@ Every run on ORCD not yet on the site.
 
 - **Plain scaled dot-product attention, follow-ups**, $d_K = 64$
   - $e^s\,h_t(z)$ (exp prefactor), core 8, no QK norm, on the overflow-safe row-power shifted kernel, $\times 1$:
-    training again from its checkpoint at 7,000 (preempted at update 7,392 of 7,570)
+    training (update 7,337 of 7,570; resumed from its checkpoint at 7,000 after a preemption)
 - **Query-dependent temperature** (`qk_norm_token_scale: cosine`, `W` decay), $d_K = 64$, $m = 8$, Mosaic on H100
-  - Static $h(\mathrm{sp}(s))$, no prefactor, initial head scale 2, $\times 2$: queued (preempted during its acceptance tests)
-  - Query $h_t(\mathrm{sp}(s))$, no prefactor, initial head scale 2, $\times 2$: training (update 5,374 of 7,570)
-  - Static direct polynomial, $\times 1$: training (update 6,647 of 7,570)
-  - Query direct polynomial, $\times 1$: training (update 4,944 of 7,570)
+  - Static $h(\mathrm{sp}(s))$, no prefactor, initial head scale 2, $\times 2$: running its acceptance tests
+  - Query $h_t(\mathrm{sp}(s))$, no prefactor, initial head scale 2, $\times 2$: training (update 6,185 of 7,570)
+  - Query direct polynomial, $\times 1$: training (update 5,853 of 7,570)
 
 #### Finished
 
@@ -22,3 +21,4 @@ Every run on ORCD not yet on the site.
 - **Query-dependent temperature** (`qk_norm_token_scale: cosine`, `W` decay), $d_K = 64$, $m = 8$, Mosaic on H100
   - Static $e^s\,h(\mathrm{sp}(s))$, $\times 2$: numerical failure at update 3,962 (NaN in the forward pass)
   - Query $e^s\,h_t(\mathrm{sp}(s))$, $\times 2$
+  - Static direct polynomial, $\times 1$
