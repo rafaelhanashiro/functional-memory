@@ -1,17 +1,16 @@
 ### Temperature sweep
 
-*Updated 2026-12-08 at 06:42 EST.*
+*Updated 2026-12-08 at 10:08 EST.*
 
 Sweeping initial QK RMSNorm per-head scale (`qk_norm_head_scale_initial`, i.e., $\gamma_h(0) = \log c$ on $s' = \exp(\gamma_h)\, s$) and query-dependent temperature (`qk_norm_token_scale: cosine` and `tanh`), at $d_K = 64$, learning rate ×2 (branch `ag/temperature-sweep`). Motivated by plain `exp` jumping from 14.212 to 14.068 when initialized at `head_scale = 2.0`.
 
 #### In progress
 
 - **Query-dependent temperature on ORCD** (`qk_norm_token_scale: cosine`, `W` decay; $m = 8$, Mosaic on H100, $d_K = 64$; branch `claude/query-temperature-dk64`)
-  - Query $e^s\,h_t(\mathrm{sp}(s))$, learning rate ×2, initial `head_scale` 1.0 (`r863e2d890568`) *(baseline: 14.001)*: training (update 3,171 of 7,570)
   - Static $h(\mathrm{sp}(s))$, no prefactor, learning rate ×2, initial `head_scale` 2.0 (`r22f47442a482`) *(baseline `r95e8d1e6374f`: 14.126)*: queued (preempted during its acceptance tests)
-  - Query $h_t(\mathrm{sp}(s))$, no prefactor, learning rate ×2, initial `head_scale` 2.0 (`r429be5b94855`) *(baseline `r6de407844e3a`: 14.087)*: training (update 662 of 7,570)
-  - Static direct polynomial, learning rate ×1, initial `head_scale` 1.0 (`r79751bcd40fb`) *(baseline: 14.294)*: training (update 814 of 7,570)
-  - Query direct polynomial, learning rate ×1, initial `head_scale` 1.0 (`rf9362e573e4f`) *(baseline: 14.323)*: running its acceptance tests
+  - Query $h_t(\mathrm{sp}(s))$, no prefactor, learning rate ×2, initial `head_scale` 2.0 (`r429be5b94855`) *(baseline `r6de407844e3a`: 14.087)*: training (update 5,374 of 7,570)
+  - Static direct polynomial, learning rate ×1, initial `head_scale` 1.0 (`r79751bcd40fb`) *(baseline: 14.294)*: training (update 6,647 of 7,570)
+  - Query direct polynomial, learning rate ×1, initial `head_scale` 1.0 (`rf9362e573e4f`) *(baseline: 14.323)*: training (update 4,944 of 7,570)
 
 #### Finished
 
@@ -29,6 +28,7 @@ Sweeping initial QK RMSNorm per-head scale (`qk_norm_head_scale_initial`, i.e., 
   - Query $\mathrm{sp}(s)\,h_t(s)$, raw scores + softplus prefactor: initial `head_scale` 2.0 (`rad6cb202a983`, 14.171) *(baseline @ 1.0: 14.166)*
 - **Query-dependent temperature on ORCD** (`qk_norm_token_scale: cosine`, `W` decay; $m = 8$, Mosaic on H100, $d_K = 64$; branch `claude/query-temperature-dk64`)
   - Static $e^s\,h(\mathrm{sp}(s))$, learning rate ×2, initial `head_scale` 1.0 (`r414a5cec9cef`): numerical failure at update 3,962 (NaN in the forward pass) *(baseline: 14.053)*
+  - Query $e^s\,h_t(\mathrm{sp}(s))$, learning rate ×2, initial `head_scale` 1.0 (`r863e2d890568`, 14.021) *(baseline: 14.001)*
 
 #### Planned / future (not yet queued)
 
