@@ -26,6 +26,12 @@ FITS = (
     ("Static", 256, "Static", "rceea84f19f6b"),
 )
 DENSE, QUERY_KEY = "rec777591a61b", "r594b3706ecd7"  # generators regressed onto free coefficients
+# (fit, run): the same three fits on one frozen backbone, the fixed Taylor model, from Taylor's coefficients.
+SHARED_BACKBONE = (
+    ("Free per-token table", "rda6029c3286f"),
+    ("Query generator", "r1eef696f4e4a"),
+    ("Static table", "rc4a01e9b78d7"),
+)
 # Continued pretraining: (attention, Taylor start, exp start, same-model start); None: not run,
 # "" for models without a 1× checkpoint of their own.
 CONTINUATIONS = (
@@ -108,9 +114,18 @@ def overfitting() -> list[dict]:
          number(query_key["selected_fit"]["perplexity"], 3, QUERY_KEY),
          number(query_key["selected_heldout"]["perplexity"], 3, QUERY_KEY)],
     ]
+    shared = []
+    for fit, run_id in SHARED_BACKBONE:
+        completion = record(run_id, "completion.json")
+        count = record(run_id, "metadata.json")["oracle_runtime"]["trainable_parameter_count"]
+        shared.append([text(fit), text(f"{count:,}"), number(math.exp(completion["initial_nll"]), 3, run_id),
+                       number(math.exp(completion["best_nll"]), 3, run_id)])
+    bold_lowest([row[3] for row in shared])
     return [
         {"key": "fits",
          "tables": [{"head": ["Fit", "Start checkpoint", "Start PPL", "Best fitted PPL"], "rows": rows}]},
+        {"key": "shared_backbone", "title": "Shared Taylor backbone",
+         "tables": [{"head": ["Fit", "Trainable parameters", "Start PPL", "Best fitted PPL"], "rows": shared}]},
         {"key": "regression", "title": "Regression",
          "tables": [{"head": ["Model", "MSE", "Fitted-batch PPL", "Held-out PPL"], "rows": regression}]},
     ]

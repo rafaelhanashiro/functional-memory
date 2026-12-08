@@ -96,6 +96,7 @@ README says otherwise.
 | Group | Folder | Question and findings |
 | --- | --- | --- |
 | Overfitting | [coefficient_oracle](diagnostics/overfitting/coefficient_oracle/README.md) | How do coefficient fits reveal capacity and conditioning, and can a dense generator distill the free solution and generalize to fresh sequences? Its fitting perplexity is on the batch it fits, not validation perplexity. |
+| Overfitting | [taylor_backbone_fits](diagnostics/overfitting/taylor_backbone_fits/README.md) | How much can free, query-generator and static coefficients fit a fixed batch on one frozen backbone from the same start? From fitting PPL 15.60: free 1.003, query generator 8.622, static 15.565. |
 | Continued pretraining | [learned_coefficient_continuation](diagnostics/continued_pretraining/learned_coefficient_continuation/README.md) | How does introducing learned static or query coefficients after Taylor or exp pretraining compare with coefficients learned from the start? |
 | Continued pretraining | [forget_gate_continuation](diagnostics/continued_pretraining/forget_gate_continuation/README.md) | Does FoX improve Taylor continuation, including its no-RoPE recipe with projection weight decay? |
 | Continued pretraining | [token_query_scale_continuation](diagnostics/continued_pretraining/token_query_scale_continuation/README.md) | Does a bounded per-token query scale with direction weight decay improve degree-four Taylor continuation? |

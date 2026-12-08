@@ -2,7 +2,7 @@
 
 Opened 2026-12-07. How much can each coefficient parameterization fit a fixed batch when every fit uses the same
 frozen backbone and starts from the same function? The
-[coefficient-fitting topic](../../results/diagnostics/overfitting/coefficient_oracle/README.md) fit each family on its
+[coefficient-fitting topic](../coefficient_oracle/README.md) fit each family on its
 own backbone. Here all three use the fixed Taylor model `r816ab0fbe119` at update 7,500 and the topic's first 256
 evaluation sequences, starting at Taylor's `1/r!` (fitting PPL 15.60). Runs and pins: [selection.yaml](selection.yaml).
 
@@ -10,7 +10,7 @@ evaluation sequences, starting at Taylor's `1/r!` (fitting PPL 15.60). Runs and 
 | --- | ---: | ---: | ---: |
 | Free per-token table (`rda6029c3286f`) | 550,502,400 | 1.003 | 2.744 nats |
 | Query generator (`r1eef696f4e4a`) | 942,900 | 8.622 | 0.593 nats |
-| Static table (`rc4a01e9b78d7`) | 1,050 | 15.566 | 0.002 nats |
+| Static table (`rc4a01e9b78d7`) | 1,050 | 15.565 | 0.002 nats |
 
 Perplexity on the fitted batch itself; nothing here is held out.
 
@@ -31,5 +31,3 @@ Perplexity on the fitted batch itself; nothing here is held out.
 **Limits.**
 - One batch and one seed. Fitting perplexity measures capacity on these sequences, not generalization.
 - The fits stop at different updates: static and free 2,500, the generator 5,474.
-
-**Placing.** A matched-backbone section in the coefficient-fitting topic, with these two runs added to its selection.
