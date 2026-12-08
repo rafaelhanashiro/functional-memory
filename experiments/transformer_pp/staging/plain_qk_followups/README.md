@@ -37,10 +37,11 @@ The QK-norm `e^s h_t(z)` runs trained on Mosaic; the plain ones here train on th
   normalization it leads the same three by 1.3–1.8%. QK normalization still helps it, by 2.17%, against 4.1–4.7% for
   the other three.
 - **At double the rate it fails.** From update 1,410, five updates' gradient norms passed five times the running
-  median of about 0.2: 2,645, 97, 82,990, 7.2 and 22,436 before clipping to 1.0. At update 1,761 the gradient was
-  infinite while the forward loss (2.92) was finite, a recorded numerical failure. Until then it trailed its QK-norm
-  partner: 22.23 against 20.97 at update 1,500 (+5.99%).
-- **The run at the recipe's rate spiked too, and held.** Eight updates passed the same threshold from update 3,890, the
+  median of about 0.2: 2,645, 97, 82,990, 7.2 and 22,436 before clipping to 1.0. At update 1,761 the gradient's
+  norm overflowed FP32 at a finite forward loss (2.92), a recorded numerical failure; the gradient itself was finite
+  (clipping by that infinite norm left every parameter finite). Until then it trailed its QK-norm partner: 22.23
+  against 20.97 at update 1,500 (+5.99%).
+- **The run at the recipe's rate spiked too, and held.** Seven updates passed the same threshold from update 3,890, the
   largest at 3,890 (852.7) and 6,263 (775.9). Clipping contained each.
 - **Static m = 8 with QK normalization loses at double the rate.** It reaches 14.573, 1.95% behind 14.294 at the
   recipe's rate, as query does (+2.93%) and unlike exp (−0.32%). The plain static run at double trails it by 1.75%, so
@@ -59,9 +60,13 @@ The QK-norm `e^s h_t(z)` runs trained on Mosaic; the plain ones here train on th
 - Is the failure at double the rate a defect of the fused row-power kernel's backward pass, or the function's own
   gradient at these scores? Its pre-update states at 1,410, 1,586, 1,720 and 1,761 are retained. An unrecorded replay
   of update 1,761 from its pre-update state (job 32125167) matched the run's batch, RNG and state. One of its 16
-  microbatches had a gradient norm of 5.4e21 (attention coefficients 4.7e21, QKV projection 2.7e20) at a normal loss
-  of 3.08, against 0.28–0.58 for the others. The blocked reference could not recompute it: it needed 1.24 TiB even
-  split 16 ways. A per-sequence, per-layer, per-head comparison would fit, at about one H100-hour.
+  microbatches had a gradient norm of 5.4e21 (attention coefficients 4.7e21, token embedding 2.7e21, QKV projection
+  2.7e20) at a normal loss of 3.08, against 0.28–0.58 for the others. The blocked reference could not run: a
+  microbatch needed 1.24 TiB, and a single sequence still 82 GiB, against 54 GiB free on the GPU. A per-sequence,
+  per-layer, per-head comparison would fit, at about one H100-hour. The run at the recipe's rate hints at the
+  arithmetic: an execution that preemption discarded spiked at update 7,210 (16.7), while the one that repeated those
+  updates from the same checkpoint at 7,000 had a gradient norm of 0.18 there, at a training loss within 6e-5 (2.71821
+  against 2.71826; training is not bitwise reproducible, so their parameters differed slightly).
 - Suggested home: the placed [plain-score comparison](../../results/pretraining/polynomial/qk_norm/plain_qk/README.md),
   whose two open questions these runs answer.
 

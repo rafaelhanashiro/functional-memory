@@ -5,9 +5,9 @@ z = softplus(s) at degree 8 under the exp prefactor (e^s h_t(z) with a degree-ei
 eight, alone and times softplus(s), and at width 8 on z = softplus(s) at degree seventeen (z h_t(z) with a
 degree-sixteen core); the fused pure tanh and tanh query models at width 64, the fused e^s h_t(z) model at width 64
 without QK normalization, the fused sum-of-squares z h_t(z) model at width 8 and the exp-input sum-of-squares models
-at width 64 against the blocked reference's. Without QK normalization nothing bounds the scores, so at width 64
-e^s h_t(z) also meets FP64 at row maxima of 100 and 300, where e^s overflows FP32, and stays finite at score scales
-to 2,000."""
+at width 64 against the blocked reference's; and on CPU the shifted blocked e^s h_t(z) model at width 64 against the
+unshifted one. Without QK normalization nothing bounds the scores, so at width 64 e^s h_t(z) also meets FP64 at row
+maxima of 100 and 300, where e^s overflows FP32, and stays finite at score scales to 2,000."""
 import math
 
 import jax
@@ -43,10 +43,10 @@ def _stress_inputs(time, degree):
     """Rows whose largest scores are 100 and 300, where e^s overflows FP32 (past 88.7) and the unshifted Mosaic
     e^s h_t(z) turned rows nonfinite (above about 65), each such key followed by one 0.5 lower, so that every later
     row weighs two keys within e^0.5 of each other (the row at each such key, whose causal mask hides the next, weighs
-    it alone); a far negative key every row sees, whose e^s and softplus(s) underflow; and a last key only the last
-    row sees. Every query is sqrt(64) e_0, so each score is its key's first entry, exact in FP32: near 300 FP32 holds
-    the key bound s + M log s to 3e-5, within the comparison. A sum of squares' coefficients, positive with signed
-    lower orders."""
+    it alone); a far negative key every row sees, whose e^s and softplus(s) underflow; and a last key, at 300.5, only
+    the last row sees, so that row weighs three. Every query is sqrt(64) e_0, so each score is its key's first entry,
+    exact in FP32: near 300 FP32 holds the key bound s + M log s to 3e-5, within the comparison. A sum of squares'
+    coefficients, positive with signed lower orders."""
     rng = np.random.default_rng(6400 + degree)
     q = np.zeros((1, time, 2, WIDTH), np.float32)
     q[..., 0] = math.sqrt(WIDTH)
@@ -95,11 +95,12 @@ def test_shifted_composition_and_all_gradients_across_widths(backend, width, tra
     # At scores to about 20, a degree-16 row whose signed terms cancel resolves in FP32 (the fused kernel's TF32x3
     # products) to about 1e-5 of the output's largest entry (H200, 2026-11-23): bound the error by 1e-4 of it.
     np.testing.assert_allclose(y, oracle, rtol=2e-4, atol=1e-4 * float(jnp.max(jnp.abs(oracle))))
-    # Where one key or two dominate a stress row, head RMSNorm leaves their coefficients' gradients near-cancellations
-    # of terms of the gradient's largest scale, which FP32 resolves to about 1e-3 of it (as at width 4). On z = e^s the
-    # largest order of a row's largest key dominates rows at these scores (orders differ by e^s), and its
-    # coefficient's gradient nearly cancels under head RMSNorm: there the bound is at least four times the dense FP32
-    # evaluation's own error.
+    # On z = e^s the largest order of a row's largest key dominates rows at these scores (orders differ by e^s), and
+    # its coefficient's gradient nearly cancels under head RMSNorm: there the bound is at least four times the dense
+    # FP32 evaluation's own error. Where one to three keys dominate a stress row, head RMSNorm leaves their
+    # coefficients' gradients near-cancellations of terms of the gradient's largest scale; the bound keeps width 4's,
+    # where FP32 resolves them only to about 1e-3 of it (the fused kernel's largest error at these rows was 3.9e-5 of
+    # it, H100, 2026-12-07).
     floors = exp_input_floors(args, cot, oracle_grads, transform, prefactor)
     for name, actual, expected, floor in zip("qkvc", grads, oracle_grads, floors, strict=True):
         scale = float(jnp.max(jnp.abs(expected)))
