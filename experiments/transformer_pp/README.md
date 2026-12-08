@@ -856,8 +856,8 @@ starts these runs build on.
   log 2; the two token-scale arrays (`qk_norm_token_scale_kernel`, `w_h` drawn N(0, 1/896) from the mechanism stream,
   and `qk_norm_token_scale_amplitude`, zero: 188,370 parameters) at their declared starts; and the softmax backbone.
   The token scale multiplies q before any kernel, so Mosaic sees scaled queries; the CPU stage adds the token-scale
-  suites. The runs train on one ORCD H200 each, and each run's acceptance qualifies its kernels on its allocated GPU
-  before its pilot and resume, the first H200 runs of the Mosaic transformed, prefactor and static-SoS kernels.
+  suites. Each run trains on one ORCD Hopper GPU, an H100 or an H200, and its acceptance qualifies its kernels on its
+  allocated GPU before its pilot and resume.
 - **Numerical risk.** On Mosaic, `e^s h(z)` computes its exp prefactor unshifted, so a score above about 65 makes its row
   NaN, a recorded numerical failure. QK normalization kept the partners' validation scores at or below 21.9 (static)
   and 17.6 (query), but the token scale can raise a row's scores by up to `e^|a_h|`, and `a_h` is neither bounded nor
@@ -867,22 +867,24 @@ starts these runs build on.
   2, no token scale) are training on Kennel's B200s at launch, on branches not yet on origin (`ag/temperature-sweep`,
   `ag/static-sos-sp-hs2`), so their recipes have not been compared with these yet.
 
-The launch commit is `a7724dfa`. Each run's acceptance qualifies its kernels on its own H200. Runs 5 and 6 queue
-behind 1 to 4 with `--nice=1000` (about eight hours of queue age, so a run of 1 to 4 requeued within that time still
-starts first). Submit from the worktree root:
+The launch commit is `ac106b46`. The runs go to H100s, which Slurm expected to free first: on 2026-12-07 its estimate
+for a one-H100 job was a day, and for an H200 or a B200 more than three. Runs 5 and 6 queue behind 1 to 4 with
+`--nice=1000` (about eight hours of queue age, so a run of 1 to 4 requeued within that time still starts first).
+Submit from the worktree root:
 
 ```sh
 submit() {  # run, launch commit, nice
   sbatch --parsable --nice="$3" --job-name="$1" --output="experiments/transformer_pp/runs/$1/training.log" \
-    --gres=gpu:h200:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435 \
+    --gres=gpu:h100:1 \
+    --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435,node4109 \
     scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.query_temperature_acceptance \
-    "experiments/transformer_pp/runs/$1/config.yaml" "$2" 1 H200
+    "experiments/transformer_pp/runs/$1/config.yaml" "$2" 1 H100,H200
 }
 for run in r414a5cec9cef r863e2d890568 r22f47442a482 r429be5b94855; do
-  submit "$run" a7724dfaafd6adde61e806158ae1208da4e21973 0
+  submit "$run" ac106b4665f71723039ffb5318c2a6bcd4e70d39 0
 done
 for run in r79751bcd40fb rf9362e573e4f; do
-  submit "$run" a7724dfaafd6adde61e806158ae1208da4e21973 1000
+  submit "$run" ac106b4665f71723039ffb5318c2a6bcd4e70d39 1000
 done
 ```
 
