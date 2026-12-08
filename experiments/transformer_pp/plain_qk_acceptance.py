@@ -10,12 +10,18 @@ keep the partner's values). The partners are each kernel's run at the recipe's r
 - the tanh query polynomial at degree eight with W decay, ``r25fffc16c2f3`` (Mosaic);
 - e^s h_t(z), z = softplus(s), with a degree-eight query SoS core, ``raeaa47865867`` (Mosaic).
 
+Without QK normalization the scores grew until the Mosaic kernel's unshifted e^s overflowed FP32 (both e^s h_t(z) runs
+stopped in warmup), so e^s h_t(z) also trains on the row-power shifted fused kernel (``model.attention_backend: fused``
+and ``model.attention_polynomial_shift: row_power``, attention/shifted_polynomial.py: the same function, finite at any
+score), the partner's recipe otherwise. Its acceptance adds the kernel's width-64 cases, e^s h_t(z) among them
+(tests/test_shifted_polynomial_key_width.py), on the allocated GPU.
+
 Every partner predates head RMSNorm's max-abs prescale, which the runs take, as every new run does (the same function).
 Warmup, horizon, clipping, seed, data order, initialization and every other model setting are the partner's; the
 schedule's peak and floor scale together. The partners read Kennel's manifests and these runs read ORCD's byte copies,
 which the initialization check hashes on the allocation. Initialization: every initial array of the partner's but the
-three QK-norm arrays, bit for bit (they draw no randomness). All train on ORCD's H100s, where the partners' kernels are
-qualified, on one GPU.
+three QK-norm arrays, bit for bit (they draw no randomness). All train on ORCD's H100s, where the partners' kernels and
+the shifted kernel at width 64 are qualified, on one GPU.
 """
 import argparse
 from dataclasses import replace
@@ -31,25 +37,33 @@ from scaffolds.transformer.configs import load_config
 from scaffolds.transformer.configs.base import validate_config
 
 RUNS = Path(__file__).resolve().parent / "runs"
-# Each kernel's QK-norm partner at the recipe's rate: its run, recipe SHA256 and backend.
+# Each kernel's QK-norm partner at the recipe's rate: its run, recipe SHA256, and the backend the runs train on.
 PARTNERS = {
     "exponential": ("r6a76e7fbde45", "599dc40917e12a8308ae41fcb39623e1871e43fbd6d35402692d25f02450eee6", "fused"),
     "static": ("r9c69dd7cfc8d", "f17be1f96b471b36d6c0369b4e4e7dc1ac93b0960376c920b8b40972760c9b8f", "mosaic"),
     "query": ("r25fffc16c2f3", "ffa72e4d99f016bedfd07b7b858199734d71596b3af18a325813bd810e3620b2", "mosaic"),
     "exp_prefactor_softplus_sos": ("raeaa47865867",
                                    "6225bc0496c3da72aa51b4be41540cd0f88219f1622364dad16b972058102a9c", "mosaic"),
+    # The same partner on the row-power shifted fused kernel.
+    "exp_prefactor_softplus_sos_row_power": ("raeaa47865867",
+                                             "6225bc0496c3da72aa51b4be41540cd0f88219f1622364dad16b972058102a9c",
+                                             "fused"),
 }
 SCALES = (1.0, 2.0)
-# The QK-norm runs at twice the rate, the comparisons at 2x; static m = 8 has none.
-TWICE_RATE_COMPARISONS = {"exponential": "r19dfa87cb7ed", "query": "r90776a5d4175",
+# The QK-norm runs at twice the rate, the comparisons at 2x (static m = 8's through learning_rate_acceptance).
+TWICE_RATE_COMPARISONS = {"exponential": "r19dfa87cb7ed", "static": "rc6c874325e51", "query": "r90776a5d4175",
                           "exp_prefactor_softplus_sos": "r39d0469cc122"}
 PLAIN_QK = {"qk_norm": False, "qk_norm_head_scale": False}
-# Settings every new run of the partner's function takes (scaffolds.records create).
-PARTNER_CHANGES = {"exponential": {"attention_exp_shift": "row_max"}}
+# Settings every new run of the partner's function takes (scaffolds.records create), and the shifted kernel.
+PARTNER_CHANGES = {"exponential": {"attention_exp_shift": "row_max"},
+                   "exp_prefactor_softplus_sos_row_power": {"attention_backend": "fused",
+                                                            "attention_polynomial_shift": "row_power"}}
 ORCD_MANIFESTS = {"train_manifest": "/home/rafah/projects/ofm/datasets/fineweb_12b/train/manifest.json",
                   "eval_manifest": "/home/rafah/projects/ofm/datasets/fineweb_12b/eval/manifest.json"}
 QK_ARRAYS = ("qk_norm_q_gain", "qk_norm_k_gain", "qk_norm_head_log_scale")
 GPU_TYPES = ("H100",)
+# The row-power shifted kernel's cases at Q/K width 64.
+WIDTH_TESTS = "scaffolds/transformer/tests/test_shifted_polynomial_key_width.py"
 EXECUTION_KEYS = ("workdir", "checkpoint_dir", "source_commit", "wandb_run_name", "wandb_group", "wandb_dir",
                   "wandb_mode")
 
@@ -147,10 +161,16 @@ def experiment_spec(config, *, entry_module):
     gpu_tests = list(shared.gpu_tests)
     if key == "exponential":
         gpu_tests.extend(key_width_acceptance.GPU_TESTS["exponential"])
-    if key == "exp_prefactor_softplus_sos":
+    if key in ("exp_prefactor_softplus_sos", "exp_prefactor_softplus_sos_row_power"):
         # The partner's adapter's suites: the softplus SoS core and the score prefactor.
         cpu_tests.extend((*softplus_sos_acceptance.CPU_TESTS, *softplus_sos_acceptance.PREFACTOR_CPU_TESTS))
+    if key == "exp_prefactor_softplus_sos":
         gpu_tests.extend((*softplus_sos_acceptance.GPU_TESTS, *softplus_sos_acceptance.PREFACTOR_GPU_TESTS))
+    if key == "exp_prefactor_softplus_sos_row_power":
+        # The shifted kernel's width-64 cases beside its own (the shared selection) on the allocated GPU; the Mosaic
+        # suites qualify kernels these runs never train on.
+        cpu_tests.append(WIDTH_TESTS)
+        gpu_tests.append(WIDTH_TESTS)
     return replace(shared, check_config=check_recipe, required_backend=PARTNERS[key][2],
                    check_initialization=check_initialization, cpu_tests=_unique(cpu_tests),
                    gpu_tests=_unique(gpu_tests))

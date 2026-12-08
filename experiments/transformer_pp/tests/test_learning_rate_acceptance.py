@@ -1,7 +1,7 @@
 """Learning-rate scalings of completed recipes: the Q/K width 4 exponential and z h_t(z) with a degree-sixteen or
-degree-eight core, and at Q/K width 64 the exponential, softplus(s) exp(s), the tanh query polynomial, z h_t(z) with a
-degree-eight core and that core under a prefactor of the raw score on the raw score or on z = softplus(s); each
-partner's recipe with the peak and floor rates scaled alone."""
+degree-eight core, and at Q/K width 64 the exponential, softplus(s) exp(s), the tanh query polynomial, static
+coefficients, z h_t(z) with a degree-eight core and that core under a prefactor of the raw score on the raw score or on
+z = softplus(s); each partner's recipe with the peak and floor rates scaled alone."""
 from dataclasses import replace
 import hashlib
 import json
@@ -65,14 +65,15 @@ RUNS = {
                       "query-sos-m8-sigmoid-prefactor-softplus-input-w-decay-lr-quadruple"),
     "r2118e3531d89": ("softplus_exp_dk64", 2.0, "exp-softplus-prefactor-lr-double"),
     "re7d0d4e6a5b7": ("softplus_exp_dk64", 4.0, "exp-softplus-prefactor-lr-quadruple"),
+    "rc6c874325e51": ("static_dk64", 2.0, "static-m8-head-scale-lr-double"),
 }
 # The partners at Q/K width 64, and their backends.
 WIDE = ("exp_prefactor_sos", "softplus_prefactor_sos", "sigmoid_prefactor_sos", "exponential_dk64",
         "softplus_sos_dk64", "query_dk64", "softplus_exp_dk64", "exp_prefactor_softplus_sos",
-        "sigmoid_prefactor_softplus_sos")
+        "sigmoid_prefactor_softplus_sos", "static_dk64")
 BACKENDS = {"exponential": "fused", "shifted_sos": "fused", "exponential_dk64": "fused", "softplus_exp_dk64": "fused"}
 GPUS = {"exponential": ("H100", "B300"), "shifted_sos": ("B200", "B300"), "exponential_dk64": ("H100", "B300"),
-        "query_dk64": ("H100",), "softplus_exp_dk64": ("H100",)}
+        "query_dk64": ("H100",), "softplus_exp_dk64": ("H100",), "static_dk64": ("H100",)}
 # The repository's byte copies of the dataset manifests: another path to the partners' manifests on every cluster.
 CORPUS = Path(__file__).resolve().parents[3] / "scaffolds/transformer/data/corpora/fineweb_12b"
 # Every partner's scales.
@@ -140,13 +141,17 @@ def test_the_partners_are_the_exponential_and_the_sos_cores():
         # The Mosaic softplus-SoS and prefactor kernels qualify through their own adapter's GPU tests.
         assert model.attention_backend == "mosaic"
         assert adapter.PARTNERS[f"{prefactor}_prefactor_softplus_sos"][2] is adapter.softplus_sos_acceptance
-    for key in ("query_dk64", "softplus_exp_dk64"):
+    for key in ("query_dk64", "softplus_exp_dk64", "static_dk64"):
         shared = adapter.PARTNERS[key][2]
         assert isinstance(shared, adapter.SharedPartner) and shared.run_id == adapter.PARTNERS[key][0]
     query = adapter.partner_config("query_dk64").model
     assert (query.qk_head_dim, query.attention_degree, query.attention_coefficient_parameterization,
             query.attention_coefficient_conditioning) == (64, 8, "direct", "query")
     assert query.attention_coefficient_kernel_weight_decay and query.attention_score_prefactor == "none"
+    static = adapter.partner_config("static_dk64").model
+    assert (static.qk_head_dim, static.attention_degree, static.attention_coefficient_parameterization,
+            static.attention_coefficient_conditioning, static.attention_backend) == (64, 8, "direct", "static", "mosaic")
+    assert static.qk_norm and static.qk_norm_head_scale and static.attention_score_prefactor == "none"
     softplus_exp = adapter.partner_config("softplus_exp_dk64").model
     assert softplus_exp.qk_head_dim == 64 and softplus_exp.attention_degree is None
     assert (softplus_exp.attention_score_prefactor, softplus_exp.attention_score_transform) == ("softplus", "identity")
@@ -264,7 +269,7 @@ def test_the_gpu_type_rule(tmp_path):
     for key, allowed, refused in (("exponential", "B300", "B200"), ("shifted_sos", "B300", "H100"),
                                   ("sigmoid_prefactor_sos", "B200", "B300"), ("query_dk64", "H100", "H200"),
                                   ("softplus_exp_dk64", "H100", "B300"),
-                                  ("exp_prefactor_softplus_sos", "H100", "H200")):
+                                  ("exp_prefactor_softplus_sos", "H100", "H200"), ("static_dk64", "H100", "H200")):
         path = tmp_path / f"{key}.yaml"
         save_config(adapter.recipe(key, 2.0), path)
         adapter.require_gpu_type([str(path), "--gpu-type", allowed])

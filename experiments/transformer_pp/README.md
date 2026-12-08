@@ -808,18 +808,22 @@ Requested on ORCD on 2026-12-06: is QK normalization a good idea? Eight runs at 
 it from four kernels, at the recipe's rate and at double: no RMSNorm on q and k, no learned Q/K channel gains and no
 learned per-head score scale, so a score is `<RoPE(q), RoPE(k)> / sqrt(d_K)` (`model.qk_norm: false`,
 `model.qk_norm_head_scale: false`, allocated with `--allow-plain-qk`). [Results](results/pretraining/polynomial/qk_norm/plain_qk/README.md).
+On 2026-12-07 the user asked for two more: `e^s h_t(z)` again, on the overflow-safe row-power shifted kernel, and
+static m = 8 with QK norm at double the rate. [Results](staging/plain_qk_followups/README.md).
 
 | Kernel | 1x | 2x | QK-norm partner, 1x | QK-norm, 2x |
 | --- | --- | --- | --- | --- |
 | exp | `re79937fe4773` | `rb2291a64bd75` | `r6a76e7fbde45` (14.257) | `r19dfa87cb7ed` (14.212) |
-| static m = 8 | `r31455b1aff9b` | `r5c251173cc80` | `r9c69dd7cfc8d` (14.294) | none |
+| static m = 8 | `r31455b1aff9b` | `r5c251173cc80` | `r9c69dd7cfc8d` (14.294) | `rc6c874325e51` (14.573) |
 | tanh query, m = 8, W decay | `r95245f5f58ce` | `rd177a4600b08` | `r25fffc16c2f3` (14.323) | `r90776a5d4175` (14.742) |
 | `e^s h_t(z)`, core 8 | `rb5bb8108531a` | `re3780dce6dd6` | `raeaa47865867` (14.067) | `r39d0469cc122` (14.001) |
+| `e^s h_t(z)`, core 8, row-power shift | `rd312f6714da3` | `ra3d7d55fd30d` | `raeaa47865867` (14.067) | `r39d0469cc122` (14.001) |
 
 - **Recipe.** The 1x partner's recipe with the two QK switches off and its peak and floor rates times one or two;
-  every other setting is the partner's, and every run takes the max-abs prescale (and exp the row-maximum shift), as
-  every new run does. The unused QK fields keep the partner's values, as in `reeb92d46a95d`. `plain_qk_acceptance.recipe`
-  derives the recipes; at double the rate each equals its QK-norm run but for the two switches.
+  every other setting is the partner's (the row-power reruns also change the kernel, below), and every run takes the
+  max-abs prescale (and exp the row-maximum shift), as every new run does. The unused QK fields keep the partner's
+  values, as in `reeb92d46a95d`. `plain_qk_acceptance.recipe` derives the recipes; at double the rate each of the first
+  four rows equals its QK-norm run but for the two switches.
 - **Acceptance.** The [adapter](plain_qk_acceptance.py) refuses any other difference. Its initialization check requires
   every initial array of the partner's but the three QK-norm arrays (`qk_norm_q_gain`, `qk_norm_k_gain`,
   `qk_norm_head_log_scale`, 2,130 parameters), bit for bit; they draw no randomness. Plain scores start smaller than
@@ -829,9 +833,26 @@ learned per-head score scale, so a score is `<RoPE(q), RoPE(k)> / sqrt(d_K)` (`m
   row NaN, a recorded numerical failure. QK normalization bounded the partners' scores (maxima of 14 to 32); nothing
   bounds them here. The polynomial kernels overflow only near `|s| ~ 1e4`, and the fused exp kernel is shifted. Both
   `e^s h_t(z)` runs failed this way during warmup, at updates 273 (1x) and 265 (2x).
+- **Row-power reruns.** `rd312f6714da3` and `ra3d7d55fd30d` are `rb5bb8108531a` and `re3780dce6dd6` on the row-power
+  shifted fused kernel (`model.attention_backend: fused`, `model.attention_polynomial_shift: row_power`): the same
+  function, evaluated in units of each row's largest key bound `s + 8 log max(1, z)`, so finite at any score. Nothing
+  else changes, and the Mosaic runs' failures stand as results of the unshifted kernel. The adapter's
+  `exp_prefactor_softplus_sos_row_power` cell takes the same partner with those two settings, requires the fused
+  backend, and trades the Mosaic suites for the shifted kernel's own cases and its width-64 cases
+  (`tests/test_shifted_polynomial_key_width.py`), on the allocated GPU.
+- **The shifted kernel at width 64.** It had trained at width 64 only on ORCD H200s without a prefactor, and
+  `e^s h_t(z)` only at width 4 with QK norm, on Kennel's B200s and B300s. The width module now runs `e^s h_t(z)` at width 64
+  against FP64, also at row maxima of 100 and 300 (where `e^s` overflows FP32), checks that every output and gradient
+  stays finite at score scales to 2,000, and compares the plain-score model, fused against blocked. On an ORCD H100
+  (job 32025924) these cases and the module's width-4 ones pass
+  ([validation](../../scaffolds/transformer/validation/README.md#row-power-shifted-query-polynomials-2026-11-21)).
+- **Static at double the rate.** `rc6c874325e51` is `r9c69dd7cfc8d` at twice its peak and floor rates, with the
+  max-abs prescale and ORCD's manifest copies: `r5c251173cc80` with both QK switches on. The learning-rate adapter's
+  `static_dk64` partner admits it, on ORCD's H100s, where the plain runs qualified the static Mosaic kernel; its
+  initialization check requires the partner's arrays bit for bit.
 - **Confounds.** The 1x partners trained on Kennel (exp and query on a B300, static and `e^s h_t(z)` on H100s) with
-  the plain head-RMS arithmetic, and exp unshifted: the same functions. Static m = 8 has no QK-norm run at double the
-  rate.
+  the plain head-RMS arithmetic, and exp unshifted: the same functions. The row-power reruns compute their partners'
+  function with other arithmetic (the shifted fused kernel, not Mosaic).
 
 The launch commit is `8c421c83`. Each kernel qualifies at it first, on the run at double the rate. Submit from the
 worktree root:
@@ -847,6 +868,19 @@ for run in re79937fe4773 rb2291a64bd75 r31455b1aff9b r5c251173cc80 r95245f5f58ce
     re3780dce6dd6; do
   submit "$run" 8c421c835bf7617837d2d23205e5c85dabb79c80
 done
+```
+
+The follow-ups' launch commit is `9b3720c2`. The row-power kernel qualified at it on the run at double the rate (job
+32027329: every stage, with a pilot projecting 6.3 s per update). The static run's test stages passed in job
+32027330, which preemption stopped in its pilot; its production acceptance runs the rest. With `submit` above for the
+reruns:
+
+```sh
+for run in rd312f6714da3 ra3d7d55fd30d; do submit "$run" 9b3720c20da2cc78e4e407bc32596c393aabfca4; done
+sbatch --parsable --job-name=rc6c874325e51 --output=experiments/transformer_pp/runs/rc6c874325e51/training.log \
+  --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435 \
+  scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.learning_rate_acceptance \
+  experiments/transformer_pp/runs/rc6c874325e51/config.yaml 9b3720c20da2cc78e4e407bc32596c393aabfca4 1 H100
 ```
 
 ## Teacher-activation coefficient distillation
