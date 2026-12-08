@@ -294,7 +294,8 @@ about 3.5×; exclude both until they are repaired. On 2026-10-29 an H100 of `nod
 ran at 86°C under thermal slowdown at 540 MHz and slowed a one-GPU 200M run about
 2.6×; exclude it as well. On 2026-12-06 `node2435` ran a one-GPU run of the 15-layer width-896 shape at
 3–6 s/update with a 35–50 s stall about every 15 updates, against 2 s/update elsewhere, and CPU acceptance tests
-about 12× slower, probably from slow filesystem I/O; exclude it too. The 2×H100 NVL nodes (`node1708`,
+about 12× slower, probably from slow filesystem I/O; exclude it too. On 2026-12-07 `node4109` ran a one-GPU run of
+that shape at 9.7 s/update, against 6.3 s/update for the same run on `node2901`; exclude it as well. The 2×H100 NVL nodes (`node1708`,
 `node1709`) train the 200M recipe about 1.6× slower than H100 80GB HBM3.
 A requeue or preemption resets the job's submit time and with it its queue age, so
 later runs of the same sweep can overtake it. H200 uses direct device transfer. ORCD nodes

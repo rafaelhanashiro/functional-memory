@@ -17,7 +17,7 @@ Every run evaluates head RMSNorm with the max-abs prescale (the same function), 
 predate it. Every other setting is the partner's, and the recipes read ORCD's byte copies of the dataset manifests,
 which the initialization check hashes on the allocation. Initialization: every initial array of the partner's, bit
 for bit, but the head log scales where cells 3 and 4 move their start, plus w_h drawn N(0, 1/width) from the mechanism
-stream and a_h = 0 (188,370 parameters at width 896). All train on one ORCD Hopper GPU, launched on H200s.
+stream and a_h = 0 (188,370 parameters at width 896). Each trains on one ORCD Hopper GPU, an H100 or an H200.
 """
 import argparse
 from dataclasses import replace
