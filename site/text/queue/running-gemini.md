@@ -1,11 +1,10 @@
-*Updated 2026-12-07 at 15:05 EST.*
+*Updated 2026-12-07 at 19:15 EST.*
 
 Every Gemini run not yet on the site.
 
 #### In progress
 
 - Active temperature-sweep runs (7 SoS poly + 3 `exp` on Kennel, branch `ag/temperature-sweep`) are tracked in the **Temperature sweep** box below.
-- **2D $(d \times H)$ 4×-data continuous state tracking (LDS) and in-context regression** (scaled-down Transformer++, 4 layers, fixed SwiGLU $= 384$, $d \in \{64, 128, 256\} \times H \in \{1, 2, 4\}$ with $d_K = d_V = d / H$, 60,000 steps / 3.84M sequences, $\mathrm{lr}\ 10^{-3} \to 10^{-5}$, 432 runs across 6 tasks × 4 mechanisms × 2 seeds on Kennel Ampere, branch `ag/continuous-icl-lds-2d`)
 
 #### Finished
 

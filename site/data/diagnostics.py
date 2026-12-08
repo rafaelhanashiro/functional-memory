@@ -41,7 +41,7 @@ CONTINUATIONS = (
 EXTRAPOLATION = RESULTS / "diagnostics/length_extrapolation/extrapolation_ablation"
 LEARNING = RESULTS / "diagnostics/learning_dynamics"
 RANDOM_TEACHER = ROOT / "results/bottom_up/random_teacher"
-CONTINUOUS_ICL_LDS = ROOT / "results/bottom_up/continuous_icl_lds"
+CONTINUOUS_ICL_LDS_2D = ROOT / "results/bottom_up/continuous_icl_lds_2d"
 BOTTOM_UP_RUNS = ROOT / "experiments/bottom_up/runs"
 FIGURES = {
     "length-extrapolation": tuple((EXTRAPOLATION / name, name) for name in (
@@ -59,14 +59,14 @@ FIGURES = {
         (RANDOM_TEACHER / "narrow_l2_fixed_poly_teacher_kl.png", "learning-curves.png"),
     ),
     "dynamical-systems": (
-        (CONTINUOUS_ICL_LDS / "lds.png", "lds.png"),
-        (CONTINUOUS_ICL_LDS / "switching_lds.png", "switching-lds.png"),
+        (CONTINUOUS_ICL_LDS_2D / "lds.png", "lds.png"),
+        (CONTINUOUS_ICL_LDS_2D / "switching_lds.png", "switching-lds.png"),
     ),
     "in-context-regression": (
-        (CONTINUOUS_ICL_LDS / "icl_linear.png", "linear.png"),
-        (CONTINUOUS_ICL_LDS / "icl_quadratic.png", "quadratic.png"),
-        (CONTINUOUS_ICL_LDS / "icl_rbf.png", "rbf.png"),
-        (CONTINUOUS_ICL_LDS / "icl_mixed.png", "mixed.png"),
+        (CONTINUOUS_ICL_LDS_2D / "icl_linear.png", "linear.png"),
+        (CONTINUOUS_ICL_LDS_2D / "icl_quadratic.png", "quadratic.png"),
+        (CONTINUOUS_ICL_LDS_2D / "icl_rbf.png", "rbf.png"),
+        (CONTINUOUS_ICL_LDS_2D / "icl_mixed.png", "mixed.png"),
     ),
 }
 
@@ -270,101 +270,90 @@ def fixed_poly_teachers() -> list[dict]:
     ]
 
 
-def continuous_task_sections(task_name: str, slug: str) -> list[dict]:
+def continuous_task_sections(task_name: str, slug: str) -> tuple[list[dict], list[dict]]:
     def mean(values: list[float]) -> float:
         return sum(values) / len(values)
 
-    def fmt_coeffs(values: list[float]) -> str:
-        scale = max(abs(v) for v in values) or 1.0
-        parts = [f"{(0.0 if abs(v / scale) < 0.005 else v / scale):+.2f}" for v in values]
-        return "[" + ", ".join(parts) + "]"
-
-    all_rows = [r for r in read_rows(CONTINUOUS_ICL_LDS / "summary.csv") if r["task"] == task_name]
+    all_rows = [r for r in read_rows(CONTINUOUS_ICL_LDS_2D / "summary.csv") if r["task"] == task_name]
     mechs = (
         ("static", "Static poly (<var>m</var> = 4)"),
         ("query", "Query poly (<var>m</var> = 4)"),
         ("exp", "Exp (unnorm)"),
         ("softmax", "Softmax"),
     )
-    main_rows = []
-    sub_rows = []
-    for group_index, heads in enumerate((1, 2, 4)):
-        h_label = f"<var>H</var> = {heads} (<var>d</var> = {64 * heads})"
-        id_cells, ood_len_cells, ood_scl_cells = [], [], []
-        group_entries = []
-        for mech_key, mech_label in mechs:
-            matched = [r for r in all_rows if int(r["num_heads"]) == heads and r["mechanism"] == mech_key]
-            id_c = number(mean([float(r["best_val_mse_late"]) for r in matched]), 4)
-            len_c = number(mean([float(r["ood_length_mse_late"]) for r in matched]), 4)
-            scl_c = number(mean([float(r["ood_scale_norm_mse_late"]) for r in matched]), 4)
-            id_cells.append(id_c)
-            ood_len_cells.append(len_c)
-            ood_scl_cells.append(scl_c)
-            group_entries.append((mech_label, id_c, len_c, scl_c))
-        bold_lowest(id_cells)
-        bold_lowest(ood_len_cells)
-        bold_lowest(ood_scl_cells)
-        for idx, (mech_label, id_c, len_c, scl_c) in enumerate(group_entries):
-            cells = [text(mech_label), id_c, len_c, scl_c]
-            if idx == 0:
-                cells.insert(0, {**text(h_label), "rowspan": len(mechs), "label": True})
-            main_rows.append({"cells": cells, "className": "shade"} if group_index % 2 else cells)
+    widths = (64, 128, 256)
+    heads_list = (1, 2, 4)
 
-        if task_name == "icl_mixed":
-            lin_cells, quad_cells, rbf_cells = [], [], []
-            sub_entries = []
+    def grid_table(metric_col: str, caption: str, title: str | None = None) -> dict:
+        table_rows = []
+        for group_index, d in enumerate(widths):
+            cols_by_h: dict[int, list[dict]] = {h: [] for h in heads_list}
+            entries = []
             for mech_key, mech_label in mechs:
-                matched = [r for r in all_rows if int(r["num_heads"]) == heads and r["mechanism"] == mech_key]
-                lc = number(mean([float(r["val_mse_late_linear"]) for r in matched]), 4)
-                qc = number(mean([float(r["val_mse_late_quadratic"]) for r in matched]), 4)
-                rc = number(mean([float(r["val_mse_late_rbf"]) for r in matched]), 4)
-                lin_cells.append(lc)
-                quad_cells.append(qc)
-                rbf_cells.append(rc)
-                sub_entries.append((mech_label, lc, qc, rc))
-            bold_lowest(lin_cells)
-            bold_lowest(quad_cells)
-            bold_lowest(rbf_cells)
-            for idx, (mech_label, lc, qc, rc) in enumerate(sub_entries):
-                cells = [text(mech_label), lc, qc, rc]
+                row_cells = []
+                for h in heads_list:
+                    matched = [
+                        r for r in all_rows
+                        if int(r["hidden_size"]) == d and int(r["num_heads"]) == h and r["mechanism"] == mech_key
+                    ]
+                    cell = number(mean([float(r[metric_col]) for r in matched]), 4)
+                    cols_by_h[h].append(cell)
+                    row_cells.append(cell)
+                entries.append((mech_label, row_cells))
+            for h in heads_list:
+                bold_lowest(cols_by_h[h])
+            for idx, (mech_label, row_cells) in enumerate(entries):
+                cells = [text(mech_label), *row_cells]
                 if idx == 0:
-                    cells.insert(0, {**text(h_label), "rowspan": len(mechs), "label": True})
-                sub_rows.append({"cells": cells, "className": "shade"} if group_index % 2 else cells)
+                    cells.insert(0, {**text(f"<var>d</var> = {d}"), "rowspan": len(mechs), "label": True})
+                table_rows.append({"cells": cells, "className": "shade"} if group_index % 2 else cells)
+        spec: dict = {
+            "compact": True,
+            "grouped": True,
+            "head": ["Width", "Mechanism", "<var>H</var> = 1", "<var>H</var> = 2", "<var>H</var> = 4"],
+            "rows": table_rows,
+            "caption": caption,
+        }
+        if title:
+            spec["title"] = title
+        return spec
 
-    coeff_rows = []
-    for mech_key, mech_label in (("static", "Static poly"), ("query", "Query poly")):
-        entry = next(r for r in all_rows if int(r["num_heads"]) == 1 and r["mechanism"] == mech_key and int(r["seed"]) == 11)
-        best = json.loads((BOTTOM_UP_RUNS / entry["run_id"] / "best_validation.json").read_text())
-        cm = best["attention_summary"]["coefficients_mean"]
-        coeff_rows.append([
-            text(mech_label),
-            *(text(f"<code>{fmt_coeffs(cm[layer][0])}</code>") for layer in range(4)),
-        ])
-
-    sections = [
-        {"key": f"{slug}-mse", "title": "Held-out late MSE",
-         "tables": [{"compact": True, "grouped": True,
-                     "head": ["Heads", "Mechanism", "ID late MSE", "OOD length (T = 128)", "OOD 2× scale"],
-                     "rows": main_rows,
-                     "caption": "Mean best-validation late MSE across seeds 11 and 23 (lower is better; zero predictor = 1.000)."}]},
+    id_sections = [
+        {"key": f"{slug}-mse", "title": "Held-out ID late MSE (<var>d</var> × <var>H</var>)",
+         "tables": [grid_table(
+             "best_val_mse_late",
+             "Mean best-validation ID late MSE across seeds 11 and 23 (lower is better; zero predictor = 1.000; "
+             "fixed SwiGLU = 384, <var>d</var><sub>K</sub> = <var>d</var><sub>V</sub> = <var>d</var> / <var>H</var>). "
+             "Lowest mechanism bolded in each (<var>d</var>, <var>H</var>) cell.",
+         )]},
     ]
+
+    ood_sections: list[dict] = []
     if task_name == "icl_mixed":
-        sections.append(
-            {"key": f"{slug}-subtasks", "title": "Per-subtask breakdown (ID late MSE)",
-             "tables": [{"compact": True, "grouped": True,
-                         "head": ["Heads", "Mechanism", "Linear", "Quadratic", "RBF"],
-                         "rows": sub_rows,
-                         "caption": "Mean ID late MSE on each prompt type inside the mixed test split (seeds 11 and 23)."}]},
+        ood_sections.append(
+            {"key": f"{slug}-subtasks", "title": "Per-subtask ID late MSE (<var>d</var> × <var>H</var>)",
+             "tables": [
+                 grid_table("val_mse_late_linear", "Linear prompts inside the mixed test split.", title="Linear"),
+                 grid_table("val_mse_late_quadratic", "Quadratic prompts inside the mixed test split.", title="Quadratic"),
+                 grid_table("val_mse_late_rbf", "Spherical-RBF prompts inside the mixed test split.", title="RBF"),
+             ]},
         )
-    sections.append(
-        {"key": f"{slug}-coefficients", "title": "Learned coefficients (H = 1, seed 11)",
-         "tables": [{"compact": True,
-                     "head": ["Mechanism", "Layer 0", "Layer 1", "Layer 2", "Layer 3"],
-                     "rows": coeff_rows,
-                     "caption": "Normalized mean coefficients c / max|c| for (c₀, c₁, c₂, c₃, c₄) at the best checkpoint. "
-                                "Initialized at Taylor [+1.00, +1.00, +0.50, +0.17, +0.04]."}]},
+    ood_sections.append(
+        {"key": f"{slug}-ood", "title": "OOD extrapolation (<var>d</var> × <var>H</var>)",
+         "tables": [
+             grid_table(
+                 "ood_length_mse_late",
+                 "Held-out late MSE at 2× length (T = 128), evaluated at the ID validation-best checkpoint.",
+                 title="OOD length (T = 128)",
+             ),
+             grid_table(
+                 "ood_scale_norm_mse_late",
+                 "Normalized late MSE at 2× input scale (zero predictor = 1.000), evaluated at the ID validation-best checkpoint.",
+                 title="OOD 2× scale",
+             ),
+         ]},
     )
-    return sections
+    return id_sections, ood_sections
 
 
 def copy_figures() -> None:
@@ -376,15 +365,23 @@ def copy_figures() -> None:
 
 
 def main() -> None:
+    continuous: dict[str, list[dict]] = {}
+    for task_name, key_base, slug in (
+        ("lds", "continuous_lds", "lds"),
+        ("switching_lds", "continuous_switching_lds", "switching-lds"),
+        ("icl_linear", "continuous_icl_linear", "linear"),
+        ("icl_quadratic", "continuous_icl_quadratic", "quadratic"),
+        ("icl_rbf", "continuous_icl_rbf", "rbf"),
+        ("icl_mixed", "continuous_icl_mixed", "mixed"),
+    ):
+        id_sec, ood_sec = continuous_task_sections(task_name, slug)
+        continuous[f"{key_base}_id"] = id_sec
+        continuous[f"{key_base}_ood"] = ood_sec
+
     data = {"overfitting": overfitting(), "continued_pretraining": continued_pretraining(),
             "input_dependence": input_dependence(), "learning_dynamics": learning_dynamics(),
             "fixed_poly_teachers": fixed_poly_teachers(),
-            "continuous_lds": continuous_task_sections("lds", "lds"),
-            "continuous_switching_lds": continuous_task_sections("switching_lds", "switching-lds"),
-            "continuous_icl_linear": continuous_task_sections("icl_linear", "linear"),
-            "continuous_icl_quadratic": continuous_task_sections("icl_quadratic", "quadratic"),
-            "continuous_icl_rbf": continuous_task_sections("icl_rbf", "rbf"),
-            "continuous_icl_mixed": continuous_task_sections("icl_mixed", "mixed")}
+            **continuous}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     copy_figures()
