@@ -809,12 +809,12 @@ it from four kernels, at the recipe's rate and at double: no RMSNorm on q and k,
 learned per-head score scale, so a score is `<RoPE(q), RoPE(k)> / sqrt(d_K)` (`model.qk_norm: false`,
 `model.qk_norm_head_scale: false`, allocated with `--allow-plain-qk`). [Results](results/pretraining/polynomial/qk_norm/plain_qk/README.md).
 On 2026-12-07 the user asked for two more: `e^s h_t(z)` again, on the overflow-safe row-power shifted kernel, and
-static m = 8 with QK norm at double the rate.
+static m = 8 with QK norm at double the rate. [Results](staging/plain_qk_followups/README.md).
 
 | Kernel | 1x | 2x | QK-norm partner, 1x | QK-norm, 2x |
 | --- | --- | --- | --- | --- |
 | exp | `re79937fe4773` | `rb2291a64bd75` | `r6a76e7fbde45` (14.257) | `r19dfa87cb7ed` (14.212) |
-| static m = 8 | `r31455b1aff9b` | `r5c251173cc80` | `r9c69dd7cfc8d` (14.294) | `rc6c874325e51` |
+| static m = 8 | `r31455b1aff9b` | `r5c251173cc80` | `r9c69dd7cfc8d` (14.294) | `rc6c874325e51` (14.573) |
 | tanh query, m = 8, W decay | `r95245f5f58ce` | `rd177a4600b08` | `r25fffc16c2f3` (14.323) | `r90776a5d4175` (14.742) |
 | `e^s h_t(z)`, core 8 | `rb5bb8108531a` | `re3780dce6dd6` | `raeaa47865867` (14.067) | `r39d0469cc122` (14.001) |
 | `e^s h_t(z)`, core 8, row-power shift | `rd312f6714da3` | `ra3d7d55fd30d` | `raeaa47865867` (14.067) | `r39d0469cc122` (14.001) |
