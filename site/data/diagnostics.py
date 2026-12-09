@@ -483,7 +483,7 @@ def lds_t512_sections(
         )
 
     operator_sections = [
-        {"key": f"{slug}-operator", "title": "Operator recovery at <var>T</var> = 512 (<var>d</var> × <var>H</var>)",
+        {"key": f"{slug}-operator",
          "tables": [
              grid_table(
                  "linearity_r2",
@@ -604,7 +604,7 @@ def mixed_poly_ds_t512_sections(result_dir: Path, *, slug: str) -> tuple[list[di
     ]
 
     degree_sections = [
-        {"key": f"{slug}-degrees", "title": "Per-degree late MSE at <var>T</var> = 512 (<var>d</var> × <var>H</var>)",
+        {"key": f"{slug}-degrees",
          "tables": [
              grid_table(
                  "best_val_mse_late_deg1",
