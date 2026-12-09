@@ -7,7 +7,7 @@ Sweeping initial QK RMSNorm per-head scale (`qk_norm_head_scale_initial`, i.e., 
 #### In progress
 
 - **Query-dependent temperature on ORCD** (`qk_norm_token_scale: cosine`, `W` decay; $m = 8$, Mosaic on H100, $d_K = 64$; branch `claude/query-temperature-dk64`)
-  - Static $h(\mathrm{sp}(s))$, no prefactor, learning rate ×2, initial `head_scale` 2.0 (`r22f47442a482`) *(baseline `r95e8d1e6374f`: 14.126)*: queued to resume from its checkpoint at 3,500 of 7,570 (preempted at update 3,651)
+  - Static $h(\mathrm{sp}(s))$, no prefactor, learning rate ×2, initial `head_scale` 2.0 (`r22f47442a482`) *(baseline `r95e8d1e6374f`: 14.126)*: training between preemptions; latest checkpoint at update 3,500 of 7,570
 
 #### Finished
 
