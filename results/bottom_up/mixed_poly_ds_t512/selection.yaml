@@ -1,0 +1,2521 @@
+study: experiments/bottom_up
+dataset_name: continuous_icl_lds_v1
+task: mixed_poly_ds
+horizons:
+- 64
+- 256
+- 512
+hidden_sizes:
+- 64
+- 128
+- 256
+num_heads:
+- 1
+- 2
+- 4
+intermediate_size: 384
+mechanisms:
+- static
+- query
+- exp
+- softmax
+seeds:
+- 11
+- 23
+runs:
+- run_id: r055a54390432
+  label: cont-mixed-poly-ds-t64-static-d64-h1-s11
+  sequence_length: 64
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: static
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r055a54390432/config.yaml
+      sha256: 36b1543d9e3b8dfe7dcf8cb5e42d2584fbb20429c7a4a6b98c94a49f5f221bdf
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r055a54390432/metrics.jsonl
+      sha256: 0f756cf283ce673ff6a59078e4976b5b26786b8e89de6b34d46be6697d924753
+    completion.json:
+      path: experiments/bottom_up/runs/r055a54390432/completion.json
+      sha256: 1aaf2f3ce1c3c6a393ff7cca4da219e1058369da8b5a002249f527a1b7f12f3b
+    metadata.json:
+      path: experiments/bottom_up/runs/r055a54390432/metadata.json
+      sha256: bcce9257ef4b67a36a3669f4b49199d95ce213cf59baa40c5e26027b364193fa
+    best_validation.json:
+      path: experiments/bottom_up/runs/r055a54390432/best_validation.json
+      sha256: 9c7489b0297305f0a771a5cb6593764ac6ffb2ffbbf3f9402e3671fc105df0e9
+- run_id: rfaba7e2289d1
+  label: cont-mixed-poly-ds-t64-static-d64-h1-s23
+  sequence_length: 64
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: static
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rfaba7e2289d1/config.yaml
+      sha256: 8bd3a8810174e2bc9492acb27f4af51b8c540c26bb2b4e53d2bf131764dbe426
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rfaba7e2289d1/metrics.jsonl
+      sha256: 54191fc1e09a41e1a0f3b9c66a72ef557b300dcdcc49aeede190b41345935a64
+    completion.json:
+      path: experiments/bottom_up/runs/rfaba7e2289d1/completion.json
+      sha256: 03bfd40c293039a14390cc0c22b484f70b7dc90d48d4acefc05dc88326df9300
+    metadata.json:
+      path: experiments/bottom_up/runs/rfaba7e2289d1/metadata.json
+      sha256: aba396da5952487e880f56987e3a4e4d5e1fb50e86cc175ad2d05792c9e1b262
+    best_validation.json:
+      path: experiments/bottom_up/runs/rfaba7e2289d1/best_validation.json
+      sha256: 9fc5b719fbfb91ccd0e5c649ebf072f2a3f3fdfe38558e12d50adc95f4ab25c5
+- run_id: rff4bd7f81bdb
+  label: cont-mixed-poly-ds-t64-query-d64-h1-s11
+  sequence_length: 64
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: query
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rff4bd7f81bdb/config.yaml
+      sha256: d917bb59a33d99087ebdcfd78496e0583d96eb063b61d9137accd6ddd69cb695
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rff4bd7f81bdb/metrics.jsonl
+      sha256: 3bd107ad7a577ae8428359dc156eaacf6a50bb841ce12549ad0bd0042c9166ee
+    completion.json:
+      path: experiments/bottom_up/runs/rff4bd7f81bdb/completion.json
+      sha256: 234e50ab10357447c75ebc09db41f47e340ceeef59e22d56caeaabeb11a54e5c
+    metadata.json:
+      path: experiments/bottom_up/runs/rff4bd7f81bdb/metadata.json
+      sha256: 0a6f5bddc4111ec16c5387af3fc48b917fef35c8e8fee52f2d76c5f618e13489
+    best_validation.json:
+      path: experiments/bottom_up/runs/rff4bd7f81bdb/best_validation.json
+      sha256: 321cb1f6ba4facfa608631180b8a54ce7385e96d63bd3a316e231b1155bcecb7
+- run_id: rcd32b0f82318
+  label: cont-mixed-poly-ds-t64-query-d64-h1-s23
+  sequence_length: 64
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: query
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rcd32b0f82318/config.yaml
+      sha256: 422302182cd306be3618faa64cb9384e50e96f4225fec6e30cd0f67ca6e99e27
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rcd32b0f82318/metrics.jsonl
+      sha256: fd1a3fe18fee94f54799686596429a91a0800772fdb4ddea52fae0f087652c69
+    completion.json:
+      path: experiments/bottom_up/runs/rcd32b0f82318/completion.json
+      sha256: 1f0e5210eca38889806b8c8ade62b6282ed3aeb9a7ecc37b4a3ad01ba8975699
+    metadata.json:
+      path: experiments/bottom_up/runs/rcd32b0f82318/metadata.json
+      sha256: 6c6654d70ad4b135e4a7ddcd920d481e16b8e3c24655366be3bf507abfeaf956
+    best_validation.json:
+      path: experiments/bottom_up/runs/rcd32b0f82318/best_validation.json
+      sha256: dcc20981e11d1b933be401ffafe89220a1b20d6334c534563415e56934542145
+- run_id: re850f1a83348
+  label: cont-mixed-poly-ds-t64-exp-d64-h1-s11
+  sequence_length: 64
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: exp
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/re850f1a83348/config.yaml
+      sha256: 6c6a404ed4da59899b1955185200bd5e3bbba39207d3987439053573e23b8380
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/re850f1a83348/metrics.jsonl
+      sha256: bfdcc9f4806b47c06b156a9f1df28db926e649f1edd1513565c3354cd2b5fa30
+    completion.json:
+      path: experiments/bottom_up/runs/re850f1a83348/completion.json
+      sha256: 8129f98808586dd9a4b9c8812989ea9d2b95445679b4f178f39a1f9fc80f5136
+    metadata.json:
+      path: experiments/bottom_up/runs/re850f1a83348/metadata.json
+      sha256: f79e780935da3001b1d21b7aee35b1dcad115ee3cc780be559d02bc1e141c939
+    best_validation.json:
+      path: experiments/bottom_up/runs/re850f1a83348/best_validation.json
+      sha256: cba14d86ce782f3d6faebaef874c7be94ccbe87c5028b614c11e219c01c5a91c
+- run_id: r377f35c53f3c
+  label: cont-mixed-poly-ds-t64-exp-d64-h1-s23
+  sequence_length: 64
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: exp
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r377f35c53f3c/config.yaml
+      sha256: b24703f49709a4ce5b819383d0ecbdbd11ad4bc10d85bd33be796d35070b4846
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r377f35c53f3c/metrics.jsonl
+      sha256: dd34910e52a5e53dec59effbe29c1aeb29616d3461d1c7c4800be29ff4e0b92c
+    completion.json:
+      path: experiments/bottom_up/runs/r377f35c53f3c/completion.json
+      sha256: 31daaa8af6af59b34416d9084f127568494041e4f9dbae0313b88e47901bcdb9
+    metadata.json:
+      path: experiments/bottom_up/runs/r377f35c53f3c/metadata.json
+      sha256: 960eab5077cf472e64ff34b3d6de7e79a0ed2f937810e98cc95f4d6f07edd5af
+    best_validation.json:
+      path: experiments/bottom_up/runs/r377f35c53f3c/best_validation.json
+      sha256: 34ec24bd7f704493619396881c3b1bae926eabe94c4a4ed329fa65198697e28b
+- run_id: r2d016d81f36b
+  label: cont-mixed-poly-ds-t64-softmax-d64-h1-s11
+  sequence_length: 64
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: softmax
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r2d016d81f36b/config.yaml
+      sha256: ae8321572e371772521f406b8144cbfa9717d33739134b8cca3c6a76f2e0abd6
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r2d016d81f36b/metrics.jsonl
+      sha256: 123cebce1e8c660923fe03d305c983fcfc9b9cd46632efb0ba95ae52056870e7
+    completion.json:
+      path: experiments/bottom_up/runs/r2d016d81f36b/completion.json
+      sha256: 78dc278886559b0e4bd3f6f0c6b051f122689e15f1b8bc1528a801ac334d3b2b
+    metadata.json:
+      path: experiments/bottom_up/runs/r2d016d81f36b/metadata.json
+      sha256: 05304ae00194eeb4a35f9776686ca700487dfbec149903f88a834106ab630a4b
+    best_validation.json:
+      path: experiments/bottom_up/runs/r2d016d81f36b/best_validation.json
+      sha256: abf782fb750a1b54b58748a6a5df30b1a07c50d65a601bbb88d5d11d4e5ff8dc
+- run_id: r57e914f90efc
+  label: cont-mixed-poly-ds-t64-softmax-d64-h1-s23
+  sequence_length: 64
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: softmax
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r57e914f90efc/config.yaml
+      sha256: fd92e270981d5488700e2d4c5313b740b9dc3b4792622699af0b2c554c66d758
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r57e914f90efc/metrics.jsonl
+      sha256: 003f1319fe74ca4ac706f49677451235700c022114ffd1542829d628a210c5c5
+    completion.json:
+      path: experiments/bottom_up/runs/r57e914f90efc/completion.json
+      sha256: cdbb80dd2b72c86458895cb19b1b675406f39d47b6ee290ed7e2810a828c06eb
+    metadata.json:
+      path: experiments/bottom_up/runs/r57e914f90efc/metadata.json
+      sha256: e513fa2918e6664cf4bc8f36f345068b0f6e2eba9fb0fd06cc5b2657c7a7ad80
+    best_validation.json:
+      path: experiments/bottom_up/runs/r57e914f90efc/best_validation.json
+      sha256: 7eb63091e100d56bc50bc8522032acc7aa3bafd35f15a4ce52b6c7be4b7da0ed
+- run_id: r00295a15544a
+  label: cont-mixed-poly-ds-t64-static-d256-h4-s11
+  sequence_length: 64
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: static
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r00295a15544a/config.yaml
+      sha256: 20a0e388b8f91223727fc2fa8440ec5785cfb05b62ce74e30090f9e66b300b7d
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r00295a15544a/metrics.jsonl
+      sha256: 8d5707e9b887e1289112ee6bb9577e3410978863bf2cc3ecdd18675fba82d398
+    completion.json:
+      path: experiments/bottom_up/runs/r00295a15544a/completion.json
+      sha256: 045eabb9df24927e6732a83252bebbd0aca3d3923ab386dcca0d3abe557e47ad
+    metadata.json:
+      path: experiments/bottom_up/runs/r00295a15544a/metadata.json
+      sha256: 780a705449a7a0f10dc23c92a8ea37b796eadbe240d6f12efff2e0e2436ed72e
+    best_validation.json:
+      path: experiments/bottom_up/runs/r00295a15544a/best_validation.json
+      sha256: 4cafaf935a69e82b032fe7ab01eaf30ec7f9c759c73b00cbf6df900bab836220
+- run_id: ra0ee1820d177
+  label: cont-mixed-poly-ds-t64-static-d256-h4-s23
+  sequence_length: 64
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: static
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/ra0ee1820d177/config.yaml
+      sha256: 50255683b276823a73efc94fd855c8be6bf2556b0081aa235c60b90bb4fb6681
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/ra0ee1820d177/metrics.jsonl
+      sha256: 81123c8d480c7f6a5284ce8def73222a1b964b5b275e28ae7d2bd623f884c97c
+    completion.json:
+      path: experiments/bottom_up/runs/ra0ee1820d177/completion.json
+      sha256: 3aed4116a31ef4aaefdd6fd972d3bface890b4a5ca4a720021ed63050c19dd8f
+    metadata.json:
+      path: experiments/bottom_up/runs/ra0ee1820d177/metadata.json
+      sha256: 34d55ea563afb2223936d8091889fea9056ecfa980f3d48ca4a5b3f4587a6d6f
+    best_validation.json:
+      path: experiments/bottom_up/runs/ra0ee1820d177/best_validation.json
+      sha256: f9f7fb07b72dd824430032b0b9dbd2fecf6ae4cde9a9afb17d87f3b3f3d000c1
+- run_id: r56bbff408a6a
+  label: cont-mixed-poly-ds-t64-query-d256-h4-s11
+  sequence_length: 64
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: query
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r56bbff408a6a/config.yaml
+      sha256: 5c3e52085a8d665332bf7419c992f3b0f4571cc1ed3fd753f42f6b4ceba3c999
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r56bbff408a6a/metrics.jsonl
+      sha256: 85be0509f553ddb8c7ed3c341ca27f59ddb2ce7d8a225d58f670bca9a9a967f6
+    completion.json:
+      path: experiments/bottom_up/runs/r56bbff408a6a/completion.json
+      sha256: 095e4f96edd870d1b4748aa6f6a9014c816be2eaad4e02f7794898539fd8c9b4
+    metadata.json:
+      path: experiments/bottom_up/runs/r56bbff408a6a/metadata.json
+      sha256: c375e5be2487fc4414d1471ba125af6b7aaf129c56e17516cc8d6da5db450084
+    best_validation.json:
+      path: experiments/bottom_up/runs/r56bbff408a6a/best_validation.json
+      sha256: ce48a2e2980edcee25fcdf4d8873d85c09e0c052944654cb295eb5850c059cb1
+- run_id: rb7cb01ca56b9
+  label: cont-mixed-poly-ds-t64-query-d256-h4-s23
+  sequence_length: 64
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: query
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rb7cb01ca56b9/config.yaml
+      sha256: bbf5da31d6914522b53eb41926155b67b8a3921fe0b3931b33b4a0c5b64fd1fa
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rb7cb01ca56b9/metrics.jsonl
+      sha256: 6456eaa5a49872c841331713b14531e083a03b7ff60bae8de7cf6b83a582862b
+    completion.json:
+      path: experiments/bottom_up/runs/rb7cb01ca56b9/completion.json
+      sha256: 97c8994b01ae3d2c86026acfe7721f54bb80cfd8342c7249b5a022e1cefac722
+    metadata.json:
+      path: experiments/bottom_up/runs/rb7cb01ca56b9/metadata.json
+      sha256: c52b29430053026a5431cecffb75224f958c0042d38af5a582aede75eca7e09b
+    best_validation.json:
+      path: experiments/bottom_up/runs/rb7cb01ca56b9/best_validation.json
+      sha256: 63ccbfbb26bf795cbacc9b31d470d75dd84f735971618bcdba6a936345a0aad2
+- run_id: rc948ff0f7dd4
+  label: cont-mixed-poly-ds-t64-exp-d256-h4-s11
+  sequence_length: 64
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: exp
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rc948ff0f7dd4/config.yaml
+      sha256: 807f0c1525564f8dba740310471d0f1c7a41b5b00d25447a9d17926051f2e61e
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rc948ff0f7dd4/metrics.jsonl
+      sha256: 08e136b0b350833ef06558c7f306eb329dd4aab02b09367da93381b0bed69f77
+    completion.json:
+      path: experiments/bottom_up/runs/rc948ff0f7dd4/completion.json
+      sha256: 5e26f2950040b0229eeca6b6b404b28157c8f81c5e25f22a4353d9bb2e4d3d0b
+    metadata.json:
+      path: experiments/bottom_up/runs/rc948ff0f7dd4/metadata.json
+      sha256: 67d486f1cc0b06e8af1845f3040cd92479a76598aeea4adc47da95a5f5727df4
+    best_validation.json:
+      path: experiments/bottom_up/runs/rc948ff0f7dd4/best_validation.json
+      sha256: cd753a8ad1b04e7cb702db3a6d8aa0932c598e81277bc864a0416d5f16d929fd
+- run_id: r13135a2c977f
+  label: cont-mixed-poly-ds-t64-exp-d256-h4-s23
+  sequence_length: 64
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: exp
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r13135a2c977f/config.yaml
+      sha256: 9188dd6ba06dc348a532c91d9bf5ac4f4c67d2040fc9056bacd432d02d12b54b
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r13135a2c977f/metrics.jsonl
+      sha256: 1aa57bda71c803ee0ae3991f256adfe19c0cd4ec8605c4256af3b03a1b63c2f3
+    completion.json:
+      path: experiments/bottom_up/runs/r13135a2c977f/completion.json
+      sha256: 28877e628e51ee61c6aefd2a576702adfe3f9faf6344b18e0c62dc1d0ee37d92
+    metadata.json:
+      path: experiments/bottom_up/runs/r13135a2c977f/metadata.json
+      sha256: 6bfa9de063a9780043777f2403b4b9681b4f4fb18ff3ec471d0f38842f691947
+    best_validation.json:
+      path: experiments/bottom_up/runs/r13135a2c977f/best_validation.json
+      sha256: f45075248a2d4738398fe366660c679fb48f27a22f6fb0c0bcf986768ef588a1
+- run_id: r171100738a94
+  label: cont-mixed-poly-ds-t64-softmax-d256-h4-s11
+  sequence_length: 64
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: softmax
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r171100738a94/config.yaml
+      sha256: 504812035548747f9963392ef35a78ee2dc15944b9a51b25329c85aad19b8c1b
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r171100738a94/metrics.jsonl
+      sha256: 7d9d1e8517bd6c640935bed5fa98da708b1ed6700a9c6a7786bbfdae7ad4e036
+    completion.json:
+      path: experiments/bottom_up/runs/r171100738a94/completion.json
+      sha256: f56c2b746087b6adfa8972e1754abcdb67e88b51f21fdee707185931f16db0e9
+    metadata.json:
+      path: experiments/bottom_up/runs/r171100738a94/metadata.json
+      sha256: e8dc24f27cc8f48598667d3468431a24fad997fe0e186f399a5dd0ed79430665
+    best_validation.json:
+      path: experiments/bottom_up/runs/r171100738a94/best_validation.json
+      sha256: 1c35d38ff240c33d71445c1d0bf87b55373a82978b14ca0bfeb4643ed7e0113e
+- run_id: r774cf7c32bf0
+  label: cont-mixed-poly-ds-t64-softmax-d256-h4-s23
+  sequence_length: 64
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: softmax
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r774cf7c32bf0/config.yaml
+      sha256: 8a018b51effbf3481ec61503d2c5134e5e1e2e35e7f375c8bf852bc502063118
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r774cf7c32bf0/metrics.jsonl
+      sha256: 36641db8528dea7cdd0c80e19524edbd0cc1a916c6fa25b01ef5a4b69495b038
+    completion.json:
+      path: experiments/bottom_up/runs/r774cf7c32bf0/completion.json
+      sha256: e0b79294cc0b5773de9754134cccc8e252b26428fad2e88db32e00eb8762bcdc
+    metadata.json:
+      path: experiments/bottom_up/runs/r774cf7c32bf0/metadata.json
+      sha256: 2b40615e8711458caf2ddf7df067780fe1d3bebac315bb2f02bea27db795da6d
+    best_validation.json:
+      path: experiments/bottom_up/runs/r774cf7c32bf0/best_validation.json
+      sha256: 83ea7c043d19efc369ee177a8a826b2299d2b4e60217a3a794f2b8a40c2357c2
+- run_id: r60eb1b4c4454
+  label: cont-mixed-poly-ds-t256-static-d64-h1-s11
+  sequence_length: 256
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: static
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r60eb1b4c4454/config.yaml
+      sha256: 3e24ed68c428b0babcd5d38cc0435ed7aa7841e8336a2ff1056fe315d4be4ca2
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r60eb1b4c4454/metrics.jsonl
+      sha256: ed64664119492debc35cb6717ad1fc0c24874211a407865eaa6c7a4e6673b8a1
+    completion.json:
+      path: experiments/bottom_up/runs/r60eb1b4c4454/completion.json
+      sha256: 0d269ef94895fcb6317e5153dc1646608f3321b8a5cc02f28989d042f0180c0d
+    metadata.json:
+      path: experiments/bottom_up/runs/r60eb1b4c4454/metadata.json
+      sha256: 96a337320339520f8e4e9a2eb1e323a9bc8ca66ba9a56e3170b6a4652e00956e
+    best_validation.json:
+      path: experiments/bottom_up/runs/r60eb1b4c4454/best_validation.json
+      sha256: bf968e9170d78c84f13ee43c028428f05582852d7c292f045c3fd263e21018e1
+- run_id: r0284e029ddcd
+  label: cont-mixed-poly-ds-t256-static-d64-h1-s23
+  sequence_length: 256
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: static
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r0284e029ddcd/config.yaml
+      sha256: a662ea51bba45e03d4ece683d5602f872fb24669410638cd77aafe73fd9aba34
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r0284e029ddcd/metrics.jsonl
+      sha256: bb372eb3b717271974157f91949cdd10f28d72eda9d57587cb2234682c0a0118
+    completion.json:
+      path: experiments/bottom_up/runs/r0284e029ddcd/completion.json
+      sha256: e46dd84608598520621070215abeb1e9c8096735b4f81ceb12559f91d2c28de2
+    metadata.json:
+      path: experiments/bottom_up/runs/r0284e029ddcd/metadata.json
+      sha256: e8971f67f75abf15a48b9ee7dee1997b552a23b3a170287da2fcaa3e1ba64fd6
+    best_validation.json:
+      path: experiments/bottom_up/runs/r0284e029ddcd/best_validation.json
+      sha256: 2b3c20f482399b15b9fed82212d5d4181979457b9f8dd31e0c1490be367be7f8
+- run_id: rd65d44aa882b
+  label: cont-mixed-poly-ds-t256-query-d64-h1-s11
+  sequence_length: 256
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: query
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rd65d44aa882b/config.yaml
+      sha256: e77858f98279918c32109e7e87892f289c04ea09be5c6bb0ef2b853e4c52cd88
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rd65d44aa882b/metrics.jsonl
+      sha256: 69f460d601f854f9715dcfdfe1cd9b627517d32788e705baec4db2182804710e
+    completion.json:
+      path: experiments/bottom_up/runs/rd65d44aa882b/completion.json
+      sha256: f81be6d0675c4c77eec15a56a1c8868881fece3d6cc4a3c007941fce425c150c
+    metadata.json:
+      path: experiments/bottom_up/runs/rd65d44aa882b/metadata.json
+      sha256: 76a9229fd902912282910f5befb795dc3039d88e17cac5d49536b95f6b1f5463
+    best_validation.json:
+      path: experiments/bottom_up/runs/rd65d44aa882b/best_validation.json
+      sha256: 776d8442b5c96a28e1f67093b477df1b7ce9f654d78007467b8f136990001db8
+- run_id: re5f738c71a8d
+  label: cont-mixed-poly-ds-t256-query-d64-h1-s23
+  sequence_length: 256
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: query
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/re5f738c71a8d/config.yaml
+      sha256: 24ca3cb921447f782b310b9382d8a1d60ab74cdc98d33663c0865fc59bd6ba68
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/re5f738c71a8d/metrics.jsonl
+      sha256: 4af14c9cc80864c5c8d9a28831c72f9d97d50c9737021647f36e89d04e43c313
+    completion.json:
+      path: experiments/bottom_up/runs/re5f738c71a8d/completion.json
+      sha256: 049d998d4bdbe051df706262f594d37d8dfcff56b759c9fc010f1999ead3f9a6
+    metadata.json:
+      path: experiments/bottom_up/runs/re5f738c71a8d/metadata.json
+      sha256: 61a4e9dcfdcb2ae04d349779f70844839d0bae9ccb5449dd7192f5b24c1ee419
+    best_validation.json:
+      path: experiments/bottom_up/runs/re5f738c71a8d/best_validation.json
+      sha256: e90f02e9df470000db6c0efde13c13d664559d8f4d5a503fbaec83ef2686f839
+- run_id: r4a23362348da
+  label: cont-mixed-poly-ds-t256-exp-d64-h1-s11
+  sequence_length: 256
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: exp
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r4a23362348da/config.yaml
+      sha256: 4d1eee2d9651b67924850e32f8d05fdb5629d06f3a341d1d50d3a592e9b93821
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r4a23362348da/metrics.jsonl
+      sha256: a8d51f076725da2dd63bd5e0899a92e278c042263749a600a478ab8669dc9eab
+    completion.json:
+      path: experiments/bottom_up/runs/r4a23362348da/completion.json
+      sha256: 80cacb2dfc7fc52a0bd49b48484cc98df9513fadaa0a1d4999d5d9ccd55bca0a
+    metadata.json:
+      path: experiments/bottom_up/runs/r4a23362348da/metadata.json
+      sha256: a5b3f81cd31fce5a6ea24ca7ab5f335415c81f1321ee1887a4fd23bf67ccd0cf
+    best_validation.json:
+      path: experiments/bottom_up/runs/r4a23362348da/best_validation.json
+      sha256: 9d55ab4d3a8d54492042ca33c527ba0a9f7792a011b5fd18c139c655bdc22807
+- run_id: r0a70c151755d
+  label: cont-mixed-poly-ds-t256-exp-d64-h1-s23
+  sequence_length: 256
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: exp
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r0a70c151755d/config.yaml
+      sha256: 34e949411fafa2e37cd9a630fca94dd0d3096e883ac012641b62fcbc06ceea4d
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r0a70c151755d/metrics.jsonl
+      sha256: 65ed2e0f26e32b5b8634616fde4c861037e5caeffa8a030bfa0e55941c7db42c
+    completion.json:
+      path: experiments/bottom_up/runs/r0a70c151755d/completion.json
+      sha256: 82e26061b38b64d97509b08d7348f1de10da22466261e5f3a14e161f9b5c4f84
+    metadata.json:
+      path: experiments/bottom_up/runs/r0a70c151755d/metadata.json
+      sha256: 744d6f76d4033f197c2973365f64b976ba30717fe36a570945f97f28c7d81206
+    best_validation.json:
+      path: experiments/bottom_up/runs/r0a70c151755d/best_validation.json
+      sha256: 183c35a3247f7ae8ac0c4505fe67c41bbed3e2cfca5f52d8c2279956c70b2456
+- run_id: r1da32fa8c6e6
+  label: cont-mixed-poly-ds-t256-softmax-d64-h1-s11
+  sequence_length: 256
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: softmax
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r1da32fa8c6e6/config.yaml
+      sha256: 3607e7802228a3a85bbb28934460bebe4d90ca6247a210aa5d6c31dd1209c3e1
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r1da32fa8c6e6/metrics.jsonl
+      sha256: 109b9fa895df17e83f339d383a8d98db06a202664c9e88ed2d5f188144cbc4b5
+    completion.json:
+      path: experiments/bottom_up/runs/r1da32fa8c6e6/completion.json
+      sha256: c58d784a8ef6285e0f1f585ac5c308e81d8beaa6b8fe1acfa574fd581d11ad89
+    metadata.json:
+      path: experiments/bottom_up/runs/r1da32fa8c6e6/metadata.json
+      sha256: 4a24a1d2e07412c3365fd7244dc65945db161e49746c9d8e91b79f2d5efca61e
+    best_validation.json:
+      path: experiments/bottom_up/runs/r1da32fa8c6e6/best_validation.json
+      sha256: 049e99913e99e5b3617ac693ae781239d06793d41d3699434c5304bbd55a605a
+- run_id: ra8a6b5534432
+  label: cont-mixed-poly-ds-t256-softmax-d64-h1-s23
+  sequence_length: 256
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: softmax
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/ra8a6b5534432/config.yaml
+      sha256: 116e7e28822dd73b0ee414d8e75d123d10e4c28dbc41c79e64659b85470868f1
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/ra8a6b5534432/metrics.jsonl
+      sha256: 4c4910fe9f8acb81d8b21b564305c13c062f6e6e67fd1097c3b9919de4431c29
+    completion.json:
+      path: experiments/bottom_up/runs/ra8a6b5534432/completion.json
+      sha256: 2c43ee3007eae4586797e7fba47dcdd7bea402bb4f2e3a0f6f036c6b36b67b5f
+    metadata.json:
+      path: experiments/bottom_up/runs/ra8a6b5534432/metadata.json
+      sha256: 6c8e93fb92c1152de794de03a8035f7f3b18af4a6d7f17fb9270bb1f8b351cfe
+    best_validation.json:
+      path: experiments/bottom_up/runs/ra8a6b5534432/best_validation.json
+      sha256: a734ba2620aec5f4c0d5c87fa19aaf9080e7903ac6b130ea09bdd00bb3512a18
+- run_id: ra1ca67d4b1b9
+  label: cont-mixed-poly-ds-t256-static-d256-h4-s11
+  sequence_length: 256
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: static
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/ra1ca67d4b1b9/config.yaml
+      sha256: 40eb40f4864fbbcc82d6da9da5bf60df45f411bb111c5e37d0038161a52806b3
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/ra1ca67d4b1b9/metrics.jsonl
+      sha256: 8c5e33240abcc9c66300cb348d59d4d010c86834fb341b2a00b1ac065be1d06b
+    completion.json:
+      path: experiments/bottom_up/runs/ra1ca67d4b1b9/completion.json
+      sha256: 71134d1e025e4b85437558c774884d1b08ad6ab67f788fe40cb8661a4e87c8ed
+    metadata.json:
+      path: experiments/bottom_up/runs/ra1ca67d4b1b9/metadata.json
+      sha256: 272e1eb7b701df062235c01cfe9490ccfc5b7d02787c34d192ab7e28cc36c466
+    best_validation.json:
+      path: experiments/bottom_up/runs/ra1ca67d4b1b9/best_validation.json
+      sha256: d231b4519aea381d2a300c6d3ae9b885e653c9ec01be08cb25150e9d410aaa27
+- run_id: r6941e0aace87
+  label: cont-mixed-poly-ds-t256-static-d256-h4-s23
+  sequence_length: 256
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: static
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r6941e0aace87/config.yaml
+      sha256: 2c023737332591747e5f233009b09972ca1caa7908dc88f2b1d68092bf641188
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r6941e0aace87/metrics.jsonl
+      sha256: 8577b7fa2a5f9761d3cb64ae4202d3b13355719c2b79048a3d41f46c8e45da6b
+    completion.json:
+      path: experiments/bottom_up/runs/r6941e0aace87/completion.json
+      sha256: 30c38218dcde8344d21f3c210329d21ffd5618c739f8b32c19bb084b60b2b290
+    metadata.json:
+      path: experiments/bottom_up/runs/r6941e0aace87/metadata.json
+      sha256: 7800bd0d53080a8c98ae344cc6fdccd295085438f305d07a582396849fba6c82
+    best_validation.json:
+      path: experiments/bottom_up/runs/r6941e0aace87/best_validation.json
+      sha256: 0504c059bb7dc2d1cf0c0b9cd2e5ea48b9721e9a2ecee419a86d67acf48af334
+- run_id: r37b49fb21558
+  label: cont-mixed-poly-ds-t256-query-d256-h4-s11
+  sequence_length: 256
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: query
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r37b49fb21558/config.yaml
+      sha256: f64c0002b992bfcf330e1335ef82ac862a84a44e5f907edfa80b2b5bfe5d16ae
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r37b49fb21558/metrics.jsonl
+      sha256: 355052bf31394853af21d21a8afb3562802c76db894e6343851698893ea4bc8f
+    completion.json:
+      path: experiments/bottom_up/runs/r37b49fb21558/completion.json
+      sha256: d341c30c7f8c7c7c7aa4d3324d9a5b0aa367dcfdb96bae8ad970a2f361baccaf
+    metadata.json:
+      path: experiments/bottom_up/runs/r37b49fb21558/metadata.json
+      sha256: 90cf510ea4f7db770f9d7bf145bf3db6b59eee7e46599ea95d0bc1c0a6b58250
+    best_validation.json:
+      path: experiments/bottom_up/runs/r37b49fb21558/best_validation.json
+      sha256: 74bff14d165df06c38314fe6f48330a54412db9befac956f27a175eb0d6b5e2b
+- run_id: r9400740a1481
+  label: cont-mixed-poly-ds-t256-query-d256-h4-s23
+  sequence_length: 256
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: query
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r9400740a1481/config.yaml
+      sha256: 4963a6630986cb0f8583bc4185f7c635d214eb9c0926fc9861fda010d4693954
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r9400740a1481/metrics.jsonl
+      sha256: 76110ae6146035355a9567f0591cfbf4b6c3249a4a08f0d0fa3ce66b44d604c4
+    completion.json:
+      path: experiments/bottom_up/runs/r9400740a1481/completion.json
+      sha256: 71260685af356323ecbfd7510cac4c880aa218d5a94680a70853d12e543cdcfe
+    metadata.json:
+      path: experiments/bottom_up/runs/r9400740a1481/metadata.json
+      sha256: 87102de2eccd68c497ad37a323e5c7c09ff3b795ab45dd3c68fce1cdc27b8e61
+    best_validation.json:
+      path: experiments/bottom_up/runs/r9400740a1481/best_validation.json
+      sha256: 637dc2faca655b0b47a30e0fb7898de28f1d8856274d59681b0d15f4a7ef55dc
+- run_id: r40f893df52ba
+  label: cont-mixed-poly-ds-t256-exp-d256-h4-s11
+  sequence_length: 256
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: exp
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r40f893df52ba/config.yaml
+      sha256: 744379634b6eb332cd8691a7874eb6fd161cdf7a6695c5225b538a16b8ea7509
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r40f893df52ba/metrics.jsonl
+      sha256: f08e83a0104664fd8ea8f29c776e0f4052e8e511be44cd1f71253f19df6ae93d
+    completion.json:
+      path: experiments/bottom_up/runs/r40f893df52ba/completion.json
+      sha256: 8058902261570ec659f06eaf80e1c4935f023b8d74d68587b90fda27df2a4a21
+    metadata.json:
+      path: experiments/bottom_up/runs/r40f893df52ba/metadata.json
+      sha256: a29ad2fbb6fffc5b11f33b254c5637d337f809c02cd451024870a9e2054578b8
+    best_validation.json:
+      path: experiments/bottom_up/runs/r40f893df52ba/best_validation.json
+      sha256: 5eac44dc1f3bcefacbe5c9e1dadca51ee82b3b7f7c5a7c37b1e915d8cd31300a
+- run_id: rf6038517d71b
+  label: cont-mixed-poly-ds-t256-exp-d256-h4-s23
+  sequence_length: 256
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: exp
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rf6038517d71b/config.yaml
+      sha256: b3b1bfd4079359a31f51094d96ab5805f7ba980a240e580da9969ec5de140539
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rf6038517d71b/metrics.jsonl
+      sha256: e0570347ed5d3389806f6e5919cb858d4514e6ec043aa29409e3116a96ffed31
+    completion.json:
+      path: experiments/bottom_up/runs/rf6038517d71b/completion.json
+      sha256: 5bb2208a411ba08b4c18c16cd10cf5e5cac4db3f36ca5f7fb2d1e18c6383b09a
+    metadata.json:
+      path: experiments/bottom_up/runs/rf6038517d71b/metadata.json
+      sha256: eda745c2fedbb7aa85161752bf6e5de8420349b74ce619910dce0becbc8de399
+    best_validation.json:
+      path: experiments/bottom_up/runs/rf6038517d71b/best_validation.json
+      sha256: 5f07b5d49ea6a0321eeacfcc3d634a15542c1e836b02a161ddb590a09aa73b43
+- run_id: r0d95d7f756ea
+  label: cont-mixed-poly-ds-t256-softmax-d256-h4-s11
+  sequence_length: 256
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: softmax
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r0d95d7f756ea/config.yaml
+      sha256: aa2d63242a85b1527e140b974f8cdba63271beba7e1493ab3edde88ab8a143e9
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r0d95d7f756ea/metrics.jsonl
+      sha256: 829271bafe1307f4d9c0d37d0ebb11eb381d42c1ce41503dbe0966ff3f704ff5
+    completion.json:
+      path: experiments/bottom_up/runs/r0d95d7f756ea/completion.json
+      sha256: d9d5610804e49053fbfaaed55fdfe8dc8001af1a4142b0d93a64fbdcde4ec103
+    metadata.json:
+      path: experiments/bottom_up/runs/r0d95d7f756ea/metadata.json
+      sha256: 8307bc52c678e125b7c44e1897a42b1c0a684175bcbfb0a7c81ea9fa3c1e39bd
+    best_validation.json:
+      path: experiments/bottom_up/runs/r0d95d7f756ea/best_validation.json
+      sha256: 9a12a0ceb26deaa41d52b0923b6316f0f41fe7bb5f6917be9f236014d5dd9aed
+- run_id: rd38fafd5a3cc
+  label: cont-mixed-poly-ds-t256-softmax-d256-h4-s23
+  sequence_length: 256
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: softmax
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rd38fafd5a3cc/config.yaml
+      sha256: b6291eff1144936e2caa144512c5efaa7f6230f7c58329e5bd4e720224a09156
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rd38fafd5a3cc/metrics.jsonl
+      sha256: 355ff23894b42aae8c69803432a8fda6236c83956877d5c38a957f69fc7c4dff
+    completion.json:
+      path: experiments/bottom_up/runs/rd38fafd5a3cc/completion.json
+      sha256: 2bbdbb81d877340ffeceef7a4efb428f8f19c20adbd926bdffdc234c31fb31dc
+    metadata.json:
+      path: experiments/bottom_up/runs/rd38fafd5a3cc/metadata.json
+      sha256: 397ceb4d270a1b0b96f373ebd403247545d1ee0449dd5f45e867b25b0faddb79
+    best_validation.json:
+      path: experiments/bottom_up/runs/rd38fafd5a3cc/best_validation.json
+      sha256: bd48a8483168b3a9c89acfb36de66809a0827b2f08ba8ad74d7be91b61ddcd9b
+- run_id: re67981a592b7
+  label: cont-mixed-poly-ds-t512-static-d64-h1-s11
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: static
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/re67981a592b7/config.yaml
+      sha256: c19cc175f4e290da7dcefc315efcd181f467476a042c7353049cf20a5e23cfda
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/re67981a592b7/metrics.jsonl
+      sha256: c2679f08959be7a875b4c252b7a302f8ce68d4208ead9aa769f5d326a6be1fd7
+    completion.json:
+      path: experiments/bottom_up/runs/re67981a592b7/completion.json
+      sha256: be657bb190aa0e532000d5d7e426362cede08201228f023c118fb03deca8034c
+    metadata.json:
+      path: experiments/bottom_up/runs/re67981a592b7/metadata.json
+      sha256: 8c4a1dfe534e2962cdd0d93bf3ebcb8498d53ed88ada89e95c54f8a90f8c0a04
+    best_validation.json:
+      path: experiments/bottom_up/runs/re67981a592b7/best_validation.json
+      sha256: c470a531a6da3a4383f6c11cd169c73717f52464e79e05b403c90bd6dedffddb
+- run_id: rc28371974740
+  label: cont-mixed-poly-ds-t512-static-d64-h1-s23
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: static
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rc28371974740/config.yaml
+      sha256: bae76cbd73f4f391cea0750fc76993f0783d2bd73caa38f367eb41fbab47cc3c
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rc28371974740/metrics.jsonl
+      sha256: 36658a839557ce9c25bd926815fbe8025c35f84cc813555102dfb732ce996926
+    completion.json:
+      path: experiments/bottom_up/runs/rc28371974740/completion.json
+      sha256: b056a8e9dc460a46fc7e5a74e0c54aec1dba273c3d54775fbbe070d4f20e48de
+    metadata.json:
+      path: experiments/bottom_up/runs/rc28371974740/metadata.json
+      sha256: d55b45c9a8afd3e4b073a7eeb599cc25adc0673138f4fd7dd3e9e7da5ef296e4
+    best_validation.json:
+      path: experiments/bottom_up/runs/rc28371974740/best_validation.json
+      sha256: 43fc14e7ea9eb6f2bdf89c78f99ce0d96a7453e79ea8d8aee51d2759f5b9a868
+- run_id: ra83dc7be25a8
+  label: cont-mixed-poly-ds-t512-query-d64-h1-s11
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: query
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/ra83dc7be25a8/config.yaml
+      sha256: 4c221f2cf8a54c69191c0eab60328cafc0a2711833e4a33ec63a87dd06756be5
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/ra83dc7be25a8/metrics.jsonl
+      sha256: 9c4d3ea2a56a6991c045357acf9ccd64c26915258423e2c71b7311af3dc04fbe
+    completion.json:
+      path: experiments/bottom_up/runs/ra83dc7be25a8/completion.json
+      sha256: 6909ddc240b66db3ed0b0d5b50b4eed70d210c115b7a7a7fbe6007f067b75c3d
+    metadata.json:
+      path: experiments/bottom_up/runs/ra83dc7be25a8/metadata.json
+      sha256: 308384c70cd56faf95f843c3611fe3ba84c497bafdf4540e4ffa9b436f446ceb
+    best_validation.json:
+      path: experiments/bottom_up/runs/ra83dc7be25a8/best_validation.json
+      sha256: 883d94549e1f888bf715b55bbd15bb11027c68ea349298728d13220838cfe194
+- run_id: rc71592e282d3
+  label: cont-mixed-poly-ds-t512-query-d64-h1-s23
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: query
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rc71592e282d3/config.yaml
+      sha256: e1f8cce5a132a5c2d5cfba6e81c4f4d8c64bcbbe6a4bc31b80363089e438898f
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rc71592e282d3/metrics.jsonl
+      sha256: 0312253a6654a55888d453e086857b4e9b60cc2ae852b5082e4d7fc1ac8e8504
+    completion.json:
+      path: experiments/bottom_up/runs/rc71592e282d3/completion.json
+      sha256: 2dfff9f03552adc5143c85a0cbe706694e97af752988aa36c0f9a9c0d04add6d
+    metadata.json:
+      path: experiments/bottom_up/runs/rc71592e282d3/metadata.json
+      sha256: 1b9607974d749b3af7e2a2ec09ed5999413697b81a9fece420bc3552e7a6e4fa
+    best_validation.json:
+      path: experiments/bottom_up/runs/rc71592e282d3/best_validation.json
+      sha256: b983b5ff1e3547e1adf84213a3e3b1b354cec0ce8e90141f3acd12a02f013678
+- run_id: rd0442c0ba50f
+  label: cont-mixed-poly-ds-t512-exp-d64-h1-s11
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: exp
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rd0442c0ba50f/config.yaml
+      sha256: ee0527ba0d5d072ffff519f1bfe4bcc04fe9806ac27f9bdcbec7ce879f452030
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rd0442c0ba50f/metrics.jsonl
+      sha256: 1f87325c9c9d6a8e40e9bcadf4f1eb39343c030b36fcf6200745a0177dc20437
+    completion.json:
+      path: experiments/bottom_up/runs/rd0442c0ba50f/completion.json
+      sha256: 46692143c88b3db53e90d6f7a341d8851fb9d1d1c15c447150b8a690a9b8823b
+    metadata.json:
+      path: experiments/bottom_up/runs/rd0442c0ba50f/metadata.json
+      sha256: f09fa367e6aa9215f1478ffdee48c294d8045ca72c5a7ac5c667aa8faa40e1b6
+    best_validation.json:
+      path: experiments/bottom_up/runs/rd0442c0ba50f/best_validation.json
+      sha256: b494d6d221f6abd46762aa73a30f5369d7d52522431d639c9688c4722db524e1
+- run_id: r091e69facbec
+  label: cont-mixed-poly-ds-t512-exp-d64-h1-s23
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: exp
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r091e69facbec/config.yaml
+      sha256: 995607588ca4ba605ac12edcece5582546874f022fd9c206a6223d832617fb00
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r091e69facbec/metrics.jsonl
+      sha256: 81214c564ff1d9484b7192c4be029a5b7a69b41fa2cc3fed9d0aa2f25d9c8887
+    completion.json:
+      path: experiments/bottom_up/runs/r091e69facbec/completion.json
+      sha256: 4093efc00573dd9c59496c01b97cf35236c6674f22e2c3152dadefb97b93ffd8
+    metadata.json:
+      path: experiments/bottom_up/runs/r091e69facbec/metadata.json
+      sha256: a5135a9ac9af03c5f71f102bf2cec1327fed1129bd8bc1d87a653bdb10f4dffb
+    best_validation.json:
+      path: experiments/bottom_up/runs/r091e69facbec/best_validation.json
+      sha256: ff7518483df26f0e895e0789f900d6bb1b109099e3e0d8a38ff4a2d73c660d1b
+- run_id: rd13aa9128279
+  label: cont-mixed-poly-ds-t512-softmax-d64-h1-s11
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: softmax
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rd13aa9128279/config.yaml
+      sha256: 4d10f09fd2d44847efae736c03035eb9374f0da75ea87b7e14273aaa8459e328
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rd13aa9128279/metrics.jsonl
+      sha256: 5939d551e9b4c30c7e059018c22f692f3708d1a40a85dd15e0fb6e9d76414257
+    completion.json:
+      path: experiments/bottom_up/runs/rd13aa9128279/completion.json
+      sha256: fdab8b5eea5c31be707468eef7893168c19bbf7f3961c7c510e3f35bcb9b0ec4
+    metadata.json:
+      path: experiments/bottom_up/runs/rd13aa9128279/metadata.json
+      sha256: 96e430340f7dff95041d49b09bc37202557074547b455c90926c85060e1e5200
+    best_validation.json:
+      path: experiments/bottom_up/runs/rd13aa9128279/best_validation.json
+      sha256: 5e5f9b7adc24dd96a37b293ae36752a338c1044dada1ef15825d6068f019431a
+- run_id: r7dfd2997aa83
+  label: cont-mixed-poly-ds-t512-softmax-d64-h1-s23
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 1
+  qk_head_dim: 64
+  mechanism: softmax
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r7dfd2997aa83/config.yaml
+      sha256: 9d7c4707616bc913820ab64b042495730a8c51d99bbd25ea583326fea2d3c917
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r7dfd2997aa83/metrics.jsonl
+      sha256: e79fe0539914a1b12dbfa4682aa687170a36ed6901ac418ff755e2c61983c45a
+    completion.json:
+      path: experiments/bottom_up/runs/r7dfd2997aa83/completion.json
+      sha256: aa31ddcd62fccea19b754294eaa2b2f1aa42f1e39b960ca253cba193186d5fc1
+    metadata.json:
+      path: experiments/bottom_up/runs/r7dfd2997aa83/metadata.json
+      sha256: 0857900847a2acb1976b50854f40373444f9a4d92966c782566ce266a914c63f
+    best_validation.json:
+      path: experiments/bottom_up/runs/r7dfd2997aa83/best_validation.json
+      sha256: 08cb5af29ff716d93ca39d83d40ac0d3e096494f41c7c19372c6790a51fa28eb
+- run_id: re9dba6e28083
+  label: cont-mixed-poly-ds-t512-static-d64-h2-s11
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 2
+  qk_head_dim: 32
+  mechanism: static
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/re9dba6e28083/config.yaml
+      sha256: 8ccb9580f27399f86661e719244a6f18f8d4ecbcf01958b2c871b55e56220d8f
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/re9dba6e28083/metrics.jsonl
+      sha256: bba7a78d8c323f596bc8d331201651edd7a0f4b7ed4cd6c25acb84c997b94ea3
+    completion.json:
+      path: experiments/bottom_up/runs/re9dba6e28083/completion.json
+      sha256: e8c05f88cb2112dc6baf18d1d628c27487be6d4cd142c94bf76eae2b11ca0cd8
+    metadata.json:
+      path: experiments/bottom_up/runs/re9dba6e28083/metadata.json
+      sha256: ad8083a0db55efae356f068909965d02deef76d0f44daa16d0b3b26540e8be02
+    best_validation.json:
+      path: experiments/bottom_up/runs/re9dba6e28083/best_validation.json
+      sha256: 1040c0c79a63ddf0c5e62290b00633a4f5b3e8951999d5722cad3f70597fbb68
+- run_id: re72dc3224ea9
+  label: cont-mixed-poly-ds-t512-static-d64-h2-s23
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 2
+  qk_head_dim: 32
+  mechanism: static
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/re72dc3224ea9/config.yaml
+      sha256: 4df2021d29c8a1c9d20221f5c69e264aa67cc976f2d7b2a1869d22689e2a4958
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/re72dc3224ea9/metrics.jsonl
+      sha256: 7670ee182aee6fb3ec9f5438fbdface16c3fbc0fc8a3a3534d293756dc96c9b4
+    completion.json:
+      path: experiments/bottom_up/runs/re72dc3224ea9/completion.json
+      sha256: ac1ecee9e0c47780a31a020230c65c89891ebc4d0d88286700ab40d9751f3f39
+    metadata.json:
+      path: experiments/bottom_up/runs/re72dc3224ea9/metadata.json
+      sha256: 57214d769f96ecb7e24888f155d2d7ba3c1dc840c65fa88fc803c3b67ea4d181
+    best_validation.json:
+      path: experiments/bottom_up/runs/re72dc3224ea9/best_validation.json
+      sha256: 4af3c1644a51953ff1b90b48394616b294dbd99f6ab2e8b70289e2b445500c4e
+- run_id: r347ac5128be6
+  label: cont-mixed-poly-ds-t512-query-d64-h2-s11
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 2
+  qk_head_dim: 32
+  mechanism: query
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r347ac5128be6/config.yaml
+      sha256: 261abd9ab39fdae39bc51387a0ea9a565f7e88b42b56697ba6d590ad38529965
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r347ac5128be6/metrics.jsonl
+      sha256: f8517144d8eeaa63393213fd37ee578fc7afbf46da121996dd4d8d9a1a53e31a
+    completion.json:
+      path: experiments/bottom_up/runs/r347ac5128be6/completion.json
+      sha256: d22e1609c93e2d230661d25c15fe49f8e4ccfc30b9b961536b90b60958dcf26b
+    metadata.json:
+      path: experiments/bottom_up/runs/r347ac5128be6/metadata.json
+      sha256: f636f220656b2064483270b289bdead0475dcf9bcab56465b6609d4fd3834356
+    best_validation.json:
+      path: experiments/bottom_up/runs/r347ac5128be6/best_validation.json
+      sha256: efacf9dae34d9177ef6af360d4772491b44ba3fce00dceba0844aa5de8b88a1e
+- run_id: r150fd61536c3
+  label: cont-mixed-poly-ds-t512-query-d64-h2-s23
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 2
+  qk_head_dim: 32
+  mechanism: query
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r150fd61536c3/config.yaml
+      sha256: 60d017a50e54b17a5bea48751984b9101cebe313516d10d19ab75384462561c5
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r150fd61536c3/metrics.jsonl
+      sha256: 1e36968c9650ee64a37fe6dafc924ee9e4c89a142012c19a0bce54997b0bc7db
+    completion.json:
+      path: experiments/bottom_up/runs/r150fd61536c3/completion.json
+      sha256: a3866160c83c52ecd5c0be922db6f74118fbef7dade5fc1b11913a4bcf402d58
+    metadata.json:
+      path: experiments/bottom_up/runs/r150fd61536c3/metadata.json
+      sha256: ea368ca8335c4396dfbd9c0f4387488d5527d29ebd8fef6168923005fd690127
+    best_validation.json:
+      path: experiments/bottom_up/runs/r150fd61536c3/best_validation.json
+      sha256: 546adf15a1fd3044233fa0e7664cfa7308973d0b1c00ba17a6a132417641ca6d
+- run_id: rbe3d1129d1a4
+  label: cont-mixed-poly-ds-t512-exp-d64-h2-s11
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 2
+  qk_head_dim: 32
+  mechanism: exp
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rbe3d1129d1a4/config.yaml
+      sha256: 28ed15307f8f67e7edc7b83a24aa4556c7c107ad193cfcb98f0825898990a055
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rbe3d1129d1a4/metrics.jsonl
+      sha256: f6c0ff334d33fc1595f2a560ac65081915c8e6c59ab1f5ae6e37f8053fe130da
+    completion.json:
+      path: experiments/bottom_up/runs/rbe3d1129d1a4/completion.json
+      sha256: 6d95946d4cbbda65a3363ea3a81d91b3e5c8ab616c904395d10a2e21812ee042
+    metadata.json:
+      path: experiments/bottom_up/runs/rbe3d1129d1a4/metadata.json
+      sha256: 37be8d9053d427dfea0e01671c022a1a2d6cf198450ae749ed6b733b032ee1dc
+    best_validation.json:
+      path: experiments/bottom_up/runs/rbe3d1129d1a4/best_validation.json
+      sha256: 037cfd1b58c12191267e9d7510555be1251b01481c811a7e0d94d74b709651b6
+- run_id: r6d831fc7b96f
+  label: cont-mixed-poly-ds-t512-exp-d64-h2-s23
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 2
+  qk_head_dim: 32
+  mechanism: exp
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r6d831fc7b96f/config.yaml
+      sha256: 19926369291ced0994286098cf625e749c7b5cb5dfd0a4e141405324e286e60c
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r6d831fc7b96f/metrics.jsonl
+      sha256: c5c0f3f32a6880f6d207bca97cb3b54576ea6e0025cc40d5c56edb752a452578
+    completion.json:
+      path: experiments/bottom_up/runs/r6d831fc7b96f/completion.json
+      sha256: 32906c54f8425b8e7fa98f74ec008135168c1f49457d75e63bf317261d9bd25d
+    metadata.json:
+      path: experiments/bottom_up/runs/r6d831fc7b96f/metadata.json
+      sha256: aabc493139e526d045f154d9fbe0b3a422fcdc87fd86dc518de2a73e853793d2
+    best_validation.json:
+      path: experiments/bottom_up/runs/r6d831fc7b96f/best_validation.json
+      sha256: 5152925034c3bceb1eb26bbe606ebdf9fbe7718c6c65069fe273ba466f956c25
+- run_id: r185e34726bcd
+  label: cont-mixed-poly-ds-t512-softmax-d64-h2-s11
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 2
+  qk_head_dim: 32
+  mechanism: softmax
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r185e34726bcd/config.yaml
+      sha256: bcd7e85cb2795bca402a3160253cf7c668c049c43443601ce29d38a183062d0a
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r185e34726bcd/metrics.jsonl
+      sha256: 45d3a152182da67d7e10a3d13ff4ccf472faed5144ecf0fe6912e4251b283ad8
+    completion.json:
+      path: experiments/bottom_up/runs/r185e34726bcd/completion.json
+      sha256: df0b61db5b988359dbacc312159cc998cd90db0ae1774fb3dfb7edc19d55507d
+    metadata.json:
+      path: experiments/bottom_up/runs/r185e34726bcd/metadata.json
+      sha256: 9237ff84b3dac67b34777a04fe8055b6446ce212449aff736d0dacb58a872b93
+    best_validation.json:
+      path: experiments/bottom_up/runs/r185e34726bcd/best_validation.json
+      sha256: 02f3ba0d08c47ce63adf1c460acc8281ea1cdf6310bd0853edbce2051637ef27
+- run_id: rd725e76aa5e0
+  label: cont-mixed-poly-ds-t512-softmax-d64-h2-s23
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 2
+  qk_head_dim: 32
+  mechanism: softmax
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rd725e76aa5e0/config.yaml
+      sha256: 7c4ee006db51cd269e17770a861df3f976bc14d3ad454de0a2c62d5117a18062
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rd725e76aa5e0/metrics.jsonl
+      sha256: 179a9ca22b6df9e94f06f0f61d339371fe9bfb7ab1ad26fef66e5f2e29187b14
+    completion.json:
+      path: experiments/bottom_up/runs/rd725e76aa5e0/completion.json
+      sha256: 78331ac10d23f4f74624a8346b8f6ca30b1dd0fe7a34fdff838b92af924941e5
+    metadata.json:
+      path: experiments/bottom_up/runs/rd725e76aa5e0/metadata.json
+      sha256: e2be001cf560ecba070c814295abe9ef18574ad66df21b7f4667b1479da53f25
+    best_validation.json:
+      path: experiments/bottom_up/runs/rd725e76aa5e0/best_validation.json
+      sha256: 4bd90ffba48380fb0d92df3f02684db18697e43b837101003b849a24df3644e3
+- run_id: rb0d3a8ea6f48
+  label: cont-mixed-poly-ds-t512-static-d64-h4-s11
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 4
+  qk_head_dim: 16
+  mechanism: static
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rb0d3a8ea6f48/config.yaml
+      sha256: 7f1e847dbde0e1308aa4f76435a5e572e2bec99b10a252fcb0d89bfd68fc80e8
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rb0d3a8ea6f48/metrics.jsonl
+      sha256: 84e56e30ad544cea3a9ca7703eb27e7d629eead08535a08f7c82b8a1d0b17cc3
+    completion.json:
+      path: experiments/bottom_up/runs/rb0d3a8ea6f48/completion.json
+      sha256: 9fd109e27bbfec2cfb6aaf01e9f8922171e2e73d30a02e25e1fbebccfaafb5cd
+    metadata.json:
+      path: experiments/bottom_up/runs/rb0d3a8ea6f48/metadata.json
+      sha256: c13f83aec6de3c1cf8b73f2769584e3c3bef8c7d186ab71f9f226b98192f6a09
+    best_validation.json:
+      path: experiments/bottom_up/runs/rb0d3a8ea6f48/best_validation.json
+      sha256: 639e6ac78682961226a3fe226535a62f7a3a829a2d22429507cceca7287436e8
+- run_id: ra9548792bea8
+  label: cont-mixed-poly-ds-t512-static-d64-h4-s23
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 4
+  qk_head_dim: 16
+  mechanism: static
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/ra9548792bea8/config.yaml
+      sha256: 103239516f0c71e6b769e6e54ddce0581c6aa4cc129641c7bfbaf59edd6c38d0
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/ra9548792bea8/metrics.jsonl
+      sha256: 1f5aa7afdcec278b50a5dbc6f4410957b3050e753960a01f68d90d13f992f88b
+    completion.json:
+      path: experiments/bottom_up/runs/ra9548792bea8/completion.json
+      sha256: fb3bf31825ed8e84e4841c4666badcc48710e1ed78c33dbdd4465088cacb6962
+    metadata.json:
+      path: experiments/bottom_up/runs/ra9548792bea8/metadata.json
+      sha256: 71152c66a08194795474833562a3c5369843b52cb173ce19cc05ad4bbba31472
+    best_validation.json:
+      path: experiments/bottom_up/runs/ra9548792bea8/best_validation.json
+      sha256: f8a5a0a99cb0980c4cf6960e5f9258b88a63ccd02eb44c6581fe38ac3d06b614
+- run_id: r1c0df3cc2352
+  label: cont-mixed-poly-ds-t512-query-d64-h4-s11
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 4
+  qk_head_dim: 16
+  mechanism: query
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r1c0df3cc2352/config.yaml
+      sha256: 70b1fb6ccc0d996fb6ac6a5b88904e446953e808479d63b729d0eb522f3ee35b
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r1c0df3cc2352/metrics.jsonl
+      sha256: 7323236fc1ea7ec9349ecc356a8a8f0ab8e3cec2bff5d2a4a929d8facb63acce
+    completion.json:
+      path: experiments/bottom_up/runs/r1c0df3cc2352/completion.json
+      sha256: 66f2dd8b19a2aed58620fcbc8d0c09753d6fc7177fc6adb2d6f258b775053597
+    metadata.json:
+      path: experiments/bottom_up/runs/r1c0df3cc2352/metadata.json
+      sha256: 8cc0e0c0ceea1c1efcd91c252cf32a0449a71fbd451a28d224a60d260dbb6186
+    best_validation.json:
+      path: experiments/bottom_up/runs/r1c0df3cc2352/best_validation.json
+      sha256: 9e7cea73037c8dc4f366871daeffdc9c37e6c8201a3d8b22d624f216ee583708
+- run_id: re3d8f23e2930
+  label: cont-mixed-poly-ds-t512-query-d64-h4-s23
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 4
+  qk_head_dim: 16
+  mechanism: query
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/re3d8f23e2930/config.yaml
+      sha256: 27115531e4bdfe4e609503cb806c4d3bcb6d711282dedc28c670cd5d07fce75c
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/re3d8f23e2930/metrics.jsonl
+      sha256: d5a1df6c847ee37f900f6466d4f682990dc3ab93139b9935ab5c8a9d027a6320
+    completion.json:
+      path: experiments/bottom_up/runs/re3d8f23e2930/completion.json
+      sha256: a7344c67addc525a85d3b9eeb1cf8b1e914bc464e5c23992648d50a8a64f3752
+    metadata.json:
+      path: experiments/bottom_up/runs/re3d8f23e2930/metadata.json
+      sha256: 0765a18ac2dcf0f0ad5f9fbff6e6720735fd61a66652f23767bbbf95d7aafd30
+    best_validation.json:
+      path: experiments/bottom_up/runs/re3d8f23e2930/best_validation.json
+      sha256: 9403e8ea49c3b67538fac8a1d583d7582577bfc8e58d0c00fc7a421ebc64134c
+- run_id: re81895010f02
+  label: cont-mixed-poly-ds-t512-exp-d64-h4-s11
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 4
+  qk_head_dim: 16
+  mechanism: exp
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/re81895010f02/config.yaml
+      sha256: 1767aef3e0635492a69af807a03ac95db36ec00544877a74cf1e3012f87a7d1a
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/re81895010f02/metrics.jsonl
+      sha256: d2c3f9156dd32976159bc8eb2ce0cbcf4fc41e6c96412a837670e109434ca86e
+    completion.json:
+      path: experiments/bottom_up/runs/re81895010f02/completion.json
+      sha256: c69430332a9d93efebe0c532f5f138ff786bb946b006c3b7a2fe8950ce7b3bb7
+    metadata.json:
+      path: experiments/bottom_up/runs/re81895010f02/metadata.json
+      sha256: 6f33cc8e829682f116f01f10f928cefe106d0b6665685f7c544ddb872af9ecb7
+    best_validation.json:
+      path: experiments/bottom_up/runs/re81895010f02/best_validation.json
+      sha256: 42c0f538464ed648cdc49ce4e259a6b0a8511fb82ff8271974499b07d7cf492e
+- run_id: rcc2f745f4e44
+  label: cont-mixed-poly-ds-t512-exp-d64-h4-s23
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 4
+  qk_head_dim: 16
+  mechanism: exp
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rcc2f745f4e44/config.yaml
+      sha256: af2a21a6e169f9cd1cf67e94e4f0d658ab6f7f23ef1022940e68317dcbf67a5d
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rcc2f745f4e44/metrics.jsonl
+      sha256: ac0b584c453d71e22bd6465ba5814e04d53f8d41c34bea449d227149fdaec64b
+    completion.json:
+      path: experiments/bottom_up/runs/rcc2f745f4e44/completion.json
+      sha256: c95fe03ea033f98ae0f8893c1865b14c772291637fc97ffaf16d7699f2c915aa
+    metadata.json:
+      path: experiments/bottom_up/runs/rcc2f745f4e44/metadata.json
+      sha256: a79f8733d95d3f41260af0c5e1ffa21b763079c44ec031c8da38614cb07bd053
+    best_validation.json:
+      path: experiments/bottom_up/runs/rcc2f745f4e44/best_validation.json
+      sha256: 9c31ecc500e8cc0bce9e249a9699dc03440fa55da8207632509e1fecfdea7209
+- run_id: r992bcbf83aba
+  label: cont-mixed-poly-ds-t512-softmax-d64-h4-s11
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 4
+  qk_head_dim: 16
+  mechanism: softmax
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r992bcbf83aba/config.yaml
+      sha256: 8c3d45148de6826ed4377171f85a5e26eacfec2d5e30f50f5e269ec3222c6cbf
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r992bcbf83aba/metrics.jsonl
+      sha256: 598c3e9d508616a5c5812dd65b6b313ec2c984f238b679bd34f6bbc42ba813b2
+    completion.json:
+      path: experiments/bottom_up/runs/r992bcbf83aba/completion.json
+      sha256: 4ed1a4d301efd412365991823b5c6e527718f156f995a3234f97d9a4429ca38f
+    metadata.json:
+      path: experiments/bottom_up/runs/r992bcbf83aba/metadata.json
+      sha256: e3365709dcd984370602059f690e63b5e24e3285f347953e8d861c3bca696611
+    best_validation.json:
+      path: experiments/bottom_up/runs/r992bcbf83aba/best_validation.json
+      sha256: c5c4ba12ca6199c53a477ead95de06e1c136e0a3487e38d92d594f7d92bbcf1a
+- run_id: rd196e176f122
+  label: cont-mixed-poly-ds-t512-softmax-d64-h4-s23
+  sequence_length: 512
+  hidden_size: 64
+  num_heads: 4
+  qk_head_dim: 16
+  mechanism: softmax
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rd196e176f122/config.yaml
+      sha256: c41683b6202fa7182583f7f81b152a4c77999d478c59f36f172bad8c76d4af63
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rd196e176f122/metrics.jsonl
+      sha256: 42d1f73e073b5a808f520c4962ea4f5089c54c7d5ba8ec419adcd2d6cceb1b70
+    completion.json:
+      path: experiments/bottom_up/runs/rd196e176f122/completion.json
+      sha256: cec6ab1317e41a1183d943272866f6f25947f764b457f411f66d40a42d04cbca
+    metadata.json:
+      path: experiments/bottom_up/runs/rd196e176f122/metadata.json
+      sha256: 2322e91427f43369ae8bdb07b643e2a993e3c802f123810714fe672ce6e0194c
+    best_validation.json:
+      path: experiments/bottom_up/runs/rd196e176f122/best_validation.json
+      sha256: c2094eb02500dbef72dfad78add27e7346efd1db193e2163e453775ea09c8f95
+- run_id: r38962731a9d2
+  label: cont-mixed-poly-ds-t512-static-d128-h1-s11
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 1
+  qk_head_dim: 128
+  mechanism: static
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r38962731a9d2/config.yaml
+      sha256: 5f370d2703256ec218d21a3f68062f05a81b45c2aac7e12629098b0391dc1da3
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r38962731a9d2/metrics.jsonl
+      sha256: 03784e111ff727c88a15d897bca7eeac6d7ee9f74cc95b489e891881bab408dc
+    completion.json:
+      path: experiments/bottom_up/runs/r38962731a9d2/completion.json
+      sha256: 0a0c7713731709ece355b0c7b6c07cab12167208899b177bff6900a69d0a1e7d
+    metadata.json:
+      path: experiments/bottom_up/runs/r38962731a9d2/metadata.json
+      sha256: 7d8f0c40a9be4ebbb68eba065e548a87288cea98e72dc4379b92c32c79afe078
+    best_validation.json:
+      path: experiments/bottom_up/runs/r38962731a9d2/best_validation.json
+      sha256: 10309d72562cd9c77e2bebccc300ca26abb75073797e2f3ba9bbd8cb1e985659
+- run_id: rcc600784a412
+  label: cont-mixed-poly-ds-t512-static-d128-h1-s23
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 1
+  qk_head_dim: 128
+  mechanism: static
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rcc600784a412/config.yaml
+      sha256: 41b90d70ee7c424497be9185109ac8ab1cb0e9979cbab0e724befd9e77f28419
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rcc600784a412/metrics.jsonl
+      sha256: c6dc4b121b0da6e27218e9c738cf52e86acbeed274e22394f00a8297c4674e76
+    completion.json:
+      path: experiments/bottom_up/runs/rcc600784a412/completion.json
+      sha256: a5e08b581670b6035091684e270c727099ecd8eab6ad5e6ad59c40eda725fc2a
+    metadata.json:
+      path: experiments/bottom_up/runs/rcc600784a412/metadata.json
+      sha256: 2620cc25e98531356da7af2573bff76378f1733b5b104825b41c4a30e9fbb91c
+    best_validation.json:
+      path: experiments/bottom_up/runs/rcc600784a412/best_validation.json
+      sha256: 6e04123eef3b95e2933e642b4518829664c238c14c6863d960491723d5a22a0e
+- run_id: rbd460a393923
+  label: cont-mixed-poly-ds-t512-query-d128-h1-s11
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 1
+  qk_head_dim: 128
+  mechanism: query
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rbd460a393923/config.yaml
+      sha256: e5044141906fb5079dbe4e1192fec2ac08a5d66ccc0ab17e6c3fe3cc49d694f9
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rbd460a393923/metrics.jsonl
+      sha256: 1a99ef51504becbb9f4dc0397810bcc56b1d66021585471349d0ef599b0c4ef6
+    completion.json:
+      path: experiments/bottom_up/runs/rbd460a393923/completion.json
+      sha256: 62dedb19bd3208c29418806b05c93e7f6fffc2829588cefbbec46491e5654b6d
+    metadata.json:
+      path: experiments/bottom_up/runs/rbd460a393923/metadata.json
+      sha256: 3d169594c8bb6a76a988afe1d651ef506169a6135c4ef52540ed12b7ecddc3c8
+    best_validation.json:
+      path: experiments/bottom_up/runs/rbd460a393923/best_validation.json
+      sha256: 6a3728bd749f97e88c3e9794d5fed7a1969851ec14044eef8647889081c39c81
+- run_id: r6a82ee1fbc94
+  label: cont-mixed-poly-ds-t512-query-d128-h1-s23
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 1
+  qk_head_dim: 128
+  mechanism: query
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r6a82ee1fbc94/config.yaml
+      sha256: 81be101848f30ee116e9c7afd00a003502c1e68b3f42d1a2840deac2c97eb401
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r6a82ee1fbc94/metrics.jsonl
+      sha256: aef61e579bc2a51b4deb0b2849a8a416bee869c46fac71f7baf1a5f15dde8ba2
+    completion.json:
+      path: experiments/bottom_up/runs/r6a82ee1fbc94/completion.json
+      sha256: 36936553303efbb011dcef5a79338c601154be4eb80f97c88739a19f6b800c5d
+    metadata.json:
+      path: experiments/bottom_up/runs/r6a82ee1fbc94/metadata.json
+      sha256: 41c44e443e5d79badcfeefc42f1971a67d02065232ccd89b532736f3c95de4e5
+    best_validation.json:
+      path: experiments/bottom_up/runs/r6a82ee1fbc94/best_validation.json
+      sha256: dd59522d528a89426544f0985e5e621f428520bca5c63f3124fef9b93647dbc7
+- run_id: r4cc74ca62969
+  label: cont-mixed-poly-ds-t512-exp-d128-h1-s11
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 1
+  qk_head_dim: 128
+  mechanism: exp
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r4cc74ca62969/config.yaml
+      sha256: 956ea916aeac2bffa1c82877f0990cab53441f76af7376645d8d422b3209903c
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r4cc74ca62969/metrics.jsonl
+      sha256: 58de8b1a4950f31a1cb56dcf53893f3ca2c4abe13dc57b3e3e90afe3f2b0c53c
+    completion.json:
+      path: experiments/bottom_up/runs/r4cc74ca62969/completion.json
+      sha256: 7e26688f1c2117db2e3fedd4257b3bc1f452fe36c5584951b75669b5f9c2c5c9
+    metadata.json:
+      path: experiments/bottom_up/runs/r4cc74ca62969/metadata.json
+      sha256: cdd954ec63a8d4cb0b713740c34092a18c95ec7b9b74ed2d2dc82f5a75552528
+    best_validation.json:
+      path: experiments/bottom_up/runs/r4cc74ca62969/best_validation.json
+      sha256: a0c2d804858af9c8174887f314037a33ac24151f1bb6161f445ce6cce3ace3aa
+- run_id: re10c5411278a
+  label: cont-mixed-poly-ds-t512-exp-d128-h1-s23
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 1
+  qk_head_dim: 128
+  mechanism: exp
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/re10c5411278a/config.yaml
+      sha256: 15c4dbe45029832ceec055ca601cf22b087e45edd590bec0512ada4b5ab3398e
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/re10c5411278a/metrics.jsonl
+      sha256: 204dbf982b95674fcaf91fb02d5a45efae4ce97825043eebcf07a26e55910ca7
+    completion.json:
+      path: experiments/bottom_up/runs/re10c5411278a/completion.json
+      sha256: 25300e85fd08371180f2cd20b94fc706977e447da5195148a810fba6c268591c
+    metadata.json:
+      path: experiments/bottom_up/runs/re10c5411278a/metadata.json
+      sha256: aae22bab29663c49d960e2e4360169eadb1c18eb40878cd37effad300a1b0afa
+    best_validation.json:
+      path: experiments/bottom_up/runs/re10c5411278a/best_validation.json
+      sha256: 2ad149c25a48b8a3a022a4567a03bd3dc20304965c39a63c6491d4269f507973
+- run_id: rbfe226be5b73
+  label: cont-mixed-poly-ds-t512-softmax-d128-h1-s11
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 1
+  qk_head_dim: 128
+  mechanism: softmax
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rbfe226be5b73/config.yaml
+      sha256: 13f1c4238fe887a23e848fdfc2b91fe54a8843b62d4f47dc9796c9013951882d
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rbfe226be5b73/metrics.jsonl
+      sha256: afd71db973c404a84349b78192813338768f02db42b4949eae22f5592ce733ac
+    completion.json:
+      path: experiments/bottom_up/runs/rbfe226be5b73/completion.json
+      sha256: dd4d03970e8168a401fe9cece06639161091b956447a681910126ec690e360a7
+    metadata.json:
+      path: experiments/bottom_up/runs/rbfe226be5b73/metadata.json
+      sha256: 94dc73011ff70f89fc9c88b5f4f7eda9aeb32bf9b7ef25ef61994d1bf98e64be
+    best_validation.json:
+      path: experiments/bottom_up/runs/rbfe226be5b73/best_validation.json
+      sha256: 9810c7a27955aa92d0a5953e0acfedd57165e424266308a61cd68d37e7750fd7
+- run_id: rb1fe4de6f8ec
+  label: cont-mixed-poly-ds-t512-softmax-d128-h1-s23
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 1
+  qk_head_dim: 128
+  mechanism: softmax
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rb1fe4de6f8ec/config.yaml
+      sha256: 36c499d077c40bed8088256eeb679fe7ba85b1467f6ff71e4085b34d8952cc4b
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rb1fe4de6f8ec/metrics.jsonl
+      sha256: df2763828104d38881df5a1c2cf61c2991cb93612b50fe1cbca01c0fcac07042
+    completion.json:
+      path: experiments/bottom_up/runs/rb1fe4de6f8ec/completion.json
+      sha256: 83600b80892bd7454c77da1f8ef9c1a4573d2a5b4689bfaea3553d398237d95c
+    metadata.json:
+      path: experiments/bottom_up/runs/rb1fe4de6f8ec/metadata.json
+      sha256: 8e105b3b0bf38630dd48ccb8404914cc0c1aa74f0e6937f773e94719453fcc36
+    best_validation.json:
+      path: experiments/bottom_up/runs/rb1fe4de6f8ec/best_validation.json
+      sha256: ecca6a6b38d94a405a7dc1ec4a0a216a04a91c93145c92b603b2a5f2b05245e0
+- run_id: re76baf9aa585
+  label: cont-mixed-poly-ds-t512-static-d128-h2-s11
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 2
+  qk_head_dim: 64
+  mechanism: static
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/re76baf9aa585/config.yaml
+      sha256: dc647758fff151d18a3130bb04bbba965ed0710f6fecfb7b83543e246dfc6b44
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/re76baf9aa585/metrics.jsonl
+      sha256: 5cc77a924c9abc6cee0c96ca8d6576eed6af6fdf6e645a6f93dcf24eb362b74c
+    completion.json:
+      path: experiments/bottom_up/runs/re76baf9aa585/completion.json
+      sha256: c229dab98bfb4f3a19ecd601da9bec7d9e60114cfbbf0a6d7da40583cc9ae78a
+    metadata.json:
+      path: experiments/bottom_up/runs/re76baf9aa585/metadata.json
+      sha256: 87f3e6b956b89d3fde67595cc81ae794c057db39f7aa0488c418badf34c4989f
+    best_validation.json:
+      path: experiments/bottom_up/runs/re76baf9aa585/best_validation.json
+      sha256: 05ce83a36e5ba77abded48ba760e91553747b38b78affdfa47b84bc679c0972d
+- run_id: r6de9a769aa35
+  label: cont-mixed-poly-ds-t512-static-d128-h2-s23
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 2
+  qk_head_dim: 64
+  mechanism: static
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r6de9a769aa35/config.yaml
+      sha256: afda29933ea3772725cc7c1166be281ffd27b1f069c6a8ee41daef4ea1cfc604
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r6de9a769aa35/metrics.jsonl
+      sha256: 5381c8880c7fe1e67d60ee3278b906e919fe11aedad57f5fc9cf80513f8405bc
+    completion.json:
+      path: experiments/bottom_up/runs/r6de9a769aa35/completion.json
+      sha256: 9d0872f59d58b26160ca115e0bd16a758dcf76f186fa0c8a222577809efdd423
+    metadata.json:
+      path: experiments/bottom_up/runs/r6de9a769aa35/metadata.json
+      sha256: 31992578d6be2d036bacdc66ab30ed73be4897c61ce371f40030349e060f5431
+    best_validation.json:
+      path: experiments/bottom_up/runs/r6de9a769aa35/best_validation.json
+      sha256: 30fc13eee6e2823296f6cbbc70d23fe7c2196ef25d757aef4a30ab25f02af052
+- run_id: rf05a20a46376
+  label: cont-mixed-poly-ds-t512-query-d128-h2-s11
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 2
+  qk_head_dim: 64
+  mechanism: query
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rf05a20a46376/config.yaml
+      sha256: 3e8359a638870030dc213c5db667ea34cdfc0c5ba2f3e3c6dd32369c4184f6ff
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rf05a20a46376/metrics.jsonl
+      sha256: 6e38a563b5d6ece5f01134f558fe3f8f86756c89a5169e07453575f6635c4bf9
+    completion.json:
+      path: experiments/bottom_up/runs/rf05a20a46376/completion.json
+      sha256: 9f8f0885bb34759f299744cf1fc5a5f97498c8cf8c26083ac287186d59e156d3
+    metadata.json:
+      path: experiments/bottom_up/runs/rf05a20a46376/metadata.json
+      sha256: 179274d94c189a8687daa936df94ddcde9089199a006c43db20b2a5ab1bf9b1b
+    best_validation.json:
+      path: experiments/bottom_up/runs/rf05a20a46376/best_validation.json
+      sha256: b56b7ec0ef5925b5ade9c588459fcfe169659a070bd92ba3cca23162fc632943
+- run_id: r2fe2045400d0
+  label: cont-mixed-poly-ds-t512-query-d128-h2-s23
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 2
+  qk_head_dim: 64
+  mechanism: query
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r2fe2045400d0/config.yaml
+      sha256: 0e336b853f6b05ae45a23221d22af2b40ecef3887fd1cb7799cd165bb3b0875d
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r2fe2045400d0/metrics.jsonl
+      sha256: aeac045f1534998df59143acdaec0bbedc4419921da7c5d1366ff46849530fd2
+    completion.json:
+      path: experiments/bottom_up/runs/r2fe2045400d0/completion.json
+      sha256: 5200d98a8aa9239b6efda8960995c5a4c9682f9cc1663ec5c71c541ea5924e39
+    metadata.json:
+      path: experiments/bottom_up/runs/r2fe2045400d0/metadata.json
+      sha256: 9c74afc144c1e5316ac34dfeb5183058b0979fdc5c17776f393f2de31ec55d3c
+    best_validation.json:
+      path: experiments/bottom_up/runs/r2fe2045400d0/best_validation.json
+      sha256: 9670cca54c866f335977d58d0e9c83ea11c42fe5453127859370ae2e06439036
+- run_id: r5640a2508e7b
+  label: cont-mixed-poly-ds-t512-exp-d128-h2-s11
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 2
+  qk_head_dim: 64
+  mechanism: exp
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r5640a2508e7b/config.yaml
+      sha256: 5e0a8a8fee0c2978129afbdcf0ebd9f2cbd37ff3d0266beb60d2861afcf712a9
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r5640a2508e7b/metrics.jsonl
+      sha256: fa809b107e3e657ba0b6b8b3c9d4cc85118b9d89e10d4dbd827ffdbe3486b7de
+    completion.json:
+      path: experiments/bottom_up/runs/r5640a2508e7b/completion.json
+      sha256: 55d941fb006af362292153ecde2e143a52aa9c87f48bbcd72875457b42ccde82
+    metadata.json:
+      path: experiments/bottom_up/runs/r5640a2508e7b/metadata.json
+      sha256: 728a6df43fb7daa93842baa035f71004fb34c8a9d54a95d0de5713aaf960ff06
+    best_validation.json:
+      path: experiments/bottom_up/runs/r5640a2508e7b/best_validation.json
+      sha256: a6cdb2022d25b0b3449e65c1221c9ab00116238260df6d932071abe3c0f6335c
+- run_id: rd5e5c334a738
+  label: cont-mixed-poly-ds-t512-exp-d128-h2-s23
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 2
+  qk_head_dim: 64
+  mechanism: exp
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rd5e5c334a738/config.yaml
+      sha256: 56eb2aee656e7d8c1fe49c75a431970ebb47e4fd357f811ceaab1028f2609b2e
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rd5e5c334a738/metrics.jsonl
+      sha256: 4f5f2ffb0cc3342ae2ed11a8f3d7933b4ac633084e39fb1f6ef0d910b6a22f55
+    completion.json:
+      path: experiments/bottom_up/runs/rd5e5c334a738/completion.json
+      sha256: a3ed68cfffd30b0abffe7af2ee8072a4f6a2a05297e535c6e2c65c079924867a
+    metadata.json:
+      path: experiments/bottom_up/runs/rd5e5c334a738/metadata.json
+      sha256: 49c13f3b748134f63af2dd1a874b51e9beb58db1edb0997b545b293b8409d321
+    best_validation.json:
+      path: experiments/bottom_up/runs/rd5e5c334a738/best_validation.json
+      sha256: 0b5fff4bd89c510f8b8f69a97ac96afbc186d3867f25ae91ea71fb1476a20553
+- run_id: raf06586a9614
+  label: cont-mixed-poly-ds-t512-softmax-d128-h2-s11
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 2
+  qk_head_dim: 64
+  mechanism: softmax
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/raf06586a9614/config.yaml
+      sha256: 10e750693f9a28b45e2ca916436ef66c3ed8527994ca5958cc4ef90ff0e7f346
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/raf06586a9614/metrics.jsonl
+      sha256: b20a22e286677931f9457f054573d549a82bcbed09e6507657525ce9286b44b4
+    completion.json:
+      path: experiments/bottom_up/runs/raf06586a9614/completion.json
+      sha256: 501a4b70e3658997a0c2e74d3f388601c55d9cd327c3f0c0e1203d1f757a8b0c
+    metadata.json:
+      path: experiments/bottom_up/runs/raf06586a9614/metadata.json
+      sha256: 3246cb1f748e5aeb8ebeae56a3978dc260070f86efe6d721cc740f93a376ea53
+    best_validation.json:
+      path: experiments/bottom_up/runs/raf06586a9614/best_validation.json
+      sha256: 9c6f5f507c782ea3be9beb961d37f1180e8a69ca7db07d560e8722b4d5a11c76
+- run_id: racf4c7999244
+  label: cont-mixed-poly-ds-t512-softmax-d128-h2-s23
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 2
+  qk_head_dim: 64
+  mechanism: softmax
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/racf4c7999244/config.yaml
+      sha256: 58d5092f20159a7f2cd239a02089500a5e3ff376c81fd3bd35c0de3052811a15
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/racf4c7999244/metrics.jsonl
+      sha256: 1f15a5b01441f798072cc4b6d8217e66026728682a006d4c993a98e2d3f5d8b9
+    completion.json:
+      path: experiments/bottom_up/runs/racf4c7999244/completion.json
+      sha256: 062ab83d0d3fb1f86107b6f94662c7c5eb3b66be22416b77c87a72aff0014cce
+    metadata.json:
+      path: experiments/bottom_up/runs/racf4c7999244/metadata.json
+      sha256: 4a9a30e4d9dbb83d6b84481ef1b857ec67a25b1bf4372659bae9cc389fea4e18
+    best_validation.json:
+      path: experiments/bottom_up/runs/racf4c7999244/best_validation.json
+      sha256: 158b61021775faf070cb186715459add9ebbb2d621d65b408397178849cdaabe
+- run_id: rb4bb69b02490
+  label: cont-mixed-poly-ds-t512-static-d128-h4-s11
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 4
+  qk_head_dim: 32
+  mechanism: static
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rb4bb69b02490/config.yaml
+      sha256: afe5ea62a8593d3c2ab4af4580d33347d5d562f62fdb31d2cdfb3476f37b3777
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rb4bb69b02490/metrics.jsonl
+      sha256: 7ac1eb97a3b2614b6f443aa5637835daa6d8fa62fbab7c25ab7017d684db5b80
+    completion.json:
+      path: experiments/bottom_up/runs/rb4bb69b02490/completion.json
+      sha256: f5c464f52124f1c5a01387053c40084263224ee0ebec31d2b76af3e7793e8d4e
+    metadata.json:
+      path: experiments/bottom_up/runs/rb4bb69b02490/metadata.json
+      sha256: 782c84eea0446dc6be59c467a13f135d8f9d546f0f5f1eafcfe2c5d2a46746ce
+    best_validation.json:
+      path: experiments/bottom_up/runs/rb4bb69b02490/best_validation.json
+      sha256: 70cbef38894e1099580e07296ba92a05168bc7097bd9edf97fdc6b1582b9ca26
+- run_id: rf663e96a5bd7
+  label: cont-mixed-poly-ds-t512-static-d128-h4-s23
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 4
+  qk_head_dim: 32
+  mechanism: static
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rf663e96a5bd7/config.yaml
+      sha256: 6223e54bae8a382a2631548b6a81401f7e28607bc840d24ff0923faf935e0929
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rf663e96a5bd7/metrics.jsonl
+      sha256: 767ed0ca2239cd0b67ba47ff032bcdedfc1fed319ec51c10522a3399cbae8329
+    completion.json:
+      path: experiments/bottom_up/runs/rf663e96a5bd7/completion.json
+      sha256: 6910c815929467423ebff1788c7540c8e4ac52251e8c537309b9eb5abbc038bd
+    metadata.json:
+      path: experiments/bottom_up/runs/rf663e96a5bd7/metadata.json
+      sha256: a787d27bfd286ee53288284f52d425fa25fcb4efcd5efe3c600c9dabf0c89f63
+    best_validation.json:
+      path: experiments/bottom_up/runs/rf663e96a5bd7/best_validation.json
+      sha256: b3be45da9754925f38d7fe787c8659cbe9cbd83de4269047a6d883f4d83a60a0
+- run_id: r820c441e8baf
+  label: cont-mixed-poly-ds-t512-query-d128-h4-s11
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 4
+  qk_head_dim: 32
+  mechanism: query
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r820c441e8baf/config.yaml
+      sha256: 46b94853a4ec65f91921124b4edca31bbba63249c444c609055da900fb1605e7
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r820c441e8baf/metrics.jsonl
+      sha256: fc9fa3af63bc8469eb0528af02385787eb54ebb60a6faaaac7fa6bca499a0eb9
+    completion.json:
+      path: experiments/bottom_up/runs/r820c441e8baf/completion.json
+      sha256: 59346d7f4d33a332520284cd5dbdd112fd6c94443cc6dc85c9fcc06fff586983
+    metadata.json:
+      path: experiments/bottom_up/runs/r820c441e8baf/metadata.json
+      sha256: 6c2815c16f2ce0708be8efcbff81ce7eecce6669b11b930832af860e050e9f2c
+    best_validation.json:
+      path: experiments/bottom_up/runs/r820c441e8baf/best_validation.json
+      sha256: 8bf1bd9fba3c841d99ef0fc97d0101dd33e5feb1c5329dd0c12e5c68647c7010
+- run_id: r7641abc0e37f
+  label: cont-mixed-poly-ds-t512-query-d128-h4-s23
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 4
+  qk_head_dim: 32
+  mechanism: query
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r7641abc0e37f/config.yaml
+      sha256: 53148a303860171ecd937be1566b22b65cf413ce859d08f0cf2a4b5c05e487c1
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r7641abc0e37f/metrics.jsonl
+      sha256: ac6ba6e06e9a08d85ab28ea8c50075fdd77409dc8ec43d627dfdc7c723d50a6a
+    completion.json:
+      path: experiments/bottom_up/runs/r7641abc0e37f/completion.json
+      sha256: aee4eae1791e4899c22238b8b61a0c844458c79a9a1cdfdc081279a02d7216ac
+    metadata.json:
+      path: experiments/bottom_up/runs/r7641abc0e37f/metadata.json
+      sha256: e5d9851a168235a7f168707885c41fd922ee24d029030ae644a15980abaeb5c2
+    best_validation.json:
+      path: experiments/bottom_up/runs/r7641abc0e37f/best_validation.json
+      sha256: 5ae7812be65b3a2c0a88485bc6fa101dcb425e9f601edf734d5c8040f927beb4
+- run_id: r4ea45c479196
+  label: cont-mixed-poly-ds-t512-exp-d128-h4-s11
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 4
+  qk_head_dim: 32
+  mechanism: exp
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r4ea45c479196/config.yaml
+      sha256: 0f6210d8f38658aa2c728ccd8b482cf1ac4fe90b1ec3be3916a7c28eae384959
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r4ea45c479196/metrics.jsonl
+      sha256: 4afe14d3ec84611778f5646036c9b718175eedbc4aaf5c3fe2d8aae9a00eea56
+    completion.json:
+      path: experiments/bottom_up/runs/r4ea45c479196/completion.json
+      sha256: 5f8d4261512acb78e3d698c643374ac26b708e8f44254bf553731643ffd11559
+    metadata.json:
+      path: experiments/bottom_up/runs/r4ea45c479196/metadata.json
+      sha256: 7b7e9878bdd295ab2c23392195b1aa0b92763e64655bc40cc34f553733cdbf81
+    best_validation.json:
+      path: experiments/bottom_up/runs/r4ea45c479196/best_validation.json
+      sha256: c9ada1ffa27d23eb37112dba8cab0673f7615ba618c78ad1b50c0b3f98493e99
+- run_id: r6183150393ed
+  label: cont-mixed-poly-ds-t512-exp-d128-h4-s23
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 4
+  qk_head_dim: 32
+  mechanism: exp
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r6183150393ed/config.yaml
+      sha256: 4809dc64eaa392ab1fd4684b7c630a7fa25875f225c6116cb9d2fea1acef9654
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r6183150393ed/metrics.jsonl
+      sha256: 4e64d2fb6a6c83e0723db2e6ff9e2e688f337b34ee018d7737078cede0ab638f
+    completion.json:
+      path: experiments/bottom_up/runs/r6183150393ed/completion.json
+      sha256: 11d1f5859ff13f40565036a48b90b346b94bf15df5b99118683cbb68951b8735
+    metadata.json:
+      path: experiments/bottom_up/runs/r6183150393ed/metadata.json
+      sha256: 08536d53914024f64309564e987617f5a6cd9868b6dd462af968a57966c5deb1
+    best_validation.json:
+      path: experiments/bottom_up/runs/r6183150393ed/best_validation.json
+      sha256: 1e040b93e29efc114ba6ee2d18509b8d2394b5fbbf84037f23f6e8052f8dca9a
+- run_id: r7ca62e34d99f
+  label: cont-mixed-poly-ds-t512-softmax-d128-h4-s11
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 4
+  qk_head_dim: 32
+  mechanism: softmax
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r7ca62e34d99f/config.yaml
+      sha256: f62aa6cd4315026836c5b3135818b0254057dc6e0b32196056dd46c7fe9145b8
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r7ca62e34d99f/metrics.jsonl
+      sha256: 653b43fac0f3b9e02743782d5be132984ef4f4a7a7d3fed60da4dc9c1b905423
+    completion.json:
+      path: experiments/bottom_up/runs/r7ca62e34d99f/completion.json
+      sha256: 57d27c77cea347507adce45c2c5a33bca59ef5f73dc52ac0d7157bcd17eacafa
+    metadata.json:
+      path: experiments/bottom_up/runs/r7ca62e34d99f/metadata.json
+      sha256: ded2afb34895a98ee1fd92291b7384aef1d51dd8e7917fe0da1fac8228507027
+    best_validation.json:
+      path: experiments/bottom_up/runs/r7ca62e34d99f/best_validation.json
+      sha256: b0c7961e8a0fa51196679e92747857c29da0f6ced0f767e6b748ea1b2a28cdb8
+- run_id: re8f11a3ff8cc
+  label: cont-mixed-poly-ds-t512-softmax-d128-h4-s23
+  sequence_length: 512
+  hidden_size: 128
+  num_heads: 4
+  qk_head_dim: 32
+  mechanism: softmax
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/re8f11a3ff8cc/config.yaml
+      sha256: 12fae8bbca9dfe2c5f50d5370b83a8ff316561c1649d2591443868a3527fbdc1
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/re8f11a3ff8cc/metrics.jsonl
+      sha256: 8d9ae2ce731337253191c844554a57de283fad35bd82bc5c0e63740030381e3d
+    completion.json:
+      path: experiments/bottom_up/runs/re8f11a3ff8cc/completion.json
+      sha256: 466bb05c4963e8932ea754512f7a1af2a05b529a487cab2827da14a2299f468c
+    metadata.json:
+      path: experiments/bottom_up/runs/re8f11a3ff8cc/metadata.json
+      sha256: 79eb3b4fd4f8adc673f7522f0cc6ac570e22fa18529b61b909958d0656c7d678
+    best_validation.json:
+      path: experiments/bottom_up/runs/re8f11a3ff8cc/best_validation.json
+      sha256: e930446247103edee8c982fc541edee675839d9041630e3c3527a8bd47a9ce0d
+- run_id: r2a48fee87205
+  label: cont-mixed-poly-ds-t512-static-d256-h1-s11
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 1
+  qk_head_dim: 256
+  mechanism: static
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r2a48fee87205/config.yaml
+      sha256: f9787a73af83f7a46401deb0b4cca7d57f8c865c689f485f02998523a5b1ba1e
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r2a48fee87205/metrics.jsonl
+      sha256: 45203bcaa2d4e66bb91f867dbfc558a991fda9c1fe8b4265cafc933ce6eda137
+    completion.json:
+      path: experiments/bottom_up/runs/r2a48fee87205/completion.json
+      sha256: 30639aca32093ec52269977cbd966554539419ed82abfbfc3fd26640caee8c91
+    metadata.json:
+      path: experiments/bottom_up/runs/r2a48fee87205/metadata.json
+      sha256: b04529d6e9da1a8bf6eb812847d2e7ebfd25eb27efed9255cf1775a9fef1e72f
+    best_validation.json:
+      path: experiments/bottom_up/runs/r2a48fee87205/best_validation.json
+      sha256: fec10f1a6896281a5e455d0f6b0d10433be465c91d1c81431d0118f11d4b46fb
+- run_id: r67348a15bb2a
+  label: cont-mixed-poly-ds-t512-static-d256-h1-s23
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 1
+  qk_head_dim: 256
+  mechanism: static
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r67348a15bb2a/config.yaml
+      sha256: 986841f879413e73cc0e7aaa15c969c1e7b0f0fcc73dfcfea275426127f10392
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r67348a15bb2a/metrics.jsonl
+      sha256: 5edb39361d9d794acfa8577895372eb4d2b0da97061ff47e249b5275fa7680e2
+    completion.json:
+      path: experiments/bottom_up/runs/r67348a15bb2a/completion.json
+      sha256: 0dd7953b205dfdc8dcfa841fbe1b29d07d61a2693ff67c37c0aaee6097ae1b18
+    metadata.json:
+      path: experiments/bottom_up/runs/r67348a15bb2a/metadata.json
+      sha256: b022ce6032a221c168c1adff80f8c8861f3d18cb03d1052aaa1bd0122664c77a
+    best_validation.json:
+      path: experiments/bottom_up/runs/r67348a15bb2a/best_validation.json
+      sha256: 8075d03ec2131abceffcec54e09fe8a9ed06dd10093aa49084141004d02801a3
+- run_id: r295e1ceede81
+  label: cont-mixed-poly-ds-t512-query-d256-h1-s11
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 1
+  qk_head_dim: 256
+  mechanism: query
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r295e1ceede81/config.yaml
+      sha256: e8b3d2f29082fbb3506760ec48e66449ce95c11737603b891112d96128c46956
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r295e1ceede81/metrics.jsonl
+      sha256: e625237c9e57ba869218610492bee4ab9ee7a8136318696764da15aa0fcb19d8
+    completion.json:
+      path: experiments/bottom_up/runs/r295e1ceede81/completion.json
+      sha256: 178522322b4dbf7cfc2f3c465fec859fae72f1c6c3cd5f6ebef8469e40bfaab0
+    metadata.json:
+      path: experiments/bottom_up/runs/r295e1ceede81/metadata.json
+      sha256: 2566101f181d0c9219bf887b0c8c88d846ae7eeb79fe7a26eadf0c9f046820bd
+    best_validation.json:
+      path: experiments/bottom_up/runs/r295e1ceede81/best_validation.json
+      sha256: 051b245acfda18d81bcbbf713a02b0bb70d24bf1fb74632bdd69e75cdeca78d4
+- run_id: refde61fa72f1
+  label: cont-mixed-poly-ds-t512-query-d256-h1-s23
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 1
+  qk_head_dim: 256
+  mechanism: query
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/refde61fa72f1/config.yaml
+      sha256: 612a30561e182f95ac817b1ef3479be6aa6ed1749aa50c0bb3085855dd510811
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/refde61fa72f1/metrics.jsonl
+      sha256: bad83aaa80fef7c38d08c615637e9b22f9270f17bd11537378a739bdd79be6d5
+    completion.json:
+      path: experiments/bottom_up/runs/refde61fa72f1/completion.json
+      sha256: 57dc46822d61a8fecd802a138be19c9e01c60bb25d26aaaa7191d979ebb80c72
+    metadata.json:
+      path: experiments/bottom_up/runs/refde61fa72f1/metadata.json
+      sha256: c4a965918080d6908a50aa206b5a6988213921313a73bf13a09389bb53dca663
+    best_validation.json:
+      path: experiments/bottom_up/runs/refde61fa72f1/best_validation.json
+      sha256: 4c53a716949c05b7910280b71b353a18fa428767d3a617927039a2d070354b3b
+- run_id: r89a405f9ab0f
+  label: cont-mixed-poly-ds-t512-exp-d256-h1-s11
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 1
+  qk_head_dim: 256
+  mechanism: exp
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r89a405f9ab0f/config.yaml
+      sha256: 39404039e12bb7f75838e818cbc63b5a67666df7427e4d5f7bc11e857c1c68cd
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r89a405f9ab0f/metrics.jsonl
+      sha256: 290fcc442820efb65f63d3e51bca0d0ecfc368f25d64e75ef2543f5a8b53751b
+    completion.json:
+      path: experiments/bottom_up/runs/r89a405f9ab0f/completion.json
+      sha256: 4830749c3cf3c0f8057991b956fccab7966b733198abb663828d5f25d44baa91
+    metadata.json:
+      path: experiments/bottom_up/runs/r89a405f9ab0f/metadata.json
+      sha256: 039f190345e3e69ff242a72bb835f24489e9aab75b33b75437cbdcf70ed89fba
+    best_validation.json:
+      path: experiments/bottom_up/runs/r89a405f9ab0f/best_validation.json
+      sha256: a0551d62c7a6bec3c6b0de64339c6f4da563d56d683adce7255fbb8b73ace423
+- run_id: r29e3c8283ddf
+  label: cont-mixed-poly-ds-t512-exp-d256-h1-s23
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 1
+  qk_head_dim: 256
+  mechanism: exp
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r29e3c8283ddf/config.yaml
+      sha256: 75a6c52a16677cafc286416aa03a9f854595f9c1372ef37fd139cc2c13306c79
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r29e3c8283ddf/metrics.jsonl
+      sha256: a9f4d749977f797dface59c753ac2cb0f888c6ea0ad3b005aec23fb2b35bd285
+    completion.json:
+      path: experiments/bottom_up/runs/r29e3c8283ddf/completion.json
+      sha256: da82265705483b2d4e42354c96f0c20f05a6617f70e8b8e978a49d6d766b6c4e
+    metadata.json:
+      path: experiments/bottom_up/runs/r29e3c8283ddf/metadata.json
+      sha256: a376eb3f4825bc09488627d06cd94af8e396bbf51948befbb07332233abb0549
+    best_validation.json:
+      path: experiments/bottom_up/runs/r29e3c8283ddf/best_validation.json
+      sha256: 03f715bf0904e79110ea526a939fcd885e40451615ec0bae8e06389f48f22670
+- run_id: r4588eca2a609
+  label: cont-mixed-poly-ds-t512-softmax-d256-h1-s11
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 1
+  qk_head_dim: 256
+  mechanism: softmax
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r4588eca2a609/config.yaml
+      sha256: 1dd643326e77ab78967cad97c378eb7a5d58c435c8e18a916814dc17bd7074b1
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r4588eca2a609/metrics.jsonl
+      sha256: 5a454749bb6fc81d6d84d9c648d99112e5f86f83b9b3d8d645bdaba22e0e8a47
+    completion.json:
+      path: experiments/bottom_up/runs/r4588eca2a609/completion.json
+      sha256: 2e63191d00e29f620ea63297268dda58b1fec7fe4b6e2e806a9b5e60c346e3e3
+    metadata.json:
+      path: experiments/bottom_up/runs/r4588eca2a609/metadata.json
+      sha256: dcf44746a33a4623c45e47bb076e5f07924a8092c312c1a0ce863bee1f8a77ab
+    best_validation.json:
+      path: experiments/bottom_up/runs/r4588eca2a609/best_validation.json
+      sha256: 75ca1befbab734e3313090cfca8f6a372f4fb82fdba1837472268f41e304dede
+- run_id: r88aac5880c0a
+  label: cont-mixed-poly-ds-t512-softmax-d256-h1-s23
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 1
+  qk_head_dim: 256
+  mechanism: softmax
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r88aac5880c0a/config.yaml
+      sha256: 44b802189a48f3a1770474aa204b5084880eece9ba3b6aa36efc3e85c9c4b8d0
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r88aac5880c0a/metrics.jsonl
+      sha256: a45bde9a574dd2f23a33d286f74244bf6ba62a80021ed8bc22c84a3bcc6eeeb1
+    completion.json:
+      path: experiments/bottom_up/runs/r88aac5880c0a/completion.json
+      sha256: 15f092d075af4a3ad3d7d3e41d9e439a17f0dae4f7b14c3b95445f8477fe1759
+    metadata.json:
+      path: experiments/bottom_up/runs/r88aac5880c0a/metadata.json
+      sha256: abc56c42125cc018ffb4fc1824137b5a9494f5da1a919af7bc91eedac8c1f8f9
+    best_validation.json:
+      path: experiments/bottom_up/runs/r88aac5880c0a/best_validation.json
+      sha256: 11b1995c86d66d246c3ecc4fd86b0e716a5f87dc254eac8a19b088d01e3343e2
+- run_id: r49c57cd5323c
+  label: cont-mixed-poly-ds-t512-static-d256-h2-s11
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 2
+  qk_head_dim: 128
+  mechanism: static
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r49c57cd5323c/config.yaml
+      sha256: 456780aea1291acfae7bbc3d886a59472c6cf8e8a49137a08f797e8fb0402b79
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r49c57cd5323c/metrics.jsonl
+      sha256: bc9e728659769ea30929d2cecf2067a81411edcb27af41dc6293794ce7a7047a
+    completion.json:
+      path: experiments/bottom_up/runs/r49c57cd5323c/completion.json
+      sha256: aa18ae361900a34c25f7112ff7f3fee8d37be3f89a907befb0e84a39a02215f7
+    metadata.json:
+      path: experiments/bottom_up/runs/r49c57cd5323c/metadata.json
+      sha256: f576e2908d6e32c06de0bac5677141169a8fb388df3038d0ce949d94fd5fd43b
+    best_validation.json:
+      path: experiments/bottom_up/runs/r49c57cd5323c/best_validation.json
+      sha256: 779ec42cc938cc9deda1c53ecdec0ca9cf541cb51817e2b69274bdf4c036892a
+- run_id: r78a0ecfcb3c3
+  label: cont-mixed-poly-ds-t512-static-d256-h2-s23
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 2
+  qk_head_dim: 128
+  mechanism: static
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r78a0ecfcb3c3/config.yaml
+      sha256: 75a85cd49ca226e730cfc5e017947d678f6bc936a13e65252e9246ad0530ef0e
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r78a0ecfcb3c3/metrics.jsonl
+      sha256: 66ab7af6f35010c0a13819550503e1e18e0d36af2a9d57ec8047d46a15460d27
+    completion.json:
+      path: experiments/bottom_up/runs/r78a0ecfcb3c3/completion.json
+      sha256: 007a17de396728480b55ce85e73cd86f225c8699ab5eaba5be38e20632ae8909
+    metadata.json:
+      path: experiments/bottom_up/runs/r78a0ecfcb3c3/metadata.json
+      sha256: e117418955c0f472840debe1d06348f7cce65e909bab1b93c87f3543c56512a1
+    best_validation.json:
+      path: experiments/bottom_up/runs/r78a0ecfcb3c3/best_validation.json
+      sha256: bc3032bd8790c20c2fc783e129a915c367f7787fb2017e6386464839a5bb4809
+- run_id: rf9f644969a69
+  label: cont-mixed-poly-ds-t512-query-d256-h2-s11
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 2
+  qk_head_dim: 128
+  mechanism: query
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rf9f644969a69/config.yaml
+      sha256: 49bcd507cc4a5485d75503d70e915bf1aa1fe62708333771dc84b70428410934
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rf9f644969a69/metrics.jsonl
+      sha256: b967bd5a7d4ef26941a1c901148dbb5b86b373bf97decbf9500adb6f5164ceba
+    completion.json:
+      path: experiments/bottom_up/runs/rf9f644969a69/completion.json
+      sha256: 36d9be689e56648072ae9f4b55c9bfada949df18f185ecd272c82e9fb23c711a
+    metadata.json:
+      path: experiments/bottom_up/runs/rf9f644969a69/metadata.json
+      sha256: 0a2e1963c1dd41ed8755a98cb49e7bca3e73667cbebade29999471473d4825f7
+    best_validation.json:
+      path: experiments/bottom_up/runs/rf9f644969a69/best_validation.json
+      sha256: 28c9946362ec815948bdf52fa001c7fa152fdc5bb8bda17c1bf885e57ef0d7fa
+- run_id: r8c3b26aa1c0d
+  label: cont-mixed-poly-ds-t512-query-d256-h2-s23
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 2
+  qk_head_dim: 128
+  mechanism: query
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r8c3b26aa1c0d/config.yaml
+      sha256: 8aaa412bda94ede00d8cc035f479e35149e31402b4f7d96b1b0ead88cfd03d7d
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r8c3b26aa1c0d/metrics.jsonl
+      sha256: da017f8dab46ac0b3e408cc8d6f2fb212c91c3aec705e64c233cf400373f4dd9
+    completion.json:
+      path: experiments/bottom_up/runs/r8c3b26aa1c0d/completion.json
+      sha256: 613677970ed17cee3d0e224bbdfde1a0bf6a67e90e2e478ba68892014cfdc37b
+    metadata.json:
+      path: experiments/bottom_up/runs/r8c3b26aa1c0d/metadata.json
+      sha256: 339d889fc0d3fe962664ca9b20ed0d8e8a07456d5c96966eeec294339f11ca61
+    best_validation.json:
+      path: experiments/bottom_up/runs/r8c3b26aa1c0d/best_validation.json
+      sha256: 31a201669571c2dcf6aebdd572e932cf1b8202985f2d23ce125b46c41efbf7ec
+- run_id: r7eb560c0e486
+  label: cont-mixed-poly-ds-t512-exp-d256-h2-s11
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 2
+  qk_head_dim: 128
+  mechanism: exp
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r7eb560c0e486/config.yaml
+      sha256: ae96f8e6a75495eef40fcbc5d311e5429371b7f8423383f0974fc2af2687fab0
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r7eb560c0e486/metrics.jsonl
+      sha256: b02eebfe002b7c59c56b416ffde14b137f8e386d047ed1f4cac298704ac5f6da
+    completion.json:
+      path: experiments/bottom_up/runs/r7eb560c0e486/completion.json
+      sha256: 93d15ac8ecc97ff072761291761be3e608ebacadfe580d98ac0d3d3e1360fd4a
+    metadata.json:
+      path: experiments/bottom_up/runs/r7eb560c0e486/metadata.json
+      sha256: 16ef2356e92ed238986d4c03715e12b276ffc81c84d49347dc6cb0ab14b20afe
+    best_validation.json:
+      path: experiments/bottom_up/runs/r7eb560c0e486/best_validation.json
+      sha256: 2f60a73348396dd3b43fc00ab5969fbff4c541d9d64f3410b4efe4c4b171bcd3
+- run_id: re2a773801283
+  label: cont-mixed-poly-ds-t512-exp-d256-h2-s23
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 2
+  qk_head_dim: 128
+  mechanism: exp
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/re2a773801283/config.yaml
+      sha256: 5c7b974f630f167f1f62277181b337714b6014afe4b4aa16f6b9951488419a10
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/re2a773801283/metrics.jsonl
+      sha256: 0c48e4ad86ceae1c1c6281f20c0177a970929203fc102212c57555fabb24c97f
+    completion.json:
+      path: experiments/bottom_up/runs/re2a773801283/completion.json
+      sha256: 5a7a99fe01d4364db1ca4f26bceb3c1930b06935e9fdacfe0c8e9456ecb55e7b
+    metadata.json:
+      path: experiments/bottom_up/runs/re2a773801283/metadata.json
+      sha256: 3a5906234ca51a34e73ead2bc067e6adc4c45fcdfb07588bdd6cbcb9ac5d89ff
+    best_validation.json:
+      path: experiments/bottom_up/runs/re2a773801283/best_validation.json
+      sha256: 78fec8ec88f36bc3cd44abb05361d6677490a40e58f24fc8127293d441a73fe1
+- run_id: re348cafb6b9f
+  label: cont-mixed-poly-ds-t512-softmax-d256-h2-s11
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 2
+  qk_head_dim: 128
+  mechanism: softmax
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/re348cafb6b9f/config.yaml
+      sha256: 90568af8fe534834efd9625446499d010f661069ae3adf76e43fc7322602cd4f
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/re348cafb6b9f/metrics.jsonl
+      sha256: af2ec51581f8db26ff282d1704ff8597d75fa53b45b707905da89ca6b9fa7100
+    completion.json:
+      path: experiments/bottom_up/runs/re348cafb6b9f/completion.json
+      sha256: 504a19c8d6b12df15295891dd07aef81505603f8e78a34c579293a832c54c406
+    metadata.json:
+      path: experiments/bottom_up/runs/re348cafb6b9f/metadata.json
+      sha256: de117be6ec098dfa606a9681656adac0c673e36b1d8c2bcd7624eb732b28e79f
+    best_validation.json:
+      path: experiments/bottom_up/runs/re348cafb6b9f/best_validation.json
+      sha256: ed0915b0795434896c019f57e006899514500cc8c06b38bb454006f6839ccf47
+- run_id: r974c19b688f3
+  label: cont-mixed-poly-ds-t512-softmax-d256-h2-s23
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 2
+  qk_head_dim: 128
+  mechanism: softmax
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r974c19b688f3/config.yaml
+      sha256: da7782c7886db8698c88d040855806008b1b98fe937abe846fbf27e253996f59
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r974c19b688f3/metrics.jsonl
+      sha256: 3d8ca5e1152e3106e40f90e3e8c1c86971a933206a0a4366f8cb31207379e32d
+    completion.json:
+      path: experiments/bottom_up/runs/r974c19b688f3/completion.json
+      sha256: dea8ff469cb5336047695bb54c581255727a3c9f661ab97d0f035ddd71163094
+    metadata.json:
+      path: experiments/bottom_up/runs/r974c19b688f3/metadata.json
+      sha256: 0b1b41bfc404ef7324c4fe1e1f6f8c69a04c126fa176019ab68544541fd1d78c
+    best_validation.json:
+      path: experiments/bottom_up/runs/r974c19b688f3/best_validation.json
+      sha256: 6b44ad602290785eb340128ef34f74b75efb5a03267b0e3af86945f17c914987
+- run_id: rfc1023474d12
+  label: cont-mixed-poly-ds-t512-static-d256-h4-s11
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: static
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rfc1023474d12/config.yaml
+      sha256: 5de2312ba08b154eaa8f00b20241b96ad81519e78df499ff5209af031d171e4f
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rfc1023474d12/metrics.jsonl
+      sha256: ec7e1267d7166d2592095f8723475fdd863935f6102550ff5c831ae816bc2289
+    completion.json:
+      path: experiments/bottom_up/runs/rfc1023474d12/completion.json
+      sha256: f3ebec08ceef31002bd98bb8633c720e5070254c37b2dfb1dba1e3fa65233b6c
+    metadata.json:
+      path: experiments/bottom_up/runs/rfc1023474d12/metadata.json
+      sha256: 5b9c7738caf0ce28648476fa2768508f9228bcadcfc2967f1db69bf2cc8b7727
+    best_validation.json:
+      path: experiments/bottom_up/runs/rfc1023474d12/best_validation.json
+      sha256: f1afd618c7bd8302f7a5d104f559897a9a44e92f296eba9aae1b94a7f5569114
+- run_id: rfa43d00259f6
+  label: cont-mixed-poly-ds-t512-static-d256-h4-s23
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: static
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rfa43d00259f6/config.yaml
+      sha256: e4a72871ee5b2b125d6cbeb2d6285e3cfe1d6eef128b06789a698ec61deb6c01
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rfa43d00259f6/metrics.jsonl
+      sha256: d9a64fff45ba89dad3d500291af595f0a134858c7fe10d007f710ea7a61615ba
+    completion.json:
+      path: experiments/bottom_up/runs/rfa43d00259f6/completion.json
+      sha256: 166db767c71f8b2f28057511485470a226488b010a1ee6a24ad04f398cac670a
+    metadata.json:
+      path: experiments/bottom_up/runs/rfa43d00259f6/metadata.json
+      sha256: b10ae5950edf9a4d2473ddff950ce39468a6ebbf7ea7c906afd845c3c597ce24
+    best_validation.json:
+      path: experiments/bottom_up/runs/rfa43d00259f6/best_validation.json
+      sha256: 23c50045c22e9a9e75037422f27967d65c26a1b2c608f0f8ff54abc2ab136514
+- run_id: rac571261a626
+  label: cont-mixed-poly-ds-t512-query-d256-h4-s11
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: query
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/rac571261a626/config.yaml
+      sha256: 49f590be307309900a01637ceb28a57a23b56d2ccc86e2e6d89bb15b943f5ae6
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/rac571261a626/metrics.jsonl
+      sha256: 8b6396cc20e957835d54216bb2556d4b5bf3f0231eee5e587b59b0411a7b5244
+    completion.json:
+      path: experiments/bottom_up/runs/rac571261a626/completion.json
+      sha256: b2f6329456f2686accb9d3d1a5fe5fdbf3a8e717ded63ffdc428ad76aa73ac18
+    metadata.json:
+      path: experiments/bottom_up/runs/rac571261a626/metadata.json
+      sha256: 4a0d396e8060f682a93c6befe2f0c5d6b8afbf95167f07648cedabe206bb19b3
+    best_validation.json:
+      path: experiments/bottom_up/runs/rac571261a626/best_validation.json
+      sha256: e18eb445e32d18e56d30ec8756ce6bc055547dc80c82b62579d579d91f5180df
+- run_id: r693b460fb009
+  label: cont-mixed-poly-ds-t512-query-d256-h4-s23
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: query
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r693b460fb009/config.yaml
+      sha256: 05d12f081762d647d50320e8e22350a2bcbfeaac5919076bb895f324c8570c97
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r693b460fb009/metrics.jsonl
+      sha256: 323a81dd7c5128122af0db15941c803627cb96652e029123c8f2c719ed4bf7c7
+    completion.json:
+      path: experiments/bottom_up/runs/r693b460fb009/completion.json
+      sha256: 3042b650bdbae77b056710d15f046e269a1441a0af7b946685d130dc2d90c5ce
+    metadata.json:
+      path: experiments/bottom_up/runs/r693b460fb009/metadata.json
+      sha256: 04cb11e3fd5afcb9c7f2bc5375ea6b9699d258f5d5296e0ce88a589e2646a37f
+    best_validation.json:
+      path: experiments/bottom_up/runs/r693b460fb009/best_validation.json
+      sha256: 2cc2c11d0b17614ad5e1ab44844e6ef9a2910b0f4fe68d9e3f231a34eb0a093f
+- run_id: r36a88016a6e2
+  label: cont-mixed-poly-ds-t512-exp-d256-h4-s11
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: exp
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r36a88016a6e2/config.yaml
+      sha256: 8398eec0e7613e139c2102266e9e73e01537abf60313595eb2685d31b2cc1a47
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r36a88016a6e2/metrics.jsonl
+      sha256: 9944e8e09671f92acc4a40d6465714f7941559aeb712349e782fe18981e76a1d
+    completion.json:
+      path: experiments/bottom_up/runs/r36a88016a6e2/completion.json
+      sha256: 416c1762555e6486411e47eb38061be01a528cc6613503a3add9f2c493626eb6
+    metadata.json:
+      path: experiments/bottom_up/runs/r36a88016a6e2/metadata.json
+      sha256: 938fd55223f8e309d27be758e5b1634abb180713b04fb20751a05093e7b8035d
+    best_validation.json:
+      path: experiments/bottom_up/runs/r36a88016a6e2/best_validation.json
+      sha256: 1a5ca3ef654c55d8e7d2ae9d4b1d36f72761ea6c7134b0a8f72c2e1a797133a8
+- run_id: r77dd8b13a004
+  label: cont-mixed-poly-ds-t512-exp-d256-h4-s23
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: exp
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r77dd8b13a004/config.yaml
+      sha256: 46891c041fa0930204756818ef2fcc2c644f0611a2e0c3841e5a20447f1e20dd
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r77dd8b13a004/metrics.jsonl
+      sha256: fcd86d94d10d4115365dfe74903c5f0ac238c4d02920a78a061eb9c64ff12070
+    completion.json:
+      path: experiments/bottom_up/runs/r77dd8b13a004/completion.json
+      sha256: 125e2a143d84cc05f5a8e29ba2e4b3e81813fc1c594b8e1f62973038dbdc9a1b
+    metadata.json:
+      path: experiments/bottom_up/runs/r77dd8b13a004/metadata.json
+      sha256: 2f0b9eda67fb6476bc3893114b87cf4195935410492e9df911ee69159f79947b
+    best_validation.json:
+      path: experiments/bottom_up/runs/r77dd8b13a004/best_validation.json
+      sha256: bc3966c2f8527a981ba1ea792f4ac4280630558dea80c5cb4d9498252c8e6263
+- run_id: r112c49627356
+  label: cont-mixed-poly-ds-t512-softmax-d256-h4-s11
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: softmax
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r112c49627356/config.yaml
+      sha256: 71672a5217e1bee06477709d6ca5e211f2924b124fb7b0c362e76248db24b7db
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r112c49627356/metrics.jsonl
+      sha256: fba37f128286ab34508737331b443166807b9a28a2e89d74581856d036ac74a2
+    completion.json:
+      path: experiments/bottom_up/runs/r112c49627356/completion.json
+      sha256: 23586ebdc6bc4bffbcd16230db8f86292a1b113bb500c626440530ec4d383ad0
+    metadata.json:
+      path: experiments/bottom_up/runs/r112c49627356/metadata.json
+      sha256: 534b5575a596e10e2ea6c98e7e63889a4fcd69761f03df25f70955f37a3b70d0
+    best_validation.json:
+      path: experiments/bottom_up/runs/r112c49627356/best_validation.json
+      sha256: f877718cdcdee54fef23e0e8bf0278e3f41e156212d8eea1400832147a5c61d9
+- run_id: r992d664e99b0
+  label: cont-mixed-poly-ds-t512-softmax-d256-h4-s23
+  sequence_length: 512
+  hidden_size: 256
+  num_heads: 4
+  qk_head_dim: 64
+  mechanism: softmax
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/bottom_up/runs/r992d664e99b0/config.yaml
+      sha256: f5524d756f720176dacdf0de3931fc3f3bb8d74692e19d5207198099126a6a3b
+    metrics.jsonl:
+      path: experiments/bottom_up/runs/r992d664e99b0/metrics.jsonl
+      sha256: 007d6ffd0b59db71240e6ead742d1829b2a1b1e69bd1f83158f45bcf7d8d6cc4
+    completion.json:
+      path: experiments/bottom_up/runs/r992d664e99b0/completion.json
+      sha256: 4263d424d636a69586b2cf8fe5ad8830767fa6e499a0d5e93f59da4950e8bd83
+    metadata.json:
+      path: experiments/bottom_up/runs/r992d664e99b0/metadata.json
+      sha256: c76633adfcf004ae58e630fd9a342b0ca15345a3a3134f9064338c1b2677529b
+    best_validation.json:
+      path: experiments/bottom_up/runs/r992d664e99b0/best_validation.json
+      sha256: 592936d1a8530862d5cd22c0e8a8d1acffd019ee9b55c3c1c5d41e0e3e40c2b6
