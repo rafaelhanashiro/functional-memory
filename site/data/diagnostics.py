@@ -49,7 +49,7 @@ LEARNING = RESULTS / "diagnostics/learning_dynamics"
 RANDOM_TEACHER = ROOT / "results/bottom_up/random_teacher"
 CONTINUOUS_ICL_LDS_2D = ROOT / "results/bottom_up/continuous_icl_lds_2d"
 LDS_T512 = ROOT / "results/bottom_up/lds_t512"
-SWITCHING_LDS_T512 = ROOT / "results/bottom_up/switching_lds_t512"
+MIXED_POLY_DS_T512 = ROOT / "results/bottom_up/mixed_poly_ds_t512"
 BOTTOM_UP_RUNS = ROOT / "experiments/bottom_up/runs"
 FIGURES = {
     "length-extrapolation": tuple((EXTRAPOLATION / name, name) for name in (
@@ -69,8 +69,8 @@ FIGURES = {
     "dynamical-systems": (
         (LDS_T512 / "lds_t512.png", "lds.png"),
         (LDS_T512 / "lds_horizon_scaling.png", "lds-horizon.png"),
-        (SWITCHING_LDS_T512 / "switching_lds_t512.png", "switching-lds.png"),
-        (SWITCHING_LDS_T512 / "switching_lds_horizon_scaling.png", "switching-lds-horizon.png"),
+        (MIXED_POLY_DS_T512 / "mixed_poly_ds_t512.png", "mixed-poly-ds.png"),
+        (MIXED_POLY_DS_T512 / "mixed_poly_ds_horizon_scaling.png", "mixed-poly-ds-horizon.png"),
     ),
     "in-context-regression": (
         (CONTINUOUS_ICL_LDS_2D / "icl_linear.png", "linear.png"),
@@ -541,6 +541,133 @@ def lds_t512_sections(
     return id_sections, operator_sections, horizon_sections
 
 
+def mixed_poly_ds_t512_sections(result_dir: Path, *, slug: str) -> tuple[list[dict], list[dict], list[dict]]:
+    """Build T=512 (d x H) MSE, per-degree breakdown (deg 1/2/3), and horizon-scaling tables for mixed_poly_ds."""
+    all_rows = read_rows(result_dir / "summary.csv")
+    rows_512 = [r for r in all_rows if int(r["sequence_length"]) == 512]
+    mechs = (
+        ("static", "Static poly (<var>m</var> = 4)"),
+        ("query", "Query poly (<var>m</var> = 4)"),
+        ("exp", "Exp (unnorm)"),
+        ("softmax", "Softmax"),
+    )
+    widths = (64, 128, 256)
+    heads = (1, 2, 4)
+
+    def mean(xs: list[float]) -> float:
+        return sum(xs) / len(xs)
+
+    def grid_table(metric: str, caption: str, *, title: str | None = None, digits: int = 4) -> dict:
+        table_rows = []
+        for group_index, d in enumerate(widths):
+            cols_by_h: dict[int, list[dict]] = {h: [] for h in heads}
+            entries = []
+            for mech_key, mech_label in mechs:
+                row_cells = []
+                for h in heads:
+                    matched = [
+                        r for r in rows_512
+                        if int(r["hidden_size"]) == d and int(r["num_heads"]) == h and r["mechanism"] == mech_key
+                    ]
+                    cell = number(mean([float(r[metric]) for r in matched]), digits)
+                    cols_by_h[h].append(cell)
+                    row_cells.append(cell)
+                entries.append((mech_label, row_cells))
+            for h in heads:
+                best_val = min(c["value"] for c in cols_by_h[h])
+                for c in cols_by_h[h]:
+                    if round(c["value"], digits) == round(best_val, digits):
+                        c["best"] = True
+            for idx, (mech_label, row_cells) in enumerate(entries):
+                cells = [text(mech_label), *row_cells]
+                if idx == 0:
+                    cells.insert(0, {**text(f"<var>d</var> = {d}"), "rowspan": len(mechs), "label": True})
+                table_rows.append({"cells": cells, "className": "shade"} if group_index % 2 else cells)
+        spec: dict = {
+            "compact": True,
+            "grouped": True,
+            "head": ["Width", "Mechanism", "<var>H</var> = 1", "<var>H</var> = 2", "<var>H</var> = 4"],
+            "rows": table_rows,
+            "caption": caption,
+        }
+        if title:
+            spec["title"] = title
+        return spec
+
+    id_sections = [
+        {"key": f"{slug}-mse", "title": "Held-out late MSE at <var>T</var> = 512 (<var>d</var> × <var>H</var>)",
+         "tables": [grid_table(
+             "best_val_mse_late",
+             "Mean best-validation late MSE over the last 256 steps across seeds 11 and 23 (noise floor ≈ 0.0444; "
+             "fixed SwiGLU = 384, <var>d</var><sub>K</sub> = <var>d</var><sub>V</sub> = <var>d</var> / <var>H</var>).",
+         )]},
+    ]
+
+    degree_sections = [
+        {"key": f"{slug}-degrees", "title": "Per-degree late MSE at <var>T</var> = 512 (<var>d</var> × <var>H</var>)",
+         "tables": [
+             grid_table(
+                 "best_val_mse_late_deg1",
+                 "Held-out late MSE on degree-1 sequences (<var>U</var><sub>1</sub>(<var>z</var>) = 2<var>z</var>; "
+                 "2-seed mean, noise floor ≈ 0.0444).",
+                 title="Degree 1 (U₁)",
+             ),
+             grid_table(
+                 "best_val_mse_late_deg2",
+                 "Held-out late MSE on degree-2 sequences (<var>U</var><sub>2</sub>(<var>z</var>) = 4<var>z</var><sup>2</sup> − 1; "
+                 "2-seed mean, noise floor ≈ 0.0444).",
+                 title="Degree 2 (U₂)",
+             ),
+             grid_table(
+                 "best_val_mse_late_deg3",
+                 "Held-out late MSE on degree-3 sequences (<var>U</var><sub>3</sub>(<var>z</var>) = 8<var>z</var><sup>3</sup> − 4<var>z</var>; "
+                 "2-seed mean, noise floor ≈ 0.0444).",
+                 title="Degree 3 (U₃)",
+             ),
+         ]},
+    ]
+
+    horizon_rows = []
+    horizons = (64, 256, 512)
+    shapes = ((64, 1, "<var>d</var> = 64, <var>H</var> = 1"), (256, 4, "<var>d</var> = 256, <var>H</var> = 4"))
+    for group_index, (d, h, shape_label) in enumerate(shapes):
+        cols_by_t: dict[int, list[dict]] = {t: [] for t in horizons}
+        entries = []
+        for mech_key, mech_label in mechs:
+            row_cells = []
+            for t in horizons:
+                matched = [
+                    r for r in all_rows
+                    if int(r["sequence_length"]) == t and int(r["hidden_size"]) == d
+                    and int(r["num_heads"]) == h and r["mechanism"] == mech_key
+                ]
+                cell = number(mean([float(r["excess_mse_late"]) for r in matched]), 4)
+                cols_by_t[t].append(cell)
+                row_cells.append(cell)
+            entries.append((mech_label, row_cells))
+        for t in horizons:
+            best_val = min(c["value"] for c in cols_by_t[t])
+            for c in cols_by_t[t]:
+                if round(c["value"], 4) == round(best_val, 4):
+                    c["best"] = True
+        for idx, (mech_label, row_cells) in enumerate(entries):
+            cells = [text(mech_label), *row_cells]
+            if idx == 0:
+                cells.insert(0, {**text(shape_label), "rowspan": len(mechs), "label": True})
+            horizon_rows.append({"cells": cells, "className": "shade"} if group_index % 2 else cells)
+
+    horizon_sections = [
+        {"key": f"{slug}-horizon-mse",
+         "tables": [{"compact": True, "grouped": True,
+                     "head": ["Shape", "Mechanism", "<var>T</var> = 64", "<var>T</var> = 256", "<var>T</var> = 512"],
+                     "rows": horizon_rows,
+                     "caption": "Excess late MSE above the true noiseless dynamics "
+                                "<var>rU</var><sub><var>k</var></sub>(<var>W</var><var>x̂</var><sub><var>t</var></sub>) "
+                                "(last <var>T</var>/2 steps, 256 held-out sequences, 2-seed mean; approaches 0 as <var>T</var> grows)."}]},
+    ]
+    return id_sections, degree_sections, horizon_sections
+
+
 def copy_figures() -> None:
     for page, figures in FIGURES.items():
         target = Path(__file__).resolve().parents[1] / "figures" / page
@@ -555,10 +682,10 @@ def main() -> None:
     continuous["continuous_lds_id"] = lds_id
     continuous["continuous_lds_operator"] = lds_op
     continuous["continuous_lds_horizon"] = lds_hor
-    sw_id, sw_op, sw_hor = lds_t512_sections(SWITCHING_LDS_T512, slug="switching-lds", switching=True)
-    continuous["continuous_switching_lds_id"] = sw_id
-    continuous["continuous_switching_lds_operator"] = sw_op
-    continuous["continuous_switching_lds_horizon"] = sw_hor
+    mp_id, mp_deg, mp_hor = mixed_poly_ds_t512_sections(MIXED_POLY_DS_T512, slug="mixed-poly-ds")
+    continuous["continuous_mixed_poly_ds_id"] = mp_id
+    continuous["continuous_mixed_poly_ds_degrees"] = mp_deg
+    continuous["continuous_mixed_poly_ds_horizon"] = mp_hor
     for task_name, key_base, slug in (
         ("icl_linear", "continuous_icl_linear", "linear"),
         ("icl_quadratic", "continuous_icl_quadratic", "quadratic"),

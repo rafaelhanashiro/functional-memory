@@ -31,7 +31,7 @@
     <div class="text-block page-text" data-text="page"></div>
     <div class="setting-tabs" role="tablist" aria-label="Dynamical system setting">
       <button type="button" class="setting-tab" role="tab" aria-selected="true" data-tab="lds">LDS</button>
-      <button type="button" class="setting-tab" role="tab" aria-selected="false" data-tab="switching-lds">Switching LDS</button>
+      <button type="button" class="setting-tab" role="tab" aria-selected="false" data-tab="mixed-poly-ds">Mixed-degree Chebyshev DS</button>
     </div>
     <div class="tab-panel" data-panel="lds">
       <div class="text-block intro" data-text="lds-intro"></div>
@@ -58,21 +58,27 @@
         </div>
       </details>
     </div>
-    <div class="tab-panel" data-panel="switching-lds" hidden>
-      <div class="text-block intro" data-text="switching-lds-intro"></div>
-      <div data-source="data/diagnostics.json" data-key="continuous_switching_lds_id"></div>
+    <div class="tab-panel" data-panel="mixed-poly-ds" hidden>
+      <div class="text-block intro" data-text="mixed-poly-ds-intro"></div>
+      <div data-source="data/diagnostics.json" data-key="continuous_mixed_poly_ds_id"></div>
       <section class="result">
-        <h2 data-title="switching-lds-curves">Learning curves</h2>
-        <a class="figure" href="figures/dynamical-systems/switching-lds.png"><img src="figures/dynamical-systems/switching-lds.png" alt="Held-out late MSE over 30k updates on switching LDS at T = 512 across a 3x3 grid of d in {64, 128, 256} and H in {1, 2, 4}" loading="lazy"></a>
-        <div class="text-block note" data-text="switching-lds-notes"></div>
+        <h2 data-title="mixed-poly-ds-curves">Learning curves</h2>
+        <a class="figure" href="figures/dynamical-systems/mixed-poly-ds.png"><img src="figures/dynamical-systems/mixed-poly-ds.png" alt="Held-out late MSE over 30k updates on mixed-degree Chebyshev DS at T = 512 across a 3x3 grid of d in {64, 128, 256} and H in {1, 2, 4}" loading="lazy"></a>
+        <div class="text-block note" data-text="mixed-poly-ds-notes"></div>
       </section>
-      <div data-source="data/diagnostics.json" data-key="continuous_switching_lds_operator"></div>
+      <div data-source="data/diagnostics.json" data-key="continuous_mixed_poly_ds_degrees"></div>
+      <details class="collapsible-section">
+        <summary>Mechanistic check: task identification &amp; kernel switching (<var>d</var> = 64, <var>H</var> = 1)</summary>
+        <div class="collapsible-body">
+          <div class="text-block" data-text="mixed-poly-ds-mechanism"></div>
+        </div>
+      </details>
       <details class="collapsible-section">
         <summary>Horizon scaling (<var>T</var> = 64 → 256 → 512)</summary>
         <div class="collapsible-body">
-          <div data-source="data/diagnostics.json" data-key="continuous_switching_lds_horizon"></div>
+          <div data-source="data/diagnostics.json" data-key="continuous_mixed_poly_ds_horizon"></div>
           <section class="result">
-            <a class="figure" href="figures/dynamical-systems/switching-lds-horizon.png"><img src="figures/dynamical-systems/switching-lds-horizon.png" alt="Excess MSE above rQ_±x_t across T in {64, 256, 512} for d = 64 H = 1 and d = 256 H = 4" loading="lazy"></a>
+            <a class="figure" href="figures/dynamical-systems/mixed-poly-ds-horizon.png"><img src="figures/dynamical-systems/mixed-poly-ds-horizon.png" alt="Excess MSE above rU_k(W x_hat_t) across T in {64, 256, 512} for d = 64 H = 1 and d = 256 H = 4" loading="lazy"></a>
           </section>
         </div>
       </details>
