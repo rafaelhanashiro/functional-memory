@@ -58,7 +58,8 @@ CONSTRUCTED = ("coefficient_gate_acceptance",)
 # the learning-rate adapter's partners that is z h_t(z), and its own tests hold its exponential to the shared rule.
 # The terminal forks keep their partners' evaluation, which is the prescale.
 # The width-4 even-gate and unscaled-cosine adapters pin their recipes, the prescale included, as do the two
-# negative-score (split-score) adapters. The exp-input SoS runs take the row-power shift, which needs it.
+# negative-score (split-score) adapters. The exp-input SoS runs take the row-power shift, which needs it. The
+# query-temperature runs pin their recipes, the prescale included.
 PRESCALED_ONLY = {"shifted_sos_acceptance": ("r2e7f5617fdf2",),
                   "plain_qk_acceptance": ("re79937fe4773", "rb2291a64bd75", "r31455b1aff9b", "r5c251173cc80",
                                           "r95245f5f58ce", "rd177a4600b08", "rb5bb8108531a", "re3780dce6dd6",
@@ -80,7 +81,9 @@ PRESCALED_ONLY = {"shifted_sos_acceptance": ("r2e7f5617fdf2",),
                   "exp_input_sos_acceptance": ("r241d84b3b149", "r56617bc95cc7"),
                   "split_score_acceptance": ("r2772a578f438", "r1c5a4f7eec48", "r09a659e750af", "r8232fb2003bf",
                                              "r789a0220b8d8"),
-                  "split_score_query_acceptance": ("r0d95b6ee7e66", "r19c58fc28b21", "rdd7def8722ca")}
+                  "split_score_query_acceptance": ("r0d95b6ee7e66", "r19c58fc28b21", "rdd7def8722ca"),
+                  "query_temperature_acceptance": ("r414a5cec9cef", "r863e2d890568", "r22f47442a482",
+                                                   "r429be5b94855", "r79751bcd40fb", "rf9362e573e4f")}
 # Diagnostic reruns reproduce a recorded run exactly, its evaluation included: they take its plain evaluation alone.
 EXACT_RERUNS = {"query_dynamics_acceptance": ("r1422e8000207",)}
 CASES = (*((name, run) for name, runs in RUNS.items() for run in runs), *((name, None) for name in CONSTRUCTED))

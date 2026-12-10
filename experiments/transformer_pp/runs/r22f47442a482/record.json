@@ -1,0 +1,815 @@
+{
+  "acceptance": {
+    "sha256": "64ae0c9900a06a2ac9428deb68401a688d8ec15bbc2c455b4f4e8c7cf628df0d",
+    "summary": {
+      "allocation_seconds": 172800,
+      "checks": [
+        "cpu-tests",
+        "cpu-distributed-tests",
+        "gpu-tests",
+        "initialization",
+        "pilot",
+        "resume"
+      ],
+      "completed_utc": "2026-12-08T16:04:19.801717+00:00",
+      "hardware": {
+        "attention_backend": "mosaic",
+        "device_kinds": [
+          "NVIDIA H100 80GB HBM3"
+        ],
+        "devices": [
+          "cuda:0"
+        ],
+        "runtime_test_paths": [],
+        "versions": {
+          "flax": "0.12.7",
+          "jax": "0.10.0",
+          "optax": "0.2.8",
+          "orbax-checkpoint": "0.11.40"
+        }
+      },
+      "identity": "7e8944e908e8f095e36978001aa8050bc0910ee81e60f335ec27cd88fdb020e7",
+      "slurm_job_id": "32158520",
+      "slurm_restart_count": "1",
+      "source_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+      "status": "passed"
+    }
+  },
+  "artifact_directory": "/orcd/pool/006/rafah/functional_memory/artifacts/experiments/transformer_pp/runs/r22f47442a482",
+  "artifact_root": "/orcd/pool/006/rafah/functional_memory/artifacts",
+  "artifacts": [
+    {
+      "path": "experiments/transformer_pp/runs/r22f47442a482/best_validation.json",
+      "sha256": "aa840f9fb7d97fd44f4bd0f76409dd87d11729dc57494131ade8c808c8066e51",
+      "size_bytes": 184
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r22f47442a482/completion.json",
+      "sha256": "a0d1cb66eb53c2fec8f2f7a4e21690ca6bb955f30bd5e7e09e86d8ff528d5e56",
+      "size_bytes": 411171
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r22f47442a482/config.json",
+      "sha256": "5a4cdd97ff5590fa6f7ebfb536000003be65e9b905f0589bcd1a56f2b7cdbbb7",
+      "size_bytes": 6954
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r22f47442a482/data_identity.json",
+      "sha256": "6aad8549d983f9bc8dfb2e3bd7ff15954d112c6aeb15656635a91019c0b2c1ba",
+      "size_bytes": 291
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r22f47442a482/gradient_events.jsonl",
+      "sha256": "847a24ed43015630ee429b8d2ea7f295fb41987925766dab2f1cf0fccffc46d7",
+      "size_bytes": 14977
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r22f47442a482/metadata.json",
+      "sha256": "9420695d4de794e440ed27b0e81bb230e0377cc649cca238524157d3e614066f",
+      "size_bytes": 412929
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r22f47442a482/metrics.jsonl",
+      "sha256": "922a1b6e83da93c05c2267919a698812389841abdefbd29d11cf53063bff1ad0",
+      "size_bytes": 6186886
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r22f47442a482/retention.json",
+      "sha256": "214786574b81d4f4cc18224b2bbacaaa73ac281d18e94687921e6c5865a4b35c",
+      "size_bytes": 489
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r22f47442a482/wandb_run.json",
+      "sha256": "007edaada1fad17f087534ff9292da01d24a384a01f76a22117084c639958651",
+      "size_bytes": 224
+    },
+    {
+      "path": "/orcd/pool/006/rafah/functional_memory/artifacts/experiments/transformer_pp/runs/r22f47442a482/training.log",
+      "sha256": "69bbe807ef8b54b5128a160042c1db32a68208f27076afebde1338cf7127b308",
+      "size_bytes": 865679
+    }
+  ],
+  "attempts": [
+    {
+      "acceptance_directory": "/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/.runtime/acceptance/H100-1",
+      "allocation": "JobId=32158520 JobName=r22f47442a482 UserId=rafah(208950) GroupId=rafah(100208950) MCS_label=N/A Priority=40419 Nice=0 Account=mit_general QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:28 TimeLimit=12:00:00 TimeMin=06:00:00 SubmitTime=2026-12-07T20:33:43 EligibleTime=2026-12-07T20:33:43 AccrueTime=2026-12-07T20:33:45 StartTime=2026-12-08T05:22:05 EndTime=2026-12-08T17:22:05 Deadline=N/A PreemptEligibleTime=2026-12-08T05:22:05 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-08T05:22:05 Scheduler=Backfill Partition=mit_preemptable AllocNode:Sid=login006:3931329 ReqNodeList=(null) ExcNodeList=node[1708-1709,2435,2801,2900,2906,3009,3209,3409,4109,4508] NodeList=node2642 BatchHost=node2642 NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/scaffolds/transformer/launchers/orcd.sbatch SubmitLine=sbatch --parsable --nice=0 --job-name=r22f47442a482 --output=experiments/transformer_pp/runs/r22f47442a482/training.log --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435,node4109 scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.query_temperature_acceptance experiments/transformer_pp/runs/r22f47442a482/config.yaml ac106b4665f71723039ffb5318c2a6bcd4e70d39 1 H100,H200 WorkDir=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64 StdErr= StdIn=/dev/null StdOut=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/training.log TresPerNode=gres/gpu:h100:1 TresPerTask=cpu=16",
+      "config_path": "experiments/transformer_pp/runs/r22f47442a482/config.yaml",
+      "config_sha256": "9caa7dfaefa92c223872cb7b574d004d8ed6caf32dbb9861568c35bb736aff6d",
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T10:31:41.161089+00:00",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "orcd",
+      "launch_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+      "slurm_job_id": "32158520",
+      "slurm_partition": "mit_preemptable",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-12-08T10:22:33.671391+00:00"
+    },
+    {
+      "acceptance_directory": "/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/.runtime/acceptance/H100-1",
+      "allocation": "JobId=32158520 JobName=r22f47442a482 UserId=rafah(208950) GroupId=rafah(100208950) MCS_label=N/A Priority=38709 Nice=0 Account=mit_general QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=1 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:03 TimeLimit=12:00:00 TimeMin=06:00:00 SubmitTime=2026-12-08T05:31:46 EligibleTime=2026-12-08T05:33:47 AccrueTime=2026-12-08T05:33:47 StartTime=2026-12-08T10:42:14 EndTime=2026-12-08T22:42:14 Deadline=N/A PreemptEligibleTime=2026-12-08T10:42:14 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-08T10:42:14 Scheduler=Backfill Partition=mit_preemptable AllocNode:Sid=login006:3931329 ReqNodeList=(null) ExcNodeList=node[1708-1709,2435,2801,2900,2906,3009,3209,3409,4109,4508] NodeList=node2642 BatchHost=node2642 NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/scaffolds/transformer/launchers/orcd.sbatch SubmitLine=sbatch --parsable --nice=0 --job-name=r22f47442a482 --output=experiments/transformer_pp/runs/r22f47442a482/training.log --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435,node4109 scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.query_temperature_acceptance experiments/transformer_pp/runs/r22f47442a482/config.yaml ac106b4665f71723039ffb5318c2a6bcd4e70d39 1 H100,H200 WorkDir=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64 StdErr= StdIn=/dev/null StdOut=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/training.log TresPerNode=gres/gpu:h100:1 TresPerTask=cpu=16",
+      "config_path": "experiments/transformer_pp/runs/r22f47442a482/config.yaml",
+      "config_sha256": "9caa7dfaefa92c223872cb7b574d004d8ed6caf32dbb9861568c35bb736aff6d",
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T16:09:17.806086+00:00",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "orcd",
+      "launch_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+      "slurm_job_id": "32158520",
+      "slurm_partition": "mit_preemptable",
+      "slurm_restart_count": "1",
+      "started_utc": "2026-12-08T15:42:17.583468+00:00"
+    },
+    {
+      "acceptance_directory": "/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/.runtime/acceptance/H100-1",
+      "allocation": "JobId=32158520 JobName=r22f47442a482 UserId=rafah(208950) GroupId=rafah(100208950) MCS_label=N/A Priority=37121 Nice=0 Account=mit_general QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=2 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:01:09 TimeLimit=12:00:00 TimeMin=06:00:00 SubmitTime=2026-12-08T11:09:24 EligibleTime=2026-12-08T11:11:25 AccrueTime=2026-12-08T11:11:26 StartTime=2026-12-08T11:14:08 EndTime=2026-12-08T23:14:08 Deadline=N/A PreemptEligibleTime=2026-12-08T11:14:08 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-08T11:14:08 Scheduler=Backfill Partition=mit_preemptable AllocNode:Sid=login006:3931329 ReqNodeList=(null) ExcNodeList=node[1708-1709,2435,2801,2900,2906,3009,3209,3409,4109,4508] NodeList=node2641 BatchHost=node2641 NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/scaffolds/transformer/launchers/orcd.sbatch SubmitLine=sbatch --parsable --nice=0 --job-name=r22f47442a482 --output=experiments/transformer_pp/runs/r22f47442a482/training.log --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435,node4109 scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.query_temperature_acceptance experiments/transformer_pp/runs/r22f47442a482/config.yaml ac106b4665f71723039ffb5318c2a6bcd4e70d39 1 H100,H200 WorkDir=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64 StdErr= StdIn=/dev/null StdOut=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/training.log TresPerNode=gres/gpu:h100:1 TresPerTask=cpu=16",
+      "config_path": "experiments/transformer_pp/runs/r22f47442a482/config.yaml",
+      "config_sha256": "9caa7dfaefa92c223872cb7b574d004d8ed6caf32dbb9861568c35bb736aff6d",
+      "exit_code": 0,
+      "finished_utc": "2026-12-08T16:40:23.575341+00:00",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "orcd",
+      "launch_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+      "slurm_job_id": "32158520",
+      "slurm_partition": "mit_preemptable",
+      "slurm_restart_count": "2",
+      "started_utc": "2026-12-08T16:15:16.682820+00:00"
+    },
+    {
+      "acceptance_directory": "/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/.runtime/acceptance/H100-1",
+      "allocation": "JobId=32158520 JobName=r22f47442a482 UserId=rafah(208950) GroupId=rafah(100208950) MCS_label=N/A Priority=40559 Nice=0 Account=mit_general QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=3 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:39 TimeLimit=12:00:00 TimeMin=06:00:00 SubmitTime=2026-12-08T11:40:45 EligibleTime=2026-12-08T11:42:46 AccrueTime=2026-12-08T11:42:46 StartTime=2026-12-08T22:31:36 EndTime=2026-12-09T10:31:36 Deadline=N/A PreemptEligibleTime=2026-12-08T22:31:36 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-08T22:31:36 Scheduler=Backfill Partition=mit_preemptable AllocNode:Sid=login006:3931329 ReqNodeList=(null) ExcNodeList=node[1708-1709,2435,2801,2900,2906,3009,3209,3409,4109,4508] NodeList=node2904 BatchHost=node2904 NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/scaffolds/transformer/launchers/orcd.sbatch SubmitLine=sbatch --parsable --nice=0 --job-name=r22f47442a482 --output=experiments/transformer_pp/runs/r22f47442a482/training.log --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435,node4109 scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.query_temperature_acceptance experiments/transformer_pp/runs/r22f47442a482/config.yaml ac106b4665f71723039ffb5318c2a6bcd4e70d39 1 H100,H200 WorkDir=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64 StdErr= StdIn=/dev/null StdOut=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/training.log TresPerNode=gres/gpu:h100:1 TresPerTask=cpu=16",
+      "config_path": "experiments/transformer_pp/runs/r22f47442a482/config.yaml",
+      "config_sha256": "9caa7dfaefa92c223872cb7b574d004d8ed6caf32dbb9861568c35bb736aff6d",
+      "exit_code": 0,
+      "finished_utc": "2026-12-09T04:20:06.454242+00:00",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "orcd",
+      "launch_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+      "slurm_job_id": "32158520",
+      "slurm_partition": "mit_preemptable",
+      "slurm_restart_count": "3",
+      "started_utc": "2026-12-09T03:32:15.330912+00:00"
+    },
+    {
+      "acceptance_directory": "/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/.runtime/acceptance/H100-1",
+      "allocation": "JobId=32158520 JobName=r22f47442a482 UserId=rafah(208950) GroupId=rafah(100208950) MCS_label=N/A Priority=38762 Nice=0 Account=mit_general QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=4 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:29 TimeLimit=06:30:00 TimeMin=06:00:00 SubmitTime=2026-12-08T23:20:12 EligibleTime=2026-12-08T23:22:13 AccrueTime=2026-12-08T23:22:16 StartTime=2026-12-09T03:59:30 EndTime=2026-12-09T10:29:30 Deadline=N/A PreemptEligibleTime=2026-12-09T03:59:30 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-09T03:59:30 Scheduler=Backfill Partition=mit_preemptable AllocNode:Sid=login006:3931329 ReqNodeList=(null) ExcNodeList=node[1708-1709,2435,2801,2900,2906,3009,3209,3409,4109,4508] NodeList=node2640 BatchHost=node2640 NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/scaffolds/transformer/launchers/orcd.sbatch SubmitLine=sbatch --parsable --nice=0 --job-name=r22f47442a482 --output=experiments/transformer_pp/runs/r22f47442a482/training.log --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435,node4109 scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.query_temperature_acceptance experiments/transformer_pp/runs/r22f47442a482/config.yaml ac106b4665f71723039ffb5318c2a6bcd4e70d39 1 H100,H200 WorkDir=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64 StdErr= StdIn=/dev/null StdOut=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/training.log TresPerNode=gres/gpu:h100:1 TresPerTask=cpu=16",
+      "config_path": "experiments/transformer_pp/runs/r22f47442a482/config.yaml",
+      "config_sha256": "9caa7dfaefa92c223872cb7b574d004d8ed6caf32dbb9861568c35bb736aff6d",
+      "exit_code": 0,
+      "finished_utc": "2026-12-09T10:19:49.267039+00:00",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "orcd",
+      "launch_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+      "slurm_job_id": "32158520",
+      "slurm_partition": "mit_preemptable",
+      "slurm_restart_count": "4",
+      "started_utc": "2026-12-09T08:59:59.256213+00:00"
+    },
+    {
+      "acceptance_directory": "/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/.runtime/acceptance/H100-1",
+      "allocation": "JobId=32158520 JobName=r22f47442a482 UserId=rafah(208950) GroupId=rafah(100208950) MCS_label=N/A Priority=37412 Nice=0 Account=mit_general QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=5 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:11 TimeLimit=06:30:00 TimeMin=06:00:00 SubmitTime=2026-12-09T05:19:56 EligibleTime=2026-12-09T05:21:57 AccrueTime=2026-12-09T05:22:00 StartTime=2026-12-09T05:30:23 EndTime=2026-12-09T12:00:23 Deadline=N/A PreemptEligibleTime=2026-12-09T05:30:23 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-09T05:30:23 Scheduler=Backfill Partition=mit_preemptable AllocNode:Sid=login006:3931329 ReqNodeList=(null) ExcNodeList=node[1708-1709,2435,2801,2900,2906,3009,3209,3409,4109,4508] NodeList=node2642 BatchHost=node2642 NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/scaffolds/transformer/launchers/orcd.sbatch SubmitLine=sbatch --parsable --nice=0 --job-name=r22f47442a482 --output=experiments/transformer_pp/runs/r22f47442a482/training.log --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435,node4109 scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.query_temperature_acceptance experiments/transformer_pp/runs/r22f47442a482/config.yaml ac106b4665f71723039ffb5318c2a6bcd4e70d39 1 H100,H200 WorkDir=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64 StdErr= StdIn=/dev/null StdOut=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/training.log TresPerNode=gres/gpu:h100:1 TresPerTask=cpu=16",
+      "config_path": "experiments/transformer_pp/runs/r22f47442a482/config.yaml",
+      "config_sha256": "9caa7dfaefa92c223872cb7b574d004d8ed6caf32dbb9861568c35bb736aff6d",
+      "exit_code": 0,
+      "finished_utc": "2026-12-09T10:57:02+00:00",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "orcd",
+      "launch_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+      "slurm_job_id": "32158520",
+      "slurm_partition": "mit_preemptable",
+      "slurm_restart_count": "5",
+      "started_utc": "2026-12-09T10:30:33.977567+00:00"
+    },
+    {
+      "config_path": "experiments/transformer_pp/runs/r22f47442a482/config.yaml",
+      "config_sha256": "9caa7dfaefa92c223872cb7b574d004d8ed6caf32dbb9861568c35bb736aff6d",
+      "exit_code": 0,
+      "finished_utc": "2026-12-09T13:59:18.358394+00:00",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "orcd",
+      "launch_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+      "slurm_job_id": "32158520",
+      "slurm_partition": "mit_preemptable",
+      "slurm_restart_count": "6",
+      "started_utc": "2026-12-09T13:59:09+00:00"
+    },
+    {
+      "acceptance_directory": "/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/.runtime/acceptance/H100-1",
+      "allocation": "JobId=32158520 JobName=r22f47442a482 UserId=rafah(208950) GroupId=rafah(100208950) MCS_label=N/A Priority=37539 Nice=0 Account=mit_general QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=7 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:15 TimeLimit=06:30:00 TimeMin=06:00:00 SubmitTime=2026-12-09T08:59:23 EligibleTime=2026-12-09T09:01:24 AccrueTime=2026-12-09T09:01:27 StartTime=2026-12-09T09:19:55 EndTime=2026-12-09T15:49:55 Deadline=N/A PreemptEligibleTime=2026-12-09T09:19:55 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-09T09:19:55 Scheduler=Backfill Partition=mit_preemptable AllocNode:Sid=login006:3931329 ReqNodeList=(null) ExcNodeList=node[1708-1709,2435,2801,2900,2906,3009,3209,3409,4109,4508] NodeList=node2901 BatchHost=node2901 NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/scaffolds/transformer/launchers/orcd.sbatch SubmitLine=sbatch --parsable --nice=0 --job-name=r22f47442a482 --output=experiments/transformer_pp/runs/r22f47442a482/training.log --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435,node4109 scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.query_temperature_acceptance experiments/transformer_pp/runs/r22f47442a482/config.yaml ac106b4665f71723039ffb5318c2a6bcd4e70d39 1 H100,H200 WorkDir=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64 StdErr= StdIn=/dev/null StdOut=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/training.log TresPerNode=gres/gpu:h100:1 TresPerTask=cpu=16",
+      "config_path": "experiments/transformer_pp/runs/r22f47442a482/config.yaml",
+      "config_sha256": "9caa7dfaefa92c223872cb7b574d004d8ed6caf32dbb9861568c35bb736aff6d",
+      "exit_code": 0,
+      "finished_utc": "2026-12-09T14:31:21.340712+00:00",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "orcd",
+      "launch_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+      "slurm_job_id": "32158520",
+      "slurm_partition": "mit_preemptable",
+      "slurm_restart_count": "7",
+      "started_utc": "2026-12-09T14:20:09.918824+00:00"
+    },
+    {
+      "acceptance_directory": "/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/.runtime/acceptance/H100-1",
+      "allocation": "JobId=32158520 JobName=r22f47442a482 UserId=rafah(208950) GroupId=rafah(100208950) MCS_label=N/A Priority=37553 Nice=0 Account=mit_general QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=8 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:04 TimeLimit=06:30:00 TimeMin=06:00:00 SubmitTime=2026-12-09T09:31:26 EligibleTime=2026-12-09T09:33:27 AccrueTime=2026-12-09T09:33:31 StartTime=2026-12-09T09:52:50 EndTime=2026-12-09T16:22:50 Deadline=N/A PreemptEligibleTime=2026-12-09T09:52:50 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-09T09:52:50 Scheduler=Backfill Partition=mit_preemptable AllocNode:Sid=login006:3931329 ReqNodeList=(null) ExcNodeList=node[1708-1709,2435,2801,2900,2906,3009,3209,3409,4109,4508] NodeList=node2901 BatchHost=node2901 NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/scaffolds/transformer/launchers/orcd.sbatch SubmitLine=sbatch --parsable --nice=0 --job-name=r22f47442a482 --output=experiments/transformer_pp/runs/r22f47442a482/training.log --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435,node4109 scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.query_temperature_acceptance experiments/transformer_pp/runs/r22f47442a482/config.yaml ac106b4665f71723039ffb5318c2a6bcd4e70d39 1 H100,H200 WorkDir=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64 StdErr= StdIn=/dev/null StdOut=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/training.log TresPerNode=gres/gpu:h100:1 TresPerTask=cpu=16",
+      "config_path": "experiments/transformer_pp/runs/r22f47442a482/config.yaml",
+      "config_sha256": "9caa7dfaefa92c223872cb7b574d004d8ed6caf32dbb9861568c35bb736aff6d",
+      "exit_code": 0,
+      "finished_utc": "2026-12-09T15:00:10.188055+00:00",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "orcd",
+      "launch_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+      "slurm_job_id": "32158520",
+      "slurm_partition": "mit_preemptable",
+      "slurm_restart_count": "8",
+      "started_utc": "2026-12-09T14:52:54.025078+00:00"
+    },
+    {
+      "acceptance_directory": "/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/.runtime/acceptance/H100-1",
+      "allocation": "JobId=32158520 JobName=r22f47442a482 UserId=rafah(208950) GroupId=rafah(100208950) MCS_label=N/A Priority=37545 Nice=0 Account=mit_general QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=9 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:18 TimeLimit=06:30:00 TimeMin=06:00:00 SubmitTime=2026-12-09T10:00:15 EligibleTime=2026-12-09T10:02:16 AccrueTime=2026-12-09T10:02:16 StartTime=2026-12-09T10:17:07 EndTime=2026-12-09T16:47:07 Deadline=N/A PreemptEligibleTime=2026-12-09T10:17:07 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-09T10:17:07 Scheduler=Backfill Partition=mit_preemptable AllocNode:Sid=login006:3931329 ReqNodeList=(null) ExcNodeList=node[1708-1709,2435,2801,2900,2906,3009,3209,3409,4109,4508] NodeList=node2641 BatchHost=node2641 NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/scaffolds/transformer/launchers/orcd.sbatch SubmitLine=sbatch --parsable --nice=0 --job-name=r22f47442a482 --output=experiments/transformer_pp/runs/r22f47442a482/training.log --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435,node4109 scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.query_temperature_acceptance experiments/transformer_pp/runs/r22f47442a482/config.yaml ac106b4665f71723039ffb5318c2a6bcd4e70d39 1 H100,H200 WorkDir=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64 StdErr= StdIn=/dev/null StdOut=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/training.log TresPerNode=gres/gpu:h100:1 TresPerTask=cpu=16",
+      "config_path": "experiments/transformer_pp/runs/r22f47442a482/config.yaml",
+      "config_sha256": "9caa7dfaefa92c223872cb7b574d004d8ed6caf32dbb9861568c35bb736aff6d",
+      "exit_code": 0,
+      "finished_utc": "2026-12-09T15:32:57.090927+00:00",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "orcd",
+      "launch_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+      "slurm_job_id": "32158520",
+      "slurm_partition": "mit_preemptable",
+      "slurm_restart_count": "9",
+      "started_utc": "2026-12-09T15:17:25.882099+00:00"
+    },
+    {
+      "acceptance_directory": "/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/.runtime/acceptance/H100-1",
+      "allocation": "JobId=32158520 JobName=r22f47442a482 UserId=rafah(208950) GroupId=rafah(100208950) MCS_label=N/A Priority=37506 Nice=0 Account=mit_general QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=10 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:05 TimeLimit=06:30:00 TimeMin=06:00:00 SubmitTime=2026-12-09T10:33:04 EligibleTime=2026-12-09T10:35:05 AccrueTime=2026-12-09T10:35:11 StartTime=2026-12-09T10:40:46 EndTime=2026-12-09T17:10:46 Deadline=N/A PreemptEligibleTime=2026-12-09T10:40:46 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-09T10:40:46 Scheduler=Backfill Partition=mit_preemptable AllocNode:Sid=login006:3931329 ReqNodeList=(null) ExcNodeList=node[1708-1709,2435,2801,2900,2906,3009,3209,3409,4109,4508] NodeList=node2901 BatchHost=node2901 NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/scaffolds/transformer/launchers/orcd.sbatch SubmitLine=sbatch --parsable --nice=0 --job-name=r22f47442a482 --output=experiments/transformer_pp/runs/r22f47442a482/training.log --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435,node4109 scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.query_temperature_acceptance experiments/transformer_pp/runs/r22f47442a482/config.yaml ac106b4665f71723039ffb5318c2a6bcd4e70d39 1 H100,H200 WorkDir=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64 StdErr= StdIn=/dev/null StdOut=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/training.log TresPerNode=gres/gpu:h100:1 TresPerTask=cpu=16",
+      "config_path": "experiments/transformer_pp/runs/r22f47442a482/config.yaml",
+      "config_sha256": "9caa7dfaefa92c223872cb7b574d004d8ed6caf32dbb9861568c35bb736aff6d",
+      "exit_code": 0,
+      "finished_utc": "2026-12-09T15:48:03.281037+00:00",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "orcd",
+      "launch_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+      "slurm_job_id": "32158520",
+      "slurm_partition": "mit_preemptable",
+      "slurm_restart_count": "10",
+      "started_utc": "2026-12-09T15:40:50.926580+00:00"
+    },
+    {
+      "acceptance_directory": "/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/.runtime/acceptance/H100-1",
+      "allocation": "JobId=32158520 JobName=r22f47442a482 UserId=rafah(208950) GroupId=rafah(100208950) MCS_label=N/A Priority=37487 Nice=0 Account=mit_general QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=11 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:04 TimeLimit=06:30:00 TimeMin=06:00:00 SubmitTime=2026-12-09T10:48:09 EligibleTime=2026-12-09T10:50:10 AccrueTime=2026-12-09T10:50:10 StartTime=2026-12-09T10:53:41 EndTime=2026-12-09T17:23:41 Deadline=N/A PreemptEligibleTime=2026-12-09T10:53:41 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-09T10:53:41 Scheduler=Backfill Partition=mit_preemptable AllocNode:Sid=login006:3931329 ReqNodeList=(null) ExcNodeList=node[1708-1709,2435,2801,2900,2906,3009,3209,3409,4109,4508] NodeList=node2901 BatchHost=node2901 NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/scaffolds/transformer/launchers/orcd.sbatch SubmitLine=sbatch --parsable --nice=0 --job-name=r22f47442a482 --output=experiments/transformer_pp/runs/r22f47442a482/training.log --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435,node4109 scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.query_temperature_acceptance experiments/transformer_pp/runs/r22f47442a482/config.yaml ac106b4665f71723039ffb5318c2a6bcd4e70d39 1 H100,H200 WorkDir=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64 StdErr= StdIn=/dev/null StdOut=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/training.log TresPerNode=gres/gpu:h100:1 TresPerTask=cpu=16",
+      "config_path": "experiments/transformer_pp/runs/r22f47442a482/config.yaml",
+      "config_sha256": "9caa7dfaefa92c223872cb7b574d004d8ed6caf32dbb9861568c35bb736aff6d",
+      "exit_code": 0,
+      "finished_utc": "2026-12-09T16:30:24.535573+00:00",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "orcd",
+      "launch_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+      "slurm_job_id": "32158520",
+      "slurm_partition": "mit_preemptable",
+      "slurm_restart_count": "11",
+      "started_utc": "2026-12-09T15:53:45.544568+00:00"
+    },
+    {
+      "acceptance_directory": "/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/.runtime/acceptance/H100-1",
+      "allocation": "JobId=32158520 JobName=r22f47442a482 UserId=rafah(208950) GroupId=rafah(100208950) MCS_label=N/A Priority=46099 Nice=0 Account=mit_general QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=12 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:25 TimeLimit=06:30:00 TimeMin=06:00:00 SubmitTime=2026-12-09T11:30:30 EligibleTime=2026-12-09T11:32:31 AccrueTime=2026-12-09T11:32:32 StartTime=2026-12-10T14:54:46 EndTime=2026-12-10T21:24:46 Deadline=N/A PreemptEligibleTime=2026-12-10T14:54:46 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-10T14:54:46 Scheduler=Backfill Partition=mit_preemptable AllocNode:Sid=login006:3931329 ReqNodeList=(null) ExcNodeList=node[1708-1709,2435,2801,2900,2906,3009,3209,3409,4109,4508] NodeList=node2901 BatchHost=node2901 NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1,gres/gpu:h100=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=NO Exclusive=NO Contiguous=0 Licenses=(null) LicensesAlloc=(null) Network=(null) Command=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/scaffolds/transformer/launchers/orcd.sbatch SubmitLine=sbatch --parsable --nice=0 --job-name=r22f47442a482 --output=experiments/transformer_pp/runs/r22f47442a482/training.log --gres=gpu:h100:1 --exclude=node3009,node3209,node2900,node1708,node1709,node4508,node2801,node3409,node2906,node2435,node4109 scaffolds/transformer/launchers/orcd.sbatch experiments.transformer_pp.query_temperature_acceptance experiments/transformer_pp/runs/r22f47442a482/config.yaml ac106b4665f71723039ffb5318c2a6bcd4e70d39 1 H100,H200 WorkDir=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64 StdErr= StdIn=/dev/null StdOut=/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/training.log TresPerNode=gres/gpu:h100:1 TresPerTask=cpu=16",
+      "config_path": "experiments/transformer_pp/runs/r22f47442a482/config.yaml",
+      "config_sha256": "9caa7dfaefa92c223872cb7b574d004d8ed6caf32dbb9861568c35bb736aff6d",
+      "exit_code": 0,
+      "finished_utc": "2026-12-10T22:25:12.586735+00:00",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "orcd",
+      "launch_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+      "slurm_job_id": "32158520",
+      "slurm_partition": "mit_preemptable",
+      "slurm_restart_count": "12",
+      "started_utc": "2026-12-10T19:55:11.875238+00:00"
+    }
+  ],
+  "best_validation": {
+    "path": "experiments/transformer_pp/runs/r22f47442a482/best_validation.json",
+    "sha256": "aa840f9fb7d97fd44f4bd0f76409dd87d11729dc57494131ade8c808c8066e51",
+    "size_bytes": 184
+  },
+  "checkpoint_retention": {
+    "best_checkpoint_step": 7500,
+    "completion_sha256": "a0d1cb66eb53c2fec8f2f7a4e21690ca6bb955f30bd5e7e09e86d8ff528d5e56",
+    "format": "shared-transformer-checkpoint-retention",
+    "retained_gradient_event_updates": [
+      6376
+    ],
+    "seed": 42,
+    "selection_rule": "lowest_validation_nll_latest_on_tie",
+    "source_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+    "terminal_metrics_preserved": true,
+    "terminal_step": 7570,
+    "validation_nll": 2.6430897571538625,
+    "version": 1
+  },
+  "completion": {
+    "path": "experiments/transformer_pp/runs/r22f47442a482/completion.json",
+    "sha256": "a0d1cb66eb53c2fec8f2f7a4e21690ca6bb955f30bd5e7e09e86d8ff528d5e56",
+    "size_bytes": 411171
+  },
+  "config": {
+    "path": "experiments/transformer_pp/runs/r22f47442a482/config.yaml",
+    "sha256": "9caa7dfaefa92c223872cb7b574d004d8ed6caf32dbb9861568c35bb736aff6d"
+  },
+  "data_identity": {
+    "batch_size": 256,
+    "eval_manifest_sha256": "0e8615538d9dccad17956d8d9839394d05a56f8ec210dc67716db829a543634f",
+    "format": "ofm-packed-run-data",
+    "path": "experiments/transformer_pp/runs/r22f47442a482/data_identity.json",
+    "sequence_length": 2049,
+    "sha256": "6aad8549d983f9bc8dfb2e3bd7ff15954d112c6aeb15656635a91019c0b2c1ba",
+    "size_bytes": 291,
+    "train_manifest_sha256": "9de775ed836ab7c61857207335a981c09630caa3226d2dc0ee0b799cdcb2f4f4",
+    "version": 2
+  },
+  "diagnostic_checkpoints": [
+    {
+      "event": "gradient_spike",
+      "file_count": 15,
+      "files": [
+        {
+          "path": "6375/default/_CHECKPOINT_METADATA",
+          "sha256": "f2611997bce5882d0f17f3a99247b271f88c07ffd610579743770cd6824103ca",
+          "size_bytes": 262
+        },
+        {
+          "path": "6375/default/_METADATA",
+          "sha256": "767381d436464dfd2d7b75e21ddfecccff414f70f69da7cb3c57f2606bfcb22f",
+          "size_bytes": 219023
+        },
+        {
+          "path": "6375/default/_sharding",
+          "sha256": "9222e9fdc2f7ae456deae31237529fd0e7bd187bc3f468dd789ec7fbfca134da",
+          "size_bytes": 68823
+        },
+        {
+          "path": "6375/default/array_metadatas/process_0",
+          "sha256": "d7e78b1cda3f72cc2976b11267ce095dd8c56a353b51730d1520cbb507472c16",
+          "size_bytes": 75275
+        },
+        {
+          "path": "6375/default/d/e4a5d5ffcb0ce827c0b1066d6874828d",
+          "sha256": "b323d839ace40906e437071bbbfb2afb076085fb4145c23669a882b0dcfa02d1",
+          "size_bytes": 9824
+        },
+        {
+          "path": "6375/default/manifest.ocdbt",
+          "sha256": "735d9fb613aa0533748e4f106e1d6f8fd79cbe7a37d36b01da1d9352b4b2dcc8",
+          "size_bytes": 118
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/d/102067585f3cdc36cefaa8d6b5af34aa",
+          "sha256": "e7e0ebdb896b0e02710ac0b29440a14a638a148e6803214e1545f098d61aca17",
+          "size_bytes": 10821
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/d/15413e382416b007164868ac7233231d",
+          "sha256": "414d7aa350ee2280ce3b662aac259ffb4093145626e04a597fa6c4ae0a2315ad",
+          "size_bytes": 806
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/d/29b5aad8d8d8c526b17bf6dbec0e5df2",
+          "sha256": "b7ed61f88416eeff06c32f8bc78f55c8b407e6eeba0a15b012886d2f818c528a",
+          "size_bytes": 636870656
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/d/33c76cf14c757905fce3d09e09831691",
+          "sha256": "d1aaeb6dfabcaee01e326b20a8cf0e32231d3eb38f38d02604fdbc911b2feabe",
+          "size_bytes": 21635072
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/d/821ef592b52efdf842ec405efd508258",
+          "sha256": "c7162f40ef1ed45c7dcb19466cd12d0183c1de20f03d1a2e0e90e9d6886e16aa",
+          "size_bytes": 497930240
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/d/ab86f9a5bf46ddb76b8d5507e635f486",
+          "sha256": "36e5fb9a41a6fbf57e819bbaca270383dd7bc73f06f43080176e0bf6ccba6ea8",
+          "size_bytes": 1029967872
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/d/d736117a79f77d8d9158fad78e9baa50",
+          "sha256": "d9d6c995903eb7ec0521293657057ca315da586284d9c47f6764e2b75a11a26e",
+          "size_bytes": 196
+        },
+        {
+          "path": "6375/default/ocdbt.process_0/manifest.ocdbt",
+          "sha256": "8bdecf07ba1eaf6f0349c57b5fb6fe78758da284419b3c97350a437d2df4bdb1",
+          "size_bytes": 408
+        },
+        {
+          "path": "event.json",
+          "sha256": "67161714b0b1ca8e91f695f199bb232426b6061da45d48311d4ecb2e94e8bf66",
+          "size_bytes": 14474
+        }
+      ],
+      "gradient_norm_pre_clip": 1.0754084587097168,
+      "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+      "justification": "pre-update state of gradient event at update 6376, norm 1.07541",
+      "kind": "directory",
+      "path": "/orcd/pool/006/rafah/functional_memory/artifacts/experiments/transformer_pp/runs/r22f47442a482/checkpoints/gradient_events/6376",
+      "pre_update_state_sha256": "75f35e11e0c343ddc42bb07f8fea354b7cb747a45c774c217fab4ac25d8d3361",
+      "pre_update_step": 6375,
+      "sha256": "d89f8f8f7113be2fdeb6cddacc886aeb78f999f5eb434e58927a2e4e3f040193",
+      "size_bytes": 2186803870,
+      "update": 6376
+    }
+  ],
+  "error": null,
+  "execution": {
+    "attention_backend": "mosaic",
+    "raw_config": {
+      "path": "config.json",
+      "sha256": "5a4cdd97ff5590fa6f7ebfb536000003be65e9b905f0589bcd1a56f2b7cdbbb7"
+    },
+    "raw_metadata": {
+      "path": "metadata.json",
+      "sha256": "9420695d4de794e440ed27b0e81bb230e0377cc649cca238524157d3e614066f"
+    },
+    "resolved_config": {
+      "continuation": {
+        "allow_appended_train_shards": false,
+        "data_start_sequence": null,
+        "new_parameter_learning_rate": null,
+        "optimizer": "parent",
+        "parent_checkpoint": "",
+        "parent_checkpoint_sha256": "",
+        "parent_config": "",
+        "parent_config_sha256": "",
+        "parent_data_identity_sha256": "",
+        "parent_step": 0,
+        "preserve_all_parameters": false,
+        "skipped_sequences": 0
+      },
+      "data": {
+        "batch_size": 256,
+        "dataset_config": "sample-100BT",
+        "dataset_name": "HuggingFaceFW/fineweb-edu",
+        "eval_manifest": "/home/rafah/projects/ofm/datasets/fineweb_12b/eval/manifest.json",
+        "sequence_length": 2049,
+        "shuffle_seed": 0,
+        "source": "packed",
+        "split": "train",
+        "synthetic_vocab_size": 32000,
+        "text_field": "text",
+        "tokenizer_name": "NousResearch/Llama-2-7b-hf",
+        "train_manifest": "/home/rafah/projects/ofm/datasets/fineweb_12b/train/manifest.json"
+      },
+      "model": {
+        "attention_backend": "mosaic",
+        "attention_blocked_implementation": "scan",
+        "attention_coefficient_activation": "identity",
+        "attention_coefficient_amplitude_initial": 1.0,
+        "attention_coefficient_amplitude_scale": "none",
+        "attention_coefficient_conditioning": "static",
+        "attention_coefficient_constant_initial": null,
+        "attention_coefficient_exp_gate": false,
+        "attention_coefficient_feature_count": null,
+        "attention_coefficient_gate": "none",
+        "attention_coefficient_initialization": "taylor",
+        "attention_coefficient_input_normalization": "none",
+        "attention_coefficient_input_power": 0,
+        "attention_coefficient_input_source": "post_rmsnorm",
+        "attention_coefficient_kernel_weight_decay": false,
+        "attention_coefficient_orders": null,
+        "attention_coefficient_parameterization": "sum_of_squares",
+        "attention_coefficient_projection_initial_std": 0.0,
+        "attention_coefficient_readout": "diagonal",
+        "attention_coefficient_readout_scale": 1.0,
+        "attention_coefficient_scale": "none",
+        "attention_coefficient_sharing": "per_head",
+        "attention_coefficient_sigmoid_bias_initial": "none",
+        "attention_coefficient_tanh_bias": false,
+        "attention_coefficient_tanh_bias_initial": 0.0,
+        "attention_coefficient_zero_constant": false,
+        "attention_coefficients": "learned",
+        "attention_degree": 8,
+        "attention_denominator_constant": "fixed",
+        "attention_denominator_degree": null,
+        "attention_denominator_parameterization": "direct",
+        "attention_exp_shift": "none",
+        "attention_fixed_coefficients": null,
+        "attention_fixed_square_factors": null,
+        "attention_forget_gate": false,
+        "attention_forget_gate_conditioning": "query",
+        "attention_forget_gate_constant_rate": "learned",
+        "attention_forget_gate_form": "input",
+        "attention_forget_gate_mode": "cumulative",
+        "attention_forget_gate_per_order": false,
+        "attention_forget_gate_rate_activation": "softplus",
+        "attention_head_rms_prescale": "max_abs",
+        "attention_kernel_basis": "polynomial",
+        "attention_mechanism": "dot_product",
+        "attention_negative_score_branch": "none",
+        "attention_normalization": false,
+        "attention_output_scaling": "head_rms_norm",
+        "attention_polynomial_shift": "none",
+        "attention_score_bias": "none",
+        "attention_score_mlp_activation": "silu",
+        "attention_score_mlp_amplitude_initial": null,
+        "attention_score_mlp_architecture": "dynamic_readout",
+        "attention_score_mlp_form": "kernel",
+        "attention_score_mlp_kernel_weight_decay": false,
+        "attention_score_mlp_offset_initial": null,
+        "attention_score_mlp_slope_initial": null,
+        "attention_score_mlp_width": null,
+        "attention_score_prefactor": "none",
+        "attention_score_transform": "softplus",
+        "attention_spline_initial_intercept": null,
+        "attention_spline_initial_power_coefficients": null,
+        "attention_spline_initial_slope": null,
+        "attention_spline_knots": null,
+        "attention_static_sos_parameterization": "relative_taylor",
+        "dropout": 0.0,
+        "gdn_conv_size": 4,
+        "gdn_erase_mode": "tied",
+        "gdn_polynomial_degree": 1,
+        "gdn_write_activation": "sigmoid",
+        "gla_chunk_size": 64,
+        "gla_gate_rank": 16,
+        "gla_gate_tau": 16.0,
+        "gla_inner_chunk_size": 16,
+        "gla_use_rope": true,
+        "hidden_size": 896,
+        "initialization": "transformer_truncated_reference",
+        "intermediate_size": 2304,
+        "kind": "transformer",
+        "max_seq_len": 2048,
+        "num_heads": 14,
+        "num_kv_heads": 14,
+        "num_layers": 15,
+        "path_conv_size": 3,
+        "path_w_rank": 32,
+        "positional_encoding": "rope",
+        "qk_head_dim": 64,
+        "qk_norm": true,
+        "qk_norm_eps": 1e-06,
+        "qk_norm_head_scale": true,
+        "qk_norm_head_scale_initial": 2.0,
+        "qk_norm_initial_scale": null,
+        "qk_norm_sharing": "per_layer",
+        "qk_norm_token_scale": "cosine",
+        "qk_norm_token_scale_kernel_weight_decay": true,
+        "qk_norm_type": "rms_norm",
+        "quadratic_mode": "fixed",
+        "quadratic_sharing": "global",
+        "remat": false,
+        "rms_norm_eps": 1e-06,
+        "rms_norm_fp32": true,
+        "rope_theta": 10000.0,
+        "tie_embeddings": false,
+        "value_head_dim": 64,
+        "vocab_size": 32000
+      },
+      "optim": {
+        "beta1": 0.9,
+        "beta2": 0.95,
+        "coefficient_order_learning_rate": "constant",
+        "coefficient_penalty": 0.0,
+        "coefficient_penalty_denominator": true,
+        "coefficient_release_end_step": null,
+        "coefficient_release_schedule": null,
+        "coefficient_release_step": null,
+        "cosine_decay_steps": null,
+        "grad_clip_norm": 1.0,
+        "learning_rate": 0.002,
+        "min_learning_rate": 0.0002,
+        "query_coefficient_learning_rate_scale": 1.0,
+        "total_steps": 7570,
+        "warmup_steps": 455,
+        "weight_decay": 0.1,
+        "weight_decay_policy": "exclude_embeddings_norms_biases_v1"
+      },
+      "train": {
+        "checkpoint_dir": "/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482/checkpoints",
+        "ckpt_every": 500,
+        "dtype": "bfloat16",
+        "eval_batches": 19,
+        "eval_early_every": 100,
+        "eval_early_until": 1500,
+        "eval_every": 500,
+        "gradient_event_capture": true,
+        "gradient_event_factor": 5.0,
+        "gradient_event_history": 100,
+        "gradient_event_max_states": 3,
+        "gradient_event_min_history": 20,
+        "gradient_event_min_norm": 1.0,
+        "log_every": 10,
+        "micro_batch_size": 16,
+        "query_gradient_dynamics": false,
+        "retain_terminal_checkpoint": false,
+        "seed": 42,
+        "source_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+        "wandb_dir": null,
+        "wandb_entity": "rafah-massachusetts-institute-of-technology",
+        "wandb_group": "transformer_pp",
+        "wandb_mode": "online",
+        "wandb_project": "functional-memory",
+        "wandb_run_name": "static-sos-m8-softplus-input-lr-double-head-scale-2-query-temp",
+        "workdir": "/orcd/pool/006/rafah/functional_memory/worktrees/query-temperature-dk64/experiments/transformer_pp/runs/r22f47442a482"
+      }
+    },
+    "resolved_config_sha256": "3c5de59ab0ba971bd6631b1e4e5f91789190c9fb848855f625a03047a711b6f2",
+    "runtime": {
+      "batch_transfer": "host_to_shard",
+      "devices": [
+        {
+          "id": 0,
+          "kind": "NVIDIA H100 80GB HBM3",
+          "platform": "gpu"
+        }
+      ],
+      "environment": {
+        "NCCL_P2P_DISABLE": null,
+        "TRANSFORMER_HOST_STAGING": "0",
+        "XLA_FLAGS": null,
+        "XLA_PYTHON_CLIENT_MEM_FRACTION": null,
+        "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+      },
+      "state_transfer": "direct"
+    },
+    "runtime_history": [
+      {
+        "runtime": {
+          "batch_transfer": "host_to_shard",
+          "devices": [
+            {
+              "id": 0,
+              "kind": "NVIDIA H100 80GB HBM3",
+              "platform": "gpu"
+            }
+          ],
+          "environment": {
+            "NCCL_P2P_DISABLE": null,
+            "TRANSFORMER_HOST_STAGING": "0",
+            "XLA_FLAGS": null,
+            "XLA_PYTHON_CLIENT_MEM_FRACTION": null,
+            "XLA_PYTHON_CLIENT_PREALLOCATE": "false"
+          },
+          "state_transfer": "direct"
+        },
+        "slurm_job_id": "32158520",
+        "timestamp_utc": "2026-12-08T16:04:42.049947+00:00"
+      }
+    ]
+  },
+  "frozen_execution_sha256": "bfea78e709e3c7b8f3f5e9a2175819c0415f847e927abe4ab47ac395f9b77694",
+  "home_cluster": "orcd",
+  "label": "static-sos-m8-softplus-input-lr-double-head-scale-2-query-temp",
+  "log": {
+    "path": "/orcd/pool/006/rafah/functional_memory/artifacts/experiments/transformer_pp/runs/r22f47442a482/training.log",
+    "sha256": "69bbe807ef8b54b5128a160042c1db32a68208f27076afebde1338cf7127b308",
+    "size_bytes": 865679
+  },
+  "log_path": "/orcd/pool/006/rafah/functional_memory/artifacts/experiments/transformer_pp/runs/r22f47442a482/training.log",
+  "metadata": {
+    "path": "experiments/transformer_pp/runs/r22f47442a482/metadata.json",
+    "sha256": "9420695d4de794e440ed27b0e81bb230e0377cc649cca238524157d3e614066f",
+    "size_bytes": 412929
+  },
+  "metrics": {
+    "path": "experiments/transformer_pp/runs/r22f47442a482/metrics.jsonl",
+    "sha256": "922a1b6e83da93c05c2267919a698812389841abdefbd29d11cf53063bff1ad0",
+    "size_bytes": 6186886
+  },
+  "name": "static-sos-m8-softplus-input-lr-double-head-scale-2-query-temp",
+  "numerical_failure_path": null,
+  "receipt": {
+    "arrays_count": 56,
+    "digest": "4009727987cf729e7f7981e52970b0ba142ee095412beaa8f9c8abea3392e830",
+    "loss": 5.56437873840332,
+    "version": 1
+  },
+  "record_schema_version": 1,
+  "retained_best_checkpoint_step": 7500,
+  "retained_terminal_checkpoint_step": null,
+  "retention": {
+    "path": "experiments/transformer_pp/runs/r22f47442a482/retention.json",
+    "sha256": "214786574b81d4f4cc18224b2bbacaaa73ac281d18e94687921e6c5865a4b35c",
+    "size_bytes": 489
+  },
+  "run_id": "r22f47442a482",
+  "seed": 42,
+  "selected_checkpoint": {
+    "file_count": 17,
+    "files": [
+      {
+        "path": "_CHECKPOINT_METADATA",
+        "sha256": "afaec81ed15e4640a2c8ff0096061f88b0f581a875ff1f9af9cf2bbb6f704996",
+        "size_bytes": 366
+      },
+      {
+        "path": "default/_METADATA",
+        "sha256": "767381d436464dfd2d7b75e21ddfecccff414f70f69da7cb3c57f2606bfcb22f",
+        "size_bytes": 219023
+      },
+      {
+        "path": "default/_sharding",
+        "sha256": "9222e9fdc2f7ae456deae31237529fd0e7bd187bc3f468dd789ec7fbfca134da",
+        "size_bytes": 68823
+      },
+      {
+        "path": "default/array_metadatas/process_0",
+        "sha256": "d7e78b1cda3f72cc2976b11267ce095dd8c56a353b51730d1520cbb507472c16",
+        "size_bytes": 75275
+      },
+      {
+        "path": "default/d/641947749ecb8723458ee3a04ebcdd54",
+        "sha256": "3d8088ffccbaf48dd320a04c6b5fafb1f17f64535575b5906eb5b340dc6bc988",
+        "size_bytes": 9862
+      },
+      {
+        "path": "default/manifest.ocdbt",
+        "sha256": "c76359f3dd7572a7157a5b9054faac9f12825f496550d215a0adb2659954044f",
+        "size_bytes": 118
+      },
+      {
+        "path": "default/ocdbt.process_0/d/240da7edf5b9161b20bec4ffd6c238c8",
+        "sha256": "a4449e9709de6a419406151aa6187bb8d22a57022b320a382113d194263c9660",
+        "size_bytes": 645345280
+      },
+      {
+        "path": "default/ocdbt.process_0/d/4e2a2191f7e72fab2bc4b1095811a178",
+        "sha256": "0e49e1193a30b95b3b928b614729bc6dda3a5b17064a32cb63948f443899e7a0",
+        "size_bytes": 17858560
+      },
+      {
+        "path": "default/ocdbt.process_0/d/5552a1d2e13f0a3c1c82167ec21170d4",
+        "sha256": "b8e6e856966d5f7cf58b7cf1f39bea72acc349c2ca91835caf3b6be2459d1570",
+        "size_bytes": 1260670976
+      },
+      {
+        "path": "default/ocdbt.process_0/d/57e585a5f749aee55b8a8b2b53e3d756",
+        "sha256": "29d5d37ad35e756ad259b04c731112060126887f18b1eda095fcbb2261ce4bab",
+        "size_bytes": 202
+      },
+      {
+        "path": "default/ocdbt.process_0/d/665069ce809c71e82d5640d36645a779",
+        "sha256": "b22eb320cfa0db9ccc4ce6f1bcf6b500c1357d4121b4db48d9ed8b0f630d1c7c",
+        "size_bytes": 394
+      },
+      {
+        "path": "default/ocdbt.process_0/d/a881c04c3986bb3cbf12efa5be9d4976",
+        "sha256": "28cc052536a9b538c37ec2bf0c6f2221f2d2d84805ce31256322eb25cb68ccd4",
+        "size_bytes": 915
+      },
+      {
+        "path": "default/ocdbt.process_0/d/b64279753d29f44499aadfc3df2dfa9b",
+        "sha256": "e60bad9a54dc0124c377bad341eb9d2d52c993e05eea268159627944f40e5943",
+        "size_bytes": 261808128
+      },
+      {
+        "path": "default/ocdbt.process_0/d/b7e701ca95b2211f66dadf9c8e896142",
+        "sha256": "df61b1c9fffb3b138dad320f5454dd00065ead3a7e750a8785396f56068da9c4",
+        "size_bytes": 784
+      },
+      {
+        "path": "default/ocdbt.process_0/d/c2cc5074e59ac4bb961731057451b2a5",
+        "sha256": "38cc0da5c6c8b84e87d10d913cd58c7b5972a56a0d18f3cd87de05477ab35f46",
+        "size_bytes": 589
+      },
+      {
+        "path": "default/ocdbt.process_0/manifest.ocdbt",
+        "sha256": "30795aa774579b12bb62cc2c1f6b27451dfe8632fa28fa3867dc49b4b8deca5c",
+        "size_bytes": 461
+      },
+      {
+        "path": "metrics/metrics",
+        "sha256": "f8bea443bad341a7c114dd7265a66277350cf8afe6659937e40075cf50cda781",
+        "size_bytes": 138
+      }
+    ],
+    "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+    "kind": "directory",
+    "path": "/orcd/pool/006/rafah/functional_memory/artifacts/experiments/transformer_pp/runs/r22f47442a482/checkpoints/7500",
+    "sha256": "f07fb0c63414db213d21b992e7008675824989f27b26d2b7783903a3ad28b14f",
+    "size_bytes": 2186059894,
+    "step": 7500,
+    "validation_nll": 2.6430897571538625
+  },
+  "source_commit": "ac106b4665f71723039ffb5318c2a6bcd4e70d39",
+  "status": "complete",
+  "step": 7570,
+  "training_tokens": 3968860160,
+  "updated_utc": "2026-12-10T22:24:32.310046+00:00",
+  "wandb_run": {
+    "path": "experiments/transformer_pp/runs/r22f47442a482/wandb_run.json",
+    "sha256": "007edaada1fad17f087534ff9292da01d24a384a01f76a22117084c639958651",
+    "size_bytes": 224
+  }
+}
