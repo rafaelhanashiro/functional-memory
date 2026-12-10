@@ -892,7 +892,7 @@ at degree eight: after RMSNorm and its gains, and before RoPE, each query is mul
 per-head temperature between `e^(gamma_h - |a_h|)` and `e^(gamma_h + |a_h|)`. The amplitude `a_h` starts at zero, so
 each run starts at its control's model (below); AdamW decays the direction `w_h` alone
 (`model.qk_norm_token_scale_kernel_weight_decay: true`). The Plan page's temperature sweep (Kennel) holds the head-scale
-starts these runs build on.
+starts these runs build on. [Results](staging/query_temperature/README.md).
 
 | # | Run | Kernel, m = 8 | Rate | Initial head scale | Partner (best PPL) | Control without the token scale |
 | ---: | --- | --- | --- | ---: | --- | --- |
