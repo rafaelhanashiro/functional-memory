@@ -1,4 +1,4 @@
-*Updated 2026-12-10 at 15:21 EST.*
+*Updated 2026-12-10 at 15:41 EST.*
 
 Every run on ORCD not yet on the site.
 
@@ -6,7 +6,7 @@ Every run on ORCD not yet on the site.
 
 - **Query-dependent temperature** (`qk_norm_token_scale: cosine`, `W` decay), $d_K = 64$, $m = 8$, Mosaic on H100
   - Static $h(\mathrm{sp}(s))$, no prefactor, initial head scale 2, $\times 2$: training between preemptions; latest
-    checkpoint at update 4,500 of 7,570
+    checkpoint at update 5,000 of 7,570
 
 #### Finished
 
