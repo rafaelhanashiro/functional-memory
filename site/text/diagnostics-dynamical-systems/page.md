@@ -1,9 +1,9 @@
-Next-state prediction $x_{t+1} \in \mathbb{R}^8$ for an unknown dynamical system inferred in context.
+Next-state prediction $x_{t+1} \in \mathbb{R}^{d_{\text{state}}}$ for an unknown dynamical system inferred in context ($d_{\text{state}} = 8$ for LDS, $d_{\text{state}} = 4$ for mixed-degree Chebyshev DS).
 
 > [!note] Setup
 > - **Architecture:**
->   - 4-layer Transformer++, $d_K = d_V = 64$, $H \in \{1, 2, 4\}$ ($d \in \{64, 128, 256\}$, SwiGLU $\{192, 384, 640\}$), QKnorm.
->   - Linear input/output layers (`8 → d` and `d → 8`) in place of token embedding and `lm_head`.
+>   - 4-layer Transformer++, $d \in \{64, 128, 256\} \times H \in \{1, 2, 4\}$ ($d_K = d_V = d / H$, fixed SwiGLU $= 384$), QKnorm.
+>   - Linear input/output layers (`d_state → d` and `d → d_state`) in place of token embedding and `lm_head`.
 > - **Init:** polynomials start from Taylor.
-> - **Training:** 15,000 updates $\times$ 64 fresh sequences ($T = 64$), MSE loss, 2 seeds (11, 23).
-> - **Metric:** held-out late MSE (ID steps $32\text{–}63$; OOD length $64\text{–}127$ at $T = 128$; OOD $2\times$ scale normalized so zero predictor $= 1.0$). Bayes floor $\approx 0.0444$.
+> - **Training:** 30,000 updates $\times$ 32 fresh sequences ($T = 512$), cosine lr $10^{-3} \to 10^{-5}$, MSE loss over all $T$ steps, 5 seeds (11, 23, 37, 53, 71).
+> - **Metric:** held-out late MSE over the last $T/2$ steps (noise floor $\approx 0.0444$).

@@ -1102,3 +1102,39 @@ header { position: relative; }
 .tab-panel[hidden] { display: none; }
 .tab-panel > .intro { margin-top: 14px; }
 .tab-panel > .result:first-of-type { margin-top: 20px; }
+
+/* Minimal collapsible detail section at the bottom of a result tab */
+.collapsible-section {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+}
+.collapsible-section > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.collapsible-section > summary::-webkit-details-marker { display: none; }
+.collapsible-section > summary::before {
+  content: "▸";
+  font-size: 0.85em;
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.collapsible-section[open] > summary::before { transform: rotate(90deg); }
+.collapsible-section > summary:hover { color: #09090b; }
+.collapsible-section[open] > .collapsible-body { margin-top: 14px; }
+
+/* Prefactors page: the grid of runs by input and prefactor, and its kernel, core and degree controls. */
+.grid-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; margin: 16px 0 4px; }
+.grid-control { display: flex; align-items: center; gap: 10px; }
+.grid-control-label { color: var(--muted); font-size: 0.85rem; }
+.grid-controls .setting-tabs { margin: 0; }
+.setting-tab:disabled { opacity: 0.35; cursor: default; }
+.prefactor-grid .results-table td { transition: background-color 0.15s; }

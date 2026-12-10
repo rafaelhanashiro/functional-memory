@@ -24,7 +24,7 @@ ALTERNATIVES = (
     ("Softplus", f"log(1 + {EXP_SCORE})", "r266c5dd1f935"),
     ("Swish", f"{SCORE}&#8239;<var>σ</var>({SCORE})", "r8a9fd53dacfd"),
 )
-# Exp of softplus(s), neither an alternative to exp nor a prefactor (the Prefactors page holds those).
+# Exp of softplus(s), neither an alternative to exp nor a prefactor (the Inputs and prefactors page holds those).
 MISC = ((f"<var>e</var><sup>softplus({SCORE})</sup> = 1 + {EXP_SCORE}", "r0dd96f88d9f8"),)
 # The score MLP, a learned SiLU MLP of the score and the query token in place of exp: (width J, run).
 SCORE_MLP = (("<var>J</var> = 4", "rea8b942672f4"), ("<var>J</var> = 8", "rfc68c6d26f40"))
@@ -137,7 +137,7 @@ def negative_branches() -> list[dict]:
                                     f"{U}<sup><var>r</var></sup>/<var>r</var>!, its coefficients generated per query "
                                     f"and head (positive: through softplus), or an SoS of two quadratics, each "
                                     f"starting at the Taylor polynomial of <var>e</var><sup>{U}</sup>. The last row "
-                                    f"applies {EXP_SCORE} to every score (Prefactors page). —: not run."}]}]
+                                    f"applies {EXP_SCORE} to every score (Inputs and prefactors page). —: not run."}]}]
 
 
 def main() -> None:

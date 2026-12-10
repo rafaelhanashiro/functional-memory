@@ -62,6 +62,11 @@ TASK_SPECS: dict[str, TaskSpec] = {
         train_seq_len=64, ood_seq_len=128, late_start=32, ood_late_start=64,
         subtask_names=("linear", "quadratic", "rbf"),
     ),
+    "mixed_poly_ds": TaskSpec(
+        name="mixed_poly_ds", family="lds", input_dim=4, output_dim=4,
+        train_seq_len=64, ood_seq_len=128, late_start=32, ood_late_start=64,
+        subtask_names=("deg1", "deg2", "deg3"),
+    ),
 }
 
 TASK_ORDER = tuple(TASK_SPECS.keys())
@@ -107,6 +112,36 @@ def _sample_lds(key: jax.Array, batch_size: int, seq_len: int, scale: float, *, 
     targets = xs_next
     mask = jnp.ones((batch_size, seq_len), dtype=jnp.float32)
     subtask_ids = jnp.zeros((batch_size,), dtype=jnp.int32)
+    return inputs, targets, mask, subtask_ids
+
+
+def _sample_mixed_poly_ds(key: jax.Array, batch_size: int, seq_len: int, scale: float):
+    """Per-sequence mixed-degree Chebyshev dynamical system on S^3 (D=4): k in {1, 2, 3}."""
+    dim = 4
+    keys = jax.random.split(key, 5)
+    w = jax.random.normal(keys[0], (batch_size, dim, dim), dtype=jnp.float32)
+    w = w / jnp.maximum(jnp.linalg.norm(w, axis=-1, keepdims=True), 1e-8)
+    r = jax.random.uniform(keys[1], (batch_size,), minval=LDS_R_MIN, maxval=LDS_R_MAX, dtype=jnp.float32)
+    noise_std = jnp.sqrt(jnp.maximum(1.0 - r * r, 1e-6)) * scale
+    x0 = jax.random.normal(keys[2], (batch_size, dim), dtype=jnp.float32) * scale
+    eps = jax.random.normal(keys[3], (seq_len, batch_size, dim), dtype=jnp.float32) * noise_std[None, :, None]
+    subtask_ids = jax.random.randint(keys[4], (batch_size,), 0, 3, dtype=jnp.int32)
+
+    def step_fn(x_prev, w_t):
+        xh = x_prev / jnp.maximum(jnp.linalg.norm(x_prev, axis=-1, keepdims=True), 1e-8)
+        z = jnp.einsum("bki,bi->bk", w, xh)
+        f1 = 2.0 * z
+        f2 = 4.0 * z * z - 1.0
+        f3 = 8.0 * z * z * z - 4.0 * z
+        f = jnp.where((subtask_ids == 0)[:, None], f1, jnp.where((subtask_ids == 1)[:, None], f2, f3))
+        x_next = r[:, None] * (f * scale) + w_t
+        return x_next, x_next
+
+    _, xs_next = jax.lax.scan(step_fn, x0, eps)
+    xs_next = jnp.swapaxes(xs_next, 0, 1)
+    inputs = jnp.concatenate([x0[:, None, :], xs_next[:, :-1, :]], axis=1)
+    targets = xs_next
+    mask = jnp.ones((batch_size, seq_len), dtype=jnp.float32)
     return inputs, targets, mask, subtask_ids
 
 
@@ -207,19 +242,34 @@ def sample_batch(
         return _sample_lds(key, batch_size, length, scale, switching=False)
     if task_name == "switching_lds":
         return _sample_lds(key, batch_size, length, scale, switching=True)
+    if task_name == "mixed_poly_ds":
+        return _sample_mixed_poly_ds(key, batch_size, length, scale)
     return _sample_icl(key, task_name, batch_size, length, scale)
 
 
-def build_eval_suite(task_name: str, num_sequences: int = 1024) -> tuple[dict[str, dict], dict]:
+def build_eval_suite(
+    task_name: str,
+    num_sequences: int = 1024,
+    *,
+    seq_len: int | None = None,
+    max_seq_len: int | None = None,
+) -> tuple[dict[str, dict], dict]:
     """Build fixed deterministic ID, OOD-length, and OOD-scale evaluation splits + SHA256 identity."""
     spec = TASK_SPECS[task_name]
     base_seed = 900_000 + TASK_ORDER.index(task_name) * 100
+    if seq_len is None or seq_len == spec.train_seq_len:
+        id_len, id_late = spec.train_seq_len, spec.late_start
+        ood_len, ood_late = spec.ood_seq_len, spec.ood_late_start
+    else:
+        id_len, id_late = seq_len, seq_len // 2
+        ood_len = min(2 * seq_len, max_seq_len) if max_seq_len is not None else 2 * seq_len
+        ood_late = ood_len // 2
     splits = {}
     fingerprints = {}
     configs = (
-        ("id", spec.train_seq_len, 1.0, spec.late_start, base_seed + 1),
-        ("ood_length", spec.ood_seq_len, 1.0, spec.ood_late_start, base_seed + 2),
-        ("ood_scale", spec.train_seq_len, 2.0, spec.late_start, base_seed + 3),
+        ("id", id_len, 1.0, id_late, base_seed + 1),
+        ("ood_length", ood_len, 1.0, ood_late, base_seed + 2),
+        ("ood_scale", id_len, 2.0, id_late, base_seed + 3),
     )
     for split_name, seq_len, scale, late_start, seed in configs:
         inputs, targets, mask, subtask_ids = sample_batch(

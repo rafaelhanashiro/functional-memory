@@ -21,11 +21,6 @@ settings:
   - 7
   - 8
   - 12
-  not_run:
-  - family: hermite
-    degree: 12
-  - family: static
-    degree: 12
 data_identity:
   train_manifest_sha256: 9de775ed836ab7c61857207335a981c09630caa3226d2dc0ee0b799cdcb2f4f4
   eval_manifest_sha256: 0e8615538d9dccad17956d8d9839394d05a56f8ec210dc67716db829a543634f
@@ -814,3 +809,47 @@ runs:
     best_validation.json:
       path: experiments/transformer_pp/runs/r0fceea0627c8/best_validation.json
       sha256: 953518103a4f9996ba6baf19ab47ef22d3296c29b9a286d8aed04af444e783ce
+- study: transformer_pp
+  run_id: rdb9cd149d1ba
+  role: primary
+  family: hermite
+  degree: 12
+  label: fixed Hermite, m = 12
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/rdb9cd149d1ba/config.yaml
+      sha256: e07a535ff22b7bdd8499f8e537b76ae3e19b451ed0b1eb969795325a747ef9f2
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/rdb9cd149d1ba/metrics.jsonl
+      sha256: f27daeeef511b2c02140931e799eb59f93cde83fc3057b33aaa108d9b81f8c65
+    completion.json:
+      path: experiments/transformer_pp/runs/rdb9cd149d1ba/completion.json
+      sha256: a64b3e60e0f38ae4213254ced0a4c906c6ac8ac0b1f5a6f224c604eecf22b062
+    metadata.json:
+      path: experiments/transformer_pp/runs/rdb9cd149d1ba/metadata.json
+      sha256: 413b1e6502dcfa307004e77953375aa41e59371e9ef468c1db7b1144435df69b
+    best_validation.json:
+      path: experiments/transformer_pp/runs/rdb9cd149d1ba/best_validation.json
+      sha256: 375269f80f8f430e9924a3296dd10d09ede9d2e7e605a1cf3cdab91c445d98e7
+- study: transformer_pp
+  run_id: r8d0354aec3c8
+  role: primary
+  family: static
+  degree: 12
+  label: learned static, m = 12
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r8d0354aec3c8/config.yaml
+      sha256: 68b548a6951bd984fdead342ad2777caa879d0ca5d441b852881bb71080c598d
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r8d0354aec3c8/metrics.jsonl
+      sha256: a1413720395e97d6db6f7f8c921622b063f943670bc9fd195791dd41affb28be
+    completion.json:
+      path: experiments/transformer_pp/runs/r8d0354aec3c8/completion.json
+      sha256: 717791d700319dac27455568e04b5c5b3924c011172fa6d523adfd539000710e
+    metadata.json:
+      path: experiments/transformer_pp/runs/r8d0354aec3c8/metadata.json
+      sha256: 6ca6be40baa2e8fea9092c40ee9846672b84a8bea6387cebbd5389ce34e33be7
+    best_validation.json:
+      path: experiments/transformer_pp/runs/r8d0354aec3c8/best_validation.json
+      sha256: f8fc24e7df3f925e87c3b264e7f5a039ad919adbfb44d0e6d6f6abbf03412859

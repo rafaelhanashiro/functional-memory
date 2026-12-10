@@ -15,7 +15,7 @@ from dk_scaling import perplexity, rate, versus
 from polynomial import ROOT
 
 RATES = (0.5, 1, 2, 4)
-S, Z, H = "<var>s</var>", "<var>z</var>", "<var>h</var>"
+S, SP, H = "<var>s</var>", "sp(<var>s</var>)", "<var>h</var>"
 EXP = "<var>e</var><sup><var>s</var></sup>"
 # Per table, (attention, {multiple of the recipe's peak learning rate: run}); exp is every table's reference.
 EXP_RUNS = {0.5: "rc44dc19a9972", 1: "r6a76e7fbde45", 2: "r19dfa87cb7ed", 4: "r530a1bce3597"}
@@ -24,21 +24,21 @@ BASELINES = (
     ("Query + <var>W</var> decay, <var>m</var> = 8", {1: "r25fffc16c2f3", 2: "r90776a5d4175", 4: "r9e36ee87aa7e"}),
 )
 FIXED_KERNELS = (
-    (f"softplus({S}) {EXP}", {1: "rbd24b948a240", 2: "r2118e3531d89", 4: "re7d0d4e6a5b7"}),
+    (f"{SP} {EXP}", {1: "rbd24b948a240", 2: "r2118e3531d89", 4: "re7d0d4e6a5b7"}),
 )
-# The SoS prefactors, grouped by the core's input: z = softplus(s), then the raw score.
+# The SoS prefactors, grouped by the core's input: sp(s) = softplus(s), then the raw score.
 SOS_PREFACTORS = (
-    (f"{Z} = softplus({S})", (
-        (f"softplus({S}) {H}({Z})", {0.5: "rd1baa331563c", 1: "r841f35a24241", 2: "r752878a0a030", 4: "r7924001c42f1"}),
-        (f"{EXP} {H}({Z})", {1: "raeaa47865867", 2: "r39d0469cc122", 4: "r365f0c30f632"}),
-        (f"{EXP} {H}({Z}), raw-input L2", {1: "rd5daec72b8e7", 2: "r2c608f03d08c", 4: "rdd827b2c2b7d"}),
-        (f"sigmoid({S}) {H}({Z})", {1: "r5d578a29f080", 2: "rf0053d2b3b45", 4: "r101b6c157a6b"}),
-        (f"{EXP} {H}({Z}), core 12", {1: "r99fe75016666", 2: "rafbba8d1794f"}),
-        (f"{EXP} {H}({Z}), static", {1: "ra27313ba785a", 2: "r5373bdd75d07"}),
-        (f"{EXP} {H}({Z}), static, core 12", {1: "r7d2dd27b3efb", 2: "r78b0c2ad4a69"}),
+    (f"{SP}", (
+        (f"{SP} {H}({SP})", {0.5: "rd1baa331563c", 1: "r841f35a24241", 2: "r752878a0a030", 4: "r7924001c42f1"}),
+        (f"{EXP} {H}({SP})", {1: "raeaa47865867", 2: "r39d0469cc122", 4: "r365f0c30f632"}),
+        (f"{EXP} {H}({SP}), raw-input L2", {1: "rd5daec72b8e7", 2: "r2c608f03d08c", 4: "rdd827b2c2b7d"}),
+        (f"sigmoid({S}) {H}({SP})", {1: "r5d578a29f080", 2: "rf0053d2b3b45", 4: "r101b6c157a6b"}),
+        (f"{EXP} {H}({SP}), core 12", {1: "r99fe75016666", 2: "rafbba8d1794f"}),
+        (f"{EXP} {H}({SP}), static", {1: "ra27313ba785a", 2: "r5373bdd75d07"}),
+        (f"{EXP} {H}({SP}), static, core 12", {1: "r7d2dd27b3efb", 2: "r78b0c2ad4a69"}),
     )),
     (f"Raw score {S}", (
-        (f"softplus({S}) {H}({S})", {1: "r41662adb22fa", 2: "rf93d2b71f731", 4: "rb418110c763c"}),
+        (f"{SP} {H}({S})", {1: "r41662adb22fa", 2: "rf93d2b71f731", 4: "rb418110c763c"}),
         (f"{EXP} {H}({S})", {1: "r6525664e6696", 2: "r76b9aa49fe23", 4: "rbf850552cbba"}),
         (f"sigmoid({S}) {H}({S})", {1: "r8f56a5b7e525", 2: "r7d7504df667b", 4: "rb6eeed222062"}),
     )),
@@ -91,9 +91,8 @@ def sos() -> dict:
             for index, (_, rows) in enumerate(groups) for position, row in enumerate(rows)]
     return {"key": "sos", "title": "Prefactors on SoS",
             "tables": [{"head": HEAD, "rows": body + [{"cells": exp, "className": "divider"}],
-                        "caption": f"{CAPTION} {H}: query SoS core of degree 8 unless noted, on {Z} = softplus({S}) "
-                                   f"or the raw score {S}; softplus({S}) {H}({Z}) is {Z} {H}({Z}); static: static SoS "
-                                   "factors."}]}
+                        "caption": f"{CAPTION} {H}: query SoS core of degree 8 unless noted, on {SP} or the raw "
+                                   f"score {S}; sp = softplus; static: static SoS factors."}]}
 
 
 def main() -> None:

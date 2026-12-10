@@ -53,22 +53,22 @@ LEARNING_RATE = (
 )
 # The d_K = 4 page (pure tanh adds its runs at 64). sos_variants: per SoS kernel, its core degree in its label,
 # its runs at 1×, 2× and 4× the recipe's rate (None: not run); the cores on the raw score first (SOS_ON_S of
-# them), then those on z = softplus(s).
+# them), then those on sp(s) = softplus(s).
 SOS_VARIANTS = (
     ("<var>h</var>(<var>s</var>), core 8", ("reea3d6436271", None, None)),
-    ("softplus(<var>s</var>) <var>h</var>(<var>s</var>), core 8", ("r382ea631f6f4", "r0df2e1783a49", "rbb13b7964401")),
-    ("<var>h</var>(<var>z</var>), core 8", ("r8dca728e7c99", None, None)),
-    ("<var>z</var> <var>h</var>(<var>z</var>), core 8", ("rabfbab32a594", "rfc577a90377d", "r9814496cc661")),
-    ("<var>z</var> <var>h</var>(<var>z</var>), core 16", ("r2e7f5617fdf2", "rd5cc0aec9712", "rdc43b5c9d2d0")),
-    ("<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>), core 16",
+    ("sp(<var>s</var>) <var>h</var>(<var>s</var>), core 8", ("r382ea631f6f4", "r0df2e1783a49", "rbb13b7964401")),
+    ("<var>h</var>(sp(<var>s</var>)), core 8", ("r8dca728e7c99", None, None)),
+    ("sp(<var>s</var>) <var>h</var>(sp(<var>s</var>)), core 8", ("rabfbab32a594", "rfc577a90377d", "r9814496cc661")),
+    ("sp(<var>s</var>) <var>h</var>(sp(<var>s</var>)), core 16", ("r2e7f5617fdf2", "rd5cc0aec9712", "rdc43b5c9d2d0")),
+    ("<var>e</var><sup><var>s</var></sup> <var>h</var>(sp(<var>s</var>)), core 16",
      ("r84d89a108626", "r7dc85aaf9bda", "r8609e3605f85")),
-    ("<var>z</var> <var>h</var>(<var>z</var>), static, core 8", ("r6a0b400f4c68", None, None)),
+    ("sp(<var>s</var>) <var>h</var>(sp(<var>s</var>)), static, core 8", ("r6a0b400f4c68", None, None)),
 )
 SOS_ON_S = 2
 SOS_RATES = (1, 2, 4)
 # narrow_exp_prefactors: exp under a fixed prefactor, at the recipe's rate.
 PREFACTORS = (
-    ("softplus(<var>s</var>) <var>e</var><sup><var>s</var></sup>", "r8aead78ffa55"),
+    ("sp(<var>s</var>) <var>e</var><sup><var>s</var></sup>", "r8aead78ffa55"),
     ("sigmoid(<var>s</var>) <var>e</var><sup><var>s</var></sup>", "r7530874e8610"),
 )
 # pure_tanh_prefactors: per key width, exp, then per attention its runs at degree 8 and 16.
@@ -77,7 +77,7 @@ PURE_TANH = (
     (4, "r2739c80cc032", ((f"Query {P_T}, pure tanh", ("rfd18b16513a0", "rfd16ec25202a")),
                           (f"Query {P_T}, affine", ("rd5e3ec5a4f02", "raec1c513a51b")),
                           (f"<var>e</var><sup><var>s</var></sup> {P_T}, pure tanh", ("r6621b4589a3b", "rf51ad9acc005")),
-                          (f"softplus(<var>s</var>) {P_T}, pure tanh", ("rfa8c0b2f748f", "r1a0e7b80c588")),
+                          (f"sp(<var>s</var>) {P_T}, pure tanh", ("rfa8c0b2f748f", "r1a0e7b80c588")),
                           (f"{SOS}, pure tanh", (None, "r70e98e1944d5")),
                           (f"{SOS}, affine", ("rabfbab32a594", "r2e7f5617fdf2")),
                           ("Fixed Taylor", ("r1eaa4a4c3c77", "rca649583af62")))),
@@ -86,7 +86,7 @@ PURE_TANH = (
 )
 # pure_tanh_sos_rates: degree-16 SoS cores at d_K = 4, per row (attention, runs at SOS_RATES; None: not run); pure tanh
 # factors on the L2 input or the post-RMSNorm one, then their affine counterparts.
-ZH, EXP_H = "<var>z</var> <var>h</var>(<var>z</var>)", "<var>e</var><sup><var>s</var></sup> <var>h</var>(<var>z</var>)"
+ZH, EXP_H = "sp(<var>s</var>) <var>h</var>(sp(<var>s</var>))", "<var>e</var><sup><var>s</var></sup> <var>h</var>(sp(<var>s</var>))"
 PURE_TANH_RATES = (
     ((f"{ZH}, pure tanh", ("r70e98e1944d5", "r772cbbc3a0d9", "rab2bd658a26f")),
      (f"{ZH}, pure tanh, post-RMSNorm input", (None, None, "re92a9fc818e5")),
@@ -164,8 +164,8 @@ def kernels() -> dict:
     return {"key": "kernels", "title": f"Kernels across {DK}",
             "tables": [{"head": ["Attention", *(f"{DK} = {width}" for width in WIDTHS)], "rows": body,
                         "caption": "PPL (% vs exp). Fixed Taylor, static and query: degree <var>m</var> = 8 in the "
-                                   "score <var>s</var>. SoS + softplus prefactor: <var>z</var> <var>h</var>(<var>z</var>), "
-                                   "<var>z</var> = softplus(<var>s</var>), with a degree-8 query SoS core <var>h</var>. "
+                                   "score <var>s</var>. SoS + softplus prefactor: sp(<var>s</var>) <var>h</var>(sp(<var>s</var>)), sp = softplus, "
+                                   "with a degree-8 query SoS core <var>h</var>. "
                                    "Only the query and key width changes; values stay 64 wide."}]}
 
 
@@ -256,8 +256,7 @@ def sos_variants() -> dict:
                         "rows": rows + [{"cells": exp, "className": "divider"}],
                         "caption": "PPL (% vs exp at the same rate) at multiples of the recipe's learning rate. "
                                    "<var>h</var>: query SoS core of the degree given, on the raw score <var>s</var> or "
-                                   "on <var>z</var> = softplus(<var>s</var>), so <var>z</var> <var>h</var>(<var>z</var>) "
-                                   "is softplus(<var>s</var>) <var>h</var>(<var>z</var>); static: static SoS factors. "
+                                   "on sp(<var>s</var>), sp = softplus; static: static SoS factors. "
                                    f"Exp's best is {best(EXP_DK4[top]):.4f}, at {rate(top)}. —: not run."}]}
 
 

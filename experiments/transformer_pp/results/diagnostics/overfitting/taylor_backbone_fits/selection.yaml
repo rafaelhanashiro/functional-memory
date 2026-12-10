@@ -1,0 +1,95 @@
+question: How much can free, query-generator and static coefficients fit a fixed batch
+  when all three share the frozen fixed Taylor backbone r816ab0fbe119 and start at
+  Taylor's coefficients?
+study: transformer_pp
+settings:
+  backbone_run_id: r816ab0fbe119
+  backbone_checkpoint_step: 7500
+  sequence_count: 256
+  metric: best fitting perplexity on the fitted batch
+runs:
+- study: transformer_pp
+  run_id: rda6029c3286f
+  role: free_table
+  label: free per-token coefficients, Taylor backbone
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/rda6029c3286f/config.yaml
+      sha256: 01d002eba9db2b6d753ab2e7f87f8c3e0e1fe983a4d2e3f5fc8ab57c3f141a27
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/rda6029c3286f/metrics.jsonl
+      sha256: 5d6d416ae8c074ef1d9459a96e1bce6e7e5b94d091ddb3a094d440fb11530af5
+    completion.json:
+      path: experiments/transformer_pp/runs/rda6029c3286f/completion.json
+      sha256: 96cdf91b42906f7b6b2fcd96ed904e33756d3668058cdd8addf5b0e4b51b7b70
+    metadata.json:
+      path: experiments/transformer_pp/runs/rda6029c3286f/metadata.json
+      sha256: 2f7c8edeb72f6cfb0c016079f29113be5a12d24af83a57f60dafb77e10742828
+- study: transformer_pp
+  run_id: r1eef696f4e4a
+  role: query_generator
+  label: query generator attached to the Taylor backbone
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/r1eef696f4e4a/config.yaml
+      sha256: 36d4c2d6f8397bc587e0a3da931770f73b12300f989ccd3b857b61db9b661a33
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/r1eef696f4e4a/metrics.jsonl
+      sha256: f3a0373dc527cc1734d9c6a0be18bbcb8f4dc114c2dcf274f2e17b2df7c45811
+    completion.json:
+      path: experiments/transformer_pp/runs/r1eef696f4e4a/completion.json
+      sha256: 21bdb034ee68f74f65dc1bf8855342b024d7397a86c6a50449a2fa1fb476aff1
+    metadata.json:
+      path: experiments/transformer_pp/runs/r1eef696f4e4a/metadata.json
+      sha256: 4e531b0b894c07856f6f3bde49ee0b56764430cdd076810821438953968e2493
+- study: transformer_pp
+  run_id: rc4a01e9b78d7
+  role: static_table
+  label: static coefficients from Taylor, Taylor backbone
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/rc4a01e9b78d7/config.yaml
+      sha256: 188548c8253e631143b4d89b0f7709297add7c796d5874366ee894f7b2409e21
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/rc4a01e9b78d7/metrics.jsonl
+      sha256: c06760e447a48b5ce8e3700cd597d8c21efc4534eea2754dad39c4f8a8409754
+    completion.json:
+      path: experiments/transformer_pp/runs/rc4a01e9b78d7/completion.json
+      sha256: cae43aaa8dd9ab06b43f77d478b7e0473c2c240b523dc1ddfb42c8d45d921992
+    metadata.json:
+      path: experiments/transformer_pp/runs/rc4a01e9b78d7/metadata.json
+      sha256: 9e20cb9be7e0ea366357a4d943c687ad5ae0be01b93e6d25fc98a69abc6011f1
+- study: transformer_pp
+  run_id: rc95f2055e96d
+  role: own_backbone_query_generator
+  label: query generator on its own trained backbone
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/rc95f2055e96d/config.yaml
+      sha256: 27a22c6316ecf5382229e2589ad09fd32a77796e6ff5c380d85f4aa80fe135f2
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/rc95f2055e96d/metrics.jsonl
+      sha256: 553afb8839d4308e37fffe9b1684493cb965bda9bc013d932d40f466ef0786ff
+    completion.json:
+      path: experiments/transformer_pp/runs/rc95f2055e96d/completion.json
+      sha256: da80f5402e99a30bcd83130fd1e220a6fc94ab84fc75245e6d11697a0a355f9a
+    metadata.json:
+      path: experiments/transformer_pp/runs/rc95f2055e96d/metadata.json
+      sha256: 8abf422b9c2a476840d12effdef17b16b0fbd70005911a782e5a9088d4cd9a85
+- study: transformer_pp
+  run_id: rceea84f19f6b
+  role: own_backbone_static_table
+  label: static coefficients on their own trained backbone
+  sources:
+    config.yaml:
+      path: experiments/transformer_pp/runs/rceea84f19f6b/config.yaml
+      sha256: 35f16b059ff9b42f8e08f526f5a2cb1bc8c4bff77d1cd01b2e48fa909e96c5b1
+    metrics.jsonl:
+      path: experiments/transformer_pp/runs/rceea84f19f6b/metrics.jsonl
+      sha256: 99d1156840b8a570b276b709e59ddb371b730a88a110e52cc12aade0b0aeca57
+    completion.json:
+      path: experiments/transformer_pp/runs/rceea84f19f6b/completion.json
+      sha256: 21711414c7a7b28840d244f98392b807f4a20b4275e2aba55df88c9acfa301fc
+    metadata.json:
+      path: experiments/transformer_pp/runs/rceea84f19f6b/metadata.json
+      sha256: 2255b57e12db1af3cff8a8ac0285b5ab41cd24b8138a37c6aef870346c385ebc

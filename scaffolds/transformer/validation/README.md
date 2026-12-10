@@ -27,6 +27,11 @@ At commit `a189117e`, with node-local temporaries, it qualified the prefactor le
 `z h_t(z)` (job 30341125), `exp(s) h_t(z)` (30341126) and `sigmoid(s) h_t(z)` (30341127) on Mosaic, and
 `softplus(s) exp(s)` on the fused kernel (30341128). Every stage passed, `tests/test_gradient_events.py` included.
 
+At commit `9b3720c2` it qualified the plain-score `e^s h_t(z)` reruns on the row-power shifted fused kernel at `d_K`
+64 (job 32027329): every stage passed, the GPU stage taking the shifted kernel's width-64 cases
+(`tests/test_shifted_polynomial_key_width.py`), and the pilot projected 6.3 s per update. Static m = 8 with QK norm at
+double the rate passed its test stages on Mosaic (job 32027330) before preemption stopped its pilot.
+
 `orcd.sbatch` and the qualification keep temporary files in a node-local job directory, as Kennel's launcher does,
 removed at exit. Inside the worktree, where `orcd.sbatch` kept them at `db4b0a35`, pytest's tmp_path studies sit
 inside the checkout: the records store such a study's paths relative to the checkout (`.cache/...`) and cannot
@@ -112,8 +117,24 @@ largest entry. One layer's forward and backward at 16 x 2,048 tokens, 14 heads a
 `z = softplus(s)` at degree seventeen against FP64, and the fused `z h_t(z)` model with a degree-sixteen SoS core
 against the blocked one; on a B200 both pass in two runs' acceptance (jobs 21163, 21164), where the kernel trains the
 reference shape at 3.8 s per update.
-H100 is qualified only by a run's own acceptance, whose GPU stage takes these cases for a width-64 shifted run
-(`experiments/transformer_pp/pure_tanh_dk64_acceptance.py`).
+
+**`e^s h_t(z)` at Q/K width 64 on H100 (2026-12-07).** Without QK normalization nothing bounds the scores, and the
+Mosaic kernel's unshifted exp prefactor overflowed FP32 in both plain-score `e^s h_t(z)` runs. The width module now
+runs the kernel at Q/K and value width 64 on `z = softplus(s)` at degree eight under the exp prefactor against FP64,
+at the scores above and at stress rows whose largest scores are 100 and 300 (each key there within `e^0.5` of
+another; FP32 holds the key bound `s + M log s` to 3e-5) beside a far negative key; checks that every output and
+gradient stays finite at score standard deviations of 100, 1,000 and 2,000 with BF16 Q/K/V; and compares the
+plain-score `e^s h_t(z)` model (degree-eight SoS core, no QK normalization, width 64), shifted against unshifted on
+CPU and fused against blocked on GPU. On an ORCD H100 80GB HBM3 (driver 595.112.07; job 32025924 at `20e12959`,
+`qualify_shifted_polynomial_width.sbatch`) they pass with the module's other GPU cases and the width-4 module's (42).
+The largest errors against FP64, relative to each reference's largest entry, are 5.3e-6 (output), at most 2.0e-5
+(dQ, dK), 1.6e-6 (dV) and 1.4e-4 (coefficient gradients, a near-cancellation where a key dominates its row) at those
+scores, and 4.8e-6, at most 1.1e-5, 3.1e-6 and 3.9e-5 at the stress rows; the raw-score cases repeat the H200's errors. One layer's
+forward and backward at 16 x 2,048 tokens, 14 heads and BF16 Q/K/V took 7.7 / 20.3 ms for `e^s h_t(z)` at degree
+eight, against 3.1 / 10.5 ms for the raw-score polynomial at degree eight and 4.3 / 14.2 ms at sixteen.
+
+A width-64 shifted run's acceptance also takes these cases on its allocated GPU
+(`experiments/transformer_pp/pure_tanh_dk64_acceptance.py`, `plain_qk_acceptance.py`).
 
 ### Head RMSNorm max-abs prescale (2026-11-20)
 

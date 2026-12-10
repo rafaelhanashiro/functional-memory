@@ -17,12 +17,12 @@ const MODELS = [
   {role: "static_m4", row: "Degree 4", label: "Static", tag: "Static 4", color: BLUE},
   {role: "query", row: "Degree 4", label: "Query", tag: "Query 4", color: AQUA},
   {role: "sos_m4", row: "Degree 4", label: "SoS", tag: "SoS 4", color: MAGENTA},
-  {role: "exp_prefactor_sos_m4", row: "Degree 4", label: "eˢ h(z)", tag: "eˢ h(z) 4", color: INK},
+  {role: "exp_prefactor_sos_m4", row: "Degree 4", label: "eˢ h(sp(s))", tag: "eˢ h(sp(s)) 4", color: INK},
   {role: "taylor", row: "Degree 4", label: "Fixed Taylor", tag: "Taylor 4", color: LIGHT_GRAY, dash: "2 4"},
   {role: "static_m8", row: "Degree 8", label: "Static", tag: "Static 8", color: BLUE, dash: DASHED},
   {role: "query_m8", row: "Degree 8", label: "Query", tag: "Query 8", color: AQUA, dash: DASHED},
   {role: "sos_m8", row: "Degree 8", label: "SoS", tag: "SoS 8", color: MAGENTA, dash: DASHED},
-  {role: "exp_prefactor_sos_m8", row: "Degree 8", label: "eˢ h(z)", tag: "eˢ h(z) 8", color: INK, dash: DASHED},
+  {role: "exp_prefactor_sos_m8", row: "Degree 8", label: "eˢ h(sp(s))", tag: "eˢ h(sp(s)) 8", color: INK, dash: DASHED},
   {role: "taylor_m8", row: "Degree 8", label: "Fixed Taylor", tag: "Taylor 8", color: LIGHT_GRAY, dash: DASHED},
   {role: "exp", row: "Reference", label: "Exp", tag: "Exp", color: GRAY},
 ];
@@ -30,18 +30,18 @@ const DESCRIPTIONS = {
   static_m4: "Static coefficients, degree 4",
   query: "Tanh query coefficients, degree 4",
   sos_m4: "Query sum of squares, degree 4, with W decay",
-  exp_prefactor_sos_m4: "eˢ times a query sum of squares of degree 4 in z = softplus(s), with W decay",
+  exp_prefactor_sos_m4: "eˢ times a query sum of squares of degree 4 in sp(s) = softplus(s), with W decay",
   taylor: "Fixed Taylor coefficients 1/r!, degree 4",
   static_m8: "Static coefficients, degree 8",
   query_m8: "Tanh query coefficients, degree 8, with W decay",
   sos_m8: "Query sum of squares, degree 8, with W decay",
-  exp_prefactor_sos_m8: "eˢ times a query sum of squares of degree 8 in z = softplus(s), with W decay",
+  exp_prefactor_sos_m8: "eˢ times a query sum of squares of degree 8 in sp(s) = softplus(s), with W decay",
   taylor_m8: "Fixed Taylor coefficients 1/r!, degree 8",
   exp: "Unnormalized exponential",
 };
 const SCORES = "scores";
-const SHOWN = ["static_m4", "query", "sos_m4", "exp_prefactor_sos_m4", "taylor", SCORES];
-const DEFAULT = {layer: 8, head: 1};
+// The chart opens on the degree-8 models, exp and the score histograms.
+const SHOWN = ["static_m8", "query_m8", "sos_m8", "exp_prefactor_sos_m8", "taylor_m8", "exp", SCORES];
 const LABEL_GAP = 17;
 
 // A run's validation-best perplexity.
@@ -251,14 +251,16 @@ function chart(index, layer, state, tip) {
 
 function mount(host, index) {
   const info = Object.fromEntries(index.models.map((model) => [model.role, model]));
+  // Without a layer and head in the URL, the page opens on the middle ones (8 of 15 and 7 of 14).
+  const middle = {layer: Math.ceil(index.layers / 2), head: Math.ceil(index.heads / 2)};
   const fromHash = () => {
-    // #head-N, the page's earlier address, keeps the default layer.
+    // #head-N, the page's earlier address, keeps the middle layer.
     const match = location.hash.match(/^#(?:layer-(\d+)-)?head-(\d+)$/);
-    const layer = match?.[1] === undefined ? DEFAULT.layer : Number(match[1]);
+    const layer = match?.[1] === undefined ? middle.layer : Number(match[1]);
     const head = Number(match?.[2]);
     return match && layer >= 1 && layer <= index.layers && head >= 1 && head <= index.heads ? {layer, head} : null;
   };
-  const state = {...DEFAULT, ...fromHash(), shown: new Set(SHOWN)};
+  const state = {...middle, ...fromHash(), shown: new Set(SHOWN)};
   const cache = new Map();
   const load = (layer) => {
     if (!cache.has(layer)) {
@@ -370,7 +372,7 @@ function mount(host, index) {
     "model's weight w(s), at its validation-best checkpoint, over its own 5–95% range of scores, divided by its RMS " +
     "over those scores. Where the coefficients depend on the query, each query's function is normalized on its own " +
     "(head RMSNorm ignores a positive scale per query); the curve is their mean, with the 10–90% band across " +
-    "queries. Solid: degree 4; dashed: degree 8 (in eˢ h(z), h is a sum of squares in z = softplus(s)). Beside each " +
+    "queries. Solid: degree 4; dashed: degree 8 (in eˢ h(sp(s)), h is a sum of squares in sp(s) = softplus(s)). Beside each " +
     "name: its validation-best PPL. Histograms: the scores of the models shown. Hover a model's name for its run.");
 
   let drawn = 0;
