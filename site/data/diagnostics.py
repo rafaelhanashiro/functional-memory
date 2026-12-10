@@ -443,7 +443,7 @@ def lds_t512_sections(
         {"key": f"{slug}-mse", "title": "Held-out late MSE at <var>T</var> = 512 (<var>d</var> × <var>H</var>)",
          "tables": [grid_table(
              "best_val_mse_late",
-             "Mean best-validation late MSE over the last 256 steps across seeds 11 and 23 (noise floor ≈ 0.0444; "
+             "Mean best-validation late MSE over the last 256 steps across 5 seeds (11, 23, 37, 53, 71; noise floor ≈ 0.0444; "
              "fixed SwiGLU = 384, <var>d</var><sub>K</sub> = <var>d</var><sub>V</sub> = <var>d</var> / <var>H</var>).",
          )]},
     ]
@@ -470,16 +470,16 @@ def lds_t512_sections(
         r2_caption = (
             "Linearity <var>R</var><sup>2</sup> of an unregularized OLS fit <var>Â</var> (no intercept) on the "
             "last 32 predicted pairs (<var>x</var><sub><var>t</var></sub>, <var>x̂</var><sub><var>t</var>+1</sub>) "
-            "across 256 held-out sequences (2-seed mean; higher is better)."
+            "across 256 held-out sequences (5-seed mean; higher is better)."
         )
         frob_title = "Relative Frobenius error vs. rQ"
         frob_caption = (
             "Relative Frobenius error ‖<var>Â</var> − <var>A</var>‖<sub>F</sub> / ‖<var>A</var>‖<sub>F</sub> "
-            "against the true dynamics <var>A</var> = <var>rQ</var> from the same OLS fit (2-seed mean; lower is better)."
+            "against the true dynamics <var>A</var> = <var>rQ</var> from the same OLS fit (5-seed mean; lower is better)."
         )
         horizon_caption = (
             "Excess late MSE above the true noiseless dynamics <var>rQx</var><sub><var>t</var></sub> "
-            "(last <var>T</var>/2 steps, 256 held-out sequences, 2-seed mean; approaches 0 as <var>T</var> grows)."
+            "(last <var>T</var>/2 steps, 256 held-out sequences, 5-seed mean; approaches 0 as <var>T</var> grows)."
         )
 
     operator_sections = [
@@ -598,7 +598,7 @@ def mixed_poly_ds_t512_sections(result_dir: Path, *, slug: str) -> tuple[list[di
         {"key": f"{slug}-mse", "title": "Held-out late MSE at <var>T</var> = 512 (<var>d</var> × <var>H</var>)",
          "tables": [grid_table(
              "best_val_mse_late",
-             "Mean best-validation late MSE over the last 256 steps across seeds 11 and 23 (noise floor ≈ 0.0444; "
+             "Mean best-validation late MSE over the last 256 steps across 5 seeds (11, 23, 37, 53, 71; noise floor ≈ 0.0444; "
              "fixed SwiGLU = 384, <var>d</var><sub>K</sub> = <var>d</var><sub>V</sub> = <var>d</var> / <var>H</var>).",
          )]},
     ]
@@ -609,19 +609,19 @@ def mixed_poly_ds_t512_sections(result_dir: Path, *, slug: str) -> tuple[list[di
              grid_table(
                  "best_val_mse_late_deg1",
                  "Held-out late MSE on degree-1 sequences (<var>U</var><sub>1</sub>(<var>z</var>) = 2<var>z</var>; "
-                 "2-seed mean, noise floor ≈ 0.0444).",
+                 "5-seed mean, noise floor ≈ 0.0444).",
                  title="Degree 1 (U₁)",
              ),
              grid_table(
                  "best_val_mse_late_deg2",
                  "Held-out late MSE on degree-2 sequences (<var>U</var><sub>2</sub>(<var>z</var>) = 4<var>z</var><sup>2</sup> − 1; "
-                 "2-seed mean, noise floor ≈ 0.0444).",
+                 "5-seed mean, noise floor ≈ 0.0444).",
                  title="Degree 2 (U₂)",
              ),
              grid_table(
                  "best_val_mse_late_deg3",
                  "Held-out late MSE on degree-3 sequences (<var>U</var><sub>3</sub>(<var>z</var>) = 8<var>z</var><sup>3</sup> − 4<var>z</var>; "
-                 "2-seed mean, noise floor ≈ 0.0444).",
+                 "5-seed mean, noise floor ≈ 0.0444).",
                  title="Degree 3 (U₃)",
              ),
          ]},
@@ -663,7 +663,7 @@ def mixed_poly_ds_t512_sections(result_dir: Path, *, slug: str) -> tuple[list[di
                      "rows": horizon_rows,
                      "caption": "Excess late MSE above the true noiseless dynamics "
                                 "<var>rU</var><sub><var>k</var></sub>(<var>W</var><var>x̂</var><sub><var>t</var></sub>) "
-                                "(last <var>T</var>/2 steps, 256 held-out sequences, 2-seed mean; approaches 0 as <var>T</var> grows)."}]},
+                                "(last <var>T</var>/2 steps, 256 held-out sequences, 5-seed mean; approaches 0 as <var>T</var> grows)."}]},
     ]
     return id_sections, degree_sections, horizon_sections
 

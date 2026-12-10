@@ -1,9 +1,100 @@
 {
+  "acceptance": {
+    "checks": [
+      "continuous_icl unit tests in GPU allocation"
+    ],
+    "status": "passed"
+  },
+  "artifacts": [
+    {
+      "path": "experiments/bottom_up/runs/r3230f1b53db0/best_validation.json",
+      "sha256": "789aaa9e22c6232452e734d96574093d70dd9b9a73d2593458b02293836216bb",
+      "size_bytes": 3247
+    },
+    {
+      "path": "experiments/bottom_up/runs/r3230f1b53db0/completion.json",
+      "sha256": "c8e2f3b69f42308b96695de6c8d190cbf4f1131a95955ae7973aa2ade3f3e5d3",
+      "size_bytes": 3214
+    },
+    {
+      "path": "experiments/bottom_up/runs/r3230f1b53db0/data_identity.json",
+      "sha256": "e8f31e79cc737fb061d847940cd9647eeb6a7a418dfd3108300e2e1861fa0cf5",
+      "size_bytes": 1058
+    },
+    {
+      "path": "experiments/bottom_up/runs/r3230f1b53db0/metadata.json",
+      "sha256": "b15f3e728f72b6b33c016f4f6eae02328d939699bb27a6d6eb77011e09e4e114",
+      "size_bytes": 829
+    },
+    {
+      "path": "experiments/bottom_up/runs/r3230f1b53db0/metrics.jsonl",
+      "sha256": "0d4310bc03aba69f20a39610025917e639e82a0a6825489d74f3db1d785466de",
+      "size_bytes": 12912
+    },
+    {
+      "path": "experiments/bottom_up/runs/r3230f1b53db0/wandb_run.json",
+      "sha256": "674916066c40bdded7eb5428f849aca4aea000311f47d7cce81cc3021ae2f134",
+      "size_bytes": 174
+    }
+  ],
+  "attempts": [
+    {
+      "backend": "gpu",
+      "cuda_environment": "cuda12",
+      "dependency_lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+      "exit_code": 0,
+      "finished_utc": "2026-12-09T23:57:23.489094+00:00",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "launch_commit": "be912de6b6f7f2676e56d977c7cef591909378a3",
+      "node": "dogo.csail.mit.edu",
+      "slurm_job_id": "33300",
+      "slurm_partition": "long",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-12-09T23:52:26.431713+00:00",
+      "versions": {
+        "flax": "0.12.7",
+        "jax": "0.10.0",
+        "jaxlib": "0.10.0",
+        "numpy": "2.4.6",
+        "optax": "0.2.8",
+        "wandb": "0.30.0"
+      }
+    }
+  ],
+  "best_validation": {
+    "path": "experiments/bottom_up/runs/r3230f1b53db0/best_validation.json",
+    "sha256": "789aaa9e22c6232452e734d96574093d70dd9b9a73d2593458b02293836216bb",
+    "size_bytes": 3247
+  },
+  "completion": {
+    "path": "experiments/bottom_up/runs/r3230f1b53db0/completion.json",
+    "sha256": "c8e2f3b69f42308b96695de6c8d190cbf4f1131a95955ae7973aa2ade3f3e5d3",
+    "size_bytes": 3214
+  },
   "config": {
     "path": "experiments/bottom_up/runs/r3230f1b53db0/config.yaml",
     "sha256": "efcb6593c6cfe7e7a56bd831957a7b310a5ea69323d260cba09bf469468fcdc3"
   },
+  "data_identity": {
+    "path": "experiments/bottom_up/runs/r3230f1b53db0/data_identity.json",
+    "sha256": "e8f31e79cc737fb061d847940cd9647eeb6a7a418dfd3108300e2e1861fa0cf5",
+    "size_bytes": 1058
+  },
+  "frozen_execution_sha256": "83cccf6185c3c6cdb1b65285d8376d0a94eeac5369b0851a16778990913f1444",
+  "home_cluster": "kennel",
   "label": "cont-lds-t512-query-d128-h1-s37",
+  "log_path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/bottom_up/runs/r3230f1b53db0/training.log",
+  "metadata": {
+    "path": "experiments/bottom_up/runs/r3230f1b53db0/metadata.json",
+    "sha256": "b15f3e728f72b6b33c016f4f6eae02328d939699bb27a6d6eb77011e09e4e114",
+    "size_bytes": 829
+  },
+  "metrics": {
+    "path": "experiments/bottom_up/runs/r3230f1b53db0/metrics.jsonl",
+    "sha256": "0d4310bc03aba69f20a39610025917e639e82a0a6825489d74f3db1d785466de",
+    "size_bytes": 12912
+  },
   "name": "cont-lds-t512-query-d128-h1-s37",
   "receipt": {
     "arrays_count": 56,
@@ -13,5 +104,208 @@
   },
   "record_schema_version": 1,
   "run_id": "r3230f1b53db0",
-  "status": "planned"
+  "runtime": {
+    "backend": "gpu",
+    "cuda_environment": "cuda12",
+    "dependency_lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+    "gpu_count": 1,
+    "gpu_type": "NVIDIA H100 80GB HBM3",
+    "node": "dogo.csail.mit.edu",
+    "slurm_job_id": "33300",
+    "slurm_partition": "long",
+    "slurm_restart_count": "0",
+    "versions": {
+      "flax": "0.12.7",
+      "jax": "0.10.0",
+      "jaxlib": "0.10.0",
+      "numpy": "2.4.6",
+      "optax": "0.2.8",
+      "wandb": "0.30.0"
+    }
+  },
+  "seed": 37,
+  "selected_checkpoint": {
+    "file_count": 2,
+    "files": [
+      {
+        "path": "meta.json",
+        "sha256": "04d61c1d4dfb62b45c3c17eb123f1dc83766e32e2b19453b6eed3695a4640118",
+        "size_bytes": 86
+      },
+      {
+        "path": "params.npz",
+        "sha256": "4cda727f6db5f3825f81d6fce359942e0268ee26a55a32dc175d542d931309f2",
+        "size_bytes": 3449202
+      }
+    ],
+    "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+    "kind": "directory",
+    "path": "experiments/bottom_up/runs/r3230f1b53db0/checkpoints/30000",
+    "role": "validation_best",
+    "sha256": "1dd2e88fd51791308b57bac6002509d2738afadaed90eb52672b51db540ced73",
+    "size_bytes": 3449288,
+    "step": 30000
+  },
+  "source_commit": "be912de6b6f7f2676e56d977c7cef591909378a3",
+  "status": "complete",
+  "terminal": {
+    "attention_summary": {
+      "coefficients_mean": [
+        [
+          [
+            0.3647408526385334,
+            0.0058077428375327145,
+            -0.44482479982980294,
+            0.010191437494995625,
+            0.055355588786937915
+          ]
+        ],
+        [
+          [
+            -0.019975377158516494,
+            2.1844128845332307,
+            -0.018579590603167162,
+            0.13203681392701583,
+            0.0033151762675345253
+          ]
+        ],
+        [
+          [
+            0.1389887832901877,
+            0.8281121222889851,
+            -0.06241643877979186,
+            0.3077966267417196,
+            0.010880709821719847
+          ]
+        ],
+        [
+          [
+            0.006737995568983024,
+            2.180777986657631,
+            0.0028733786368775327,
+            0.4064426880368046,
+            -0.0018554705123960957
+          ]
+        ]
+      ],
+      "coefficients_mean_normalized": [
+        [
+          [
+            0.8199651925389255,
+            0.01305624785253621,
+            -1.0,
+            0.022911127030001546,
+            0.12444357600591929
+          ]
+        ],
+        [
+          [
+            -0.00914450619658603,
+            1.0,
+            -0.008505530586603038,
+            0.06044498952643273,
+            0.001517650939988352
+          ]
+        ],
+        [
+          [
+            0.16783812185481448,
+            1.0,
+            -0.07537196606573823,
+            0.3716847253617527,
+            0.01313917467074926
+          ]
+        ],
+        [
+          [
+            0.0030897210125043545,
+            1.0,
+            0.0013175933792698522,
+            0.18637508747955536,
+            -0.000850829623074049
+          ]
+        ]
+      ],
+      "coefficients_std": [
+        [
+          [
+            8.970050144828963e-08,
+            3.811072511004602e-07,
+            5.1914090045691e-06,
+            1.9254031549068386e-06,
+            8.003697059869211e-05
+          ]
+        ],
+        [
+          [
+            0.003104659221240868,
+            0.33269962305479317,
+            0.0010621793500078624,
+            0.01924592296096052,
+            0.0011576013149959949
+          ]
+        ],
+        [
+          [
+            0.14557942414935657,
+            0.38002905585299085,
+            0.0573102210842501,
+            0.0252734345117343,
+            0.005333622563926425
+          ]
+        ],
+        [
+          [
+            0.05891384107185403,
+            0.2170156487337643,
+            0.011312597350066764,
+            0.010336910477421184,
+            0.00015870072579153495
+          ]
+        ]
+      ],
+      "qk_norm_head_scales": [
+        [
+          [
+            1.0066106892377258
+          ]
+        ],
+        [
+          [
+            0.797692964351356
+          ]
+        ],
+        [
+          [
+            1.1342209358486044
+          ]
+        ],
+        [
+          [
+            1.3486160808385113
+          ]
+        ]
+      ]
+    },
+    "elapsed_seconds": 287.58764155604877,
+    "grad_norm_max": 0.15834955871105194,
+    "grad_norm_mean": 0.034764622451364996,
+    "learning_rate": 1.0000000656873453e-05,
+    "ood_length_mse_all": 0.06126092397607863,
+    "ood_length_mse_late": 0.04572838288731873,
+    "ood_scale_mse_late": 0.42548184283077717,
+    "ood_scale_norm_mse_late": 0.10718064575235928,
+    "status": "complete",
+    "step": 30000,
+    "train_mse": 0.061558715403079986,
+    "val_mse_all": 0.061903913505375385,
+    "val_mse_late": 0.04646417731419206
+  },
+  "wandb_mirror_status": "synced",
+  "wandb_run": {
+    "path": "experiments/bottom_up/runs/r3230f1b53db0/wandb_run.json",
+    "sha256": "674916066c40bdded7eb5428f849aca4aea000311f47d7cce81cc3021ae2f134",
+    "size_bytes": 174
+  },
+  "wandb_run_id": "r3230f1b53db0"
 }

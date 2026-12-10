@@ -16,7 +16,7 @@ def test_lds_t512_summary_and_plots_regenerate(tmp_path, monkeypatch):
     assert (tmp_path / "summary.csv").read_bytes() == (source / "summary.csv").read_bytes()
     with (tmp_path / "summary.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    assert len(rows) == 104
+    assert len(rows) == 260
 
     for png in ("lds_t512.png", "lds_horizon_scaling.png"):
         assert (tmp_path / png).read_bytes() == (source / png).read_bytes()

@@ -1,9 +1,100 @@
 {
+  "acceptance": {
+    "checks": [
+      "continuous_icl unit tests in GPU allocation"
+    ],
+    "status": "passed"
+  },
+  "artifacts": [
+    {
+      "path": "experiments/bottom_up/runs/rdc730d56b9bd/best_validation.json",
+      "sha256": "490b13e5d0ea77a45fb09bb279a1e99f9cba6265dff19d264ab7dbb8239b2ff0",
+      "size_bytes": 2401
+    },
+    {
+      "path": "experiments/bottom_up/runs/rdc730d56b9bd/completion.json",
+      "sha256": "ca95a7abc2c800cf80f2875804ffc7353308890ebab7de1880e74d403cf5c40b",
+      "size_bytes": 2368
+    },
+    {
+      "path": "experiments/bottom_up/runs/rdc730d56b9bd/data_identity.json",
+      "sha256": "b7473b5cb5136786281721406848971f57918e51551ca7f024e3b8aa82af13ab",
+      "size_bytes": 1058
+    },
+    {
+      "path": "experiments/bottom_up/runs/rdc730d56b9bd/metadata.json",
+      "sha256": "f9a3747502ba3fd31faf2e6d9e586a3034aeaa8361f6ef6ff3f3447e4eb28e18",
+      "size_bytes": 822
+    },
+    {
+      "path": "experiments/bottom_up/runs/rdc730d56b9bd/metrics.jsonl",
+      "sha256": "cef848e98e8b867bcb3ec9a8288c13e0a83b18643402cc1efffb4c3d8e0c90b9",
+      "size_bytes": 9722
+    },
+    {
+      "path": "experiments/bottom_up/runs/rdc730d56b9bd/wandb_run.json",
+      "sha256": "a31561055936abd9400b7854eff203dfd41094d2a4bdc31d793ef851961c19ff",
+      "size_bytes": 175
+    }
+  ],
+  "attempts": [
+    {
+      "backend": "gpu",
+      "cuda_environment": "cuda13",
+      "dependency_lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+      "exit_code": 0,
+      "finished_utc": "2026-12-09T23:17:17.226976+00:00",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA B200",
+      "launch_commit": "be912de6b6f7f2676e56d977c7cef591909378a3",
+      "node": "shiba.csail.mit.edu",
+      "slurm_job_id": "33237",
+      "slurm_partition": "long",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-12-09T23:10:28.668344+00:00",
+      "versions": {
+        "flax": "0.12.7",
+        "jax": "0.10.0",
+        "jaxlib": "0.10.0",
+        "numpy": "2.4.6",
+        "optax": "0.2.8",
+        "wandb": "0.30.0"
+      }
+    }
+  ],
+  "best_validation": {
+    "path": "experiments/bottom_up/runs/rdc730d56b9bd/best_validation.json",
+    "sha256": "490b13e5d0ea77a45fb09bb279a1e99f9cba6265dff19d264ab7dbb8239b2ff0",
+    "size_bytes": 2401
+  },
+  "completion": {
+    "path": "experiments/bottom_up/runs/rdc730d56b9bd/completion.json",
+    "sha256": "ca95a7abc2c800cf80f2875804ffc7353308890ebab7de1880e74d403cf5c40b",
+    "size_bytes": 2368
+  },
   "config": {
     "path": "experiments/bottom_up/runs/rdc730d56b9bd/config.yaml",
     "sha256": "35ba5037b2d6f98daf75a75db39870d971f0e5cb2f93185c2d7de44f13c5bc24"
   },
+  "data_identity": {
+    "path": "experiments/bottom_up/runs/rdc730d56b9bd/data_identity.json",
+    "sha256": "b7473b5cb5136786281721406848971f57918e51551ca7f024e3b8aa82af13ab",
+    "size_bytes": 1058
+  },
+  "frozen_execution_sha256": "83cccf6185c3c6cdb1b65285d8376d0a94eeac5369b0851a16778990913f1444",
+  "home_cluster": "kennel",
   "label": "cont-lds-t512-static-d256-h1-s37",
+  "log_path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/bottom_up/runs/rdc730d56b9bd/training.log",
+  "metadata": {
+    "path": "experiments/bottom_up/runs/rdc730d56b9bd/metadata.json",
+    "sha256": "f9a3747502ba3fd31faf2e6d9e586a3034aeaa8361f6ef6ff3f3447e4eb28e18",
+    "size_bytes": 822
+  },
+  "metrics": {
+    "path": "experiments/bottom_up/runs/rdc730d56b9bd/metrics.jsonl",
+    "sha256": "cef848e98e8b867bcb3ec9a8288c13e0a83b18643402cc1efffb4c3d8e0c90b9",
+    "size_bytes": 9722
+  },
   "name": "cont-lds-t512-static-d256-h1-s37",
   "receipt": {
     "arrays_count": 52,
@@ -13,5 +104,170 @@
   },
   "record_schema_version": 1,
   "run_id": "rdc730d56b9bd",
-  "status": "planned"
+  "runtime": {
+    "backend": "gpu",
+    "cuda_environment": "cuda13",
+    "dependency_lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+    "gpu_count": 1,
+    "gpu_type": "NVIDIA B200",
+    "node": "shiba.csail.mit.edu",
+    "slurm_job_id": "33237",
+    "slurm_partition": "long",
+    "slurm_restart_count": "0",
+    "versions": {
+      "flax": "0.12.7",
+      "jax": "0.10.0",
+      "jaxlib": "0.10.0",
+      "numpy": "2.4.6",
+      "optax": "0.2.8",
+      "wandb": "0.30.0"
+    }
+  },
+  "seed": 37,
+  "selected_checkpoint": {
+    "file_count": 2,
+    "files": [
+      {
+        "path": "meta.json",
+        "sha256": "1641b390625d9d9e2061a87c39c309ba2096d07f9feb79c9f7cd3c43d7561fcb",
+        "size_bytes": 87
+      },
+      {
+        "path": "params.npz",
+        "sha256": "801b95709d2c88aede796b9fa88664a0ca6f67c2ac0b7440109301767376d7f9",
+        "size_bytes": 8962886
+      }
+    ],
+    "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+    "kind": "directory",
+    "path": "experiments/bottom_up/runs/rdc730d56b9bd/checkpoints/30000",
+    "role": "validation_best",
+    "sha256": "5e2826ac72fdc3e835a0e3eda5f4889a97cd49d44224025a6b0a25603e9e929d",
+    "size_bytes": 8962973,
+    "step": 30000
+  },
+  "source_commit": "be912de6b6f7f2676e56d977c7cef591909378a3",
+  "status": "complete",
+  "terminal": {
+    "attention_summary": {
+      "coefficients_mean": [
+        [
+          [
+            0.9209386706352234,
+            0.9366297721862793,
+            0.16846875846385956,
+            0.24228405952453613,
+            0.041155748069286346
+          ]
+        ],
+        [
+          [
+            0.6732126474380493,
+            -0.44026851654052734,
+            0.39993172883987427,
+            0.23700247704982758,
+            0.025714954361319542
+          ]
+        ],
+        [
+          [
+            0.19406534731388092,
+            1.4949517250061035,
+            0.30915921926498413,
+            0.21186856925487518,
+            0.031368810683488846
+          ]
+        ],
+        [
+          [
+            0.8324241638183594,
+            1.4421120882034302,
+            0.0947294756770134,
+            0.15509426593780518,
+            0.031581878662109375
+          ]
+        ]
+      ],
+      "coefficients_mean_normalized": [
+        [
+          [
+            0.9832472744119272,
+            1.0,
+            0.1798669692835197,
+            0.2586764447589544,
+            0.04394025183848329
+          ]
+        ],
+        [
+          [
+            1.0,
+            -0.6539813507901185,
+            0.5940644911557117,
+            0.352046976466878,
+            0.03819737264173412
+          ]
+        ],
+        [
+          [
+            0.12981378867808496,
+            1.0,
+            0.20680214223219945,
+            0.14172268288730874,
+            0.02098315962902466
+          ]
+        ],
+        [
+          [
+            0.5772257029308905,
+            1.0,
+            0.06568801166837628,
+            0.10754660973060712,
+            0.02189973922308202
+          ]
+        ]
+      ],
+      "qk_norm_head_scales": [
+        [
+          [
+            1.7320618712762599
+          ]
+        ],
+        [
+          [
+            1.0244213488806817
+          ]
+        ],
+        [
+          [
+            0.8261303972099414
+          ]
+        ],
+        [
+          [
+            0.6462425252695666
+          ]
+        ]
+      ]
+    },
+    "elapsed_seconds": 398.27992104401346,
+    "grad_norm_max": 1.0352121591567993,
+    "grad_norm_mean": 0.10457177088558674,
+    "learning_rate": 1.0000000656873453e-05,
+    "ood_length_mse_all": 0.06009459309279919,
+    "ood_length_mse_late": 0.046075146179646254,
+    "ood_scale_mse_late": 0.3199380934238434,
+    "ood_scale_norm_mse_late": 0.08059373632915397,
+    "status": "complete",
+    "step": 30000,
+    "train_mse": 0.060471427217125895,
+    "val_mse_all": 0.0607726750895381,
+    "val_mse_late": 0.046842590905725956
+  },
+  "wandb_mirror_status": "synced",
+  "wandb_run": {
+    "path": "experiments/bottom_up/runs/rdc730d56b9bd/wandb_run.json",
+    "sha256": "a31561055936abd9400b7854eff203dfd41094d2a4bdc31d793ef851961c19ff",
+    "size_bytes": 175
+  },
+  "wandb_run_id": "rdc730d56b9bd"
 }
