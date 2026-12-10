@@ -19,7 +19,7 @@ Validation perplexity, best with terminal in parentheses; every best read from a
 | ---: | --- | --- | ---: | ---: | ---: | ---: |
 | 1 | Static `e^s h(z)` | 2x | 1 | 14.053 (14.057) `r5373bdd75d07` | numerical failure at update 3,962 `r414a5cec9cef` | |
 | 2 | Tanh query `e^s h_t(z)`, W decay | 2x | 1 | 14.001 (14.009) `r39d0469cc122` | 14.021 (14.027) `r863e2d890568` | +0.14% |
-| 3 | Static `h(z)` | 2x | 2 | 14.126 `r95e8d1e6374f`\* | 14.057 (14.063) `r22f47442a482` | −0.49% |
+| 3 | Static `h(z)` | 2x | 2 | 14.126 `r95e8d1e6374f`\* | 14.057 (14.064) `r22f47442a482` | −0.49% |
 | 4 | Tanh query `h_t(z)`, W decay | 2x | 2 | 14.087 `r6de407844e3a`\* | 14.077 (14.083) `r429be5b94855` | −0.07% |
 | 5 | Static direct, raw scores | 1x | 1 | 14.294 (14.299) `r9c69dd7cfc8d` | 14.311 (14.315) `r79751bcd40fb` | +0.11% |
 | 6 | Tanh query direct, W decay | 1x | 1 | 14.323 (14.328) `r25fffc16c2f3` | 14.273 (14.278) `rf9362e573e4f` | −0.35% |

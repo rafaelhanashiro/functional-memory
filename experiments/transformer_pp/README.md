@@ -924,8 +924,8 @@ starts these runs build on. [Results](staging/query_temperature/README.md).
   decayed. This affects runs 1 and 2.
 - **Confounds.** Partners 1, 5 and 6 trained on Kennel (a B200, an H100 PCIe and a B300) and partner 2 on an ORCD H100,
   with the plain head-RMS arithmetic for 5 and 6: the same functions. The controls of 3 and 4 (head scales starting at
-  2, no token scale) are training on Kennel's B200s at launch, on branches not yet on origin (`ag/temperature-sweep`,
-  `ag/static-sos-sp-hs2`), so their recipes have not been compared with these yet.
+  2, no token scale) trained on Kennel's B200s, on branches not yet on origin (`ag/temperature-sweep`,
+  `ag/static-sos-sp-hs2`), so their recipes have not been compared with these runs'.
 
 The launch commit is `ac106b46`. The runs go to H100s, which Slurm expected to free first: on 2026-12-07 its estimate
 for a one-H100 job was a day, and for an H200 or a B200 more than three. Runs 5 and 6 queue behind 1 to 4 with
