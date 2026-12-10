@@ -1,12 +1,10 @@
-*Updated 2026-12-10 at 15:41 EST.*
+*Updated 2026-12-10 at 17:35 EST.*
 
 Every run on ORCD not yet on the site.
 
 #### In progress
 
-- **Query-dependent temperature** (`qk_norm_token_scale: cosine`, `W` decay), $d_K = 64$, $m = 8$, Mosaic on H100
-  - Static $h(\mathrm{sp}(s))$, no prefactor, initial head scale 2, $\times 2$: training between preemptions; latest
-    checkpoint at update 5,000 of 7,570
+Nothing is training on ORCD.
 
 #### Finished
 
@@ -18,6 +16,7 @@ Every run on ORCD not yet on the site.
 - **Query-dependent temperature** (`qk_norm_token_scale: cosine`, `W` decay), $d_K = 64$, $m = 8$, Mosaic on H100
   - Static $e^s\,h(\mathrm{sp}(s))$, $\times 2$: numerical failure at update 3,962 (NaN in the forward pass)
   - Query $e^s\,h_t(\mathrm{sp}(s))$, $\times 2$
+  - Static $h(\mathrm{sp}(s))$, no prefactor, initial head scale 2, $\times 2$
   - Query $h_t(\mathrm{sp}(s))$, no prefactor, initial head scale 2, $\times 2$
   - Static direct polynomial, $\times 1$
   - Query direct polynomial, $\times 1$
