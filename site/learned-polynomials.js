@@ -40,8 +40,8 @@ const DESCRIPTIONS = {
   exp: "Unnormalized exponential",
 };
 const SCORES = "scores";
-const SHOWN = ["static_m4", "query", "sos_m4", "exp_prefactor_sos_m4", "taylor", SCORES];
-const DEFAULT = {layer: 8, head: 1};
+// The chart opens on the degree-8 models, exp and the score histograms.
+const SHOWN = ["static_m8", "query_m8", "sos_m8", "exp_prefactor_sos_m8", "taylor_m8", "exp", SCORES];
 const LABEL_GAP = 17;
 
 // A run's validation-best perplexity.
@@ -251,14 +251,16 @@ function chart(index, layer, state, tip) {
 
 function mount(host, index) {
   const info = Object.fromEntries(index.models.map((model) => [model.role, model]));
+  // Without a layer and head in the URL, the page opens on the middle ones (8 of 15 and 7 of 14).
+  const middle = {layer: Math.ceil(index.layers / 2), head: Math.ceil(index.heads / 2)};
   const fromHash = () => {
-    // #head-N, the page's earlier address, keeps the default layer.
+    // #head-N, the page's earlier address, keeps the middle layer.
     const match = location.hash.match(/^#(?:layer-(\d+)-)?head-(\d+)$/);
-    const layer = match?.[1] === undefined ? DEFAULT.layer : Number(match[1]);
+    const layer = match?.[1] === undefined ? middle.layer : Number(match[1]);
     const head = Number(match?.[2]);
     return match && layer >= 1 && layer <= index.layers && head >= 1 && head <= index.heads ? {layer, head} : null;
   };
-  const state = {...DEFAULT, ...fromHash(), shown: new Set(SHOWN)};
+  const state = {...middle, ...fromHash(), shown: new Set(SHOWN)};
   const cache = new Map();
   const load = (layer) => {
     if (!cache.has(layer)) {
