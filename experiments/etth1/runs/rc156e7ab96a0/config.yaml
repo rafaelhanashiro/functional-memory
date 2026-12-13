@@ -1,0 +1,22 @@
+data:
+  dataset_name: ETTh1
+  target: OT
+  dataset_config:
+    context: 720
+    horizon: 96
+baselines:
+- last
+- day
+- linear
+ridge_alphas:
+- 0.0
+- 1.0e-06
+- 1.0e-05
+- 0.0001
+- 0.001
+- 0.01
+- 0.1
+- 1.0
+- 10.0
+- 100.0
+selection_metric: validation_mse
