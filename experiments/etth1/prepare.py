@@ -35,7 +35,7 @@ def neural_config(
     variant: str, seed: int, context: int, horizon: int, patch_len: int, centering: str,
     learning_rate: float = 1e-3, epochs: int = 50,
 ) -> Config:
-    if variant not in VARIANTS or centering not in ("none", "last"):
+    if variant not in VARIANTS or centering not in ("none", "last", "residual"):
         raise ValueError(f"Unknown attention or centering: {variant}, {centering}")
     if min(context, horizon, patch_len, epochs) <= 0 or context % patch_len:
         raise ValueError("Positive lengths and epochs required, with complete input patches")

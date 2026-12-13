@@ -139,3 +139,34 @@ and predictions before training. It saves the latest and best state every
 epoch, resumes from the last committed epoch on requeue, and retains the
 validation-best checkpoint after evaluation. The three classical controls
 share a CPU job per context and horizon.
+
+## Matched follow-up on Kennel
+
+After the original array finishes, rebuild [ETTh2](../../scaffolds/transformer/data/corpora/etth2/README.md).
+The following commands assume the original membership order, with exactly
+76 entries at the start of the follow-up. The training allocations add 192
+models. Freeze the 120 model IDs and one reference ID for the additional
+evaluation before launching them.
+
+```bash
+python3 scaffolds/transformer/data/corpora/etth1/build.py /data/cl/u/rafah/home/datasets/etth2 --station etth2
+scaffolds/transformer/.venv/bin/python -m experiments.etth1.prepare --condition 336 96 1 residual
+scaffolds/transformer/.venv/bin/python -m experiments.etth1.prepare --condition 336 96 1 none --condition 336 96 1 last --condition 336 96 1 residual --seeds 41 53 67 79 83 97 101
+scaffolds/transformer/.venv/bin/python -m experiments.etth1.prepare --condition 336 96 8 last --condition 96 96 1 last --condition 336 336 1 last --condition 720 96 1 last
+scaffolds/transformer/.venv/bin/python -m experiments.etth1.prepare --condition 336 96 1 none --condition 336 96 1 last --condition 336 96 8 none --condition 336 96 8 last --learning-rate 0.0001
+parents=$(scaffolds/transformer/.venv/bin/python -c 'import yaml; ids = yaml.safe_load(open("experiments/etth1/sweep.yaml"))["run_ids"]; print(*ids[:12], *ids[13:25], *ids[76:172])')
+reference=$(scaffolds/transformer/.venv/bin/python -c 'import yaml; print(yaml.safe_load(open("experiments/etth1/sweep.yaml"))["run_ids"][12])')
+scaffolds/transformer/.venv/bin/python -m experiments.etth1.holdout --parents $parents --reference "$reference"
+```
+
+Commit the execution set and recheck the queue and limits. Launch indices
+76–267 together. After all the panel's validation-best checkpoints are
+available, use the same commit to evaluate them in a single GPU job at
+index 268. That job stores its measurements in its own `completion.json`.
+
+```bash
+commit=$(git rev-parse HEAD)
+sbatch --parsable --array=76-267%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/etth1/kennel.sbatch "$commit"
+# After all 120 panel checkpoints are available
+sbatch --parsable --array=268 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/etth1/kennel.sbatch "$commit"
+```

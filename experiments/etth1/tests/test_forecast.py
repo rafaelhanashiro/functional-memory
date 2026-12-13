@@ -11,6 +11,18 @@ from scaffolds.transformer.models.architectures.continuous import create_continu
 from scaffolds.transformer.training.checkpointing import state_sha256
 
 
+def test_forecast_offsets_do_not_change_observed_levels_in_residual_control():
+    x = np.arange(18).reshape(3, 6)
+    none, zero = forecast.input_patches(x, 2, "none")
+    raw, skip = forecast.input_patches(x, 2, "residual")
+    centered, offset = forecast.input_patches(x, 2, "last")
+    assert zero == 0
+    np.testing.assert_array_equal(none, raw)
+    np.testing.assert_array_equal(skip, x[:, -1:])
+    np.testing.assert_array_equal(offset, skip)
+    np.testing.assert_array_equal(centered.reshape(x.shape) + offset, x)
+
+
 def test_epoch_covers_all_origins_once():
     x = np.arange(11).reshape(-1, 1)
     def order(epoch):

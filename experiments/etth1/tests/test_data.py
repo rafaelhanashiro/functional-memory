@@ -23,7 +23,8 @@ def test_load_verifies_bytes_and_uses_training_statistics(tmp_path, monkeypatch)
 
 @pytest.mark.parametrize(
     "split, count, start, stop",
-    [("train", 8209, 336, 8640), ("val", 2785, 8640, 11520), ("test", 2785, 11520, 14400)],
+    [("train", 8209, 336, 8640), ("val", 2785, 8640, 11520), ("test", 2785, 11520, 14400),
+     ("holdout", 2925, 14400, 17420)],
 )
 def test_full_horizon_inside_split(split, count, start, stop):
     series = np.arange(17420, dtype=np.float32)
@@ -56,3 +57,30 @@ def test_baselines_and_linear_fit_use_only_available_history():
     changed, changed_alpha = data.select_linear(series, context, horizon)
     assert changed_alpha == alpha
     np.testing.assert_array_equal(changed[0], preds[0])
+
+
+def test_transfer_uses_only_source_scaling(tmp_path, monkeypatch):
+    source = tmp_path / "first.csv"
+    other = tmp_path / "second.csv"
+    source.write_bytes(b"date,OT\na,2\nb,4\nc,100\n")
+    other.write_bytes(b"date,OT\na,5\nb,11\nc,8\n")
+    monkeypatch.setitem(data.SOURCE, "sha256", hashlib.sha256(source.read_bytes()).hexdigest())
+    monkeypatch.setitem(data.SOURCE, "rows", 3)
+    monkeypatch.setitem(data.ENDS, "train", 2)
+    manifest = dict(data.SOURCE, sha256=hashlib.sha256(other.read_bytes()).hexdigest())
+    actual = data.load_series(source, transfer=(other, manifest))
+    np.testing.assert_array_equal(actual, [2, 8, 5])
+
+
+def test_transfer_baselines_do_not_train_on_target():
+    source = np.random.default_rng(4).normal(size=17420).astype(np.float32)
+    target = source.copy()
+    target[:data.ENDS["train"]] += 20
+    control, alpha = data.baselines(source, 24, 7)
+    transfer, other_alpha = data.baselines(source, 24, 7, target_series=target)
+    assert alpha == other_alpha
+    for method in control:
+        np.testing.assert_array_equal(transfer[method], control[method])
+    tail, tail_alpha = data.baselines(source, 24, 7, split="holdout")
+    assert alpha == tail_alpha
+    np.testing.assert_array_equal(tail["last"][0], np.full(7, source[14399]))

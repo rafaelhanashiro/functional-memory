@@ -26,10 +26,11 @@ def mechanism(model):
 
 def input_patches(x, patch_len, centering):
     """Only observed history enters the model or determines the output offset."""
-    if centering not in {"none", "last"}:
+    if centering not in {"none", "last", "residual"}:
         raise ValueError(f"Unknown centering {centering}")
-    offset = x[:, -1:] if centering == "last" else 0.0
-    return (x - offset).reshape(len(x), -1, patch_len), offset
+    offset = x[:, -1:] if centering != "none" else 0.0
+    history = x - offset if centering == "last" else x
+    return history.reshape(len(x), -1, patch_len), offset
 
 
 def functions(graphdef, patch_len, centering):

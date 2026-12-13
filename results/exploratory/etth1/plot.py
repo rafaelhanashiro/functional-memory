@@ -150,6 +150,24 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
+def sensitivity(groups, seeds):
+    """Restrict every robustness check to the original matched seeds."""
+    rows = []
+    for key in sorted({key for key, _ in groups if len(key) == len(SETTINGS) and key[3] != "residual"}):
+        row = dict(zip(SETTINGS, key))
+        row.update(seeds=" ".join(map(str, seeds)))
+        for method in NEURAL:
+            results = [groups[key, method].get(seed) for seed in seeds]
+            row[method + "_mse"] = (
+                np.mean([r["test_mse"] for r in results]) if all(results) else None
+            )
+        for method in BASELINES:
+            baseline = groups[key[:2], method].get(None)
+            row[method + "_mse"] = baseline["test_mse"] if baseline else None
+        rows.append(row)
+    return rows
+
+
 def save(fig, directory, stem):
     fig.savefig(directory / f"{stem}.png", dpi=180, metadata={"Software": "Matplotlib"})
     fig.savefig(directory / f"{stem}.pdf", metadata={
@@ -294,6 +312,7 @@ def main():
     write_csv(HERE / "summary.csv", rows)
     write_csv(HERE / "grouped.csv", grouped)
     write_csv(HERE / "paired.csv", pairs)
+    write_csv(HERE / "sensitivity.csv", sensitivity(groups, selection["sensitivity_seeds"]))
     with plt.rc_context({
         "font.family": "DejaVu Sans", "font.size": 10, "pdf.fonttype": 42,
         "axes.spines.top": False, "axes.spines.right": False, "axes.axisbelow": True,

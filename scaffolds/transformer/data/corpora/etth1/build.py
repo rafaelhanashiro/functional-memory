@@ -1,4 +1,4 @@
-"""Fetch the unmodified hourly ETTh1 CSV and verify its pinned bytes."""
+"""Fetch an unmodified hourly ETT CSV and verify its pinned bytes."""
 
 import argparse
 import hashlib
@@ -9,6 +9,7 @@ from urllib.request import urlopen
 
 
 MANIFEST = Path(__file__).with_name("manifest.json")
+TRANSFER_MANIFEST = MANIFEST.parents[1] / "etth2" / "manifest.json"
 
 
 def install(path: Path, data: bytes) -> None:
@@ -23,8 +24,8 @@ def install(path: Path, data: bytes) -> None:
                 raise ValueError(f"Existing file differs from the pinned version: {path}")
 
 
-def build(destination: Path) -> None:
-    manifest = MANIFEST.read_bytes()
+def build(destination: Path, station: str = "etth1") -> None:
+    manifest = {"etth1": MANIFEST, "etth2": TRANSFER_MANIFEST}[station].read_bytes()
     source = json.loads(manifest)
     destination.mkdir(parents=True, exist_ok=True)
     path = destination / source["file"]
@@ -34,7 +35,7 @@ def build(destination: Path) -> None:
         with urlopen(source["url"], timeout=60) as response:
             data = response.read()
     if hashlib.sha256(data).hexdigest() != source["sha256"]:
-        raise ValueError(f"ETTh1 checksum mismatch for {path}")
+        raise ValueError(f"ETT checksum mismatch for {path}")
     install(path, data)
     install(destination / MANIFEST.name, manifest)
     print(f"{path}  SHA256 {source['sha256']}")
@@ -43,4 +44,6 @@ def build(destination: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
-    build(parser.parse_args().destination)
+    parser.add_argument("--station", choices=("etth1", "etth2"), default="etth1")
+    args = parser.parse_args()
+    build(args.destination, args.station)

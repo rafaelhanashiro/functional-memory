@@ -189,7 +189,16 @@ def execute(run, commit, dataset):
             complete(run, json.loads(output.read_text()), attempts)
             return
         series = data.load_series(dataset)
-        if baseline:
+        if recipe.get("experiment_kind") == "temporal_holdout":
+            from experiments.etth1.holdout import evaluate
+            other = Path(os.environ.get("ETTH2_CSV", dataset.parent.parent / "etth2" / "ETTh2.csv")).resolve()
+            update_record(run, {"transfer": {"path": str(other)}})
+            summary = evaluate(recipe, series, dataset, other)
+            update_record(run, {"acceptance": {
+                "status": "passed", "checkpoints_replayed": len(summary["forecasts"]),
+                "max_abs_test_mse_difference": summary["max_abs_test_mse_difference"],
+            }})
+        elif baseline:
             summary = run_baselines(series, recipe["data"]["dataset_config"])
         else:
             config, settings = read_recipe(config_path)
