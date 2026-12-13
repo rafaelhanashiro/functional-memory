@@ -1,0 +1,115 @@
+{
+  "acceptance": {
+    "checkpoints_replayed": 120,
+    "max_abs_test_mse_difference": 1.4829721339815194e-09,
+    "status": "passed"
+  },
+  "artifacts": [
+    {
+      "path": "experiments/etth1/runs/r16a11dcd7e36/completion.json",
+      "sha256": "e3d70605974ce34ba260bb1447fe7ed69893b9c69f5ab0c2b1bf0af27e24375d",
+      "size_bytes": 317821
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/etth1/runs/r16a11dcd7e36/training.log",
+      "sha256": "b4f975f424b2970c4fcc4b4c81b9788abaa3927602f14ef8b2fe673370dd1a1e",
+      "size_bytes": 5760
+    }
+  ],
+  "attempts": [
+    {
+      "attention_backend": null,
+      "backend": "gpu",
+      "cluster": "kennel",
+      "cuda_environment": "cuda13",
+      "dependency_lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+      "exit_code": 0,
+      "finished_utc": "2026-12-13T08:48:37.877477+00:00",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA B200",
+      "jax": "0.10.0",
+      "launch_commit": "8741e3259d5bd8c79162a6c7452abf7b94c781a5",
+      "matmul_precision": "highest",
+      "node": "shiba.csail.mit.edu",
+      "slurm_array_id": "35352",
+      "slurm_array_index": 268,
+      "slurm_job_id": "35352",
+      "slurm_partition": "long",
+      "slurm_restart_count": 0,
+      "started_utc": "2026-12-13T08:47:16.955267+00:00"
+    }
+  ],
+  "completion": {
+    "path": "experiments/etth1/runs/r16a11dcd7e36/completion.json",
+    "sha256": "e3d70605974ce34ba260bb1447fe7ed69893b9c69f5ab0c2b1bf0af27e24375d",
+    "size_bytes": 317821
+  },
+  "config": {
+    "path": "experiments/etth1/runs/r16a11dcd7e36/config.yaml",
+    "sha256": "a5b519cea896c7ea095445de2a33702db2bacc8a406ab56a3d978526d5133313"
+  },
+  "dataset": {
+    "manifest": "scaffolds/transformer/data/corpora/etth1/manifest.json",
+    "manifest_sha256": "acb6b1e7764845f2a4aceaafca41e15b500c87d1b0cb66c4fffe63242091ade6",
+    "path": "/data/cl/u/rafah/home/datasets/etth1/ETTh1.csv",
+    "scaling": "train_population_standardization",
+    "sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066",
+    "split_ends_exclusive": {
+      "test": 14400,
+      "train": 8640,
+      "val": 11520
+    },
+    "stride": 1,
+    "target": "OT"
+  },
+  "frozen_execution_sha256": "d35c73f3eabfc21f51229fd469435858111a250552ea7bb9e63c29b16c230f80",
+  "home_cluster": "kennel",
+  "label": "etth1-336x96-temporal-holdout",
+  "log": {
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/etth1/runs/r16a11dcd7e36/training.log",
+    "sha256": "b4f975f424b2970c4fcc4b4c81b9788abaa3927602f14ef8b2fe673370dd1a1e",
+    "size_bytes": 5760
+  },
+  "name": "etth1-336x96-temporal-holdout",
+  "receipt": {
+    "error": "ValueError: Unknown config key <recipe>.experiment_kind"
+  },
+  "record_schema_version": 1,
+  "run_id": "r16a11dcd7e36",
+  "runtime": {
+    "attention_backend": null,
+    "backend": "gpu",
+    "cluster": "kennel",
+    "cuda_environment": "cuda13",
+    "dependency_lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+    "gpu_count": 1,
+    "gpu_type": "NVIDIA B200",
+    "jax": "0.10.0",
+    "matmul_precision": "highest",
+    "node": "shiba.csail.mit.edu",
+    "slurm_array_id": "35352",
+    "slurm_array_index": 268,
+    "slurm_job_id": "35352",
+    "slurm_partition": "long",
+    "slurm_restart_count": 0
+  },
+  "source_commit": "8741e3259d5bd8c79162a6c7452abf7b94c781a5",
+  "status": "complete",
+  "terminal": {},
+  "transfer": {
+    "file": "ETTh2.csv",
+    "frequency": "hourly",
+    "manifest_sha256": "26d763e3be559757344962029d8697888515f249e8542d0b7d6748bde4a8e809",
+    "path": "/data/cl/u/rafah/home/datasets/etth2/ETTh2.csv",
+    "rows": 17420,
+    "scaling": "ETTh1_train",
+    "sha256": "a3dc2c597b9218c7ce1cd55eb77b283fd459a1d09d753063f944967dd6b9218b",
+    "split_ends_exclusive": {
+      "test": 14400,
+      "train": 8640,
+      "val": 11520
+    },
+    "target": "OT",
+    "url": "https://raw.githubusercontent.com/zhouhaoyi/ETDataset/11ab373cf9c9f5be7698e219a5a170e1b1c8a930/ETT-small/ETTh2.csv"
+  }
+}
