@@ -1,4 +1,44 @@
 {
+  "acceptance": {
+    "checkpoints_replayed": 120,
+    "max_abs_test_mse_difference": 1.4829721339815194e-09,
+    "status": "passed"
+  },
+  "artifacts": [
+    {
+      "path": "experiments/etth1/runs/r16a11dcd7e36/completion.json",
+      "sha256": "e3d70605974ce34ba260bb1447fe7ed69893b9c69f5ab0c2b1bf0af27e24375d",
+      "size_bytes": 317821
+    }
+  ],
+  "attempts": [
+    {
+      "attention_backend": null,
+      "backend": "gpu",
+      "cluster": "kennel",
+      "cuda_environment": "cuda13",
+      "dependency_lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+      "exit_code": 0,
+      "finished_utc": "2026-12-13T08:48:37.877477+00:00",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA B200",
+      "jax": "0.10.0",
+      "launch_commit": "8741e3259d5bd8c79162a6c7452abf7b94c781a5",
+      "matmul_precision": "highest",
+      "node": "shiba.csail.mit.edu",
+      "slurm_array_id": "35352",
+      "slurm_array_index": 268,
+      "slurm_job_id": "35352",
+      "slurm_partition": "long",
+      "slurm_restart_count": 0,
+      "started_utc": "2026-12-13T08:47:16.955267+00:00"
+    }
+  ],
+  "completion": {
+    "path": "experiments/etth1/runs/r16a11dcd7e36/completion.json",
+    "sha256": "e3d70605974ce34ba260bb1447fe7ed69893b9c69f5ab0c2b1bf0af27e24375d",
+    "size_bytes": 317821
+  },
   "config": {
     "path": "experiments/etth1/runs/r16a11dcd7e36/config.yaml",
     "sha256": "a5b519cea896c7ea095445de2a33702db2bacc8a406ab56a3d978526d5133313"
@@ -17,6 +57,7 @@
     "stride": 1,
     "target": "OT"
   },
+  "frozen_execution_sha256": "d35c73f3eabfc21f51229fd469435858111a250552ea7bb9e63c29b16c230f80",
   "home_cluster": "kennel",
   "label": "etth1-336x96-temporal-holdout",
   "name": "etth1-336x96-temporal-holdout",
@@ -25,11 +66,31 @@
   },
   "record_schema_version": 1,
   "run_id": "r16a11dcd7e36",
-  "status": "planned",
+  "runtime": {
+    "attention_backend": null,
+    "backend": "gpu",
+    "cluster": "kennel",
+    "cuda_environment": "cuda13",
+    "dependency_lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+    "gpu_count": 1,
+    "gpu_type": "NVIDIA B200",
+    "jax": "0.10.0",
+    "matmul_precision": "highest",
+    "node": "shiba.csail.mit.edu",
+    "slurm_array_id": "35352",
+    "slurm_array_index": 268,
+    "slurm_job_id": "35352",
+    "slurm_partition": "long",
+    "slurm_restart_count": 0
+  },
+  "source_commit": "8741e3259d5bd8c79162a6c7452abf7b94c781a5",
+  "status": "complete",
+  "terminal": {},
   "transfer": {
     "file": "ETTh2.csv",
     "frequency": "hourly",
     "manifest_sha256": "26d763e3be559757344962029d8697888515f249e8542d0b7d6748bde4a8e809",
+    "path": "/data/cl/u/rafah/home/datasets/etth2/ETTh2.csv",
     "rows": 17420,
     "scaling": "ETTh1_train",
     "sha256": "a3dc2c597b9218c7ce1cd55eb77b283fd459a1d09d753063f944967dd6b9218b",
