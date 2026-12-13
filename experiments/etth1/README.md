@@ -121,6 +121,13 @@ seen by attention and the input projection. The grid is exploratory
 because earlier test scores informed the choice to expand it.
 The additional 288 runs use only the original benchmark splits.
 
+We also repeated the two settings where a polynomial's MSE beat
+the corresponding ridge fit in all three initial seeds with centered
+inputs. Use 96 → 96 and 336 → 336, one reading per token, peak 0.001 and
+all four methods. Report the seven added seeds separately from the
+original three. This adds 56 models, for 608 trained models in all.
+These are replications across training seeds on the same benchmark.
+
 ## Reproduction on Kennel
 
 Use a dedicated experiment worktree. From its root, set up the environment
@@ -202,6 +209,7 @@ scaffolds/transformer/.venv/bin/python -m experiments.etth1.prepare --condition 
 scaffolds/transformer/.venv/bin/python -m experiments.etth1.prepare --condition 336 96 1 residual --condition 336 96 8 residual --seeds 11 23 37 41 53 67 79 83 97 101 --learning-rate 0.0001
 scaffolds/transformer/.venv/bin/python -m experiments.etth1.prepare --condition 336 96 8 none --condition 336 96 8 last --seeds 41 53 67 79 83 97 101
 scaffolds/transformer/.venv/bin/python -m experiments.etth1.prepare --condition 336 96 1 none --condition 336 96 1 last --condition 336 96 8 none --condition 336 96 8 last --seeds 41 53 67 79 83 97 101 --learning-rate 0.0001
+scaffolds/transformer/.venv/bin/python -m experiments.etth1.prepare --condition 96 96 1 last --condition 336 336 1 last --seeds 41 53 67 79 83 97 101
 commit=$(git rev-parse HEAD)
-sbatch --parsable --array=269-556%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/etth1/kennel.sbatch "$commit"
+sbatch --parsable --array=269-612%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/etth1/kennel.sbatch "$commit"
 ```

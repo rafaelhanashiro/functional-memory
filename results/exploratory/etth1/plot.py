@@ -168,6 +168,34 @@ def sensitivity(groups, seeds):
     return rows
 
 
+def replication(groups, selection):
+    """Report newly added seeds separately for the two equal-length tasks."""
+    check = selection["replication"]
+    cohorts = {"initial": selection["sensitivity_seeds"], "additional": check["seeds"]}
+    if sorted(cohorts["initial"] + cohorts["additional"]) != sorted(selection["seeds"]):
+        raise ValueError("Expected two disjoint cohorts covering all seeds")
+    rows = []
+    for task in check["tasks"]:
+        key = (*task, check["patch_len"], check["centering"], check["learning_rate"])
+        ridge = groups[key[:2], "linear"][None]
+        for cohort, seeds in cohorts.items():
+            for method in NEURAL:
+                samples = [groups[key, method][seed] for seed in seeds]
+                row = dict(zip(SETTINGS, key))
+                row.update(cohort=cohort, seeds=" ".join(map(str, seeds)), mechanism=method,
+                           ridge_mse=ridge["test_mse"], ridge_mae=ridge["test_mae"])
+                for metric in ("test_mse", "test_mae"):
+                    row.update(describe([s[metric] for s in samples], metric))
+                for control in ("linear", "softmax", "exp"):
+                    controls = ([ridge] * len(seeds) if control == "linear"
+                                else [groups[key, control][seed] for seed in seeds])
+                    deltas = [s["test_mse"] - c["test_mse"] for s, c in zip(samples, controls, strict=True)]
+                    row[control + "_mse_delta"] = np.mean(deltas) if method != control else None
+                    row[control + "_wins"] = sum(d < 0 for d in deltas) if method != control else None
+                rows.append(row)
+    return rows
+
+
 def save(fig, directory, stem):
     fig.savefig(directory / f"{stem}.png", dpi=180, metadata={"Software": "Matplotlib"})
     fig.savefig(directory / f"{stem}.pdf", metadata={
@@ -332,6 +360,7 @@ def main():
     write_csv(HERE / "grouped.csv", grouped)
     write_csv(HERE / "paired.csv", pairs)
     write_csv(HERE / "sensitivity.csv", sensitivity(groups, selection["sensitivity_seeds"]))
+    write_csv(HERE / "replication.csv", replication(groups, selection))
     with plt.rc_context({
         "font.family": "DejaVu Sans", "font.size": 10, "pdf.fonttype": 42,
         "axes.spines.top": False, "axes.spines.right": False, "axes.axisbelow": True,
