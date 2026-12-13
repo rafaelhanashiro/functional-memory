@@ -222,23 +222,37 @@ def scores(primary, directory):
     save(fig, directory, "scores")
 
 
-def by_lead(primary, directory):
-    fig, ax = plt.subplots(figsize=(9.5, 4.3), layout="constrained")
-    for method in (*BASELINES, *NEURAL):
-        leads = [r["test_mse_by_lead"] for r in primary[method].values() if r]
-        if leads:
-            ax.plot(np.arange(1, 97), np.mean(leads, axis=0), **line_style(method))
-    ax.set(xlabel="Hours ahead", ylabel="Mean test MSE", xlim=(1, 96), xticks=(1, 12, 24, 36, 48, 60, 72, 84, 96))
-    ax.grid()
-    fig.legend(loc="outside lower center", ncols=7, columnspacing=1.25, frameon=False, fontsize=9)
-    ax.set_title("ETTh1   ·   Forecast error by lead time at 336 h of history")
+def by_lead(panel, directory):
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.25), layout="constrained")
+    titles = ("Levels", "Predict change", "Center + predict change")
+    for ax, runs, title in zip(axes, panel.values(), titles, strict=True):
+        for method in (*BASELINES, *NEURAL):
+            leads = [r["test_mse_by_lead"] for r in runs[method].values() if r]
+            if leads:
+                ax.plot(np.arange(1, 97), np.mean(leads, axis=0), **line_style(method))
+        ax.set(xlabel="Hours ahead", title=title, xlim=(1, 96), xticks=(1, 24, 48, 72, 96))
+        ax.grid()
+    change_limit = max(ax.get_ylim()[1] for ax in axes[1:])
+    for ax in axes[1:]:
+        ax.set_ylim(0, change_limit)
+    axes[0].set_ylim(bottom=0)
+    axes[0].set_ylabel("Mean test MSE")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="outside lower center", ncols=7, frameon=False, fontsize=9)
+    fig.suptitle("ETTh1   ·   Error by lead time with 336 h of history   ·   Levels use a wider MSE scale")
     save(fig, directory, "by_lead")
 
 
-def forecasts(primary, directory, seed):
+def forecasts(panel, directory, seed):
     """Use fixed, common windows and one prespecified seed, without ensembling."""
-    samples = {"linear": primary["linear"][None]}
-    samples.update({name: primary[name][seed] for name in NEURAL})
+    samples = {"linear": panel["none"]["linear"][None]}
+    samples.update({name: panel["none"][name][seed] for name in NEURAL})
+    samples["change"] = panel["residual"]["query"][seed]
+    samples["centered"] = panel["last"]["query"][seed]
+    styles = {method: line_style(method) for method in ("linear", *NEURAL)}
+    styles["query"].update(label="Query poly, levels")
+    styles.update(change=dict(label="Query poly, change", color="#be185d", lw=1.6, ls="-"),
+                  centered=dict(label="Query poly, centered", color="#007d8b", lw=1.6, ls="--"))
     reference = next(r["examples"] for r in samples.values() if r)
     fig, axes = plt.subplots(len(reference), 1, figsize=(10.2, 7.3), layout="constrained", sharex=True)
     for i, (ax, example) in enumerate(zip(axes, reference)):
@@ -254,15 +268,15 @@ def forecasts(primary, directory, seed):
             if (other["origin"] != example["origin"] or not np.allclose(other["target"], example["target"])
                     or not np.allclose(other["history"], example["history"])):
                 raise ValueError("Forecast examples must share origins, observations and scaling")
-            ax.plot(future, other["prediction"], **line_style(method))
+            ax.plot(future, other["prediction"], **styles[method])
         ax.set_title(f"First forecast index {example['origin']:,}", loc="left", fontsize=9.5)
         ax.set(xticks=(-36, -24, -12, 0, 12, 24, 36, 48, 60, 72, 84, 96), xlim=(past[0], 96))
         ax.grid(axis="y")
-    fig.suptitle(f"ETTh1   ·   Four-day test forecasts   ·   Seed {seed}")
+    fig.suptitle(f"ETTh1   ·   Four-day forecasts   ·   Seed {seed}   ·   Attention controls predict levels")
     fig.supylabel("Oil temperature in training standard deviations", fontsize=10)
     axes[-1].set_xlabel("Hours from the last observed reading (shading shows the final 48 h of context)")
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="outside lower center", ncol=len(handles), frameon=False, fontsize=9)
+    fig.legend(handles, labels, loc="outside lower center", ncol=4, frameon=False, fontsize=9)
     save(fig, directory, "forecasts")
 
 
@@ -293,7 +307,7 @@ def learning(primary, directory):
     handles.append(Line2D([], [], color="#52525b", marker="o", ls="none", ms=5))
     labels.append("Validation minimum per seed")
     fig.legend(handles, labels, loc="outside lower center", ncol=len(handles), frameon=False, fontsize=9)
-    fig.suptitle("ETTh1   ·   336 h → 96 h   ·   Seed means and individual training runs")
+    fig.suptitle("ETTh1   ·   Forecasting levels at 336 h → 96 h   ·   Seed means and individual runs")
     save(fig, directory, "learning")
 
 
@@ -304,11 +318,16 @@ def main():
         raise ValueError("The primary ETTh1 comparison uses 336 h of history and a 96 h horizon")
     rows, groups = load_runs(selection, ROOT)
     grouped, pairs = aggregate(groups, primary)
-    headline = {m: groups[primary, m] for m in NEURAL}
-    headline.update({m: groups[primary[:2], m] for m in BASELINES})
-    for method, samples in headline.items():
-        if set(samples) != (set(selection["seeds"]) if method in NEURAL else {None}):
-            raise ValueError(f"Unexpected seed selection for {method}")
+    panel = {}
+    for mode in ("none", "residual", "last"):
+        key = (*primary[:3], mode, primary[4])
+        samples = {m: groups[key, m] for m in NEURAL}
+        samples.update({m: groups[key[:2], m] for m in BASELINES})
+        for method, runs in samples.items():
+            if set(runs) != (set(selection["seeds"]) if method in NEURAL else {None}):
+                raise ValueError(f"Unexpected seed selection for {method} at {mode}")
+        panel[mode] = samples
+    headline = panel["none"]
     write_csv(HERE / "summary.csv", rows)
     write_csv(HERE / "grouped.csv", grouped)
     write_csv(HERE / "paired.csv", pairs)
@@ -320,8 +339,8 @@ def main():
         "grid.linewidth": .7, "figure.titlesize": 12,
     }):
         scores(headline, HERE)
-        by_lead(headline, HERE)
-        forecasts(headline, HERE, selection["seeds"][0])
+        by_lead(panel, HERE)
+        forecasts(panel, HERE, selection["seeds"][0])
         learning(headline, HERE)
 
 

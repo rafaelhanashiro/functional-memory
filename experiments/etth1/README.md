@@ -101,6 +101,26 @@ decay to one tenth of peak. Also repeat each context and horizon check
 with `last` centering at the original peak. None of these sensitivity
 checks enter the later or cross-station comparisons.
 
+## Equal validation budgets
+
+After observing that the comparison depended on the input and output
+representation, we extended the 336 → 96 check to a complete grid. For
+each of four attention methods, use the same twelve recipes and ten
+paired seeds. This adds 288 training runs to the previous 264 and gives
+480 models at the main context and horizon. The other 72 cover the
+different history lengths or forecast horizon.
+
+For each recipe, average the ten validation minima, one per seed.
+Choose one recipe per method by the smallest of those means. Break
+ties in the order `none`, `residual`, `last`, then patch length 1 before
+8, then peak learning rate 0.001 before 0.0001. Report all ten test
+errors of that recipe using the original validation-best checkpoints.
+Compare these methods at equal tuning budgets and separately at
+identical settings. A change in patch size also changes the length
+seen by attention and the input projection. The grid is exploratory
+because earlier test scores informed the choice to expand it.
+The additional 288 runs use only the original benchmark splits.
+
 ## Reproduction on Kennel
 
 Use a dedicated experiment worktree. From its root, set up the environment
@@ -169,4 +189,19 @@ commit=$(git rev-parse HEAD)
 sbatch --parsable --array=76-267%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/etth1/kennel.sbatch "$commit"
 # After all 120 panel checkpoints are available
 sbatch --parsable --array=268 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/etth1/kennel.sbatch "$commit"
+```
+
+## Completing the grid on Kennel
+
+Once both arrays have finished, use the same locked environment to
+allocate the missing settings. Commit the recipes, recheck the queue
+and limits, then launch the new indices.
+
+```bash
+scaffolds/transformer/.venv/bin/python -m experiments.etth1.prepare --condition 336 96 8 residual --seeds 11 23 37 41 53 67 79 83 97 101
+scaffolds/transformer/.venv/bin/python -m experiments.etth1.prepare --condition 336 96 1 residual --condition 336 96 8 residual --seeds 11 23 37 41 53 67 79 83 97 101 --learning-rate 0.0001
+scaffolds/transformer/.venv/bin/python -m experiments.etth1.prepare --condition 336 96 8 none --condition 336 96 8 last --seeds 41 53 67 79 83 97 101
+scaffolds/transformer/.venv/bin/python -m experiments.etth1.prepare --condition 336 96 1 none --condition 336 96 1 last --condition 336 96 8 none --condition 336 96 8 last --seeds 41 53 67 79 83 97 101 --learning-rate 0.0001
+commit=$(git rev-parse HEAD)
+sbatch --parsable --array=269-556%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/etth1/kennel.sbatch "$commit"
 ```

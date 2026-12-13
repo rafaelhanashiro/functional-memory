@@ -125,7 +125,8 @@ def plot(rows, stats):
         for i, mode in enumerate([*MODES, None]):
             origin = 5.6 * i
             ax.text(0, origin, MODES.get(mode, "Baselines"), transform=ax.get_yaxis_transform(),
-                    ha="left", va="center", fontsize=9, weight="bold", color="#34465b")
+                    ha="left", va="center", fontsize=9, weight="bold", color="#34465b",
+                    bbox=dict(fc="white", ec="none", pad=.5))
             for j, method in enumerate(NEURAL if mode else BASELINES):
                 pos = origin + 1 + j
                 ticks.append(pos)
