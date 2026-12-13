@@ -12,6 +12,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MaxNLocator
+from matplotlib.lines import Line2D
 import numpy as np
 import yaml
 
@@ -42,6 +43,8 @@ def load_runs(selection: dict, root: Path):
     groups = defaultdict(dict)
     rows = []
     for entry in entries:
+        if entry["role"] == "temporal_holdout":
+            continue  # Independent later targets are reported by temporal.py.
         run_id = entry["run_id"]
         run = root / "experiments" / study / "runs" / run_id
         status = json.loads((run / "record.json").read_text())["status"]
@@ -114,6 +117,11 @@ def aggregate(groups, primary):
         row = dict(identity, selected=len(samples), complete=len(complete))
         for metric in ("test_mse", "test_mae"):
             row.update(describe([run[metric] for run in complete.values()], metric))
+        for reference in ("linear", "last"):
+            baseline = groups.get((key[:2], reference), {}).get(None)
+            row[f"test_mse_ratio_to_{reference}"] = (
+                row["test_mse_mean"] / baseline["test_mse"] if complete and baseline else None
+            )
         grouped.append(row)
         if method not in ("static", "query"):
             continue
@@ -172,7 +180,7 @@ def scores(primary, directory):
                 ax.text(.5, index, "Unavailable", transform=ax.get_yaxis_transform(),
                         ha="center", va="center", color="#98392f")
                 continue
-            if method in NEURAL:
+            if method in NEURAL and len(values) > 1:
                 ax.scatter(values, index + np.linspace(-.15, .15, len(values)), s=19,
                            color=color, alpha=.47, linewidth=0, zorder=3)
             sd = np.std(values, ddof=1) if len(values) > 1 else None
@@ -187,6 +195,7 @@ def scores(primary, directory):
         ax.set_title(metric)
         ax.xaxis.set_major_locator(MaxNLocator(nbins=4))
         ax.margins(x=.1)
+        ax.set_xlim(left=0)
         ax.axhline(len(NEURAL) - .5, color="#cbd0d5", lw=.9)
         ax.grid(axis="x")
     fig.suptitle("ETTh1   ·   336 h context → 96 h forecast   ·   Test error in standardized units")
@@ -242,23 +251,30 @@ def forecasts(primary, directory, seed):
 def learning(primary, directory):
     fig, axes = plt.subplots(1, 2, figsize=(10.6, 4.1), layout="constrained")
     for method in NEURAL:
-        curves = [r["curve"] for r in primary[method].values() if r]
-        if not curves:
+        samples = [r for r in primary[method].values() if r]
+        if not samples:
             continue
         for ax, metric in zip(axes, ("train_mse", "val_mse")):
             at_epoch = defaultdict(list)
-            for curve in curves:
-                values = {row["epoch"]: row[metric] for row in curve if row.get(metric) is not None}
+            for run in samples:
+                values = {row["epoch"]: row[metric] for row in run["curve"] if row.get(metric) is not None}
                 ax.plot(list(values), list(values.values()), color=STYLE[method][1], alpha=.28, lw=.75)
+                if metric == "val_mse":
+                    epoch = run["best_epoch"]
+                    ax.scatter(epoch, values[epoch], color=STYLE[method][1], edgecolor="white",
+                               linewidth=.6, s=28, zorder=4)
                 for epoch, value in values.items():
                     at_epoch[epoch].append(value)
-            epochs = sorted(epoch for epoch, values in at_epoch.items() if len(values) == len(curves))
+            epochs = sorted(epoch for epoch, values in at_epoch.items() if len(values) == len(samples))
             ax.plot(epochs, [np.mean(at_epoch[e]) for e in epochs], **line_style(method))
+    axes[0].set_yscale("log")
     for ax, title in zip(axes, ("Training", "Validation")):
         ax.set(title=title, xlabel="Epoch", ylabel="MSE")
-        ax.grid(axis="y")
+        ax.grid(axis="y", which="both")
     handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="outside lower center", ncol=len(NEURAL), frameon=False, fontsize=9)
+    handles.append(Line2D([], [], color="#52525b", marker="o", ls="none", ms=5))
+    labels.append("Validation minimum per seed")
+    fig.legend(handles, labels, loc="outside lower center", ncol=len(handles), frameon=False, fontsize=9)
     fig.suptitle("ETTh1   ·   336 h → 96 h   ·   Seed means and individual training runs")
     save(fig, directory, "learning")
 
