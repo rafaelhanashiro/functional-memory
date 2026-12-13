@@ -1,4 +1,75 @@
 {
+  "acceptance": {
+    "checkpoint_roundtrip": "exact",
+    "pilot_loss": 0.29522478580474854,
+    "resume_prediction_max_abs": 0.0,
+    "status": "passed"
+  },
+  "artifacts": [
+    {
+      "path": "experiments/etth1/runs/r7c0bb59299be/best_validation.json",
+      "sha256": "dc5fcdfe2689993eca59a2e6c3bc1d93027da14f3187a2e7c886ff353c1c0f89",
+      "size_bytes": 297
+    },
+    {
+      "path": "experiments/etth1/runs/r7c0bb59299be/completion.json",
+      "sha256": "75983d7b580a72373866397892f07660c434fd4d2f89d8f92678fe55fb6f80ef",
+      "size_bytes": 27044
+    },
+    {
+      "path": "experiments/etth1/runs/r7c0bb59299be/metadata.json",
+      "sha256": "162da362249f34940e221a4cbdbd318c8ddfa2007ac9cf9110feb99bccf59186",
+      "size_bytes": 721
+    },
+    {
+      "path": "experiments/etth1/runs/r7c0bb59299be/metrics.jsonl",
+      "sha256": "527f1569e0136c74357ec082db37bab6587c5f61e799ba00f64f9819c0effe78",
+      "size_bytes": 11650
+    },
+    {
+      "path": "experiments/etth1/runs/r7c0bb59299be/wandb_run.json",
+      "sha256": "1cfa3ca2eca8e469ff21fbb888a8ea43f702370373d7b050c3ad23aae87e344f",
+      "size_bytes": 210
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/etth1/runs/r7c0bb59299be/training.log",
+      "sha256": "3d6a3300872fbdcbbfb6d4ce7434f4d37fca710932de7f0edbbcd9c8d07341b6",
+      "size_bytes": 15089
+    }
+  ],
+  "attempts": [
+    {
+      "attention_backend": "blocked",
+      "backend": "gpu",
+      "cluster": "kennel",
+      "cuda_environment": "cuda13",
+      "dependency_lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+      "exit_code": 0,
+      "finished_utc": "2026-12-13T10:26:13.497138+00:00",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA B200",
+      "jax": "0.10.0",
+      "launch_commit": "ec9456dd08580df488b57bf5671d96553b17dcdf",
+      "matmul_precision": "highest",
+      "node": "shiba.csail.mit.edu",
+      "slurm_array_id": "35472",
+      "slurm_array_index": 363,
+      "slurm_job_id": "35589",
+      "slurm_partition": "long",
+      "slurm_restart_count": 0,
+      "started_utc": "2026-12-13T10:25:06.984594+00:00"
+    }
+  ],
+  "best_validation": {
+    "path": "experiments/etth1/runs/r7c0bb59299be/best_validation.json",
+    "sha256": "dc5fcdfe2689993eca59a2e6c3bc1d93027da14f3187a2e7c886ff353c1c0f89",
+    "size_bytes": 297
+  },
+  "completion": {
+    "path": "experiments/etth1/runs/r7c0bb59299be/completion.json",
+    "sha256": "75983d7b580a72373866397892f07660c434fd4d2f89d8f92678fe55fb6f80ef",
+    "size_bytes": 27044
+  },
   "config": {
     "path": "experiments/etth1/runs/r7c0bb59299be/config.yaml",
     "sha256": "a3b5555ea36c6213e053be816e85f335f1a8e31e3db397dcf6db1d87fd9455c2"
@@ -17,9 +88,26 @@
     "stride": 1,
     "target": "OT"
   },
+  "frozen_execution_sha256": "7af59c129951fdfba07c192c005a01909223d358aae78c5154da19643fcea4ac",
   "home_cluster": "kennel",
   "label": "etth1-336x96-p8-residual-static-s41-lr0.0001-e50",
+  "log": {
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/etth1/runs/r7c0bb59299be/training.log",
+    "sha256": "3d6a3300872fbdcbbfb6d4ce7434f4d37fca710932de7f0edbbcd9c8d07341b6",
+    "size_bytes": 15089
+  },
+  "metadata": {
+    "path": "experiments/etth1/runs/r7c0bb59299be/metadata.json",
+    "sha256": "162da362249f34940e221a4cbdbd318c8ddfa2007ac9cf9110feb99bccf59186",
+    "size_bytes": 721
+  },
+  "metrics": {
+    "path": "experiments/etth1/runs/r7c0bb59299be/metrics.jsonl",
+    "sha256": "527f1569e0136c74357ec082db37bab6587c5f61e799ba00f64f9819c0effe78",
+    "size_bytes": 11650
+  },
   "name": "etth1-336x96-p8-residual-static-s41-lr0.0001-e50",
+  "parameter_count": 867728,
   "receipt": {
     "arrays_count": 52,
     "digest": "e5c35d2a15acc296fdcf976b073729aa1a46d490b7c8565fac9f40704bd98b1b",
@@ -28,6 +116,55 @@
   },
   "record_schema_version": 1,
   "run_id": "r7c0bb59299be",
+  "runtime": {
+    "attention_backend": "blocked",
+    "backend": "gpu",
+    "cluster": "kennel",
+    "cuda_environment": "cuda13",
+    "dependency_lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+    "gpu_count": 1,
+    "gpu_type": "NVIDIA B200",
+    "jax": "0.10.0",
+    "matmul_precision": "highest",
+    "node": "shiba.csail.mit.edu",
+    "slurm_array_id": "35472",
+    "slurm_array_index": 363,
+    "slurm_job_id": "35589",
+    "slurm_partition": "long",
+    "slurm_restart_count": 0
+  },
   "seed": 41,
-  "status": "planned"
+  "selected_checkpoint": {
+    "file_count": 1,
+    "files": [
+      {
+        "path": "state.msgpack",
+        "sha256": "29d84e9f8339264efbaf22d5452396b12893215d6246576cea717bcefa2f7924",
+        "size_bytes": 10415952
+      }
+    ],
+    "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
+    "kind": "directory",
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/etth1/runs/r7c0bb59299be/checkpoints/129",
+    "role": "validation_best",
+    "sha256": "ee1f8a791cc6b793091a59cec28cbeadcba527a040be905dbab1aa651febc6d4",
+    "size_bytes": 10415952,
+    "step": 129
+  },
+  "source_commit": "ec9456dd08580df488b57bf5671d96553b17dcdf",
+  "status": "complete",
+  "terminal": {
+    "epoch": 50,
+    "step": 6450,
+    "train_mse": 0.019411809299763338,
+    "val_mae": 0.3459005112629385,
+    "val_mse": 0.20297787765058736
+  },
+  "wandb_mirror_status": "finished",
+  "wandb_run": {
+    "path": "experiments/etth1/runs/r7c0bb59299be/wandb_run.json",
+    "sha256": "1cfa3ca2eca8e469ff21fbb888a8ea43f702370373d7b050c3ad23aae87e344f",
+    "size_bytes": 210
+  },
+  "wandb_run_id": "16d339f7384d43c78bb330ad2e6b0548"
 }
