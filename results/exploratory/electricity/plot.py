@@ -317,6 +317,42 @@ def customer_sensitivity(selected):
     save_plot(fig, "customer_groups")
 
 
+def scale_comparison(selected, baselines):
+    fig, (a, b) = plt.subplots(1, 2, figsize=(10.6, 3.7), gridspec_kw={"width_ratios": [1.15, 1]})
+    fig.subplots_adjust(top=.73, wspace=.31)
+    fig.suptitle("Four-day forecasts with a constant input coordinate",
+                 x=.074, ha="left", fontsize=16, fontweight="bold")
+    for ax in (a, b):
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color="#e3e8ee")
+        ax.axhline(baselines["ridge"][PANEL]["mse"], ls=":", lw=1.6, color="#394957")
+    a.set_ylabel("Standardized MSE   ↓")
+    b.set_ylabel("Standardized MSE   ↓")
+    a.set_title("Every-patch training at three sizes", loc="left")
+    b.set_title("Seven fresh seeds at 23M", loc="left")
+    for i, m in enumerate(METHODS):
+        def values(role, layers, width):
+            key = (role, layers, width, 241, 336, 8, 10000, 0, m, 4 if m in ("static", "query") else None, "all")
+            return np.array([r["test_mse"] for r in selected[key]])
+        y = [values("constant", l, w).mean() for l, w in [(4, 128), (8, 256), (12, 384)]]
+        a.plot([0, 1, 2], y, marker="o", color=COLORS[m], label=NAMES[m], ms=6, lw=1.8)
+        seeds = values("confirmation", 12, 384)
+        b.scatter(i+np.linspace(-.18, .18, len(seeds)), seeds, s=28, facecolors="white",
+                  edgecolors=COLORS[m], zorder=3)
+        b.plot(i, seeds.mean(), marker="D", color=COLORS[m], ms=8, zorder=4)
+    a.set_xlim(-.12, 2.12)
+    a.set_xticks([0, 1, 2], ["0.87M", "6.9M", "23M"])
+    b.set_xticks(range(4), ["Softmax", "Exp.", "Static", "Query"])
+    b.set_xlim(-.5, 3.5)
+    a.set_xlabel("Approximate parameters")
+    handles, labels = a.get_legend_handles_labels()
+    from matplotlib.lines import Line2D
+    handles.append(Line2D([], [], color="#394957", ls=":", lw=1.6))
+    fig.legend(handles, [*labels, "Ridge"], ncol=5, loc="lower center",
+               frameon=False, bbox_to_anchor=(.5, -.15))
+    save_plot(fig, "scaling")
+
+
 def main():
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10,
                          "axes.spines.right": False, "axes.spines.top": False,
@@ -330,6 +366,7 @@ def main():
     plot_primary(models, baselines)
     plot_learning(models)
     customer_sensitivity(selected)
+    scale_comparison(selected, baselines)
 
 
 if __name__ == "__main__":
