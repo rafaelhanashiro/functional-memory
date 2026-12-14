@@ -23,8 +23,8 @@ BATCH = 64
 
 def neural(variant, objective, seed, lr, *, depth=4, width=128, customers=241, degree=4,
            steps=10000, patch=8, context=336):
-    if not 1 <= customers <= 241 or objective not in ("last", "all"):
-        raise ValueError("Expected last or all and a valid number of training customers")
+    if not 1 <= customers <= 241 or objective not in ("last", "all", "random"):
+        raise ValueError("Expected last, all or random and a valid number of training customers")
     if context < 336 or any(size % patch for size in (*data.CONTEXTS, context)) or steps % 500:
         raise ValueError("Use whole patches for all lengths, and a multiple of 500 updates")
     val_every = 500 if steps <= 10000 else 1000
@@ -84,7 +84,7 @@ def main():
     cli.add_argument("--seeds", nargs="+", type=int, default=[11, 23, 37])
     cli.add_argument("--rates", nargs="+", type=float, default=[.0001, .001])
     cli.add_argument("--customers", nargs="+", type=int, default=[241])
-    cli.add_argument("--objectives", nargs="+", choices=["last", "all"], default=["last", "all"])
+    cli.add_argument("--objectives", nargs="+", choices=["last", "all", "random"], default=["last", "all"])
     cli.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
     cli.add_argument("--degrees", nargs="+", type=int, default=[4])
     cli.add_argument("--steps", type=int, default=10000)
@@ -107,7 +107,7 @@ def main():
         if args.dry_run:
             print(name)
             continue
-        run = create_run(STUDY, recipe, name)
+        run = create_run(STUDY, recipe, name, defer_index=True)
         update_record(run, {"home_cluster": study["home_cluster"], "seed": recipe.get("train", recipe)["seed"]})
         print(run.name, name, flush=True)
         runs[run] = recipe

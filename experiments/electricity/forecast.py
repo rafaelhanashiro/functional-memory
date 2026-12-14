@@ -1,4 +1,4 @@
-"""Causal continuous patches with a forecast at each position or only the last one."""
+"""Forecast at all causal positions, one sampled position or just the last."""
 from flax import nnx
 import jax
 import jax.numpy as jnp
@@ -25,7 +25,7 @@ def targets(x, y, patch):
 
 
 def functions(graphdef, patch, objective):
-    if objective not in ("last", "all"):
+    if objective not in ("last", "all", "random"):
         raise ValueError(f"Unknown objective {objective}")
 
     def forward(params, x, last_only):
@@ -35,9 +35,14 @@ def functions(graphdef, patch, objective):
             offset, scale = offset[:, -1], scale[:, -1]
         return offset + scale * output
 
-    def loss(params, x, y, customer_scale):
+    def loss(params, x, y, customer_scale, position=None):
         pred = forward(params, x, objective == "last")
         truth = y if objective == "last" else targets(x, y, patch)
+        if objective == "random":
+            if position is None or position.shape != (len(x),):
+                raise ValueError("Expected one sampled patch per example")
+            index = (jnp.arange(len(x)), position)
+            pred, truth = pred[index], truth[index]
         error = (pred - truth).reshape(len(x), -1) / customer_scale[:, None]
         return jnp.mean(jnp.square(error))
 

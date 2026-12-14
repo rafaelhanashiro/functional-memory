@@ -20,6 +20,20 @@ def recipe():
     return {"model": {"attention_degree": 2, "qk_head_dim": 64, "attention_normalization": False}, "train": {"seed": 0}}
 
 
+def test_batch_creation_defers_only_the_index(tmp_path):
+    study = tmp_path / "study"
+    config = dict(recipe(), optim={"total_steps": 10000},
+                  data={"batch_size": 64, "sequence_length": 42,
+                        "dataset_config": {"scale": "causal_prefix", "horizon": 96}})
+    runs = [create_run(study, config, defer_index=True) for _ in range(2)]
+    assert not (study / "runs.csv").exists()
+    assert [r["run_id"] for r in load_study(study)["runs"]] == [r.name for r in runs]
+    with regenerate_index(study).open() as stream:
+        rows = list(csv.DictReader(stream))
+    assert {row["run_id"] for row in rows} == {r.name for r in runs}
+    assert all(row["prediction_tokens"] == "" for row in rows)
+
+
 def test_pretrained_head_index_distinguishes_reconstruction_from_lm_loss(tmp_path):
     study = tmp_path / "study"
     run = create_run(study, {"experiment_kind": "frozen_pretrained_head_distillation",

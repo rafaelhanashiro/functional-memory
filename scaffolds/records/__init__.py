@@ -183,12 +183,15 @@ def run_directory(study: str | Path, label_or_id: str) -> Path:
     return study / "runs" / matches[0]["run_id"]
 
 
-def create_run(study: str | Path, config: Mapping[str, Any], label: str | None = None) -> Path:
+def create_run(study: str | Path, config: Mapping[str, Any], label: str | None = None,
+               *, defer_index: bool = False) -> Path:
     """Allocate a fresh execution, save its complete recipe, and register its ID.
 
     Callers supply a fully resolved scientific recipe. No model defaults are
     inferred here. Transformer output paths are filled when a ``train`` mapping
-    is present; all other configuration values remain as supplied.
+    is present; all other configuration values remain as supplied. Batch
+    allocators may defer the derived CSV and call regenerate_index once
+    after registering all IDs and writing their receipts.
     """
     study = _study_path(study)
     study.mkdir(parents=True, exist_ok=True)
@@ -226,7 +229,8 @@ def create_run(study: str | Path, config: Mapping[str, Any], label: str | None =
         _atomic_write(run / "record.json", json.dumps(record, indent=2, sort_keys=True) + "\n")
         common.setdefault("run_ids", []).append(run_id)
         _atomic_write(sweep_path, yaml.safe_dump(common, sort_keys=False))
-    regenerate_index(study)
+    if not defer_index:
+        regenerate_index(study)
     return run
 
 
@@ -572,6 +576,10 @@ def _index_row(study: Path, record: Mapping[str, Any]) -> dict[str, Any]:
     sharing = _first(record.get("coefficient_sharing"), metadata.get("attention_coefficient_sharing"), model.get("attention_coefficient_sharing"), model.get("quadratic_sharing"))
     budget = (optim.get("total_steps"), data.get("batch_size"), data.get("sequence_length"))
     prediction_tokens = budget[0] * budget[1] * (budget[2] - 1) if all(type(value) is int for value in budget) else None
+    task = data.get("dataset_config")
+    if isinstance(task, dict) and task.get("scale") == "causal_prefix" and "horizon" in task:
+        # A continuous forecast of multiple real values has no next-token budget.
+        prediction_tokens = None
     if config.get("experiment_kind") == "teacher_activation_coefficient_distillation":
         # Updates fit coefficient targets on repeated teacher activations; they
         # are not additional language-model pretraining tokens.

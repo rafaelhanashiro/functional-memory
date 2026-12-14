@@ -70,13 +70,18 @@ class Sampler:
         if not len(customers) or not set(customers) <= set(TRAIN_IDS):
             raise ValueError("Training customers only")
 
-    def batches(self, seed, block, steps, size):
+    def batches(self, seed, block, steps, size, *, random_patch=None):
         rng = np.random.default_rng([seed, block])
+        position_rng = np.random.default_rng([seed, block, 1]) if random_patch else None
         for _ in range(steps):
             ids = rng.choice(self.customers, size)
             starts = rng.integers(CALIBRATION, TRAIN_END - len(self.offsets) + 1, size)
             data = self.series[ids[:, None], starts[:, None] + self.offsets]
-            yield data[:, :self.context], data[:, self.context:], self.scale[ids]
+            inputs = (data[:, :self.context], data[:, self.context:], self.scale[ids])
+            if position_rng is not None:
+                # Separate stream so every objective sees exactly the same windows.
+                inputs += (position_rng.integers(self.context // random_patch, size=size, dtype=np.int32),)
+            yield inputs
 
 
 @dataclass

@@ -54,7 +54,9 @@ def train(run, root, series, config, hardware):
                 "degree": config.model.attention_degree, "peak_rate": config.optim.learning_rate,
                 "parameter_count": count, "budget": config.optim.total_steps}
     print("Pilot", identity, flush=True)
-    acceptance = runtime.pilot(state, update, predict, next(sample.batches(seed, 1, 1, batch)), run / ".runtime")
+    random_patch = patch if objective == "random" else None
+    pilot_batch = next(sample.batches(seed, 1, 1, batch, random_patch=random_patch))
+    acceptance = runtime.pilot(state, update, predict, pilot_batch, run / ".runtime")
     update_record(run, {"acceptance": acceptance, "parameter_count": count})
     write_json_atomic(run / "metadata.json", {**identity, "runtime": hardware})
     print("Pilot passed", acceptance, flush=True)
@@ -71,7 +73,7 @@ def train(run, root, series, config, hardware):
         for block in range(len(rows) + 1, blocks + 1):
             start = time.monotonic()
             logs = []
-            for inputs in sample.batches(seed, block, interval, batch):
+            for inputs in sample.batches(seed, block, interval, batch, random_patch=random_patch):
                 state, stats = update(state, *inputs)
                 logs.append(stats)
             stats = np.asarray(jax.device_get(logs))

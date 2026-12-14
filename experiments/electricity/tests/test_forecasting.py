@@ -40,6 +40,14 @@ def test_sampler_and_replay():
         assert hist.min() >= 672 and target.max() < data.TRAIN_END
         assert np.isfinite(scale).all()
     assert not np.array_equal(batches[0][0], next(sample.batches(11, 5, 1, 64))[0])
+    random = list(sample.batches(11, 4, 5, 64, random_patch=8))
+    repeat = list(sample.batches(11, 4, 5, 64, random_patch=8))
+    for expected, actual, again in zip(batches, random, repeat, strict=True):
+        for lhs, rhs in zip(expected, actual[:3], strict=True):
+            np.testing.assert_array_equal(lhs, rhs)
+        position = actual[-1]
+        np.testing.assert_array_equal(position, again[-1])
+        assert position.shape == (64,) and 0 <= position.min() < position.max() < 42
 
 
 def test_targets_at_every_patch():
@@ -75,6 +83,14 @@ def test_earlier_forecasts_cannot_see_later_values(variant, tmp_path):
     np.testing.assert_allclose(final_loss(state.params, x, y, scale),
                                np.mean(((a[:, -1]-y)/scale[:, None])**2), rtol=1.e-5)
     np.testing.assert_allclose(predict(state.params, x), final_predict(state.params, x))
+    _, _, _, random_loss = forecast.functions(state.graphdef, 8, "random")
+    # Averaging a single sampled position over its support recovers the dense loss.
+    losses = [random_loss(state.params, x, y, scale, (jnp.arange(len(x)) + i) % a.shape[1])
+              for i in range(a.shape[1])]
+    np.testing.assert_allclose(np.mean(losses), loss(state.params, x, y, scale), rtol=1.e-5)
+    final = jnp.full((len(x),), a.shape[1] - 1)
+    np.testing.assert_allclose(random_loss(state.params, x, y, scale, final),
+                               final_loss(state.params, x, y, scale), rtol=1.e-5)
     result = shared.pilot(state, update, predict, (x, y, scale), tmp_path)
     assert result["checkpoint_roundtrip"] == "exact"
 

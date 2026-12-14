@@ -95,3 +95,24 @@ commit=$(git rev-parse HEAD)
 sbatch --parsable --partition=standard --nodelist=dogo --array=0 --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$commit"
 sbatch --parsable --array=1-48%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$commit"
 ```
+
+## How much does supervising many positions help?
+
+Repeat the paired comparison on six additional seeds. Include a control
+that scores exactly one position per example, chosen uniformly among all
+42. Sampling uses a separate random stream, preserving customer and
+window draws across objectives. Its expected loss for any window equals
+the every-patch loss. Both see the same distribution of history lengths,
+but the control uses 1/42 as many supervised positions. Both compute
+all outputs before selecting the loss, so this measures supervision
+density at fixed updates and inputs, without claiming equal wall time.
+Select a rate using only validation scores within these six seeds.
+
+Allocate only after all jobs from the preceding comparison have
+finished. Commit the frozen inputs before launching each new array.
+
+```bash
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --seeds 41 53 67 79 83 97 --objectives last random all
+# After committing the new inputs and checking cluster limits
+sbatch --parsable --array=49-192%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)"
+```
