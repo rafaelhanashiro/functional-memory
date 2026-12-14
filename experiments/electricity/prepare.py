@@ -22,7 +22,7 @@ BATCH = 64
 
 
 def neural(variant, objective, seed, lr, *, depth=4, width=128, customers=241, degree=4,
-           steps=10000, patch=8, context=336, customer_offset=0):
+           steps=10000, patch=8, context=336, customer_offset=0, constant_feature=False):
     if not 1 <= customers <= 241 or objective not in ("last", "all", "random"):
         raise ValueError("Expected last, all or random and a valid number of training customers")
     if context < 336 or any(size % patch for size in (*data.CONTEXTS, context)) or steps % 500:
@@ -35,6 +35,8 @@ def neural(variant, objective, seed, lr, *, depth=4, width=128, customers=241, d
     data.training_ids(customers, customer_offset)
     if customer_offset:
         settings["customer_offset"] = customer_offset
+    if constant_feature:
+        settings["constant_feature"] = True
     manifest = str(MANIFEST.relative_to(ROOT))
     positions = context // patch
     inputs = DataConfig(source="packed", dataset_name="ElectricityHourly", text_field="load",
@@ -49,6 +51,8 @@ def neural(variant, objective, seed, lr, *, depth=4, width=128, customers=241, d
             f"-c{context}-p{patch}-s{seed}-lr{lr:g}-t{steps}")
     if customer_offset:
         name += f"-offset{customer_offset}"
+    if constant_feature:
+        name += "-constant"
     training = TrainConfig(seed=seed, dtype="float32", source_commit="auto", micro_batch_size=BATCH,
                            log_every=val_every, eval_every=val_every, ckpt_every=val_every,
                            eval_batches=14, wandb_mode="online", wandb_group=STUDY.name, wandb_run_name=name)
@@ -67,7 +71,7 @@ def recipes(args):
         for degree in (args.degrees if method in ("static", "query") else [4]):
             config = neural(method, objective, seed, lr, depth=args.depth, width=args.width,
                             customers=n, degree=degree, steps=args.steps, patch=args.patch, context=args.context,
-                            customer_offset=offset)
+                            customer_offset=offset, constant_feature=args.constant_feature)
             yield config.train.wandb_run_name, config_to_dict(config)
 
 
@@ -91,6 +95,7 @@ def main():
     cli.add_argument("--rates", nargs="+", type=float, default=[.0001, .001])
     cli.add_argument("--customers", nargs="+", type=int, default=[241])
     cli.add_argument("--offsets", nargs="+", type=int, default=[0])
+    cli.add_argument("--constant-feature", action="store_true")
     cli.add_argument("--objectives", nargs="+", choices=["last", "all", "random"], default=["last", "all"])
     cli.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
     cli.add_argument("--degrees", nargs="+", type=int, default=[4])

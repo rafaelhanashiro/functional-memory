@@ -24,12 +24,16 @@ def targets(x, y, patch):
     return jnp.concatenate((x, y), axis=1)[:, indices]
 
 
-def functions(graphdef, patch, objective):
+def functions(graphdef, patch, objective, *, constant_feature=False):
     if objective not in ("last", "all", "random"):
         raise ValueError(f"Unknown objective {objective}")
 
     def forward(params, x, last_only):
         tokens, offset, scale = features(x, patch)
+        if constant_feature:
+            # A fixed coordinate gives even a flat first patch a nonzero input
+            # at initialization, without using any future observations.
+            tokens = jnp.concatenate([tokens, jnp.ones_like(tokens[:, :, :1])], axis=-1)
         output = nnx.merge(graphdef, params)(tokens, last_only=last_only)
         if last_only:
             offset, scale = offset[:, -1], scale[:, -1]

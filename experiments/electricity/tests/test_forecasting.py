@@ -118,11 +118,25 @@ def test_customer_blocks_are_disjoint_and_change_only_train_and_known():
         data.training_ids(32, 210)
 
 
+def test_constant_coordinate_on_flat_history():
+    cfg = prepare.neural("query", "last", 23, .0001, depth=2, constant_feature=True)
+    state = create_continuous_state(cfg, input_dim=9, output_dim=96)
+    state = state.replace(step=jnp.asarray(0, dtype=jnp.int32))
+    update, predict, forward, _ = forecast.functions(state.graphdef, 8, "last", constant_feature=True)
+    x = np.full((3, 48), 8., np.float32)
+    x[1, 8:] = 7.
+    x[2] = 0.
+    full = forward(state.params, x, False)
+    np.testing.assert_allclose(full[:, 0], predict(state.params, x[:, :8]), atol=2.e-5)
+    _, stats = update(state, x, np.ones((3, 96), np.float32), np.ones(3, np.float32))
+    assert np.isfinite(stats).all()
+
+
 def test_primary_plan():
     import argparse
     args = argparse.Namespace(baselines=False, customers=[241], offsets=[0], rates=[.0001, .001], seeds=[11, 23, 37],
                               objectives=["all", "last"], methods=prepare.METHODS, degrees=[4],
-                              depth=4, width=128, patch=8, context=336, steps=10000)
+                              depth=4, width=128, patch=8, context=336, steps=10000, constant_feature=False)
     plan = list(prepare.recipes(args))
     assert len(set(n for n, _ in plan)) == len(plan) == 48
     assert Counter(c["data"]["dataset_config"]["objective"] for _, c in plan) == {"last":24,"all":24}

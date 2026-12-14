@@ -45,25 +45,37 @@ def read_selection():
               for r in entries if r["role"] == "primary"}
     if expected != actual or plan["panel"] != PANEL or plan["metric"] != "mse":
         raise ValueError("Unexpected primary comparison")
-    baseline = None
+    baseline, failures = None, []
     grouped = defaultdict(lambda: defaultdict(dict))
     for e in entries:
         rid = e["run_id"]
         run = ROOT / "experiments" / e["study"] / "runs" / rid
         rec = json.loads((run / "record.json").read_text())
-        if rec["status"] != "complete":
+        if rec["status"] not in ("complete", "numerical_failure"):
             raise ValueError(f"{rid} is {rec['status']}. Report this coordinate before aggregating.")
-        c = json.loads((run / "completion.json").read_text())
         if e["role"] == "baseline":
             if baseline is not None:
                 raise ValueError("Duplicate baseline")
-            baseline = c["baselines"]
+            baseline = json.loads((run / "completion.json").read_text())["baselines"]
             continue
         recipe = yaml.safe_load((run / "config.yaml").read_text())
         e.setdefault("customer_offset", 0)
-        c.setdefault("customer_offset", 0)
         if recipe["model"]["initialization"] != "transformer_reference":
             raise ValueError(f"{rid} is outside the comparison")
+        key = tuple(e[k] for k in GROUP + MODEL)
+        cell = grouped[key][e["peak_rate"]]
+        if e["seed"] in cell:
+            raise ValueError(f"Duplicate seed for {rid}")
+        if rec["status"] == "numerical_failure":
+            failure_file, = run.glob("numerical_failure_step_*.json")
+            failure = json.loads(failure_file.read_text())
+            failures.append(dict(run_id=rid, label=e["label"], step=failure["step"], reason=failure["reason"]))
+            cell[e["seed"]] = dict(run_id=rid, failed=True)
+            continue
+        c = json.loads((run / "completion.json").read_text())
+        c.setdefault("customer_offset", 0)
+        if bool(c.get("constant_feature")) != bool(e.get("constant_feature")):
+            raise ValueError(f"Incorrect input parameterization for {rid}")
         if any(c[key] != e[key] for key in (*GROUP[1:], *MODEL, "peak_rate", "seed", "horizon", "scale")):
             raise ValueError(f"Selection disagrees with {rid}")
         rows = [json.loads(line) for line in (run / "metrics.jsonl").read_text().splitlines()]
@@ -71,13 +83,10 @@ def read_selection():
         if (best["step"] != c["best_step"] or best["val_mse"] != c["best_val_mse"]
                 or rows[-1]["step"] != c["budget"] or rows[-1]["val_mse"] != c["val_mse"]):
             raise ValueError(f"Invalid checkpoint selection for {rid}")
-        key = tuple(e[k] for k in GROUP + MODEL)
-        cell = grouped[key][e["peak_rate"]]
-        if e["seed"] in cell:
-            raise ValueError(f"Duplicate seed for {rid}")
         cell[e["seed"]] = dict(c, run_id=rid, curve=rows)
     if baseline is None:
         raise ValueError("Missing baseline")
+    save_csv("failures", failures)
     return grouped, baseline
 
 
@@ -98,11 +107,18 @@ def select(groups, baselines):
         seeds = sorted(next(iter(rates.values())))
         if any(sorted(cell) != seeds for cell in rates.values()):
             raise ValueError(f"Unmatched seeds at {key}")
+        if any(row.get("failed") for cell in rates.values() for row in cell.values()):
+            # Preserve every ID. Do not tune a model on a reduced set of seeds or rates.
+            for rate, cell in rates.items():
+                validation.append(dict(label, seeds=len(seeds), peak_rate=rate, chosen=False,
+                                       failed=sum(bool(r.get("failed")) for r in cell.values()),
+                                       ids=" ".join(cell[s]["run_id"] for s in seeds)))
+            continue
         best = min(rates, key=lambda rate: (avg(rates[rate].values(), "best_val_mse"), rate))
         for rate, cell in rates.items():
             runs = [cell[seed] for seed in seeds]
             entry = dict(label, parameters=runs[0]["parameter_count"], seeds=len(runs), peak_rate=rate)
-            validation.append(dict(entry, chosen=rate == best, best_val_mse=avg(runs, "best_val_mse"),
+            validation.append(dict(entry, chosen=rate == best, failed=0, best_val_mse=avg(runs, "best_val_mse"),
                                    terminal_val_mse=avg(runs, "val_mse"),
                                    mean_best_step=avg(runs, "best_step"),
                                    ids=" ".join(run["run_id"] for run in runs)))
@@ -175,6 +191,12 @@ def comparisons(selected, baselines):
             rows.append(dict(**dict(zip(GROUP + MODEL, key, strict=True)),
                              control="primary", control_degree=degree,
                              control_objective=objective, **paired(runs, ref)))
+        if group[0] == "constant":
+            ref = selected.get(("constant", *PRIMARY[1:], mechanism, degree, objective))
+            if ref is not None and group[2] != 128:
+                rows.append(dict(**dict(zip(GROUP + MODEL, key, strict=True)),
+                                 control="constant_128", control_degree=degree,
+                                 control_objective=objective, **paired(runs, ref)))
     save_csv("paired", rows)
 
 
@@ -250,6 +272,46 @@ def plot_learning(models):
     save_plot(fig, "learning")
 
 
+def customer_sensitivity(selected):
+    """Compare paired seeds within each block and then weight blocks equally."""
+    panels = ["unseen_336", "unseen_96"]
+    rows = []
+    fig, axes = plt.subplots(1, 2, figsize=(10.8, 3.6))
+    fig.subplots_adjust(top=.74, wspace=.35, left=.14)
+    fig.suptitle("Effect of training on every patch across customer groups",
+                 x=.055, ha="left", fontsize=15, fontweight="bold")
+    for ax, panel in zip(axes, panels, strict=True):
+        ax.axvline(0, ls="--", color="#687b8a", lw=1.2)
+        ax.grid(axis="x", color="#e3e8ee")
+        ax.set_axisbelow(True)
+        ax.set_title("14 days of history" if panel == PANEL else "4 days of history", loc="left")
+        ax.set_xlabel("Change in MSE (%)    ← lower is better")
+        ax.set_yticks([0, 1], ["8 customers", "32 customers"])
+        ax.set_ylim(1.5, -.5)
+        for pos, count in enumerate([8, 32]):
+            for m, delta in [("softmax", -.14), ("query", .14)]:
+                def score(offset, objective):
+                    key = ("customers", 4, 128, count, 336, 8, 10000, offset,
+                           m, 4 if m == "query" else None, objective)
+                    return avg([r["scores"][panel] for r in selected[key]], "mse")
+                offsets = range(0, 224, 32)
+                a, b = (np.array([score(o, obj) for o in offsets]) for obj in ("all", "last"))
+                change = 100 * (a / b - 1)
+                aggregate = 100 * (a.mean() / b.mean() - 1)
+                rows.append(dict(customers=count, mechanism=m, panel=panel, final_mse=b.mean(),
+                                 every_mse=a.mean(), change_pct=aggregate, better_blocks=int((a < b).sum()),
+                                 **{f"offset_{o}_pct": v for o, v in zip(offsets, change, strict=True)}))
+                y = pos + delta
+                ax.plot([change.min(), change.max()], [y, y], color=COLORS[m], alpha=.45, lw=1)
+                ax.scatter(change, np.full_like(change, y), facecolors="white", edgecolors=COLORS[m], s=32)
+                ax.plot(aggregate, y, marker="D", color=COLORS[m], ms=7, ls="none",
+                        label=NAMES[m] if pos == 0 else None)
+    fig.legend(*axes[0].get_legend_handles_labels(), ncol=2, loc="lower center",
+               frameon=False, bbox_to_anchor=(.5, -.18))
+    save_csv("customer_groups", rows)
+    save_plot(fig, "customer_groups")
+
+
 def main():
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10,
                          "axes.spines.right": False, "axes.spines.top": False,
@@ -262,6 +324,7 @@ def main():
     models = primary(selected)
     plot_primary(models, baselines)
     plot_learning(models)
+    customer_sensitivity(selected)
 
 
 if __name__ == "__main__":

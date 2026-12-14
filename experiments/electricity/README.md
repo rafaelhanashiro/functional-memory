@@ -159,3 +159,23 @@ scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --dept
 # After committing the new inputs and checking cluster limits
 sbatch --parsable --array=481-816%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)"
 ```
+
+## Scale with a constant input coordinate
+
+A flat first patch gives the original model an all-zero normalized
+input. Append one constant 1 to every normalized patch to give its
+input projection a learned offset drawn at reference initialization.
+The constant carries no time, customer or value information. Use this
+same representation for all four attention mechanisms at four layers
+and width 128, eight layers and width 256, and twelve layers and width
+384. These are fresh runs. Original eight-layer numerical failures stay
+in the selection and exclude the affected comparisons from rate selection.
+Keep the data and three-seed paired protocol of the primary grid.
+
+```bash
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --constant-feature
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --constant-feature --depth 8 --width 256
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --constant-feature --depth 12 --width 384
+# After committing the new inputs and checking cluster limits
+sbatch --parsable --array=817-960%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)"
+```

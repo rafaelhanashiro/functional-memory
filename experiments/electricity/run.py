@@ -46,9 +46,10 @@ def train(run, root, series, config, hardware):
     blocks, remainder = divmod(config.optim.total_steps, interval)
     if remainder or not blocks:
         raise ValueError("Validation blocks do not cover the budget")
-    state = create_continuous_state(config, input_dim=patch, output_dim=settings["horizon"])
+    constant = settings.get("constant_feature", False)
+    state = create_continuous_state(config, input_dim=patch + int(constant), output_dim=settings["horizon"])
     state = state.replace(step=jnp.asarray(0, dtype=jnp.int32))
-    update, predict, _, _ = forecast.functions(state.graphdef, patch, objective)
+    update, predict, _, _ = forecast.functions(state.graphdef, patch, objective, constant_feature=constant)
     schedule = make_learning_rate_schedule(config)
     count = parameter_count(state.params)
     identity = {**settings, "mechanism": runtime.mechanism(config.model), "seed": seed,
