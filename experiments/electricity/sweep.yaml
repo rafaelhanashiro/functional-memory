@@ -1,0 +1,412 @@
+schema_version: 1
+experiment: electricity
+question: Does predicting at every patch help polynomial attention forecast unseen
+  time series?
+home_cluster: kennel
+artifact_root: /data/cl/u/rafah/home/projects/functional-memory
+scaffold: scaffolds/transformer
+dependency_lock_sha256: de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0
+dataset:
+  customer_order: numpy PCG64 permutation of T1 to T321, seed 126
+  training:
+  - T260
+  - T35
+  - T84
+  - T162
+  - T51
+  - T201
+  - T297
+  - T119
+  - T86
+  - T78
+  - T273
+  - T208
+  - T166
+  - T299
+  - T9
+  - T252
+  - T223
+  - T19
+  - T101
+  - T286
+  - T148
+  - T167
+  - T163
+  - T24
+  - T294
+  - T195
+  - T11
+  - T113
+  - T274
+  - T22
+  - T207
+  - T138
+  - T211
+  - T243
+  - T68
+  - T250
+  - T13
+  - T190
+  - T30
+  - T275
+  - T220
+  - T293
+  - T318
+  - T226
+  - T199
+  - T183
+  - T122
+  - T71
+  - T308
+  - T118
+  - T56
+  - T213
+  - T311
+  - T137
+  - T44
+  - T279
+  - T123
+  - T45
+  - T171
+  - T175
+  - T58
+  - T253
+  - T228
+  - T177
+  - T152
+  - T132
+  - T209
+  - T50
+  - T290
+  - T98
+  - T202
+  - T232
+  - T164
+  - T285
+  - T126
+  - T116
+  - T302
+  - T284
+  - T321
+  - T160
+  - T64
+  - T225
+  - T296
+  - T23
+  - T262
+  - T288
+  - T131
+  - T261
+  - T85
+  - T149
+  - T237
+  - T224
+  - T69
+  - T269
+  - T114
+  - T59
+  - T61
+  - T99
+  - T124
+  - T130
+  - T280
+  - T144
+  - T312
+  - T1
+  - T66
+  - T93
+  - T221
+  - T143
+  - T256
+  - T184
+  - T92
+  - T27
+  - T236
+  - T182
+  - T306
+  - T129
+  - T193
+  - T109
+  - T315
+  - T14
+  - T298
+  - T161
+  - T196
+  - T300
+  - T227
+  - T7
+  - T268
+  - T217
+  - T267
+  - T79
+  - T185
+  - T215
+  - T140
+  - T234
+  - T316
+  - T73
+  - T172
+  - T141
+  - T108
+  - T40
+  - T276
+  - T34
+  - T238
+  - T214
+  - T105
+  - T203
+  - T20
+  - T249
+  - T320
+  - T240
+  - T176
+  - T251
+  - T168
+  - T198
+  - T39
+  - T28
+  - T81
+  - T52
+  - T301
+  - T48
+  - T146
+  - T304
+  - T121
+  - T265
+  - T295
+  - T3
+  - T16
+  - T153
+  - T70
+  - T117
+  - T291
+  - T191
+  - T136
+  - T154
+  - T21
+  - T242
+  - T200
+  - T212
+  - T106
+  - T180
+  - T174
+  - T120
+  - T281
+  - T287
+  - T158
+  - T53
+  - T134
+  - T159
+  - T173
+  - T292
+  - T263
+  - T248
+  - T57
+  - T128
+  - T235
+  - T107
+  - T272
+  - T231
+  - T74
+  - T72
+  - T156
+  - T49
+  - T83
+  - T76
+  - T32
+  - T259
+  - T142
+  - T80
+  - T112
+  - T197
+  - T26
+  - T37
+  - T36
+  - T97
+  - T82
+  - T278
+  - T88
+  - T303
+  - T4
+  - T314
+  - T55
+  - T95
+  - T115
+  - T233
+  - T25
+  - T111
+  - T62
+  - T46
+  - T31
+  - T283
+  - T289
+  - T67
+  - T222
+  - T104
+  - T313
+  - T192
+  - T151
+  - T309
+  - T12
+  - T254
+  - T90
+  validation:
+  - T230
+  - T218
+  - T277
+  - T150
+  - T187
+  - T219
+  - T89
+  - T189
+  - T271
+  - T147
+  - T179
+  - T133
+  - T245
+  - T38
+  - T307
+  - T110
+  - T94
+  - T282
+  - T188
+  - T317
+  - T255
+  - T87
+  - T319
+  - T125
+  - T157
+  - T270
+  - T135
+  - T5
+  - T216
+  - T206
+  - T75
+  - T145
+  - T246
+  - T181
+  - T8
+  - T205
+  - T77
+  - T18
+  - T155
+  - T6
+  unseen:
+  - T258
+  - T247
+  - T139
+  - T127
+  - T229
+  - T204
+  - T15
+  - T178
+  - T91
+  - T43
+  - T96
+  - T257
+  - T47
+  - T60
+  - T169
+  - T42
+  - T239
+  - T210
+  - T54
+  - T10
+  - T266
+  - T103
+  - T29
+  - T264
+  - T310
+  - T165
+  - T33
+  - T65
+  - T170
+  - T194
+  - T63
+  - T100
+  - T186
+  - T41
+  - T17
+  - T244
+  - T241
+  - T305
+  - T2
+  - T102
+  split_ends_exclusive:
+    calibration: 672
+    train: 15360
+    val: 17544
+    test: 26304
+  electricity_stride: 97
+  ett_stride: 1
+  window_contexts:
+  - 96
+  - 192
+  - 336
+  horizon: 96
+  loss_scale: customer RMS on first 672 h
+  metric_scale: customer population SD before training cutoff
+  data_files:
+    electricity:
+      file: electricity_hourly_dataset.zip
+      sha256: eff447075dde68dca0105ab7e2851c5637967ae3bb21556fd8b931f196d5968c
+      manifest_sha256: 13faf73805f689e91baaebe5b6f903e6ac8ed609ca4648332b309c458549697d
+    etth1:
+      file: ETTh1.csv
+      sha256: f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066
+      manifest_sha256: acb6b1e7764845f2a4aceaafca41e15b500c87d1b0cb66c4fffe63242091ade6
+    etth2:
+      file: ETTh2.csv
+      sha256: a3dc2c597b9218c7ce1cd55eb77b283fd459a1d09d753063f944967dd6b9218b
+      manifest_sha256: 26d763e3be559757344962029d8697888515f249e8542d0b7d6748bde4a8e809
+selection_metric: validation_customer_mean_standardized_mse_at_336
+run_ids:
+- rc2aebca67162
+- racd5838d9cbe
+- r8bdf99365040
+- rae4c4b597a2a
+- r13264686a793
+- r8bdfadde4756
+- r0e457a140d32
+- r49290fc84e94
+- r9cddfdfab983
+- r2f3d4acbc482
+- r47b662082845
+- r599a5e176acf
+- r436416984b40
+- rf1bc8f14a86a
+- r69ffdcf7a966
+- rdb506ad0d561
+- r3668c34ad50a
+- r10865a36cb89
+- re6557c3c7334
+- r9b5de95b92af
+- r4af7ce1c496e
+- r001fbb96ed05
+- rc86657c2ba9a
+- r0b6dd989e03f
+- re2cdf85fa787
+- r5009412d8c14
+- rfb26ece1b4ed
+- r03579e5f1290
+- rfd25c4cd1f47
+- r0c89b0a0cbf0
+- r4808543b5302
+- r6f3e5f15e013
+- r9790c0c0104a
+- r77d4afea6c07
+- rf9fc11029888
+- r64d0ab9b6a33
+- r710459637f2e
+- r49de708e10b9
+- r599140a5a14a
+- r0bfe91ba14fe
+- r8b0b585ff419
+- rcbec6fd0ae4a
+- re5f940588949
+- r2d967a821c01
+- rd3eba8a110d4
+- r2a8c43e1a1e0
+- r21e76ffd5f21
+- radba4ba3a0b0
+- r219ec1d8a3e6

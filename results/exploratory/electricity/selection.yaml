@@ -1,0 +1,1086 @@
+study: experiments/electricity
+primary:
+  metric: mse
+  panel: unseen_336
+  objective_order:
+  - last
+  - all
+  rates:
+  - 0.0001
+  - 0.001
+  seeds:
+  - 11
+  - 23
+  - 37
+  mechanisms:
+  - softmax
+  - exp
+  - static
+  - query
+  validation: mean minimum val_mse over seeds within each attention and objective,
+    lower rate wins ties
+runs:
+- study: electricity
+  run_id: rc2aebca67162
+  label: electricity-baselines
+  role: baseline
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc2aebca67162/config.yaml
+      sha256: 1ee7993e793bd69afbb57baa7e740bbc0df08a8b876b06ccb3f7e7defd50669b
+- study: electricity
+  run_id: racd5838d9cbe
+  label: electricity-softmax-last-l4d128-n241-c336-p8-s11-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: softmax
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/racd5838d9cbe/config.yaml
+      sha256: 01cc5c26aab2bac16366f3f2eb15b220739f8f56c25160d0c6ac2ba5a54a094f
+- study: electricity
+  run_id: r8bdf99365040
+  label: electricity-exp-last-l4d128-n241-c336-p8-s11-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: exp
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8bdf99365040/config.yaml
+      sha256: 75021fcf429955896260c8a07bae90ff1c466df0ef7089e7fdce52bc09221177
+- study: electricity
+  run_id: rae4c4b597a2a
+  label: electricity-static4-last-l4d128-n241-c336-p8-s11-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: static
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rae4c4b597a2a/config.yaml
+      sha256: 307147ae96e084da382c3d87b5f707bec9af37657630b79c6188b87cc87c00e4
+- study: electricity
+  run_id: r13264686a793
+  label: electricity-query4-last-l4d128-n241-c336-p8-s11-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: query
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r13264686a793/config.yaml
+      sha256: 6457aed0d54ad09941b4fc90f927b8f2801ea8398a19f6ffeac8d95c68843daa
+- study: electricity
+  run_id: r8bdfadde4756
+  label: electricity-softmax-all-l4d128-n241-c336-p8-s11-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: softmax
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8bdfadde4756/config.yaml
+      sha256: 0cf57edfa7e916fd98325907c7a57f5450be4e1a75ee3957f18acd68602d659c
+- study: electricity
+  run_id: r0e457a140d32
+  label: electricity-exp-all-l4d128-n241-c336-p8-s11-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: exp
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0e457a140d32/config.yaml
+      sha256: 1cf74b01ba5003486ed67a796a1a5ca11669f854a5fe17f49d31088fa99d2ee8
+- study: electricity
+  run_id: r49290fc84e94
+  label: electricity-static4-all-l4d128-n241-c336-p8-s11-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: static
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r49290fc84e94/config.yaml
+      sha256: fe2c76ddcfd64832e1c57f26a20ed70a22a13707d3b50b2b74f960310c7bdd70
+- study: electricity
+  run_id: r9cddfdfab983
+  label: electricity-query4-all-l4d128-n241-c336-p8-s11-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: query
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9cddfdfab983/config.yaml
+      sha256: 22ec7b6acafbcd18e2c9bf9b65938f59d53fc5679017f4c8ae4566f6311df6b7
+- study: electricity
+  run_id: r2f3d4acbc482
+  label: electricity-softmax-last-l4d128-n241-c336-p8-s23-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: softmax
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2f3d4acbc482/config.yaml
+      sha256: c8731351ce3cf1ba6e062d9783d47101fa75b8f2fe61e2c9a3895771ba821d49
+- study: electricity
+  run_id: r47b662082845
+  label: electricity-exp-last-l4d128-n241-c336-p8-s23-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: exp
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r47b662082845/config.yaml
+      sha256: d9462bd401810aba9618c34b87561565b2c1b14d292db5dd18be1275268ce83f
+- study: electricity
+  run_id: r599a5e176acf
+  label: electricity-static4-last-l4d128-n241-c336-p8-s23-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: static
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r599a5e176acf/config.yaml
+      sha256: 3bc3916af51b35ff786874f952ce5f09f145887ecdaef9e5d8b9441b0c728879
+- study: electricity
+  run_id: r436416984b40
+  label: electricity-query4-last-l4d128-n241-c336-p8-s23-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: query
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r436416984b40/config.yaml
+      sha256: 49246dc6f8d61a609f23a786797b899fcbe552048745053812021b53ce27ad65
+- study: electricity
+  run_id: rf1bc8f14a86a
+  label: electricity-softmax-all-l4d128-n241-c336-p8-s23-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: softmax
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf1bc8f14a86a/config.yaml
+      sha256: 35e183f4009d00d0759a53bf59b925e6c6f83d8ebb61935950f1ba042061ab70
+- study: electricity
+  run_id: r69ffdcf7a966
+  label: electricity-exp-all-l4d128-n241-c336-p8-s23-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: exp
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r69ffdcf7a966/config.yaml
+      sha256: 55b4314a9f9e703c503e85a08d1a727d83652c90e6c036af2f9cf0d375e7bf77
+- study: electricity
+  run_id: rdb506ad0d561
+  label: electricity-static4-all-l4d128-n241-c336-p8-s23-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: static
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rdb506ad0d561/config.yaml
+      sha256: bd8664c041130591f9aa35fe7887370e15e60c7f439287568f445da7a1cfaf13
+- study: electricity
+  run_id: r3668c34ad50a
+  label: electricity-query4-all-l4d128-n241-c336-p8-s23-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: query
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3668c34ad50a/config.yaml
+      sha256: 3c772aa76fec75dcf766e170265a03acb2d53e8dde78013bdc4be3caa779d4f9
+- study: electricity
+  run_id: r10865a36cb89
+  label: electricity-softmax-last-l4d128-n241-c336-p8-s37-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: softmax
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r10865a36cb89/config.yaml
+      sha256: 583057aa44c11590a554789490568db48cf06170d60f75463ba943226ab97f02
+- study: electricity
+  run_id: re6557c3c7334
+  label: electricity-exp-last-l4d128-n241-c336-p8-s37-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: exp
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re6557c3c7334/config.yaml
+      sha256: 244dc489df0f8ea080ad5bed436b8e3d274b1078a0286827c0e8451e1cf8bfb2
+- study: electricity
+  run_id: r9b5de95b92af
+  label: electricity-static4-last-l4d128-n241-c336-p8-s37-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: static
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9b5de95b92af/config.yaml
+      sha256: 64622426b14b9c6749df1b261370e883d9896bfc75e499e107fc4433fd57deea
+- study: electricity
+  run_id: r4af7ce1c496e
+  label: electricity-query4-last-l4d128-n241-c336-p8-s37-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: query
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4af7ce1c496e/config.yaml
+      sha256: a085a633a27d890b2d5f784d3942035a7fa0289f8cc4f0caa64baf328ca3c41d
+- study: electricity
+  run_id: r001fbb96ed05
+  label: electricity-softmax-all-l4d128-n241-c336-p8-s37-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: softmax
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r001fbb96ed05/config.yaml
+      sha256: 18853170ae7ccdda1ff46ff2de9dbe23f84b4d0335b6c14d2dd36e3c0db7c944
+- study: electricity
+  run_id: rc86657c2ba9a
+  label: electricity-exp-all-l4d128-n241-c336-p8-s37-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: exp
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc86657c2ba9a/config.yaml
+      sha256: 6d87f5bd49462f532009e72c8200a516ee204b30f7024378eef27f449b60bc5d
+- study: electricity
+  run_id: r0b6dd989e03f
+  label: electricity-static4-all-l4d128-n241-c336-p8-s37-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: static
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0b6dd989e03f/config.yaml
+      sha256: b81abacabbbdc30b0e2117775dc21f084f4b54b091564c726a7e9928d1195ffb
+- study: electricity
+  run_id: re2cdf85fa787
+  label: electricity-query4-all-l4d128-n241-c336-p8-s37-lr0.0001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: query
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.0001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re2cdf85fa787/config.yaml
+      sha256: 2bb0e7d2db1548288e84f7f04261f3d55f9213597f988ca648ab56e2e927d44f
+- study: electricity
+  run_id: r5009412d8c14
+  label: electricity-softmax-last-l4d128-n241-c336-p8-s11-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: softmax
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5009412d8c14/config.yaml
+      sha256: ad28b530731c1a5f7f9b916c56abb5369f39fd9d5de226876b437b9aab8e32e9
+- study: electricity
+  run_id: rfb26ece1b4ed
+  label: electricity-exp-last-l4d128-n241-c336-p8-s11-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: exp
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfb26ece1b4ed/config.yaml
+      sha256: cf564db08cef7cf7627754396b801ea96cbe0358d1d5a44250c14e304916fe12
+- study: electricity
+  run_id: r03579e5f1290
+  label: electricity-static4-last-l4d128-n241-c336-p8-s11-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: static
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r03579e5f1290/config.yaml
+      sha256: b7a9c60d63393dd38cc7999d74ab5807f109147a6b9bb2ff5cda1760540c9266
+- study: electricity
+  run_id: rfd25c4cd1f47
+  label: electricity-query4-last-l4d128-n241-c336-p8-s11-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: query
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfd25c4cd1f47/config.yaml
+      sha256: 33094829632546ab0f5b4ca958d8f749d57ad6bf6b9d5db4a65b3e195c649c05
+- study: electricity
+  run_id: r0c89b0a0cbf0
+  label: electricity-softmax-all-l4d128-n241-c336-p8-s11-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: softmax
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0c89b0a0cbf0/config.yaml
+      sha256: 33c6e92381a5d970207536180ce2352885606f6e94cf929c80d22ee3769e5177
+- study: electricity
+  run_id: r4808543b5302
+  label: electricity-exp-all-l4d128-n241-c336-p8-s11-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: exp
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4808543b5302/config.yaml
+      sha256: 0e4fdbab75c58080375d556e2b36f4322b0e1358ed3ae8323bd362baa4a8e69d
+- study: electricity
+  run_id: r6f3e5f15e013
+  label: electricity-static4-all-l4d128-n241-c336-p8-s11-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: static
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r6f3e5f15e013/config.yaml
+      sha256: 86b7cd61e90389fc6ed1b15a5c8f2062d72a8b987d8a840dacb1ef40c6c46eec
+- study: electricity
+  run_id: r9790c0c0104a
+  label: electricity-query4-all-l4d128-n241-c336-p8-s11-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: query
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.001
+  seed: 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9790c0c0104a/config.yaml
+      sha256: 19652b09adff2c077ab2177f0b47bfc5fb5822ab4c09ecb0dd00f77f54369d07
+- study: electricity
+  run_id: r77d4afea6c07
+  label: electricity-softmax-last-l4d128-n241-c336-p8-s23-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: softmax
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r77d4afea6c07/config.yaml
+      sha256: a05fc148f86d0f6cbb6a8a3f8fd65c7488dbb1128d6ad7062cbf26fc45c083b9
+- study: electricity
+  run_id: rf9fc11029888
+  label: electricity-exp-last-l4d128-n241-c336-p8-s23-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: exp
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf9fc11029888/config.yaml
+      sha256: 61da2043a5de3069932dd06fab8cc0ffe5c590f34dbee730186c83fd7451ce2e
+- study: electricity
+  run_id: r64d0ab9b6a33
+  label: electricity-static4-last-l4d128-n241-c336-p8-s23-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: static
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r64d0ab9b6a33/config.yaml
+      sha256: 7934cff965ae0699547ec6b1720312ada5032034f61534e11b66ecb60c076d7b
+- study: electricity
+  run_id: r710459637f2e
+  label: electricity-query4-last-l4d128-n241-c336-p8-s23-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: query
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r710459637f2e/config.yaml
+      sha256: f95f761ef3644eeb923023c8dbe6758828b9e34e10d6bf8b56163aa461727a53
+- study: electricity
+  run_id: r49de708e10b9
+  label: electricity-softmax-all-l4d128-n241-c336-p8-s23-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: softmax
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r49de708e10b9/config.yaml
+      sha256: f01e3acc2bf6240c3d28a285edd7ecf01c3701e40e5a69dd9e6f6033dfd98c4c
+- study: electricity
+  run_id: r599140a5a14a
+  label: electricity-exp-all-l4d128-n241-c336-p8-s23-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: exp
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r599140a5a14a/config.yaml
+      sha256: 4a954842e3c1203dbf993d0dba9d4e6e2ea839ecb4de8689e52c026f4a6371c8
+- study: electricity
+  run_id: r0bfe91ba14fe
+  label: electricity-static4-all-l4d128-n241-c336-p8-s23-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: static
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0bfe91ba14fe/config.yaml
+      sha256: 6f07a3db596dd5f437e69f6ef259cd24974fdf190a85e89c00bd2e652984ec4a
+- study: electricity
+  run_id: r8b0b585ff419
+  label: electricity-query4-all-l4d128-n241-c336-p8-s23-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: query
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.001
+  seed: 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8b0b585ff419/config.yaml
+      sha256: e246540dae446f05d7efccd825af7dae1b594be4251d31f69989ab7b4e7752e4
+- study: electricity
+  run_id: rcbec6fd0ae4a
+  label: electricity-softmax-last-l4d128-n241-c336-p8-s37-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: softmax
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rcbec6fd0ae4a/config.yaml
+      sha256: b1b6346be2ccd2279b19d2c1a60363fa72fa296790cf69ef40179b32d845e89b
+- study: electricity
+  run_id: re5f940588949
+  label: electricity-exp-last-l4d128-n241-c336-p8-s37-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: exp
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re5f940588949/config.yaml
+      sha256: 06a3489dcbf6f9408ee3a2c1a6be05bbef947b72bfd66d14bf9e81625f7eb722
+- study: electricity
+  run_id: r2d967a821c01
+  label: electricity-static4-last-l4d128-n241-c336-p8-s37-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: static
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2d967a821c01/config.yaml
+      sha256: e6376b7393e1950fc4b4f4e2b3cc114a2487daabb24ef959b6fd47724cd83144
+- study: electricity
+  run_id: rd3eba8a110d4
+  label: electricity-query4-last-l4d128-n241-c336-p8-s37-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: last
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: query
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd3eba8a110d4/config.yaml
+      sha256: ed159e2d4515fc34445813e1c4982c0ff7088ad4a5255adf898a67c9b9a237d2
+- study: electricity
+  run_id: r2a8c43e1a1e0
+  label: electricity-softmax-all-l4d128-n241-c336-p8-s37-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: softmax
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2a8c43e1a1e0/config.yaml
+      sha256: d8fa8d1f8a73e122ee43d12e8f751b1f924cfa6e5cefe6d50c97e7def799ff67
+- study: electricity
+  run_id: r21e76ffd5f21
+  label: electricity-exp-all-l4d128-n241-c336-p8-s37-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: exp
+  layers: 4
+  width: 128
+  degree: null
+  budget: 10000
+  peak_rate: 0.001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r21e76ffd5f21/config.yaml
+      sha256: 5753367e66bf0de11e25316dda76b7b6bd954bb36883a229abd8f6ee8a77b0f2
+- study: electricity
+  run_id: radba4ba3a0b0
+  label: electricity-static4-all-l4d128-n241-c336-p8-s37-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: static
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/radba4ba3a0b0/config.yaml
+      sha256: 630660aea98946165eb3349db21d5457ccf9e9fcd5b1685f738f904f5c12f446
+- study: electricity
+  run_id: r219ec1d8a3e6
+  label: electricity-query4-all-l4d128-n241-c336-p8-s37-lr0.001-t10000
+  role: primary
+  context: 336
+  patch: 8
+  horizon: 96
+  objective: all
+  customers: 241
+  selection_context: 336
+  scale: causal_prefix
+  mechanism: query
+  layers: 4
+  width: 128
+  degree: 4
+  budget: 10000
+  peak_rate: 0.001
+  seed: 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r219ec1d8a3e6/config.yaml
+      sha256: 06fc028e86468387f5e07ebd3fb31a76d5882a27d02cbb436939804421baa156

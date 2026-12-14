@@ -11,9 +11,10 @@ import sys
 from experiments.etth1.data import ENDS, RIDGE_ALPHAS, SOURCE
 from scaffolds.records import create_run, load_study, regenerate_index, update_record
 from scaffolds.transformer.configs import (
-    Config, DataConfig, ModelConfig, OptimConfig, TrainConfig,
+    Config, DataConfig, OptimConfig, TrainConfig,
     config_to_dict, load_config, validate_config,
 )
+from scaffolds.transformer.configs.forecast import forecast_model
 from scaffolds.transformer.data.corpora.etth1.build import MANIFEST
 
 
@@ -54,28 +55,7 @@ def neural_config(
                             centering=centering, epochs=epochs),
         batch_size=BATCH_SIZE, sequence_length=positions, shuffle_seed=seed,
     )
-    polynomial = variant in ("static", "query")
-    query = variant == "query"
-    model = ModelConfig(
-        max_seq_len=positions, num_layers=4, hidden_size=128, num_heads=2, num_kv_heads=2,
-        qk_head_dim=64, value_head_dim=64, intermediate_size=384, rms_norm_fp32=True,
-        qk_norm=True, qk_norm_type="rms_norm", qk_norm_sharing="per_layer",
-        qk_norm_initial_scale=None, qk_norm_head_scale=True, initialization="transformer_reference",
-        attention_backend="blocked", attention_blocked_implementation="strips",
-        attention_degree=4 if polynomial else None, attention_normalization=variant == "softmax",
-        attention_output_scaling="none" if variant == "softmax" else "head_rms_norm",
-        attention_head_rms_prescale="none" if variant == "softmax" else "max_abs",
-        attention_exp_shift="row_max" if variant == "exp" else "none",
-        attention_coefficients="learned" if polynomial else "fixed",
-        attention_coefficient_sharing="per_head" if polynomial else "global",
-        attention_coefficient_scale="factorial" if polynomial else "none",
-        attention_coefficient_conditioning="query" if query else "static",
-        attention_coefficient_activation="tanh" if query else "identity",
-        attention_coefficient_kernel_weight_decay=query,
-        attention_coefficient_amplitude_scale="factorial" if query else "none",
-        attention_coefficient_amplitude_initial=0.0 if query else 1.0,
-        attention_coefficient_projection_initial_std=128 ** -0.5 if query else 0.0,
-    )
+    model = forecast_model(variant, positions)
     optim = OptimConfig(
         learning_rate=learning_rate, min_learning_rate=learning_rate / 10,
         weight_decay=0.01, grad_clip_norm=1.0, warmup_steps=round(0.05 * steps),

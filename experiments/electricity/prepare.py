@@ -1,0 +1,120 @@
+"""Allocate immutable recipes and model receipts for the customer-transfer experiment."""
+import argparse
+import hashlib
+import itertools
+import json
+from pathlib import Path
+import subprocess
+import sys
+
+from experiments.electricity import data
+from scaffolds.records import create_run, load_study, regenerate_index, update_record
+from scaffolds.transformer.configs import (
+    Config, DataConfig, OptimConfig, TrainConfig, config_to_dict, validate_config,
+)
+from scaffolds.transformer.configs.forecast import forecast_model
+from scaffolds.transformer.data.corpora.electricity.build import MANIFEST
+
+STUDY = Path(__file__).resolve().parent
+ROOT = STUDY.parents[1]
+METHODS = ("softmax", "exp", "static", "query")
+BATCH = 64
+
+
+def neural(variant, objective, seed, lr, *, depth=4, width=128, customers=241, degree=4,
+           steps=10000, patch=8, context=336):
+    if not 1 <= customers <= 241 or objective not in ("last", "all"):
+        raise ValueError("Expected last or all and a valid number of training customers")
+    if context < 336 or any(size % patch for size in (*data.CONTEXTS, context)) or steps % 500:
+        raise ValueError("Use whole patches for all lengths, and a multiple of 500 updates")
+    val_every = 500 if steps <= 10000 else 1000
+    if steps % val_every:
+        raise ValueError("Training length must be divisible by the evaluation cadence")
+    settings = dict(context=context, patch=patch, horizon=data.HORIZON, objective=objective,
+                    customers=customers, selection_context=336, scale="causal_prefix")
+    manifest = str(MANIFEST.relative_to(ROOT))
+    positions = context // patch
+    inputs = DataConfig(source="packed", dataset_name="ElectricityHourly", text_field="load",
+                        train_manifest=manifest, eval_manifest=manifest, dataset_config=settings,
+                        batch_size=BATCH, sequence_length=positions, shuffle_seed=seed)
+    model = forecast_model(variant, positions, layers=depth, width=width, degree=degree)
+    opt = OptimConfig(learning_rate=lr, min_learning_rate=lr/10, weight_decay=0.01,
+                      grad_clip_norm=1., warmup_steps=round(.05 * steps),
+                      cosine_decay_steps=steps, total_steps=steps)
+    degree_label = str(degree) if variant in ("static", "query") else ""
+    name = (f"electricity-{variant}{degree_label}-{objective}-l{depth}d{width}-n{customers}"
+            f"-c{context}-p{patch}-s{seed}-lr{lr:g}-t{steps}")
+    training = TrainConfig(seed=seed, dtype="float32", source_commit="auto", micro_batch_size=BATCH,
+                           log_every=val_every, eval_every=val_every, ckpt_every=val_every,
+                           eval_batches=14, wandb_mode="online", wandb_group=STUDY.name, wandb_run_name=name)
+    config = Config(data=inputs, model=model, optim=opt, train=training)
+    validate_config(config)
+    return config
+
+
+def recipes(args):
+    if args.baselines:
+        yield "electricity-baselines", dict(baselines=["repeat1", "repeat24", "repeat168", "ridge"],
+                                            contexts=list(data.CONTEXTS), horizon=data.HORIZON,
+                                            ridge_alphas=list(data.RIDGE), ridge_samples=640000, seed=11)
+    for n, lr, seed, objective, method in itertools.product(
+            args.customers, args.rates, args.seeds, args.objectives, args.methods):
+        for degree in (args.degrees if method in ("static", "query") else [4]):
+            config = neural(method, objective, seed, lr, depth=args.depth, width=args.width,
+                            customers=n, degree=degree, steps=args.steps, patch=args.patch, context=args.context)
+            yield config.train.wandb_run_name, config_to_dict(config)
+
+
+def fill_receipts(runs):
+    proc = subprocess.run([sys.executable, "-m", "scaffolds.transformer.receipt",
+                           *(str(run / "config.yaml") for run in runs)],
+                          cwd=ROOT, text=True, stdout=subprocess.PIPE, check=True)
+    for (run, recipe), line in zip(runs.items(), proc.stdout.splitlines(), strict=True):
+        receipt = json.loads(line)
+        receipt.pop("recipe")
+        receipt.pop("key", None)
+        if "error" in receipt and "model" in recipe:
+            raise ValueError(f"{run} {receipt['error']}")
+        update_record(run, {"receipt": receipt})
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--baselines", action="store_true")
+    cli.add_argument("--seeds", nargs="+", type=int, default=[11, 23, 37])
+    cli.add_argument("--rates", nargs="+", type=float, default=[.0001, .001])
+    cli.add_argument("--customers", nargs="+", type=int, default=[241])
+    cli.add_argument("--objectives", nargs="+", choices=["last", "all"], default=["last", "all"])
+    cli.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
+    cli.add_argument("--degrees", nargs="+", type=int, default=[4])
+    cli.add_argument("--steps", type=int, default=10000)
+    cli.add_argument("--depth", type=int, default=4)
+    cli.add_argument("--width", type=int, default=128)
+    cli.add_argument("--context", type=int, default=336)
+    cli.add_argument("--patch", type=int, default=8)
+    cli.add_argument("--dry-run", action="store_true")
+    args = cli.parse_args()
+    planned = list(recipes(args))
+    if len({name for name, _ in planned}) != len(planned):
+        cli.error("Overlapping settings")
+    study = load_study(STUDY)
+    lock = ROOT / "scaffolds/transformer/uv.lock"
+    if (study["dataset"] != data.manifest() or
+            study["dependency_lock_sha256"] != hashlib.sha256(lock.read_bytes()).hexdigest()):
+        cli.error("Study dataset or dependency lock changed")
+    runs = {}
+    for name, recipe in planned:
+        if args.dry_run:
+            print(name)
+            continue
+        run = create_run(STUDY, recipe, name)
+        update_record(run, {"home_cluster": study["home_cluster"], "seed": recipe.get("train", recipe)["seed"]})
+        print(run.name, name, flush=True)
+        runs[run] = recipe
+    if runs:
+        fill_receipts(runs)
+        regenerate_index(STUDY)
+
+
+if __name__ == "__main__":
+    main()

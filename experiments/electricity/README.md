@@ -1,0 +1,97 @@
+# Forecasting across electricity customers
+
+Does supervising every causal patch help polynomial attention forecast
+customers it never saw in training? The [exploratory report](../../results/exploratory/electricity/README.md)
+covers this comparison and transfer to oil temperature. [Study membership](sweep.yaml)
+and [run index](runs.csv) identify the executions on Kennel.
+
+## Locked comparison
+
+The [Monash Electricity Hourly archive](../../scaffolds/transformer/data/corpora/electricity/README.md)
+has 321 customers, each observed for 26,304 hours. The recorded permutation
+(seed 126) assigns 241 to training, 40 to validation and 40 to testing.
+Each run trains one shared model with no customer identifiers. For each
+update, sample 64 customers uniformly with replacement, then a window
+uniformly per customer. Pair these draws across models by seed and block.
+
+* Hours 0–671 determine an RMS weight for the training loss per customer.
+  No calibration data enter a prediction. Training histories and targets
+  lie entirely in [672, 15360). This gives 3,539,808 hourly values across
+  the 241 training customers, excluding calibration.
+* Validation forecasts for the 40 validation customers have targets in
+  [15360, 17544). The validation criterion is mean customer MSE divided
+  by the respective pre-cutoff variance, with 336 hours of history.
+  Evaluate every 500 updates for 10,000 updates. Keep the earliest
+  minimum for each seed and select one rate per mechanism and objective
+  by the mean of those minima. Use the lower rate to break ties.
+* Test targets lie in [17544, 26304), the 2014 period. Evaluate the
+  training customers and the 40 unseen customers separately. Origins
+  start at each evaluation boundary and advance by 97 hours. This makes
+  four-day targets disjoint while varying the start hour. Histories
+  always end immediately before the origin. The primary endpoint is
+  mean standardized MSE at 336 hours on unseen customers.
+* Evaluate the same checkpoints and ridge fits without training or
+  tuning on ETTh1 and ETTh2 oil temperature. Target hours 11520–14399
+  use all 2,785 hourly origins per station and the corresponding station's
+  first 8,640 hours for scoring units. At every evaluation, compare
+  96, 192 and 336 hours of history at identical target times.
+  Electricity scoring uses per-customer statistics on [0, 15360).
+  Standardized MSE, standardized MAE and MAE divided by historical
+  24-hour seasonal MAE are averaged equally over customers. Reference
+  statistics enter only the metrics.
+
+The input is 42 non-overlapping eight-hour patches. Each patch is centered
+using the cumulative mean through that patch and divided by the square
+root of the prefix variance plus 0.01 times the prefix second moment plus
+10⁻⁶. These terms keep flat histories finite. Invert the transformation
+at each output using the same prefix statistics. The loss is squared
+error divided by the training customer's calibration mean square
+(RMS floor 0.001). Average equally over 96 leads, 64 examples and either
+the final position or all 42 positions. Each position forecasts the
+96 hours immediately after its own patch. At evaluation both objectives
+use only the final position. The paired budgets match input positions
+and updates. All-patch supervision costs additional readout computation.
+
+Use four layers of width 128, two 64-channel heads, SwiGLU width 384,
+RoPE, QK RMSNorm with learned positive head scales, reference initialization
+and FP32 blocked causal strips. Compare softmax, unnormalized exponential,
+and unnormalized degree-four static and tanh query-dependent polynomial
+attention. All unnormalized variants use per-head RMSNorm with max-abs
+prescaling. The exponential subtracts the largest score in each row.
+Use AdamW with weight decay 0.01, clipping at 1, 5% warmup and cosine
+decay to one tenth of peak. Cross peak rates 0.0001 and 0.001 with seeds
+11, 23 and 37. The [recipe builder](prepare.py) freezes all settings.
+
+Classical controls repeat the last value, day or week when enough history
+is available. Fit mean-centered direct ridge independently at each context
+using 640,000 paired history/target draws from the same training pool and
+the same customer weights. Choose the penalty from the recorded eight
+values by validation MSE, then hold it fixed across all test panels.
+
+## Reproduction on Kennel
+
+Use a separate worktree. Commands below assume an empty initial run list.
+New executions append collision-checked IDs and use their new indices.
+Each job verifies its commit, data and lock. Neural jobs perform a full
+batch pilot, save/reload and update replay before training. The latest
+complete validation block is resumable. Each run keeps the validation-best
+checkpoint after training. Terminal validation scores in `completion.json`
+remain separate from `best_validation.json` and selected-checkpoint test scores.
+
+```bash
+uv sync --project scaffolds/transformer --locked --extra cuda --link-mode hardlink
+UV_PROJECT_ENVIRONMENT=$PWD/scaffolds/transformer/.venv-cuda13 uv sync --project scaffolds/transformer --locked --extra cuda13 --link-mode hardlink
+python3 scaffolds/transformer/data/corpora/electricity/build.py /data/cl/u/rafah/home/datasets/electricity
+python3 scaffolds/transformer/data/corpora/etth1/build.py /data/cl/u/rafah/home/datasets/etth1
+python3 scaffolds/transformer/data/corpora/etth1/build.py /data/cl/u/rafah/home/datasets/etth2 --station etth2
+JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m pytest -q experiments/electricity/tests experiments/etth1/tests
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --baselines
+```
+
+Commit recipes and code, then check [cluster limits](../../CLUSTERS.md) before submitting.
+
+```bash
+commit=$(git rev-parse HEAD)
+sbatch --parsable --partition=standard --nodelist=dogo --array=0 --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$commit"
+sbatch --parsable --array=1-48%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$commit"
+```
