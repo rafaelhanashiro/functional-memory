@@ -116,3 +116,25 @@ scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --seed
 # After committing the new inputs and checking cluster limits
 sbatch --parsable --array=49-192%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)"
 ```
+
+## Customer count, degree and patch length
+
+Each comparison changes one aspect of the primary design. The training
+sets use the first 8, 32 or 128 of the original 241 customers, with
+unchanged validation and unseen customers. The smaller sets therefore
+repeat windows more often at the same update count. Known-customer
+scores refer to the respective training subset. Degree 2 and 8 use the
+same learned static and query-dependent parameterizations as degree 4.
+Patch lengths of 24 and 4 hours yield 14 and 84 positions per example.
+These runs use identical hours and update budgets but different numbers
+of input patches. Compare each against the primary grid on the same three
+seeds, reselecting rates by the same validation rule within each setting.
+
+```bash
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --customers 8 32 128
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --methods static query --degrees 2 8
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --patch 24
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --patch 4
+# After committing the new inputs and checking cluster limits
+sbatch --parsable --array=193-480%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)"
+```

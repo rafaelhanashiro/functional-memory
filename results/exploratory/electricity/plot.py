@@ -160,12 +160,19 @@ def comparisons(selected, baselines):
                 targets.append((mechanism, 4, objective))
         for control in [*targets, ("ridge", None, None)]:
             ref = selected.get((*group, *control))
+            if ref is None and group[0] == "degree":
+                ref = selected.get((*PRIMARY, *control))
             if control[0] == "ridge":
                 ref = [dict(seed=r["seed"], scores=baselines["ridge"]) for r in runs]
             if ref is not None:
                 rows.append(dict(**dict(zip(GROUP + MODEL, key, strict=True)),
                                  control=control[0], control_degree=control[1],
                                  control_objective=control[2], **paired(runs, ref)))
+        if group[0] in {"customers", "patch", "scale", "duration"}:
+            ref = selected[(*PRIMARY, mechanism, degree, objective)]
+            rows.append(dict(**dict(zip(GROUP + MODEL, key, strict=True)),
+                             control="primary", control_degree=degree,
+                             control_objective=objective, **paired(runs, ref)))
     save_csv("paired", rows)
 
 
