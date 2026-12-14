@@ -138,3 +138,24 @@ scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --patc
 # After committing the new inputs and checking cluster limits
 sbatch --parsable --array=193-480%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)"
 ```
+
+## Robustness to customer composition and model size
+
+Repeat the 8- and 32-customer comparison for softmax and the query
+polynomial in six additional non-overlapping blocks. For each offset
+in the training permutation, use the following 32 customers and their
+first eight. Keep the 40 validation customers and 40 unseen customers
+fixed. Each block has its own validation-based rate selection. Offset
+zero comes from the preceding comparison. Offsets 32 through 192 are
+the independent check of training-set composition.
+
+Separately increase depth to eight and width to 256 with four heads.
+Keep 241 training customers, 8-hour patches, both objectives,
+the same three seeds, rates and number of updates.
+
+```bash
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --methods softmax query --customers 8 32 --offsets 32 64 96 128 160 192
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --depth 8 --width 256
+# After committing the new inputs and checking cluster limits
+sbatch --parsable --array=481-816%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)"
+```

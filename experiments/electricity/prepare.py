@@ -22,7 +22,7 @@ BATCH = 64
 
 
 def neural(variant, objective, seed, lr, *, depth=4, width=128, customers=241, degree=4,
-           steps=10000, patch=8, context=336):
+           steps=10000, patch=8, context=336, customer_offset=0):
     if not 1 <= customers <= 241 or objective not in ("last", "all", "random"):
         raise ValueError("Expected last, all or random and a valid number of training customers")
     if context < 336 or any(size % patch for size in (*data.CONTEXTS, context)) or steps % 500:
@@ -32,6 +32,9 @@ def neural(variant, objective, seed, lr, *, depth=4, width=128, customers=241, d
         raise ValueError("Training length must be divisible by the evaluation cadence")
     settings = dict(context=context, patch=patch, horizon=data.HORIZON, objective=objective,
                     customers=customers, selection_context=336, scale="causal_prefix")
+    data.training_ids(customers, customer_offset)
+    if customer_offset:
+        settings["customer_offset"] = customer_offset
     manifest = str(MANIFEST.relative_to(ROOT))
     positions = context // patch
     inputs = DataConfig(source="packed", dataset_name="ElectricityHourly", text_field="load",
@@ -44,6 +47,8 @@ def neural(variant, objective, seed, lr, *, depth=4, width=128, customers=241, d
     degree_label = str(degree) if variant in ("static", "query") else ""
     name = (f"electricity-{variant}{degree_label}-{objective}-l{depth}d{width}-n{customers}"
             f"-c{context}-p{patch}-s{seed}-lr{lr:g}-t{steps}")
+    if customer_offset:
+        name += f"-offset{customer_offset}"
     training = TrainConfig(seed=seed, dtype="float32", source_commit="auto", micro_batch_size=BATCH,
                            log_every=val_every, eval_every=val_every, ckpt_every=val_every,
                            eval_batches=14, wandb_mode="online", wandb_group=STUDY.name, wandb_run_name=name)
@@ -57,11 +62,12 @@ def recipes(args):
         yield "electricity-baselines", dict(baselines=["repeat1", "repeat24", "repeat168", "ridge"],
                                             contexts=list(data.CONTEXTS), horizon=data.HORIZON,
                                             ridge_alphas=list(data.RIDGE), ridge_samples=640000, seed=11)
-    for n, lr, seed, objective, method in itertools.product(
-            args.customers, args.rates, args.seeds, args.objectives, args.methods):
+    for offset, n, lr, seed, objective, method in itertools.product(
+            args.offsets, args.customers, args.rates, args.seeds, args.objectives, args.methods):
         for degree in (args.degrees if method in ("static", "query") else [4]):
             config = neural(method, objective, seed, lr, depth=args.depth, width=args.width,
-                            customers=n, degree=degree, steps=args.steps, patch=args.patch, context=args.context)
+                            customers=n, degree=degree, steps=args.steps, patch=args.patch, context=args.context,
+                            customer_offset=offset)
             yield config.train.wandb_run_name, config_to_dict(config)
 
 
@@ -84,6 +90,7 @@ def main():
     cli.add_argument("--seeds", nargs="+", type=int, default=[11, 23, 37])
     cli.add_argument("--rates", nargs="+", type=float, default=[.0001, .001])
     cli.add_argument("--customers", nargs="+", type=int, default=[241])
+    cli.add_argument("--offsets", nargs="+", type=int, default=[0])
     cli.add_argument("--objectives", nargs="+", choices=["last", "all", "random"], default=["last", "all"])
     cli.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
     cli.add_argument("--degrees", nargs="+", type=int, default=[4])

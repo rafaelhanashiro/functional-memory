@@ -102,9 +102,25 @@ def test_ridge_translation_and_scale():
                                baselines.predict_ridge(inputs, coef)*2+20)
 
 
+def test_customer_blocks_are_disjoint_and_change_only_train_and_known():
+    x = np.broadcast_to(np.arange(26304, dtype=np.float32), (321, 26304))
+    seen = set()
+    for offset in range(0, 224, 32):
+        ids = data.training_ids(32, offset)
+        assert set(ids).isdisjoint(seen)
+        seen.update(ids)
+        np.testing.assert_array_equal(data.training_ids(8, offset), ids[:8])
+        assert data.panel(x, "known", 336, 8, offset).ids == [f"T{i+1}" for i in ids[:8]]
+        for group in ("unseen", "validation"):
+            assert data.panel(x, group, 336, 8, offset).ids == data.panel(x, group, 336).ids
+    assert seen <= set(data.TRAIN_IDS)
+    with pytest.raises(ValueError):
+        data.training_ids(32, 210)
+
+
 def test_primary_plan():
     import argparse
-    args = argparse.Namespace(baselines=False, customers=[241], rates=[.0001, .001], seeds=[11, 23, 37],
+    args = argparse.Namespace(baselines=False, customers=[241], offsets=[0], rates=[.0001, .001], seeds=[11, 23, 37],
                               objectives=["all", "last"], methods=prepare.METHODS, degrees=[4],
                               depth=4, width=128, patch=8, context=336, steps=10000)
     plan = list(prepare.recipes(args))

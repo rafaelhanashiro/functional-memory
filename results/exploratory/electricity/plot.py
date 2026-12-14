@@ -16,12 +16,12 @@ from scaffolds.records.selections import verify_pinned_runs
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 PANEL = "unseen_336"
-GROUP = ("role", "layers", "width", "customers", "context", "patch", "budget")
+GROUP = ("role", "layers", "width", "customers", "context", "patch", "budget", "customer_offset")
 MODEL = ("mechanism", "degree", "objective")
 METHODS = ("softmax", "exp", "static", "query")
 NAMES = dict(softmax="Softmax", exp="Exponential", static="Static polynomial", query="Query polynomial")
 COLORS = dict(softmax="#315993", exp="#b76b16", static="#008673", query="#a04375")
-PRIMARY = ("primary", 4, 128, 241, 336, 8, 10000)
+PRIMARY = ("primary", 4, 128, 241, 336, 8, 10000, 0)
 
 
 def save_csv(name, rows):
@@ -60,6 +60,8 @@ def read_selection():
             baseline = c["baselines"]
             continue
         recipe = yaml.safe_load((run / "config.yaml").read_text())
+        e.setdefault("customer_offset", 0)
+        c.setdefault("customer_offset", 0)
         if recipe["model"]["initialization"] != "transformer_reference":
             raise ValueError(f"{rid} is outside the comparison")
         if any(c[key] != e[key] for key in (*GROUP[1:], *MODEL, "peak_rate", "seed", "horizon", "scale")):
@@ -160,7 +162,7 @@ def comparisons(selected, baselines):
                 targets.append((mechanism, 4, objective))
         for control in [*targets, ("ridge", None, None)]:
             ref = selected.get((*group, *control))
-            if ref is None and group[0] == "degree":
+            if ref is None and group[0] == "degree" and control[1] in (None, 4):
                 ref = selected.get((*PRIMARY, *control))
             if control[0] == "ridge":
                 ref = [dict(seed=r["seed"], scores=baselines["ridge"]) for r in runs]
@@ -168,7 +170,7 @@ def comparisons(selected, baselines):
                 rows.append(dict(**dict(zip(GROUP + MODEL, key, strict=True)),
                                  control=control[0], control_degree=control[1],
                                  control_objective=control[2], **paired(runs, ref)))
-        if group[0] in {"customers", "patch", "scale", "duration"}:
+        if group[0] in {"customers", "patch", "scale", "duration"} and group[-1] == 0:
             ref = selected[(*PRIMARY, mechanism, degree, objective)]
             rows.append(dict(**dict(zip(GROUP + MODEL, key, strict=True)),
                              control="primary", control_degree=degree,

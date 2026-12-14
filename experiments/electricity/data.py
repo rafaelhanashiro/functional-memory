@@ -122,7 +122,14 @@ def windows(series, rows, start, end, context, stride, reference_end, names):
     return Panel(flat[:, :context], flat[:, context:], sd, seasonal, names, origins)
 
 
-def panel(series, group, context, n_train=241):
+def training_ids(count, offset=0):
+    """Select a contiguous block within the fixed training permutation."""
+    if count <= 0 or offset < 0 or count + offset > len(TRAIN_IDS):
+        raise ValueError("Customer block exceeds the training split")
+    return TRAIN_IDS[offset:offset + count]
+
+
+def panel(series, group, context, n_train=241, customer_offset=0):
     if group in ETT:
         ends = ETT[group]["split_ends_exclusive"]
         return windows(series, [0], ends["val"], ends["test"], context, 1, ends["train"], [group])
@@ -131,18 +138,18 @@ def panel(series, group, context, n_train=241):
     elif group == "unseen":
         ids, start, end = TEST_IDS, VAL_END, TEST_END
     elif group == "known":
-        ids, start, end = TRAIN_IDS[:n_train], VAL_END, TEST_END
+        ids, start, end = training_ids(n_train, customer_offset), VAL_END, TEST_END
     else:
         raise ValueError(f"Unknown group {group}")
     return windows(series, ids, start, end, context, STRIDE, TRAIN_END, [f"T{i+1}" for i in ids])
 
 
-def evaluate(series, root, predict, contexts=CONTEXTS, n_train=241):
+def evaluate(series, root, predict, contexts=CONTEXTS, n_train=241, customer_offset=0):
     """Use identical target hours at every history length and score only the final output."""
     results = {}
     for group in ("known", "unseen", "etth1", "etth2"):
         values = series if group in ("known", "unseen") else ett_series(root, group)
         for context in contexts:
-            test = panel(values, group, context, n_train)
+            test = panel(values, group, context, n_train, customer_offset)
             results[f"{group}_{context}"] = test.scores(predict(test.history, context), detail=group == "unseen")
     return results

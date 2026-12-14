@@ -37,7 +37,9 @@ def digest(path):
 def train(run, root, series, config, hardware):
     settings = config.data.dataset_config
     patch, objective = settings["patch"], settings["objective"]
-    sample = data.Sampler(series, data.TRAIN_IDS[:settings["customers"]], settings["context"])
+    offset = settings.get("customer_offset", 0)
+    ids = data.training_ids(settings["customers"], offset)
+    sample = data.Sampler(series, ids, settings["context"])
     validation = data.panel(series, "validation", settings["selection_context"])
     seed, batch = config.train.seed, config.data.batch_size
     interval = config.train.eval_every
@@ -107,7 +109,7 @@ def train(run, root, series, config, hardware):
                           {**best, "selection_rule": "minimum val_mse, earliest tie"})
         def prediction(x, context):
             return runtime.predictions(predict, chosen.params, x, batch)
-        scores = data.evaluate(series, root, prediction, n_train=settings["customers"])
+        scores = data.evaluate(series, root, prediction, n_train=settings["customers"], customer_offset=offset)
         primary = scores["unseen_336"]
         if mirror:
             try:
