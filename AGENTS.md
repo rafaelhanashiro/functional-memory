@@ -238,6 +238,13 @@ scaffolds/<capability>/      shared implementation, tests, and environment
   completion retain only the validation-best checkpoint, which need not be terminal;
   preserve terminal metrics independently. Analyses without training retain no
   checkpoints unless indispensable for reproduction.
+- A run made for a diagnostic (a `diagnostics/` result: training behavior, not a
+  comparison of mechanisms) retains no checkpoint after completion, neither its
+  validation best nor any captured pre-update state, unless another run or a result
+  reads it. At close-out delete them rather than moving them, and record that none is
+  kept: `checkpoint_retention: "none"`, null `selected_checkpoint` and
+  `retained_best_checkpoint_step`, and empty `diagnostic_checkpoints`. Its record,
+  metrics, numerical archives, and log stay.
 - Retain one successful log, or a matching scientific-failure log, for each run.
   Launchers append so requeues preserve earlier attempts. Remove superseded debugging
   logs when resolved. Temporary acceptance output and W&B files stay ignored within
@@ -421,7 +428,8 @@ scaffolds/<capability>/      shared implementation, tests, and environment
 - Never remove a worktree while any of its jobs can still run or requeue.
 - At completion:
   1. Move (not copy) the retained artifacts into the home cluster's artifact root:
-     each run's metrics, its validation-best checkpoint, and one successful log.
+     each run's metrics, its validation-best checkpoint (none for a diagnostic run),
+     and one successful log.
   2. Verify their checksums, for those runs only:
      `python -m scaffolds.records validate experiments/<study> <run_id>... --checkpoint-hashes`.
      Without `--checkpoint-hashes`, `validate` checks checkpoints by file names and sizes
