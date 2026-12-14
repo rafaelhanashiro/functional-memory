@@ -197,6 +197,11 @@ def comparisons(selected, baselines):
                 rows.append(dict(**dict(zip(GROUP + MODEL, key, strict=True)),
                                  control="constant_128", control_degree=degree,
                                  control_objective=objective, **paired(runs, ref)))
+        if group[0] == "longer":
+            ref = selected[("constant", *group[1:6], 10000, 0, mechanism, degree, objective)]
+            rows.append(dict(**dict(zip(GROUP + MODEL, key, strict=True)),
+                             control="10000_steps", control_degree=degree,
+                             control_objective=objective, **paired(runs, ref)))
     save_csv("paired", rows)
 
 

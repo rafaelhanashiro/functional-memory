@@ -179,3 +179,20 @@ scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --cons
 # After committing the new inputs and checking cluster limits
 sbatch --parsable --array=817-960%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)"
 ```
+
+## Confirm the largest model and extend training
+
+At 12 layers and width 384, validation chose a peak rate of 0.0001
+for all four every-patch models with a constant coordinate. Hold that
+rate fixed. Repeat on seven new seeds and separately train from scratch
+on the original three seeds for 40,000 updates. Scale warmup and decay
+to the longer budget, and validate every 1,000 updates there. The
+confirmation reuses the original customers and target hours. It checks
+sensitivity to random seed, with no new validation search over rates.
+
+```bash
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --constant-feature --depth 12 --width 384 --objectives all --rates 0.0001 --seeds 101 103 107 109 113 127 131
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --constant-feature --depth 12 --width 384 --objectives all --rates 0.0001 --steps 40000
+# After committing the new inputs and checking cluster limits
+sbatch --parsable --array=961-1000%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)"
+```
