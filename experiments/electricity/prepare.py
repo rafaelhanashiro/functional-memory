@@ -106,17 +106,20 @@ def main():
     cli.add_argument("--patch", type=int, default=8)
     cli.add_argument("--dry-run", action="store_true")
     args = cli.parse_args()
-    planned = list(recipes(args))
+    allocate(list(recipes(args)), args.dry_run)
+
+
+def allocate(planned, dry_run):
     if len({name for name, _ in planned}) != len(planned):
-        cli.error("Overlapping settings")
+        raise ValueError("Overlapping settings")
     study = load_study(STUDY)
     lock = ROOT / "scaffolds/transformer/uv.lock"
     if (study["dataset"] != data.manifest() or
             study["dependency_lock_sha256"] != hashlib.sha256(lock.read_bytes()).hexdigest()):
-        cli.error("Study dataset or dependency lock changed")
+        raise ValueError("Study dataset or dependency lock changed")
     runs = {}
     for name, recipe in planned:
-        if args.dry_run:
+        if dry_run:
             print(name)
             continue
         run = create_run(STUDY, recipe, name, defer_index=True)
