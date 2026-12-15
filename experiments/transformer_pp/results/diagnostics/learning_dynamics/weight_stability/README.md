@@ -16,16 +16,12 @@ The matched query runs share an initial weight function and differ in parameter 
 
 Each row identifies one run. Best PPL and its step come from `best_validation.json`. Terminal PPL and its step come from `completion.json`. Both must agree with the validation measurements. For the gradient comparison, each validation row in `metrics.jsonl` reports the maximum pre-clip norm over its training interval. The extractor checks that these intervals cover every update from 501 through 7,570 exactly once before taking their maximum. Warmup ends at 455. Starting at 501 excludes the interval that straddles that boundary.
 
-The selection pins the recipe, metrics, completion, metadata and validation-best files under each run. Extraction verifies their hashes and requires the execution record to say the run completed. The signed control records are in the primary checkout. The eight intervention runs have full output in their experiment checkouts. Their recipes alone are insufficient for regeneration. A checkout or artifact root containing the pinned files under the same study paths can be supplied in its place.
+The selection pins the recipe, metrics, completion, metadata and validation-best files under each run. Extraction verifies their hashes and requires the execution record to say the run completed.
 
 From the repository root, regenerate with the Transformer scaffold's Python environment:
 
 ```sh
-scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.diagnostics.learning_dynamics.weight_stability.summarize \
-  --source-root worktrees/poly-floor-dynamics \
-  --source-root worktrees/poly-weight-margin \
-  --source-root worktrees/static-query-first-abs \
-  --source-root worktrees/first-abs-query-validation
+scaffolds/transformer/.venv/bin/python -m experiments.transformer_pp.results.diagnostics.learning_dynamics.weight_stability.summarize
 scaffolds/transformer/.venv/bin/python -m pytest experiments/transformer_pp/results/diagnostics/learning_dynamics/weight_stability/tests -q
 ```
 
