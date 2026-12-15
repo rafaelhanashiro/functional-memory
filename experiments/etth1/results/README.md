@@ -1,7 +1,7 @@
 # Polynomial attention for oil-temperature forecasting
 
-Opened 2026-12-13 · Exploratory · [Study and reproduction](../../../experiments/etth1/README.md)
-· [Run index](../../../experiments/etth1/runs.csv) · [Pinned inputs](selection.yaml)
+Opened 2026-12-13 · Exploratory · [Study and reproduction](../README.md)
+· [Run index](../runs.csv) · [Pinned inputs](selection.yaml)
 
 **Question.** Does degree-four polynomial attention improve direct forecasts
 of hourly oil temperature? The main benchmark predicts 96 hours from 336
@@ -181,10 +181,10 @@ matched settings. Negative differences favor the polynomial. Each run
 and its role appear explicitly in [the selection](selection.yaml).
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m results.exploratory.etth1.plot
-scaffolds/transformer/.venv/bin/python -m results.exploratory.etth1.centering
-scaffolds/transformer/.venv/bin/python -m results.exploratory.etth1.temporal
-scaffolds/transformer/.venv/bin/python -m results.exploratory.etth1.grid
+scaffolds/transformer/.venv/bin/python -m experiments.etth1.results.plot
+scaffolds/transformer/.venv/bin/python -m experiments.etth1.results.centering
+scaffolds/transformer/.venv/bin/python -m experiments.etth1.results.temporal
+scaffolds/transformer/.venv/bin/python -m experiments.etth1.results.grid
 ```
 
 Figures also have a PDF version with the same stem. Regeneration uses

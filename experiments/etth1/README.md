@@ -2,7 +2,7 @@
 
 Does a degree-four polynomial forecast an electrical transformer's hourly oil
 temperature more accurately than softmax or unnormalized exponential attention?
-The [exploratory comparison](../../results/exploratory/etth1/README.md) reports
+The [exploratory comparison](results/README.md) reports
 the results. [Run index](runs.csv) · [Sweep and dataset identity](sweep.yaml).
 
 ## Forecast protocol

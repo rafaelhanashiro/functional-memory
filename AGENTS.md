@@ -38,9 +38,9 @@ experiments/<study>/
     metrics.jsonl           canonical measurements (or mechanism-specific data)
     checkpoints/            ignored, on the run's home cluster
     training.log            ignored, retained execution log
-  results/                  Transformer++ only: pretraining/<group>/ and diagnostics/<group>/,
-                            grouped as on the results site; README.md indexes them; the user places
-                            results here
+  results/                  ETTh1 keeps its report, selection, analysis code, figures and tables here.
+                            Transformer++ groups pretraining/<group>/ and diagnostics/<group>/
+                            as on the results site. README.md indexes them. The user places them here.
   staging/                  Transformer++ only: finished results not yet placed in results/;
                             README.md lists them
   acceptance.py, ...        optional experiment-specific execution code
@@ -120,7 +120,9 @@ scaffolds/<capability>/      shared implementation, tests, and environment
   Flax-default runs stay in their study as legacy records but enter no selection,
   figure, table, finding, or status report; `results/attention_scaling/collect.py`
   rejects them.
-- Outside Transformer++ (whose results follow the single rule above), exploratory
+- ETTh1 keeps its exploratory comparison in `experiments/etth1/results/` alongside
+  the study's `runs/`. Link to it from `results/exploratory/README.md`.
+- Outside Transformer++ and the ETTh1 location exception above, exploratory
   experiments, whose place in the canonical results is not yet decided, report under
   `results/exploratory/<topic>/`, one directory per question with flat
   files: a README with the question, runs, findings, the open decision, and the date

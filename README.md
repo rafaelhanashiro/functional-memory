@@ -17,9 +17,9 @@ a result collection can combine runs from several studies.
 | State rank | [Figures and findings](results/state_rank/README.md) | [Runs and execution](experiments/state_rank/README.md) |
 | Bottom-up attention experiments | [Synthetic tasks and findings](results/bottom_up/README.md) | [Study and runs](experiments/bottom_up/README.md) |
 | Forecasting unseen electricity customers | [Electricity Hourly (exploratory)](results/exploratory/electricity/README.md) | [Study and runs](experiments/electricity/README.md) |
-| Time series forecasting | [ETTh1 oil temperature (exploratory)](results/exploratory/etth1/README.md) | [Study and runs](experiments/etth1/README.md) |
+| Time series forecasting | [ETTh1 oil temperature (exploratory)](experiments/etth1/results/README.md) | [Study and runs](experiments/etth1/README.md) |
 
-Exploratory results awaiting a decision (promote or discard) are in
+Exploratory results awaiting a decision (promote or discard) are indexed in
 [`results/exploratory/`](results/exploratory/README.md). Closed diagnostic records of
 training behavior, such as gradient spikes, are in
 [`results/diagnostics/`](results/diagnostics/README.md).
@@ -46,6 +46,7 @@ results/<analysis>/
   plot.py, ...
 experiments/<study>/
   README.md, sweep.yaml, runs.csv
+  results/                                     # Transformer++ and ETTh1
   runs/<run_id>/
     config.yaml, record.json, metrics.jsonl
     checkpoints/, training.log                 # ignored artifacts
