@@ -125,12 +125,18 @@ def contrasts():
         yield [(mode, h, v) for h in (1, 4) for v in PLAN["primary"]]
 
 
-def paired(cells):
+def bootstrap_weights():
     # Average over the Cartesian product of independently resampled seeds and customers.
     rng = np.random.default_rng(PLAN["bootstrap_seed"])
     ns, nc = len(SEEDS), 40
     a, b = (rng.multinomial(n, np.full(n, 1/n), PLAN["resamples"]) for n in (ns, nc))
     weights = (a[:, :, None] * b[:, None, :]).reshape(len(a), -1) / (ns * nc)
+    return weights
+
+
+def paired(cells):
+    weights = bootstrap_weights()
+    ns, nc = len(SEEDS), 40
     rows = []
     for keys in contrasts():
         labels = [f"{mode}/{h}/{variant}" for mode, h, variant in keys]
@@ -147,6 +153,84 @@ def paired(cells):
             rows.append(dict(names, status="complete", lead=lead, delta_mse=d.mean(), lo=lo[i], hi=hi[i],
                              wins_seeds=int((d.mean(1) < 0).sum()), wins_customers=int((d.mean(0) < 0).sum())))
     return rows
+
+
+def pooled(cells):
+    """Descriptive follow-up. Keep the same five seeds and 40 customers across all settings."""
+    weights = bootstrap_weights()
+
+    def average(mode=None, variant=None):
+        if len(cells) != len(CELLS):
+            return np.nan
+        return np.mean([value for (m, _, v), value in cells.items()
+                        if (mode is None or mode == m) and (variant is None or variant == v)], axis=0)
+
+    pairs = [("residual", "direct", average("residual"), average("direct"))]
+    by_variant = {v: average(variant=v) for v in VARIANTS}
+    for a, b in [("poly_coeff", "exp_temp"), ("poly_coeff", "poly_query"),
+                 ("exp_temp", "exp_query"), ("poly_query", "poly_base"), ("exp_query", "exp_base")]:
+        pairs.append((a, b, by_variant[a], by_variant[b]))
+    pairs.append(("poly_coeff - poly_query", "exp_temp - exp_query",
+                  by_variant["poly_coeff"] - by_variant["poly_query"],
+                  by_variant["exp_temp"] - by_variant["exp_query"]))
+    rows = []
+    for a, b, left, right in pairs:
+        if len(cells) != len(CELLS):
+            rows.append(dict(A=a, B=b, status="incomplete"))
+            continue
+        delta = left - right
+        lo, hi = np.quantile(weights @ delta.reshape(-1, 5), [.025, .975], axis=0)
+        for i, lead in enumerate(("overall", "day1", "day2", "day3", "day4")):
+            rows.append(dict(A=a, B=b, status="complete", lead=lead, mean_A=left[:, :, i].mean(),
+                             mean_B=right[:, :, i].mean(), delta_mse=delta[:, :, i].mean(),
+                             lo=lo[i], hi=hi[i], wins_customers=int((delta[:, :, i].mean(0) < 0).sum())))
+    return rows
+
+
+def plot(comparisons):
+    """Compare the two conditioned arms and isolate the day input to polynomial coefficients."""
+    from matplotlib.figure import Figure
+    fig = Figure(figsize=(10.4, 4.45), facecolor="white")
+    axes = fig.subplots(1, 2)
+    fig.subplots_adjust(left=.174, right=.97, top=.77, bottom=.22, wspace=.20)
+    dark = "#172D43"
+    fig.text(.03, .91, "Does conditioning on the forecast day help polynomial attention?",
+             fontsize=15, fontweight="bold", color=dark)
+    for ax, other, title in zip(axes, ("exp_temp", "poly_query"),
+                                ("Against exponential with temperature", "Against polynomial with day in query only")):
+        ax.set_title(title, fontsize=10.3, loc="left", color=dark, pad=10, fontweight="bold")
+        ax.axvline(0, color="#657687", lw=1.1)
+        ax.axhline(2.5, color="#D4DEE4", lw=1)
+        ax.set_xlim(-5, 10)
+        ax.set_ylim(-.55, 5.55)
+        ax.set_xticks([-4, -2, 0, 2, 4, 6, 8, 10])
+        ax.xaxis.grid(True, color="#DDE6EC", lw=.65)
+        ax.set_axisbelow(True)
+        labels = []
+        for y, (mode, count) in zip(range(5, -1, -1), product(MODES, HEADS)):
+            prefix = f"{mode}/{count}/"
+            row, = [r for r in comparisons if r["A"] == prefix + "poly_coeff" and r["B"] == prefix + other
+                    and "C" not in r and r.get("lead", "overall") == "overall"]
+            labels.append(f"{mode.title()}    {count} head" + ("s" if count > 1 else ""))
+            if row["status"] != "complete":
+                ax.text(1, y, "Incomplete", va="center")
+                continue
+            x, left, right = [1000 * row[k] for k in ("delta_mse", "lo", "hi")]
+            color = "#007A75" if right < 0 else "#BB4C24" if left > 0 else "#657687"
+            ax.errorbar(x, y, xerr=[[x - left], [right - x]], fmt="o", color=color,
+                        elinewidth=2, capsize=3, markersize=6)
+        ax.set_yticks(range(5, -1, -1), labels if ax is axes[0] else [])
+        ax.tick_params(length=0, labelsize=9.5, colors=dark, pad=5)
+        ax.spines[:].set_visible(False)
+    fig.text(.03, .084, "Change in standardized MSE × 1,000     ·     Left of zero favors day-dependent polynomial coefficients.",
+             color=dark, fontsize=10)
+    fig.text(.03, .033, "Dots show paired means. Bars show 95% bootstrap intervals over five seeds and 40 unseen customers.",
+             color="#536579", fontsize=9)
+    for ext in ("pdf", "png"):
+        metadata = {"Creator": "Electricity forecasting study"}
+        if ext == "pdf":
+            metadata.update(CreationDate=None, ModDate=None)
+        fig.savefig(HERE / f"conditioning.{ext}", dpi=150, metadata=metadata)
 
 
 def write(name, rows):
@@ -196,6 +280,8 @@ def main():
     comparisons = paired(cells)
     write("summary.csv", summary)
     write("paired.csv", comparisons)
+    write("pooled.csv", pooled(cells))
+    plot(comparisons)
     for row in comparisons:
         if (row.get("lead") == "overall" and row["A"].endswith("/poly_coeff")
                 and row["B"].endswith("/exp_temp") and "C" not in row):
