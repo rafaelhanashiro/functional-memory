@@ -46,11 +46,9 @@ Validation perplexity, best with terminal in parentheses; every best is at updat
 ## Open
 
 - Does `h(z)` without the prefactor gain from starting at 2? Its partners at scale 1 have not trained.
-- Suggested home: a Temperature subpage of Pretraining / Reference Polynomial, with
-  [query_temperature](../query_temperature/README.md).
 
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/staging/head_scale
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/polynomial/temperature/head_scale
 ```

@@ -11,7 +11,7 @@ query direct polynomials at the recipe's rate. Everything else, seed 42 and the 
 width-896 shape, is the control's. On Kennel, the head-scale sweep also trained exp on the fused kernel at twice
 the rate with its head scales starting at 2, with the cosine readout and with `a_h tanh(w_h^T x_t)` in its place
 (rows 7 and 8). Methods and launch:
-[query-dependent temperature](../../README.md#query-dependent-temperature-at-key-width-64). Home cluster: ORCD.
+[query-dependent temperature](../../../../../README.md#query-dependent-temperature-at-key-width-64). Home cluster: ORCD.
 
 ## Runs
 
@@ -69,11 +69,9 @@ Validation perplexity, best with terminal in parentheses; every best read from a
   decayed. Run 3, static `h(z)` without the prefactor, grew a larger amplitude (3.80) and scores (382.0) and finished.
   Run 1's pre-update state at update 3,962 is retained; replaying that update with per-layer score maxima would show
   it.
-- Suggested home: a Temperature subpage of Pretraining / Reference Polynomial, with
-  [head_scale](../head_scale/README.md), the starting head-scale sweep these controls come from.
 
 Refresh the selection after the runs' scientific files change:
 
 ```bash
-scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/staging/query_temperature
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh experiments/transformer_pp/results/pretraining/polynomial/temperature/query_temperature
 ```
