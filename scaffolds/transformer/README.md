@@ -722,6 +722,32 @@ metrics; no held-out evaluation is implied. Shared-table qualification checks
 original replay before projection and compares the training forward with the
 projected model; changing the initial function is not counted as fitting progress.
 
+### Multiple coefficient updates per backbone update
+
+On one device, set `optim.coefficient_substeps` to K > 1 for learned static direct
+coefficients or a diagonal tanh query generator (direct or sum of squares).
+The default K = 1 keeps the ordinary joint optimizer. With K > 1,
+`optim.coefficient_batch_mode` selects how to use one global training batch.
+
+- `split` partitions the microbatches into K equal consecutive groups.
+- `repeat` replays every microbatch and its random draws K times.
+
+Each pass recomputes the gradients with the current coefficients and the same
+backbone. AdamW updates the coefficients after each pass and updates the backbone
+once using the mean of its K raw gradients. Each group clips independently.
+Both use the current outer learning rate, each with its own moment counter and
+decay mask. Checkpoints save both optimizers. Data position, schedule, validation
+and training token counts advance once per outer step.
+
+The logged NLL averages the K passes. The gradient norm for spike and clipping
+events is the largest pre-clip norm among the K coefficient updates and the
+averaged backbone update. Group telemetry uses the mean raw gradient and net
+parameter change across the outer step. Validation records under
+`coefficient_substeps` also report norms, clipping and losses by substep.
+At each validation update the probe evaluates the last global training batch and
+first validation batch before and after each coefficient change, always using the
+pre-update backbone. The ordinary validation metrics use the fully updated model.
+
 ### Coefficient release schedule
 
 A release schedule keeps learned coefficients at their initial values for the first

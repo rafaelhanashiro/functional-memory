@@ -246,6 +246,15 @@ def log_validation(run, record: dict) -> None:
         "model/parameter_count": record["parameter_count"],
         **attention_metrics(record.get("attention_diagnostics") or {}),
     }
+    if "coefficient_substeps" in record:
+        substeps = record["coefficient_substeps"]
+        payload["train/coefficient_updates"] = substeps["coefficient_updates"]
+        payload["train/backbone_clipped_fraction"] = substeps["backbone_clipped_fraction"]
+        for i, fraction in enumerate(substeps["coefficient_clipped_fraction"], start=1):
+            payload[f"train/coefficient_clip_fraction_{i}"] = fraction
+        for sample, losses in substeps["probe"].items():
+            for i, value in enumerate(losses[1:], start=1):
+                payload[f"train/probe_{sample}_decrease_{i}"] = losses[0] - value
     if "train_coefficient_penalty" in record:
         payload["train/coefficient_penalty"] = record["train_coefficient_penalty"]
     for source, destination in (

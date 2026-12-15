@@ -1574,6 +1574,10 @@ class OptimConfig:
     # Optional cosine endpoint, after which training holds min_learning_rate.
     cosine_decay_steps: int | None = None
     total_steps: int = 10
+    # Coefficient updates per backbone step. Split partitions the global batch into
+    # equal groups of microbatches. Repeat uses the whole batch for every update.
+    coefficient_substeps: int = 1
+    coefficient_batch_mode: Literal["split", "repeat"] = "split"
 
 
 @dataclass
@@ -1942,6 +1946,7 @@ def validate_config(config: Config) -> None:
         ("data.batch_size", data.batch_size),
         ("train.micro_batch_size", train.micro_batch_size),
         ("optim.total_steps", optim.total_steps),
+        ("optim.coefficient_substeps", optim.coefficient_substeps),
         ("train.log_every", train.log_every),
         ("train.eval_every", train.eval_every),
         ("train.eval_batches", train.eval_batches),
@@ -2017,6 +2022,32 @@ def validate_config(config: Config) -> None:
         raise ValueError("The denominator penalty is defined with its constant fixed at 1; "
                          "set optim.coefficient_penalty_denominator: false for a learned constant")
     _validate_coefficient_release(config)
+    _validate_coefficient_substeps(config)
+
+
+def _validate_coefficient_substeps(config: Config) -> None:
+    optim, model = config.optim, config.model
+    count, mode = optim.coefficient_substeps, optim.coefficient_batch_mode
+    if mode not in ("split", "repeat"):
+        raise ValueError("optim.coefficient_batch_mode must be split or repeat")
+    if count == 1:
+        if mode == "repeat":
+            raise ValueError("optim.coefficient_batch_mode repeat requires optim.coefficient_substeps > 1")
+        return
+    if mode == "split" and config.data.batch_size % (count * config.train.micro_batch_size):
+        raise ValueError("Split coefficient updates require data.batch_size divisible by "
+                         "optim.coefficient_substeps * train.micro_batch_size")
+    if ((_static_direct_problem(model) is not None and _query_coefficient_problem(model) is not None)
+            or model.attention_coefficient_tanh_bias or model.attention_coefficient_exp_gate
+            or model.attention_forget_gate or model.attention_score_bias != "none"):
+        raise ValueError("optim.coefficient_substeps > 1 requires unnormalized learned per-head Taylor-initialized "
+                         "direct static or diagonal tanh query (direct or sum of squares) polynomial coefficients "
+                         "without gates, inner tanh bias or score bias")
+    if (optim.coefficient_release_schedule is not None or optim.coefficient_penalty != 0
+            or optim.query_coefficient_learning_rate_scale != 1.0 or optim.coefficient_order_learning_rate != "constant"
+            or config.continuation.parent_checkpoint or config.train.query_gradient_dynamics):
+        raise ValueError("optim.coefficient_substeps > 1 does not combine with coefficient release, penalty, "
+                         "learning-rate overrides, checkpoint continuation or query gradient dynamics")
 
 
 def _validate_coefficient_release(config: Config) -> None:

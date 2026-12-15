@@ -1,13 +1,48 @@
+from dataclasses import dataclass
+from functools import partial
+from typing import NamedTuple
+
 import jax
 import jax.numpy as jnp
 import optax
-from functools import partial
 from flax import nnx
-from typing import NamedTuple
 
-from scaffolds.transformer.configs import Config
 from scaffolds.transformer.attention.parameters import attention_parameter_specs
-from scaffolds.transformer.training.coefficient_release import CoefficientReleaseOptimizer, coefficient_release
+from scaffolds.transformer.configs import Config
+from scaffolds.transformer.training.coefficient_release import (
+    QUERY_COEFFICIENTS, STATIC_COEFFICIENTS, CoefficientReleaseOptimizer, coefficient_release,
+)
+
+
+def split_coefficient_params(params):
+    """Split an NNX parameter or gradient tree at the model's top-level coefficient arrays."""
+    names = STATIC_COEFFICIENTS + QUERY_COEFFICIENTS
+    return nnx.split_state(params, lambda path, _: path[0] in names, ...)
+
+
+class CoefficientSubstepState(NamedTuple):
+    coefficients: optax.OptState
+    backbone: optax.OptState
+
+
+@dataclass(frozen=True)
+class CoefficientSubstepOptimizer:
+    """Two AdamW states with independent clipping and moment counts, sharing the backbone LR schedule."""
+
+    substeps: int
+    batch_mode: str
+    coefficients: optax.GradientTransformation
+    backbone: optax.GradientTransformation
+
+    def init(self, params):
+        coefficients, backbone = split_coefficient_params(params)
+        if set(coefficients) not in (set(STATIC_COEFFICIENTS), set(QUERY_COEFFICIENTS)) or not backbone:
+            raise ValueError("Coefficient substeps require a backbone and a complete static or query coefficient set")
+        return CoefficientSubstepState(self.coefficients.init(coefficients), self.backbone.init(backbone))
+
+    def update(self, updates, state, params=None):
+        raise RuntimeError("Coefficient substeps require fresh gradients at each substep. "
+                           "Use the training loop instead of a single apply_gradients call.")
 
 
 def make_learning_rate_schedule(config: Config):
@@ -27,12 +62,21 @@ def make_optimizer(config: Config):
     excluded = frozenset(
         spec.name for spec in attention_parameter_specs(config.model) if not spec.weight_decay
     )
-    adam = optax.adamw(
-            learning_rate=schedule,
-            b1=config.optim.beta1,
-            b2=config.optim.beta2,
-            weight_decay=config.optim.weight_decay,
-            mask=partial(attention_weight_decay_mask, excluded_names=excluded),
+    make_adam = partial(
+        optax.adamw, b1=config.optim.beta1, b2=config.optim.beta2,
+        weight_decay=config.optim.weight_decay,
+        mask=partial(attention_weight_decay_mask, excluded_names=excluded),
+    )
+    adam = make_adam(schedule)
+    substeps = config.optim.coefficient_substeps
+    if substeps > 1:
+        # Each coefficient update advances Adam's bias correction and applies the usual
+        # decay mask. Only the learning rate repeats for K steps at each backbone count.
+        coefficient_adam = make_adam(lambda count: schedule(count // substeps))
+        clip = optax.clip_by_global_norm(config.optim.grad_clip_norm)
+        return CoefficientSubstepOptimizer(
+            substeps=substeps, batch_mode=config.optim.coefficient_batch_mode,
+            coefficients=optax.chain(clip, coefficient_adam), backbone=optax.chain(clip, adam),
         )
     if (config.continuation.parent_checkpoint and config.continuation.optimizer == "parent"
             and continuation_introduces_parameters(config)):
@@ -44,10 +88,7 @@ def make_optimizer(config: Config):
         # declared with decay (the query coefficient projection W under
         # attention_coefficient_kernel_weight_decay, or the forget gate's w_alpha) decay.
         new_rate = config.continuation.new_parameter_learning_rate
-        coefficient_adam = optax.adamw(schedule if new_rate is None else optax.constant_schedule(new_rate),
-                                       b1=config.optim.beta1, b2=config.optim.beta2,
-                                       weight_decay=config.optim.weight_decay,
-                                       mask=partial(attention_weight_decay_mask, excluded_names=excluded))
+        coefficient_adam = make_adam(schedule if new_rate is None else optax.constant_schedule(new_rate))
         backbone_adam = adam
 
         def init(params):

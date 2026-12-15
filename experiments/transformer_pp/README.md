@@ -4789,3 +4789,68 @@ for run in r241d84b3b149 r56617bc95cc7; do
     "$d/config.yaml" "$(git rev-parse HEAD)" 1 B300,B200,H100
 done
 ```
+
+## Four coefficient updates per backbone update
+
+Does fitting the attention coefficients more often improve held-out perplexity? Six independent
+Transformer++ runs on Kennel (2026-12-14) compare two ways to use each batch of 256 sequences.
+The three controls use one joint update. All runs use the reference shape, degree eight, Q/K
+width 64, seed 42 and the same data order. Each pair keeps its control's initialization and
+learning-rate schedule. The new runs use max-abs head RMSNorm and capture gradient events.
+
+| Attention | Control | Split | Repeat | Peak LR |
+| --- | --- | --- | --- | ---: |
+| Learned static polynomial | `r9c69dd7cfc8d` | `rf642ac2eb783` | `r5d3d4361db55` | 0.001 |
+| Tanh query polynomial | `r25fffc16c2f3` | `r28dc68b54473` | `r58ffd9f90a58` | 0.001 |
+| Query `exp(s) × SoS(softplus(s))` | `r39d0469cc122` | `r1bbabd7803fa` | `rb54578b6b74c` | 0.002 |
+
+For each backbone update, `optim.coefficient_substeps: 4` applies four AdamW updates to the
+static coefficients or the entire query generator, including its projection, offsets and
+amplitudes. Each uses the current backbone learning rate. Each gradient uses the latest
+coefficients and the same frozen backbone. The two settings of
+`optim.coefficient_batch_mode` differ in the examples used for these gradients.
+
+- **Split** uses four disjoint groups of 64 sequences in order, one group per update.
+- **Repeat** uses all 256 sequences four times. It processes four times as many training
+  tokens as split for the same number of distinct batches.
+
+Each run uses microbatches of 16. The backbone takes one AdamW step on the mean of the four
+raw backbone gradients. We clip that mean and each coefficient gradient separately at norm 1.
+The 455-step warmup and cosine decay count backbone updates, giving 7,570 backbone updates
+and 30,280 coefficient updates. The latter also apply weight decay to the query projections
+four times per backbone step. Comparisons with the controls therefore include changes in
+clipping and cumulative projection decay.
+
+On validation updates, we measure loss before and after each coefficient update on the same
+256 training sequences and the first 256 held-out sequences, with the backbone fixed. This
+checks whether a gain on the current batch carries over to held-out data. Each validation
+record's `coefficient_substeps.probe` contains five losses per batch, starting before substep one.
+Compare validation-best and terminal perplexity separately on the standard 19 validation batches.
+
+In repeat mode the logged training loss (`train_nll`) averages all four passes. In both modes
+`gradient_norm_pre_clip` is the largest norm among the four coefficient gradients and the
+averaged backbone gradient. The `train_gradient_norm_*` metrics summarize these norms by window.
+
+From the worktree root, commit the frozen inputs and check live Kennel allowances before
+submitting each run once. The [acceptance checks](coefficient_substeps_acceptance.py) run
+on each allocation. We use B200s for the softplus kernel and B300s for static and query.
+
+```bash
+launch_coefficient_substeps() {
+  local run=$1 partition=$2 time_limit=$3 exclude=$4 types=$5
+  local d="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition="$partition" --time="$time_limit" --gres=gpu:1 \
+    --cpus-per-task=16 --mem=128G --exclude="$exclude" \
+    --export=ALL,TRANSFORMER_STALL_MINUTES=60 \
+    --job-name="$run" --output="$d/training.log" --error="$d/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.coefficient_substeps_acceptance \
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 "$types"
+}
+excluded=collie,samoyed,doodle,terrier,dogo,mastiff
+launch_coefficient_substeps rf642ac2eb783 standard 1-00:00:00 "$excluded,shiba" B300
+launch_coefficient_substeps r28dc68b54473 standard 1-00:00:00 "$excluded,shiba" B300
+launch_coefficient_substeps r1bbabd7803fa long     1-00:00:00 "$excluded,akita" B200
+launch_coefficient_substeps r5d3d4361db55 long     2-00:00:00 "$excluded,shiba" B300
+launch_coefficient_substeps r58ffd9f90a58 long     2-00:00:00 "$excluded,shiba" B300
+launch_coefficient_substeps rb54578b6b74c long     2-00:00:00 "$excluded,akita" B200
+```
