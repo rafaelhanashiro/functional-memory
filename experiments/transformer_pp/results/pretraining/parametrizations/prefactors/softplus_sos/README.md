@@ -22,6 +22,8 @@ The [selection](selection.yaml) pins all inputs explicitly.
 | Degree-12 SoS control | `r3d52b7ab43d1` | h_t(s) | 12 | 12 |
 | Degree-12 direct softplus control | `r9eb845aae5bb` | p_t(softplus(s)) | — | 12 |
 | Degree-12 direct polynomial control | `r0fceea0627c8` | p_t(s) | — | 12 |
+| Degree-2 vanishing negative tail | `r255df3970f9e` | z h_t(z) | 2 | 3 |
+| Degree-4 vanishing negative tail | `ra89458f69790` | z h_t(z) | 4 | 5 |
 | Direct polynomial control | `r25fffc16c2f3` | p_t(s) | — | 8 |
 | Exponential reference | `r6a76e7fbde45` | exp(s) | — | — |
 
@@ -58,6 +60,8 @@ degree-twelve SoS control's initial arrays.
 
 | SoS core degree | Weight, z = softplus(s) | Best validation PPL (7,500) | Terminal PPL (7,570) |
 | ---: | --- | ---: | ---: |
+| 2 | z h_t(z) | 14.5640 | 14.5690 |
+| 4 | z h_t(z) | 14.3063 | 14.3077 |
 | 8 | h_t(z) | 14.3388 | 14.3435 |
 | 8 | z h_t(z) | 14.0953 | 14.0992 |
 | 12 | h_t(z) | 14.3270 | 14.3315 |
@@ -69,6 +73,10 @@ a small difference in this single-seed comparison. It is below the raw-score
 SoS degree-twelve control (14.1649), direct softplus (14.2223), direct query
 (14.2256), and shared exp control (14.2572). These comparisons do not identify
 which mechanism caused the improvement.
+
+Smaller cores fall behind. With core degree four the prefactor variant reached 14.3063, 0.34% above exp, and with
+core degree two 14.5640, 2.15% above; it leads exp from core degree eight. These two runs share the degree-eight
+recipe except the core degree, started at T_4 and T_2, and the max-abs head-RMS prescale, the same function.
 
 ## Prefactor factor-generator histories
 
@@ -95,7 +103,8 @@ scaffolds/transformer/.venv/bin/python experiments/transformer_pp/results/pretra
 
 ## Open question
 
-Every run is complete: the four compositions (core degrees eight and twelve) with their controls. Whether to extend the comparison across seeds or recipes, or delete it with its runs and their
+Every run is complete: the four compositions (core degrees eight and twelve) with their controls, and the
+vanishing-tail prefactor at core degrees two and four. Whether to extend the comparison across seeds or recipes, or delete it with its runs and their
 artifacts, is the user's decision. On one seed each, the vanishing-tail prefactor improves on the learned-baseline composition by 1.70%
 at core degree eight and 1.63% at core degree twelve, where it leads exp by 1.15%; at the 12-layer width-640
 shape that lead narrows from 0.88% at 1x to 0.27% at 4x

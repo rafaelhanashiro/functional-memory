@@ -94,23 +94,23 @@ INPUTS = {"s": S, "sp": SP, "exp": EXP_S}
 PREFACTOR_NAMES = {"sp": SP, "exp": EXP_S, "sigmoid": f"sigmoid({S})", "swish": f"swish({S})"}
 CORES = {"p": P, "h": H}
 QUERY_KERNELS = (
-    ("s", None, "p", ("rca97cc9db8f2", "r25fffc16c2f3", "r0fceea0627c8", None)),
-    ("s", "sp", "p", (None, "r7aa6c853dafd", None, None)),
-    ("s", "exp", "p", (None, "rdb8deaab4c91", None, None)),
-    ("s", None, "h", ("r016b914d927a", "reeefbcc19abf", "r3d52b7ab43d1", "rdfc61c988309")),
-    ("s", "sp", "h", (None, "r41662adb22fa", None, None)),
-    ("s", "exp", "h", (None, "r6525664e6696", None, None)),
-    ("s", "sigmoid", "h", (None, "r8f56a5b7e525", None, None)),
-    ("s", "swish", "h", (None, "re6846615ffe2", None, None)),
-    ("sp", None, "p", (None, "ra3b54e2489f8", "r9eb845aae5bb", None)),
-    ("sp", "sp", "p", (None, "r7f80334aafbd", None, None)),
-    ("sp", None, "h", (None, "r41a4c74c5f58", "rc5aac8f37a2e", None)),
-    ("sp", "sp", "h", (None, "r841f35a24241", "rf637de9b65b1", None)),
-    ("sp", "exp", "h", ("r3729a38fe9bf", "raeaa47865867", "r99fe75016666", None)),
-    ("sp", "sigmoid", "h", (None, "r5d578a29f080", None, None)),
-    ("sp", "swish", "h", (None, "r50c893fe159c", None, None)),
-    ("exp", None, "h", (None, "r241d84b3b149", None, None)),
-    ("exp", "sp", "h", (None, "r56617bc95cc7", None, None)),
+    ("s", None, "p", (None, "rca97cc9db8f2", "r25fffc16c2f3", "r0fceea0627c8", None)),
+    ("s", "sp", "p", (None, None, "r7aa6c853dafd", None, None)),
+    ("s", "exp", "p", (None, None, "rdb8deaab4c91", None, None)),
+    ("s", None, "h", (None, "r016b914d927a", "reeefbcc19abf", "r3d52b7ab43d1", "rdfc61c988309")),
+    ("s", "sp", "h", (None, None, "r41662adb22fa", None, None)),
+    ("s", "exp", "h", (None, None, "r6525664e6696", None, None)),
+    ("s", "sigmoid", "h", (None, None, "r8f56a5b7e525", None, None)),
+    ("s", "swish", "h", (None, None, "re6846615ffe2", None, None)),
+    ("sp", None, "p", (None, None, "ra3b54e2489f8", "r9eb845aae5bb", None)),
+    ("sp", "sp", "p", (None, None, "r7f80334aafbd", None, None)),
+    ("sp", None, "h", (None, None, "r41a4c74c5f58", "rc5aac8f37a2e", None)),
+    ("sp", "sp", "h", ("r255df3970f9e", "ra89458f69790", "r841f35a24241", "rf637de9b65b1", None)),
+    ("sp", "exp", "h", (None, "r3729a38fe9bf", "raeaa47865867", "r99fe75016666", None)),
+    ("sp", "sigmoid", "h", (None, None, "r5d578a29f080", None, None)),
+    ("sp", "swish", "h", (None, None, "r50c893fe159c", None, None)),
+    ("exp", None, "h", (None, None, "r241d84b3b149", None, None)),
+    ("exp", "sp", "h", (None, None, "r56617bc95cc7", None, None)),
 )
 STATIC_KERNELS = (
     ("s", None, "p", ("r4339a245820e", "r9c69dd7cfc8d", "r8d0354aec3c8")),
@@ -182,7 +182,7 @@ def prefactor_grid() -> dict:
         return {"kernel": kernel, "core": core, "degree": degree, "input": input_, "prefactor": prefactor or "none",
                 "run_id": run_id, "text": f"{value:.4f}", "change": change(value, best(EXP)),
                 "percent": round((value / best(EXP) - 1) * 100, 4), "weight": plain(weight(input_, prefactor, core))}
-    polynomial = (("query", QUERY_KERNELS, (4, 8, 12, 16)), ("static", STATIC_KERNELS, (4, 8, 12)))
+    polynomial = (("query", QUERY_KERNELS, (2, 4, 8, 12, 16)), ("static", STATIC_KERNELS, (4, 8, 12)))
     cells = [entry(kernel, core, degree, input_, prefactor, run_id)
              for kernel, kernels, degrees in polynomial
              for input_, prefactor, core, runs in kernels for degree, run_id in zip(degrees, runs) if run_id]
@@ -191,7 +191,7 @@ def prefactor_grid() -> dict:
     option = lambda key, label: {"key": key, "label": label}
     return {"kernels": [option("query", "Query"), option("static", "Static"), option("exp", "Exp")],
             "cores": [option("p", f"Polynomial {P}"), option("h", f"SoS {H}")],
-            "degrees": [4, 8, 12, 16],
+            "degrees": [2, 4, 8, 12, 16],
             "inputs": [option(key, label) for key, label in INPUTS.items()],
             "prefactors": [option("none", "None"), *(option(key, label) for key, label in PREFACTOR_NAMES.items())],
             "exp": f"{best(EXP):.4f}", "cells": cells}
