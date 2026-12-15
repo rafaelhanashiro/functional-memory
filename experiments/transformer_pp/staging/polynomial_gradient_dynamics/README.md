@@ -19,8 +19,8 @@ Opened 2026-12-02. Does discouraging near-zero weights across all causal positio
 
 | Coefficients | Margin run | Signed control | Penalty strength |
 | --- | --- | --- | ---: |
-| Static | [rf47131b449cd](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-weight-margin/experiments/transformer_pp/runs/rf47131b449cd) | [r6f55fe172f41](../../runs/r6f55fe172f41/) | 291.706 |
-| Diagonal tanh query | [r39dcd522342a](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-weight-margin/experiments/transformer_pp/runs/r39dcd522342a) | [r1422e8000207](../../runs/r1422e8000207/) | 272.161 |
+| Static | [rf47131b449cd](../../runs/rf47131b449cd/) | [r6f55fe172f41](../../runs/r6f55fe172f41/) | 291.706 |
+| Diagonal tanh query | [r39dcd522342a](../../runs/r39dcd522342a/) | [r1422e8000207](../../runs/r1422e8000207/) | 272.161 |
 
 Both train from Taylor initialization, with degree eight, key width 64, 455 warmup updates, and 7,570 total updates. Per-head thresholds come from the signed models' step-7,500 checkpoints, at twice the head RMSNorm floor divided by median value RMS. The strength targets a 10% median auxiliary-to-LM bias-gradient norm ratio across three eight-sequence slices of ordinary control batches. The run recipes use max-abs arithmetic for the same head RMSNorm. In addition to the usual gradient records, the probes record the fraction of weights inside the margin, how often head outputs reach the RMS floor, and the largest LM bias-gradient contributions in query-position bins starting at 0, 1, 16, 128, and 512. Validation NLL and PPL exclude the auxiliary loss.
 
@@ -59,11 +59,11 @@ The four matched runs begin with the same attention weight $H_0(s)=T_4(s/2)^2$, 
 
 | Run | Experiment ID | Kennel job |
 | --- | --- | ---: |
-| Raw SoS, original Taylor initialization | [r5ce4f8cdef39](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/r5ce4f8cdef39) | 22090 |
-| Single squared quartic | [rce5856ce950a](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/rce5856ce950a) | 22091 |
-| Sum of two query polynomials | [r1890858c00ff](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/r1890858c00ff) | 22092 |
-| Direct query polynomial | [r119a33436bf9](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/r119a33436bf9) | 22093 |
-| Raw sum of two squares | [rfa23b02c0d63](https://github.com/rafaelhanashiro/functional-memory/tree/codex/poly-floor-dynamics/experiments/transformer_pp/runs/rfa23b02c0d63) | 22094 |
+| Raw SoS, original Taylor initialization | [r5ce4f8cdef39](../../runs/r5ce4f8cdef39/) | 22090 |
+| Single squared quartic | [rce5856ce950a](../../runs/rce5856ce950a/) | 22091 |
+| Sum of two query polynomials | [r1890858c00ff](../../runs/r1890858c00ff/) | 22092 |
+| Direct query polynomial | [r119a33436bf9](../../runs/r119a33436bf9/) | 22093 |
+| Raw sum of two squares | [rfa23b02c0d63](../../runs/rfa23b02c0d63/) | 22094 |
 
 Every training update records the number of first-token outputs below the floor, the number observed, and the minimum pre-RMSNorm RMS for each layer and head. The threshold is $\mathrm{RMS}(z)<\sqrt{\epsilon}=0.001$. The same update records the global gradient norm before clipping, the clip multiplier, the signed bias and amplitude gradients and their AdamW displacements, and input-projection gradient and displacement norms.
 
