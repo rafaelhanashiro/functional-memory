@@ -742,6 +742,9 @@ class MultiHeadAttention(nnx.Module):
         return_coefficients: bool = False,
         key_factors: jax.Array | None = None,
         coefficient_source_input: jax.Array | None = None,
+        query_offset: jax.Array | None = None,
+        condition_coefficients: bool = False,
+        query_log_scale: jax.Array | None = None,
         coefficient_score_transform: str = "identity",
     ) -> jax.Array | tuple[jax.Array, dict[str, jax.Array] | jax.Array]:
         """Optionally replace or return effective query coefficients [B, T, H, m+1].
@@ -754,6 +757,14 @@ class MultiHeadAttention(nnx.Module):
         it is unnecessary when ``query_coefficients`` bypasses the generator.
         """
         batch, seq_len, _ = x.shape
+        # Day-conditioned retrieval changes only the query side of the last block.
+        attention_query_input = x if query_offset is None else x + query_offset
+        if condition_coefficients and (query_offset is None or
+                                       self.attention_coefficient_input_source != "post_rmsnorm" or
+                                       self.attention_coefficient_conditioning != "query"):
+            raise ValueError("Day-dependent coefficients need a query offset and post-norm query conditioning")
+        if query_log_scale is not None and (not self.qk_norm_head_scale or self.qk_norm_token_scale != "none"):
+            raise ValueError("An external per-token log scale requires per-head QK scaling alone")
         if coefficient_source_input is not None:
             if self.attention_coefficient_input_source != "pre_rmsnorm":
                 raise ValueError("coefficient_source_input requires the pre_rmsnorm coefficient input source")
@@ -899,7 +910,7 @@ class MultiHeadAttention(nnx.Module):
                 coefficient_source = (coefficient_source_input
                                       if self.attention_coefficient_input_source == "pre_rmsnorm" else x)
                 coefficient_input = normalize_coefficient_input(
-                    coefficient_source, self.attention_coefficient_input_normalization)
+                    attention_query_input if condition_coefficients else coefficient_source, self.attention_coefficient_input_normalization)
                 effective_coefficients = project_coefficients(
                     coefficient_input, query_kernel, None if self.sigmoid_logit_bias else query_bias,
                     sigmoid_logit_bias=query_bias if self.sigmoid_logit_bias else None,
@@ -1056,11 +1067,11 @@ class MultiHeadAttention(nnx.Module):
         if (self.positional_encoding == "path") != all(value is not None for value in path_parameters.values()):
             if self.positional_encoding == "path" or any(value is not None for value in path_parameters.values()):
                 raise ValueError("PaTH position encoding requires exactly its model-owned gate parameters")
-        token_log_scales = None
+        token_log_scales = query_log_scale
         if self.qk_norm_token_scale != "none":
             # Bounded per-token log scale from the same attention input as the coefficient generators.
             token_log_scales = token_log_scale(x, token_scale_kernel, token_scale_amplitude, eps=self.qk_norm_eps)
-        q, k, v = self.q_proj(x), self.k_proj(x), self.v_proj(x)
+        q, k, v = self.q_proj(attention_query_input), self.k_proj(x), self.v_proj(x)
         if self.backend != "manual":
             q, k, v = (operand.astype(self.dtype) for operand in (q, k, v))
         q = q.reshape(batch, seq_len, self.num_heads, self.qk_head_dim)

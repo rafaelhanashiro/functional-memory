@@ -49,13 +49,24 @@ def train(run, root, series, config, hardware):
     constant = settings.get("constant_feature", False)
     state = create_continuous_state(config, input_dim=patch + int(constant), output_dim=settings["horizon"])
     state = state.replace(step=jnp.asarray(0, dtype=jnp.int32))
-    update, predict, _, _ = forecast.functions(state.graphdef, patch, objective, constant_feature=constant)
+    ridge_weights = ridge_fit = None
+    if settings.get("forecast_mode") == "residual":
+        from experiments.electricity import horizon_ridge
+        if settings["ridge"] != horizon_ridge.RECIPE:
+            raise ValueError("Frozen ridge specification differs from implementation")
+        ridge_weights, ridge_fit = horizon_ridge.fit(series)
+    update, predict, _, _ = forecast.functions(state.graphdef, patch, objective, constant_feature=constant,
+                                               ridge_weights=ridge_weights)
     schedule = make_learning_rate_schedule(config)
     count = parameter_count(state.params)
     identity = {**settings, "mechanism": runtime.mechanism(config.model), "seed": seed,
                 "layers": config.model.num_layers, "width": config.model.hidden_size,
                 "degree": config.model.attention_degree, "peak_rate": config.optim.learning_rate,
                 "parameter_count": count, "budget": config.optim.total_steps}
+    if "horizon_variant" in settings:
+        identity["heads"] = config.model.num_heads
+        if ridge_fit:
+            identity["ridge_fit"] = ridge_fit
     print("Pilot", identity, flush=True)
     random_patch = patch if objective == "random" else None
     pilot_batch = next(sample.batches(seed, 1, 1, batch, random_patch=random_patch))

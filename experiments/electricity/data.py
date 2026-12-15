@@ -104,6 +104,8 @@ class Panel:
         if detail:
             out["mse_by_customer"] = dict(zip(self.ids, mse.tolist(), strict=True))
             out["mse_by_lead"] = np.mean(np.square(error / self.sd[:, None, None]), axis=(0, 1)).tolist()
+            days = np.square(error / self.sd[:, None, None]).reshape(len(self.ids), -1, 4, 24)
+            out["mse_by_customer_day"] = dict(zip(self.ids, days.mean(axis=(1, 3)).tolist(), strict=True))
         return out
 
 
