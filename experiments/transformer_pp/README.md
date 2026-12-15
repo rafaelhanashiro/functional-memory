@@ -4854,3 +4854,22 @@ launch_coefficient_substeps r5d3d4361db55 long     2-00:00:00 "$excluded,shiba" 
 launch_coefficient_substeps r58ffd9f90a58 long     2-00:00:00 "$excluded,shiba" B300
 launch_coefficient_substeps rb54578b6b74c long     2-00:00:00 "$excluded,akita" B200
 ```
+
+To resume on a verified H100 allocation, keep the original run ID, frozen commit and
+recipe. The launcher qualifies the new GPU and restores the latest complete checkpoint.
+For an interrupted allocation still in Slurm cleanup, the dependency below prevents two
+attempts from writing the same run. Use `standard 1-00:00:00` for split and
+`long 4-00:00:00` for repeat as capacity permits.
+
+```bash
+resume_substeps_on_h100() {
+  local run=$1 previous_job=$2 partition=$3 time_limit=$4
+  local d="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition="$partition" --time="$time_limit" --gres=gpu:1 --nodelist=mastiff \
+    --dependency="afterany:$previous_job" --cpus-per-task=16 --mem=128G \
+    --export=ALL,TRANSFORMER_STALL_MINUTES=60 \
+    --job-name="$run" --output="$d/training.log" --error="$d/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.coefficient_substeps_acceptance \
+    "$d/config.yaml" 805ac87c72fa55d5878e44018acbd2d5f5173e1b 1 H100
+}
+```
