@@ -196,3 +196,26 @@ scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --cons
 # After committing the new inputs and checking cluster limits
 sbatch --parsable --array=961-1000%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)"
 ```
+
+## Degree eight at the two larger sizes
+
+Does increasing the polynomial degree from four to eight lower unseen-customer
+MSE? Pair each new run with its degree-four counterpart by architecture,
+coefficient type, objective, peak rate and seed. Keep the constant input
+coordinate and 10,000 updates throughout. At each size, select the rate
+separately for each degree, coefficient type and objective using the original
+three seeds and validation rule (24 runs per size). At 12 layers, repeat
+every-patch training on the seven confirmation seeds at 0.0001 (14 runs).
+These seeds use the same customers and test period.
+
+The launcher's optional second argument is the zero-based offset into
+`sweep.yaml`. It defaults to zero. For this block, Slurm indices 0–61
+select study entries 1001–1062.
+
+```bash
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --constant-feature --depth 8 --width 256 --methods static query --degrees 8
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --constant-feature --depth 12 --width 384 --methods static query --degrees 8
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --constant-feature --depth 12 --width 384 --methods static query --degrees 8 --objectives all --rates 0.0001 --seeds 101 103 107 109 113 127 131
+# After committing the new inputs and checking cluster limits
+sbatch --parsable --array=0-61%4 --gres=gpu:1 --exclude=collie,dogo,doodle,mastiff,terrier --output=slurm-%A_%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)" 1001
+```
