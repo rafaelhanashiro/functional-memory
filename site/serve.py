@@ -12,6 +12,9 @@ accepts:
                                     the texts of <page>.html, each kept in text/<page>/<name>.md,
                                     and every page's renamed titles, kept in text/<page>/titles.json
     PUT    /text/<page>/<name>.md   save one of those texts; an empty body deletes it
+    GET    /data/updated.json       {"updated": ..., "commit": ...}: when what the site shows last
+                                    changed, the newest commit to site/ outside the Plan's files, as
+                                    publish.py records it in the public snapshot
     PUT    /api/titles/<page>       {"key": ..., "title": ...}: rename a title of <page>.html (the
                                     key "title" is the page's own); an empty title restores it
     GET    /api/queue               {"revision": n, "lists": {"planned": [...], "active": [...]}}:
@@ -75,6 +78,7 @@ import os
 from pathlib import Path
 import re
 import secrets
+import subprocess
 import sys
 import tempfile
 import threading
@@ -436,6 +440,14 @@ def new_id(base: str, papers: list[dict]) -> str:
     return candidate
 
 
+def updated() -> dict | None:
+    """When what the site shows last changed: the newest commit to site/ outside the Plan's files."""
+    result = subprocess.run(["git", "log", "-1", "--format=%cI%n%h", "--", "site", ":(exclude)site/text/queue",
+                             ":(exclude)site/queue"], cwd=SITE.parent, capture_output=True, text=True)
+    lines = result.stdout.split()
+    return {"updated": lines[0], "commit": lines[1]} if result.returncode == 0 and len(lines) == 2 else None
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
@@ -495,6 +507,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if not self._allowed():
+            return
+        if self._route() == "/data/updated.json":
+            stamp = updated()
+            if stamp is None:
+                self.send_error(404)
+            else:
+                self._json(200, stamp)
             return
         if self._route() == "/api/meetings":
             self._json(200, {"meetings": list_meetings()})

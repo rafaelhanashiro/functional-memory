@@ -3,7 +3,8 @@
 
 The snapshot is the committed site/ without its private and editing parts: no Literature, Meetings,
 Plan or Notes pages (nor links to them), no serve.py, media, page-text sources, data generators or READMEs.
-Page texts and renamed titles are baked into data/page-text.json. public/ holds the modules that
+Page texts and renamed titles are baked into data/page-text.json, and data/updated.json records when
+what the site shows last changed. public/ holds the modules that
 replace the editing ones: a read-only text.js, and markdown.js, which re-exports editor.js's
 rendering.
 
@@ -24,6 +25,7 @@ import tarfile
 import tempfile
 from pathlib import Path
 
+UPDATED_PATHS = ("site", ":(exclude)site/text/queue", ":(exclude)site/queue")
 SITE_URL = "https://rafaelhanashiro.github.io/functional-memory/"
 ROOT = Path(__file__).resolve().parent.parent
 PRIVATE_FILES = {".gitignore", "README.md", "serve.py", "publish.py", "text.js", "literature.html", "literature.js",
@@ -78,6 +80,14 @@ def build(site, out):
             titles[page] = json.loads((folder / "titles.json").read_text(encoding="utf-8"))
     (out / "data" / "page-text.json").write_text(
         json.dumps({"pages": texts, "titles": titles}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out / "data" / "updated.json").write_text(json.dumps(updated("HEAD")) + "\n", encoding="utf-8")
+
+
+def updated(revision):
+    """When what the site shows last changed: the newest commit to site/ at ``revision`` outside the
+    Plan's files, as the home page's "Last updated" line reads it (serve.py answers the same locally)."""
+    stamp, commit = git("log", "-1", "--format=%cI%n%h", revision, "--", *UPDATED_PATHS).split("\n")
+    return {"updated": stamp, "commit": commit}
 
 
 def publish(out, scratch, trailer):
