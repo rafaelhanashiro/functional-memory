@@ -197,6 +197,52 @@ scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --cons
 sbatch --parsable --array=961-1000%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)"
 ```
 
+## Forecast-day conditioning
+
+Does adapting polynomial coefficients to the lead time improve on a
+day-dependent exponential temperature? See the [paired comparison](../../results/exploratory/electricity_horizon/README.md).
+Use the same customers, splits, sampling, 336-hour context, 8-hour patches,
+constant input coordinate and every-patch training. Keep four layers,
+width 128 and 10,000 updates. Fix the peak rate at 0.001, which validation
+selected for both families at this shape with the constant coordinate.
+Cross the six variants with 1, 2 and 4 heads (128, 64 and 32 channels per
+head), direct and residual prediction, and seeds 11, 23, 37, 53 and 71.
+
+Every model uses the same 96 output columns, grouped into four consecutive
+24-hour forecasts. All polynomial variants are unnormalized degree four
+with query-dependent tanh coefficients. In the base models the output columns
+read a single final hidden state. Conditioned models compute the final
+block for each day using the same parameters and historical states. Given
+the normalized input h and a learned day embedding e (initial SD 0.1),
+the query projection reads h + e, while keys and values read h. The
+query-only controls keep the original kernels. In the full polynomial arm
+the coefficient generator also reads h + e. In the full exponential arm
+each head multiplies the score by exp(a tanh(wᵀ(h + e))), with a initially
+zero and independent Gaussian w entries of variance 1/128. The day enters
+neither earlier blocks nor the targets. Matched updates and inputs do
+not equalize FLOPs between one and four reads of the final block.
+
+Direct predictions restore the causal prefix mean. Residual predictions
+replace that mean with a frozen ridge forecast, retaining the identical
+scale on the network output. Fit ridge from 640,000 training windows
+(seed 11, block 0), with the penalty 0.0001 selected in the preceding
+336-hour baseline. For each prefix length use the corresponding trailing
+hours of each fit window, centered at their own mean, and the same target.
+At inference each position receives its own prefix alone. The ridge fit
+is shared by specification across seeds. Each residual run records the
+weight hash. Compare all variants on the held-out forecasts and each
+24-hour subset of the 96 leads at the validation-best checkpoint.
+
+Allocate the fresh grid once. Commit the recipes before submission.
+The array uses zero-based indices with an explicit membership offset to
+fit the scheduler's maximum task index. On the launch revision the first
+new run is at index 1001. Check current limits and exclusions before use.
+
+```bash
+scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare_horizon
+sbatch --parsable --array=0-179%4 --partition=standard,long --gres=gpu:1 --exclude=collie,dogo,doodle,mastiff --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)" 1001
+```
+
 ## Degree eight at the two larger sizes
 
 Does increasing the polynomial degree from four to eight lower unseen-customer
@@ -208,14 +254,16 @@ three seeds and validation rule (24 runs per size). At 12 layers, repeat
 every-patch training on the seven confirmation seeds at 0.0001 (14 runs).
 These seeds use the same customers and test period.
 
-The launcher's optional second argument is the zero-based offset into
-`sweep.yaml`. It defaults to zero. For this block, Slurm indices 0–61
-select study entries 1001–1062.
+Record the membership offset before adding the 62 runs. Slurm indices
+0–61 address this block in preparation order. The launch commit
+`f76fd1fc1` used offset 1001. When running the commands in this README
+in order from an empty study, the offset is 1181.
 
 ```bash
+offset=$(scaffolds/transformer/.venv/bin/python -c 'import yaml; print(len(yaml.safe_load(open("experiments/electricity/sweep.yaml"))["run_ids"]))')
 scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --constant-feature --depth 8 --width 256 --methods static query --degrees 8
 scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --constant-feature --depth 12 --width 384 --methods static query --degrees 8
 scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --constant-feature --depth 12 --width 384 --methods static query --degrees 8 --objectives all --rates 0.0001 --seeds 101 103 107 109 113 127 131
 # After committing the new inputs and checking cluster limits
-sbatch --parsable --array=0-61%4 --gres=gpu:1 --exclude=collie,dogo,doodle,mastiff,terrier --output=slurm-%A_%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)" 1001
+sbatch --parsable --array=0-61%4 --gres=gpu:1 --exclude=collie,dogo,doodle,mastiff,terrier --output=slurm-%A_%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)" "$offset"
 ```

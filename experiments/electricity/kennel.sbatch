@@ -15,13 +15,9 @@ commit="${1:?Expected launch commit}"
 export PYTHONPATH="$PWD" PYTHONUNBUFFERED=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 export TRANSFORMER_CLUSTER=kennel
 python_cmd="scaffolds/transformer/.venv/bin/python"
-# Each Slurm array can start at a different position in the study's run list.
-offset="${2:-0}"
-[[ $offset =~ ^[0-9]+$ ]] || { echo "Expected a nonnegative array offset" >&2; exit 2; }
-run_id=$("$python_cmd" -c 'import sys, yaml
-with open("experiments/electricity/sweep.yaml") as stream:
-    print(yaml.safe_load(stream)["run_ids"][int(sys.argv[1]) + int(sys.argv[2])])' \
-    "${SLURM_ARRAY_TASK_ID:?Expected array index}" "$offset")
+# Slurm caps the task index at 1000. Offset local array indices into study membership.
+index=$((${2:-0} + ${SLURM_ARRAY_TASK_ID:?Expected array index}))
+run_id=$("$python_cmd" -c 'import yaml,sys; print(yaml.safe_load(open("experiments/electricity/sweep.yaml"))["run_ids"][int(sys.argv[1])])' "$index")
 run="experiments/electricity/runs/$run_id"
 exec >> "$run/training.log" 2>&1
 echo "Run $run_id job $SLURM_JOB_ID array ${SLURM_ARRAY_JOB_ID}_$SLURM_ARRAY_TASK_ID on $HOSTNAME"

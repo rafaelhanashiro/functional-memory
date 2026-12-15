@@ -53,6 +53,47 @@ class ContinuousTransformer(nnx.Module):
         if config.initialization != "flax_default":
             apply_initialization(self, config.initialization, rngs.params(), num_layers=config.num_layers)
 
+    def enable_horizon(self, variant: str, days: int, embedding_std: float, seed: int):
+        """Keep the original query-independent output slices even in the base controls."""
+        poly = self.config.attention_degree is not None
+        allowed = ("poly_base", "poly_query", "poly_coeff") if poly else ("exp_base", "exp_query", "exp_temp")
+        if (variant not in allowed or days <= 0 or self.output_dim % days or self.config.dropout or
+                self.config.attention_normalization or self.config.attention_mechanism != "dot_product" or
+                (poly and self.config.attention_coefficient_conditioning != "query")):
+            raise ValueError("Invalid forecast conditioning")
+        if variant.endswith("_base"):
+            return
+        self.horizon_variant = variant
+        width = self.config.hidden_size
+        # Separate RNG stream keeps common parameters identical across paired arms.
+        key = jax.random.fold_in(jax.random.PRNGKey(seed), 0xDA7)
+        self.day_embedding = nnx.Param(embedding_std * jax.random.normal(key, (days, width)))
+        self.day_embedding.set_metadata(weight_decay=False)
+        if variant == "exp_temp":
+            shape = (width, self.config.num_heads)
+            direction = jax.random.normal(jax.random.fold_in(key, 1), shape) / width**0.5
+            self.temperature_kernel = nnx.Param(direction)
+            self.temperature_amplitude = nnx.Param(jnp.zeros(self.config.num_heads))
+            self.temperature_amplitude.set_metadata(weight_decay=False)
+
+    def _forecast_days(self, layer, x, parameters, last_only):
+        """One shared final block with a query per day and the same output columns as the controls."""
+        offsets = self.day_embedding[...]
+        days = len(offsets)
+        temperature = None
+        if self.horizon_variant == "exp_temp":
+            temperature = self.temperature_kernel[...], self.temperature_amplitude[...]
+        def read(offset):
+            y = layer(x, attention_parameters=parameters, query_offset=offset,
+                      condition_coefficients=self.horizon_variant == "poly_coeff", temperature=temperature)
+            return self.final_norm(y[:, -1] if last_only else y)
+
+        # [batch, (time), day, hidden]. No features pass between different forecast days.
+        states = jax.vmap(read, out_axes=-2)(offsets)
+        kernels = self.output_proj.kernel[...].reshape(self.config.hidden_size, days, -1)
+        forecast = jnp.einsum("...dh,hdp->...dp", states, kernels)
+        return forecast.reshape(*states.shape[:-2], self.output_dim) + self.output_proj.bias[...]
+
     def __call__(
         self,
         inputs: jax.Array,
@@ -71,6 +112,10 @@ class ContinuousTransformer(nnx.Module):
         for index, layer_name in enumerate(self.layer_names):
             layer = getattr(self, layer_name)
             parameters = parameters_for_layer(self, self.attention_parameter_specs, index)
+            if index == len(self.layer_names) - 1 and hasattr(self, "horizon_variant"):
+                if return_coefficients:
+                    raise ValueError("The day-conditioned final layer has a separate coefficient axis")
+                return self._forecast_days(layer, x, parameters, last_only)
             if return_coefficients:
                 x, layer_coeffs = layer(
                     x,
@@ -104,6 +149,10 @@ def build_continuous_model(config: ModelConfig, *, input_dim: int, output_dim: i
 
 def create_continuous_state(config: Config, *, input_dim: int, output_dim: int) -> TrainState:
     model = build_continuous_model(config.model, input_dim=input_dim, output_dim=output_dim, seed=config.train.seed)
+    settings = config.data.dataset_config
+    if isinstance(settings, dict) and "horizon_variant" in settings:
+        model.enable_horizon(settings["horizon_variant"], settings["forecast_days"],
+                             settings["day_embedding_std"], config.train.seed)
     dtype = {"bfloat16": jnp.bfloat16, "float32": jnp.float32}[config.train.dtype]
     for _, module in nnx.iter_graph(model):
         if isinstance(module, nnx.Module) and hasattr(module, "dtype"):

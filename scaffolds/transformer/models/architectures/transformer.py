@@ -80,6 +80,9 @@ class Block(nnx.Module):
         return_coefficients: bool = False,
         key_factors: jax.Array | None = None,
         coefficient_score_transform: str = "identity",
+        query_offset: jax.Array | None = None,
+        condition_coefficients: bool = False,
+        temperature: tuple[jax.Array, jax.Array] | None = None,
     ):
         extra = {}
         if query_coefficients is not None or return_coefficients:
@@ -91,6 +94,11 @@ class Block(nnx.Module):
             extra["coefficient_source_input"] = x
         with jax.named_scope("attention"):
             h = self.attention_norm(x)
+            if query_offset is not None:
+                extra.update(query_offset=query_offset, condition_coefficients=condition_coefficients)
+                if temperature is not None:
+                    kernel, amplitude = temperature
+                    extra["query_log_scale"] = amplitude * jnp.tanh((h + query_offset) @ kernel)
             result = self.attention(h, deterministic=deterministic, rngs=rngs,
                                     return_diagnostics=return_diagnostics, coefficients=coefficients,
                                     attention_parameters=attention_parameters, **extra)

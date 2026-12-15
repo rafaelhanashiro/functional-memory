@@ -6,6 +6,7 @@ either promoted into its own canonical result collection or deleted with its run
 
 | Topic | Question | Opened |
 | --- | --- | --- |
+| [electricity_horizon](electricity_horizon/README.md) | Can polynomial coefficients use the forecast day more effectively than exponential temperature? | 2026-12-14 |
 | [electricity](electricity/README.md) | Does predicting after every patch help polynomial attention forecast unseen electricity customers? | 2026-12-14 |
 | [etth1](../../experiments/etth1/results/README.md) | Does polynomial attention improve direct oil-temperature forecasts over softmax, unnormalized exponential attention and linear regression? | 2026-12-13 |
 | [coefficient_oracle](coefficient_oracle/README.md) | How much can free per-query polynomial coefficients improve a fixed pretrained model on one sequence or a full batch? | 2026-10-23 |
