@@ -203,6 +203,7 @@ def comparisons(selected, baselines):
                              control="10000_steps", control_degree=degree,
                              control_objective=objective, **paired(runs, ref)))
     save_csv("paired", rows)
+    return rows
 
 
 def save_plot(fig, name):
@@ -353,6 +354,43 @@ def scale_comparison(selected, baselines):
     save_plot(fig, "scaling")
 
 
+def degree_comparison(rows):
+    """Contrast degree eight against four at matched sizes and objectives."""
+    pairs = {(r["role"], r["layers"], r["objective"], r["mechanism"]): r
+             for r in rows if r["role"] in ("constant", "confirmation")
+             and r["degree"] == 8 and r["control_degree"] == 4
+             and r["mechanism"] == r["control"] and r["objective"] == r["control_objective"]}
+    cases = [("constant", 8, "last", "6.9M   ·   Final patch"),
+             ("constant", 8, "all", "6.9M   ·   Every patch"),
+             ("constant", 12, "last", "23M   ·   Final patch"),
+             ("constant", 12, "all", "23M   ·   Every patch"),
+             ("confirmation", 12, "all", "23M   ·   Every patch, 7 seeds")]
+    fig, axes = plt.subplots(1, 2, figsize=(10.7, 3.9), sharex=True, sharey=True)
+    fig.subplots_adjust(left=.26, top=.77, bottom=.19, wspace=.12)
+    fig.suptitle("Change in forecast error from degree four to degree eight",
+                 x=.05, ha="left", fontsize=16, fontweight="bold")
+    for ax, method in zip(axes, ("static", "query"), strict=True):
+        ax.set_title(NAMES[method], loc="left", color=COLORS[method])
+        ax.axvline(0, color="#526370", lw=1, zorder=1)
+        ax.axhspan(3.5, 4.5, color="#eef3f7", zorder=0)
+        ax.set_axisbelow(True)
+        ax.grid(axis="x", color="#e3e8ee")
+        ax.set_yticks(range(len(cases)), [c[-1] for c in cases])
+        ax.tick_params(axis="y", length=0, pad=10)
+        ax.spines["left"].set_visible(False)
+        ax.set_ylim(len(cases) - .5, -.5)
+        for i, (role, layers, objective, _) in enumerate(cases):
+            row = pairs.get((role, layers, objective, method))
+            if row is None:
+                ax.text(.03, i, "Incomplete", transform=ax.get_yaxis_transform(), va="center")
+                continue
+            ax.hlines(i, row["lo"], row["hi"], color=COLORS[method], lw=2.2)
+            ax.plot(row["change_pct"], i, "o", ms=8, mec="white", color=COLORS[method])
+    fig.text(.61, .04, "Change in unseen-customer MSE (%)    ·    Negative favors degree eight",
+             ha="center", fontsize=10)
+    save_plot(fig, "degree")
+
+
 def main():
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10,
                          "axes.spines.right": False, "axes.spines.top": False,
@@ -361,12 +399,13 @@ def main():
                          "xtick.color": "#394957", "ytick.color": "#394957", "pdf.fonttype": 42})
     groups, baselines = read_selection()
     selected = select(groups, baselines)
-    comparisons(selected, baselines)
+    pairs = comparisons(selected, baselines)
     models = primary(selected)
     plot_primary(models, baselines)
     plot_learning(models)
     customer_sensitivity(selected)
     scale_comparison(selected, baselines)
+    degree_comparison(pairs)
 
 
 if __name__ == "__main__":

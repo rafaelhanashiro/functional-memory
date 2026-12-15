@@ -13,6 +13,10 @@ not show a repeatable advantage over softmax or exponential attention.
 The strongest evidence for choosing a training objective comes from
 paired tests at the intended history length.
 
+At 6.9M and 23M parameters, increasing the degree from four to eight
+helped most with final-patch supervision. With every-patch training
+there was no consistent gain at either size. See the [degree comparison](#does-degree-eight-help-at-69m-and-23m).
+
 ## Main comparison
 
 One model per run learns from 241 customers without customer IDs. All
@@ -155,8 +159,9 @@ information. The [probe](probe.py) reproduces this check on the archived
 data. No diagnostic perturbation enters a training run.
 
 We repeated the full paired grid with this extra coordinate at each
-size. All 144 runs finished. The table reports three-seed mean
-standardized MSE with every-patch supervision at 14 days.
+size, using degree four for the polynomials. All 144 runs finished.
+The table reports three-seed mean standardized MSE with every-patch
+supervision at 14 days.
 
 | Layers × width | Parameters | Softmax | Exponential | Static | Query |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -210,6 +215,62 @@ use 1,000-step validation intervals instead of 500 and restart from the
 same initialization. The test scores use validation-selected checkpoints.
 Terminal validation metrics are recorded separately.
 
+## Does degree eight help at 6.9M and 23M?
+
+We changed only the polynomial degree in each of 62 paired recipes.
+The extra coefficients add parameters, especially in the query model.
+All runs use the constant input coordinate, 241 training customers and
+10,000 updates. We chose the rate separately for each row and degree
+on the original three seeds. Validation always selected 0.0001.
+The seven additional seeds at 23M use every-patch supervision and
+a fixed peak rate of 0.0001.
+
+Mean standardized MSE for a 96-hour forecast from 336 hours of history
+on the same 40 unseen customers. The last column counts seeds where
+degree eight had lower error than degree four.
+
+| Size | Coefficients | Supervision | Degree 4 | Degree 8 | Change | Wins |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| 6.9M | Static | Final | 0.12878 | 0.12536 | −2.65% | 3/3 |
+| 6.9M | Query | Final | 0.12764 | 0.12707 | −0.45% | 2/3 |
+| 6.9M | Static | Every | 0.12077 | 0.11974 | −0.85% | 2/3 |
+| 6.9M | Query | Every | 0.11944 | 0.11877 | −0.56% | 2/3 |
+| 23M | Static | Final | 0.12160 | 0.12036 | −1.02% | 2/3 |
+| 23M | Query | Final | 0.12545 | 0.12119 | −3.40% | 2/3 |
+| 23M | Static | Every | 0.11596 | 0.11755 | +1.37% | 0/3 |
+| 23M | Query | Every | 0.11670 | 0.11710 | +0.34% | 1/3 |
+| 23M | Static | Every, additional seeds | 0.11739 | 0.11811 | +0.62% | 3/7 |
+| 23M | Query | Every, additional seeds | 0.11831 | 0.11768 | −0.53% | 5/7 |
+
+![Paired changes in error at the two larger sizes](degree.png)
+
+Dots show relative changes in mean error. Lines span the middle 95%
+of paired resamples of seeds and customers. The shaded row uses the
+seven additional seeds. Negative values favor degree eight.
+
+At **6.9M**, the strongest gain was for static coefficients with
+final-patch training. It held for all three seeds and 39 of 40 customers
+(−2.65%, interval −4.42% to −1.20%). Even so, the degree-four static
+model trained at every patch scored better than this degree-eight
+final-patch model. With every-patch training, the two degree-eight gains
+were under 1% and both intervals included zero. The query model at
+0.11877 was effectively tied with exponential at 0.11878 and softmax
+at 0.11886.
+
+At **23M**, degree eight reduced final-patch error for both coefficient
+types. The query model gained 3.40% on average and improved for 39 of
+40 customers, but one seed worsened and the interval included zero
+(−6.20% to +0.75%). The static gain also varied across seeds.
+
+The query model's small every-patch change switched signs
+between the original and additional seeds. On the seven additional
+seeds it improved on degree four by 0.53% (interval −1.77% to +0.79%),
+while the static model worsened by 0.62% (−0.40% to +1.83%). The
+degree-eight means were both above exponential (0.11653) and softmax
+(0.11665). These results give little reason to increase degree for
+every-patch training. The extra seeds assess training randomness on a
+single customer split and calendar year.
+
 ## Transfer
 
 At 14 days, mean zero-shot MSE on ETTh1 / ETTh2 oil temperature in the
@@ -221,14 +282,14 @@ consistently to these two individual temperature series.
 
 ## Interpretation and reproducibility
 
-The [run index](../../../experiments/electricity/runs.csv) covers 1,000
-neural runs and one baseline job. There are
-976 complete neural runs and 24 numerical failures. The completed
-models processed 27.63 billion input patches in 10.12 million optimizer
-updates across all comparisons. Each training run used one A100 or
-B200 on Kennel for a total allocation of 32.23 GPU-hours including
-pilots, evaluation, failures and resumptions. Resuming a preempted run
-preserves its ID.
+This report selects 1,062 neural runs and one baseline job from the
+[run index](../../../experiments/electricity/runs.csv). There are
+1,038 complete neural runs and 24 numerical failures. The completed
+models processed 29.30 billion input patches in 10.74 million optimizer
+updates across all comparisons. Each training run used one A100,
+RTX A6000, B200 or B300 on Kennel. Allocation totaled 38.77 GPU-hours
+including pilots, evaluation, failures and resumptions. Resuming a
+preempted run preserves its ID.
 
 The four-day forecast always has 96 hourly outputs, including when
 patch length or history length changes.
