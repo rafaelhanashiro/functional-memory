@@ -1,15 +1,10 @@
-*Updated 2026-12-07 at 19:15 EST.*
+*Updated 2026-12-14 at 22:48 EST.*
 
 Every Gemini run not yet on the site.
 
-#### In progress
-
-- Active temperature-sweep runs (7 SoS poly + 3 `exp` on Kennel, branch `ag/temperature-sweep`) are tracked in the **Temperature sweep** box below.
-
 #### Finished
 
-- **Static positive bases and sharpness/asymmetry controls**, learning rate ×2, $d_K = 64$ (6/6 complete on Kennel; branches `ag/exp-head-scale-init2` and `ag/static-poly-diagnostics`)
-  - Exp with initial `head_scale = 2.0` (`r3359e56ed601`, 14.068)
+- **Static positive bases and sharpness/asymmetry controls**, learning rate ×2, $d_K = 64$ (5/5 complete on Kennel; branch `ag/static-poly-diagnostics`)
   - Fixed log-hinge `(1, 2, 0)`, $e^s + e^{2s}$ (`rec5998f885b5`, 14.072)
   - Static $e^s \sum_{r=0}^{8} \theta_r\, z^r / r!$, $\theta = \mathrm{softmax}(\alpha)$, $z = \mathrm{softplus}(s)$ (`r508b60fde072`, 14.057)
   - Raw-$s$ unit-L2 orthonormal Hermite SoS, $m = 12$ (`rd147957f4e13`, 14.246)
