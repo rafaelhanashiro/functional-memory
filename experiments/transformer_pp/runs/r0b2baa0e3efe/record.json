@@ -1,10 +1,30 @@
 {
+  "attempts": [
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-m8-lr/experiments/transformer_pp/runs/r0b2baa0e3efe/.runtime/acceptance/H100-1",
+      "allocation": "JobId=40111 JobName=r0b2baa0e3efe UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=20132 Nice=0 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:07 TimeLimit=1-00:00:00 TimeMin=N/A SubmitTime=2026-12-16T17:44:22 EligibleTime=2026-12-16T17:44:22 AccrueTime=2026-12-16T17:44:22 StartTime=2026-12-16T17:44:22 EndTime=2026-12-17T17:44:22 Deadline=N/A PreemptEligibleTime=2026-12-16T17:44:22 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-16T17:44:22 Scheduler=Main Partition=standard AllocNode:Sid=kennel:1573129 ReqNodeList=(null) ExcNodeList=collie,dogo,doodle,samoyed,terrier NodeList=mastiff BatchHost=mastiff NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-m8-lr/scaffolds/transformer/launchers/kennel.sbatch WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-m8-lr StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-m8-lr/experiments/transformer_pp/runs/r0b2baa0e3efe/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-m8-lr/experiments/transformer_pp/runs/r0b2baa0e3efe/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 86400,
+      "config_path": "experiments/transformer_pp/runs/r0b2baa0e3efe/config.yaml",
+      "config_sha256": "d7a757ef78b8fde76e19596c9fa7785d73d2df5c6a238732af272e46cd339eb0",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "kennel",
+      "launch_commit": "b78aaa26a4a8c7d61de1eed438a834bfc79c1ad6",
+      "slurm_job_id": "40111",
+      "slurm_partition": "standard",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-12-16T22:44:29.107334+00:00",
+      "stop_after_step": null
+    }
+  ],
   "config": {
     "path": "experiments/transformer_pp/runs/r0b2baa0e3efe/config.yaml",
     "sha256": "d7a757ef78b8fde76e19596c9fa7785d73d2df5c6a238732af272e46cd339eb0"
   },
+  "frozen_execution_sha256": "edab3621b944d3a301678e4eaa88c241f57053acd2879de0ba04e70fb9ccad9d",
   "home_cluster": "kennel",
   "label": "query-m8-lr-ab0.5-w1",
+  "log_path": "experiments/transformer_pp/runs/r0b2baa0e3efe/training.log",
   "name": "query-m8-lr-ab0.5-w1",
   "receipt": {
     "arrays_count": 56,
@@ -15,5 +35,30 @@
   "record_schema_version": 1,
   "run_id": "r0b2baa0e3efe",
   "seed": 42,
-  "status": "planned"
+  "source_commit": "b78aaa26a4a8c7d61de1eed438a834bfc79c1ad6",
+  "status": "acceptance",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=standard",
+      "--time=24:00:00",
+      "--gres=gpu:1",
+      "--cpus-per-task=16",
+      "--mem=128G",
+      "--exclude=collie,dogo,doodle,samoyed,terrier",
+      "--job-name=r0b2baa0e3efe",
+      "--output=experiments/transformer_pp/runs/r0b2baa0e3efe/training.log",
+      "--error=experiments/transformer_pp/runs/r0b2baa0e3efe/training.log",
+      "scaffolds/transformer/launchers/kennel.sbatch",
+      "experiments.transformer_pp.acceptance",
+      "experiments/transformer_pp/runs/r0b2baa0e3efe/config.yaml",
+      "b78aaa26a4a8c7d61de1eed438a834bfc79c1ad6",
+      "1",
+      "B200,B300,H100"
+    ],
+    "partition": "standard",
+    "slurm_job_id": "40111",
+    "submitted_utc": "2026-12-16T22:44:22.710770+00:00"
+  }
 }
