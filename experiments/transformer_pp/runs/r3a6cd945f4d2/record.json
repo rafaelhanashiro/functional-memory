@@ -1,15 +1,74 @@
 {
+  "artifacts": [
+    {
+      "path": "experiments/transformer_pp/runs/r3a6cd945f4d2/completion.json",
+      "sha256": "5fc32f34c50e0e8ceb81eb5f8aa546e6828722ec04bf5614484dc0b249d63f8c",
+      "size_bytes": 58
+    },
+    {
+      "path": "experiments/transformer_pp/runs/r3a6cd945f4d2/metrics.jsonl",
+      "sha256": "42144624f55277cc12502c29eadd32d62af10d02743dd9f1fda67bfb66bec515",
+      "size_bytes": 77642
+    },
+    {
+      "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r3a6cd945f4d2/training.log",
+      "sha256": "11a00eacb2728615262827717f94741ef492f9f2f1e093ca4999f33c37a44d7f",
+      "size_bytes": 1992
+    }
+  ],
+  "attempts": [
+    {
+      "exit_code": 0,
+      "finished_utc": "2026-12-16T01:46:13.050769+00:00",
+      "gpu_count": 1,
+      "gpu_type": "B300",
+      "host": "akita.csail.mit.edu",
+      "launch_commit": "036fc87524718716aba0e0a2af5ce58ccd6e14f2",
+      "slurm_job_id": "37823",
+      "slurm_partition": "standard",
+      "slurm_restart_count": 0,
+      "started_utc": "2026-12-16T01:18:09.641042+00:00"
+    }
+  ],
+  "checkpoint_retention": "none",
+  "completion": {
+    "path": "experiments/transformer_pp/runs/r3a6cd945f4d2/completion.json",
+    "sha256": "5fc32f34c50e0e8ceb81eb5f8aa546e6828722ec04bf5614484dc0b249d63f8c",
+    "size_bytes": 58
+  },
   "condition": "learning_dynamics/query_substep_trajectory",
   "config": {
     "path": "experiments/transformer_pp/runs/r3a6cd945f4d2/config.yaml",
     "sha256": "7197da476b50084f857e48d281f8d96996b1613ded96aadf097642ec8ef7b052"
   },
+  "diagnostic_checkpoints": [],
   "experiment_kind": "query_substep_trajectory",
+  "frozen_execution_sha256": "c3ab6ed62a1eee550cdbc148f1c5ff710828edf6974769cfee4e8725aa1b0eb2",
   "home_cluster": "kennel",
   "label": "query-split-spike-trajectory",
+  "log": {
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/r3a6cd945f4d2/training.log",
+    "sha256": "11a00eacb2728615262827717f94741ef492f9f2f1e093ca4999f33c37a44d7f",
+    "size_bytes": 1992
+  },
+  "metrics": {
+    "path": "experiments/transformer_pp/runs/r3a6cd945f4d2/metrics.jsonl",
+    "sha256": "42144624f55277cc12502c29eadd32d62af10d02743dd9f1fda67bfb66bec515",
+    "size_bytes": 77642
+  },
   "name": "query-split-spike-trajectory",
   "record_schema_version": 1,
+  "retained_best_checkpoint_step": null,
   "run_id": "r3a6cd945f4d2",
+  "runtime": {
+    "attention_backend": "mosaic",
+    "cuda_environment": "cuda13",
+    "gpu_count": 1,
+    "gpu_type": "B300",
+    "parent_run_id": "r28dc68b54473"
+  },
   "seed": 42,
-  "status": "planned"
+  "selected_checkpoint": null,
+  "source_commit": "036fc87524718716aba0e0a2af5ce58ccd6e14f2",
+  "status": "complete"
 }
