@@ -72,3 +72,31 @@ def test_residual_replaces_offset():
     expected = direct(state.params, x, False) - means + x[:, None, :1]
     np.testing.assert_allclose(pred, expected, atol=1e-6)
     np.testing.assert_allclose(pred[:, -1], residual(state.params, x, True), atol=1e-6)
+
+
+def test_scaled_grid_matches_original_design():
+    from collections import Counter
+    from dataclasses import asdict
+
+    counts = Counter()
+    names = set()
+    for name, cfg in plans.grid(scaled=True):
+        model, train, opt = cfg["model"], cfg["train"], cfg["optim"]
+        layer, width, heads = model["num_layers"], model["hidden_size"], model["num_heads"]
+        settings = cfg["data"]["dataset_config"]
+        variant, mode = settings["horizon_variant"], settings["forecast_mode"]
+        counts[(layer, width), variant, heads, mode, train["seed"]] += 1
+        names.add(name)
+        assert name == train["wandb_run_name"] and f"-l{layer}d{width}-" in name
+        assert cfg["data"] == asdict(plans.recipe(variant, heads, mode, train["seed"]).data)
+        assert model["intermediate_size"] == 3 * width
+        assert model["num_kv_heads"] == heads
+        assert heads * model["qk_head_dim"] == heads * model["value_head_dim"] == width
+        assert model["attention_degree"] == (4 if variant.startswith("poly") else None)
+        assert model["attention_backend"] == "blocked" and model["attention_blocked_implementation"] == "strips"
+        assert opt["learning_rate"] == 1.e-4 and opt["total_steps"] == 10000
+        assert train["eval_every"] == 500 and train["micro_batch_size"] == 64
+    expected = itertools.product(((8, 256), (12, 384)), plans.VARIANTS, (1, 2, 4),
+                                 ("direct", "residual"), plans.SEEDS)
+    assert len(names) == 360
+    assert counts == Counter(expected)
