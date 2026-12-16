@@ -4873,3 +4873,27 @@ resume_substeps_on_h100() {
     "$d/config.yaml" 805ac87c72fa55d5878e44018acbd2d5f5173e1b 1 H100
 }
 ```
+
+### Split query near updates 598 and 603
+
+On Kennel, replay the saved pre-update states of `r28dc68b54473` with their
+original packed examples, RNG and optimizer. `r63edab72ee89` evaluates the
+two parameter groups separately and together on all 19 validation batches.
+It also stops gradients through individual head outputs with the forward
+pass held fixed. `r3a6cd945f4d2` recomputes the backbone gradient at update
+598 using the initial coefficient parameters for all four groups, retaining
+the original four coefficient updates and optimizer moments. Both branches
+use regular split training from 599. A matching full state hash at 602
+allows the recorded validation curve to serve as the control after 630.
+The altered branch stops at 1,000. These diagnostics require the parent
+run's original event checkpoints. Set PARENT to its absolute run directory.
+
+```bash
+for id in r63edab72ee89 r3a6cd945f4d2; do
+  run="experiments/transformer_pp/runs/$id"
+  sbatch --parsable --partition=standard --nodelist=akita --gres=gpu:1 \
+    --cpus-per-task=16 --mem=128G --time=02:00:00 --job-name="$id" \
+    --output="$run/training.log" --error="$run/training.log" \
+    experiments/transformer_pp/query_spike_replay.sbatch "$run" "$PARENT" "$(git rev-parse HEAD)"
+done
+```

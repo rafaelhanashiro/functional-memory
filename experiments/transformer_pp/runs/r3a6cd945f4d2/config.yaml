@@ -1,0 +1,73 @@
+schema_version: 1
+experiment_kind: query_substep_trajectory
+condition: learning_dynamics/query_substep_trajectory
+output_directory: experiments/transformer_pp/runs/r3a6cd945f4d2
+evaluation:
+  parent_run_id: r28dc68b54473
+  parent_config_sha256: 43dcf6851d681866d3c9565e619ca8599acbdd4edfe07b3fa5caeafcd96191cd
+  parent_training_source: 805ac87c72fa55d5878e44018acbd2d5f5173e1b
+  train_manifest_sha256: 9de775ed836ab7c61857207335a981c09630caa3226d2dc0ee0b799cdcb2f4f4
+  eval_manifest_sha256: 0e8615538d9dccad17956d8d9839394d05a56f8ec210dc67716db829a543634f
+  updates:
+  - 598
+  - 603
+  events:
+  - update: 598
+    pre_update_step: 597
+    pre_update_state_sha256: dc2f7d87d6a559516e795894bcfcd5eb29b22ae190d6f3ba14aabc53a1455503
+    batch_sha256: cab2651055707c23003588307c7a4c22a5c7a531df72c9cf80c701b9a48d4b42
+    rng_sha256: 28a857284e1ae913b94ffb9a5ef12dc672480457073c26ec73964276e1defcab
+    sequences:
+      end: 153088
+      first: 152832
+    loss: 3.6283366680145264
+    gradient_norm_pre_clip: 10.244297981262207
+    gradient_clip_scale: 0.09761527845334984
+    checkpoint_tree_sha256: 736279b4306e5795d09dc9173aceaf927997f9e218240bf95be46ebcecda9f3d
+  - update: 603
+    pre_update_step: 602
+    pre_update_state_sha256: 8091bb2cda12da5dea7ee456cdfa1c2e8624e6c5d212d7ee07800d5ce8c4276e
+    batch_sha256: 481129d80db6ee186b8ad41e1740f5134b91cb2b298996b8a24ab111d8230dfa
+    rng_sha256: 1fadb42617a8e5520ab2ebf365add8d49a84d36554eccbd1eaaa7ec6540f784f
+    sequences:
+      end: 154368
+      first: 154112
+    loss: 3.707240104675293
+    gradient_norm_pre_clip: 8.481504440307617
+    gradient_clip_scale: 0.11790361097349503
+    checkpoint_tree_sha256: 9ea425f588d922fa3a9251963f711e8a8206be69a48996bd01389ee441527c84
+  coefficient_substeps: 4
+  coefficient_batch_mode: split
+  sequences_per_substep: 64
+  micro_batch_size: 16
+  eval_batches: 19
+  eval_batch_size: 256
+  validation_metric: mean_token_nll
+  validation_prefix_start_sequence: 0
+  backbone_gradient_comparison:
+  - current_coefficients_at_each_substep
+  - initial_coefficients_for_all_substeps
+  validation_states:
+  - original_trajectory
+  - intervention_trajectory
+  head_localization: false
+  mode: trajectory
+  start_step: 597
+  intervention_step: 598
+  paired_steps:
+  - 598
+  - 600
+  - 603
+  - 610
+  - 630
+  comparison_steps:
+  - 700
+  - 800
+  - 900
+  - 1000
+  verify_against_pre_update: 603
+  continue_original_if_state_mismatch: true
+  parent_metrics_sha256: ce5ad4b5f64104454472d11b9d3d42cea8374e75fd8e25516b8490234dfcbdff
+  intervention: On update 598 only, use the initial coefficients in all four backbone
+    gradient evaluations. Keep the original coefficient updates and coefficient optimizer
+    state. Resume the original split schedule from update 599.
