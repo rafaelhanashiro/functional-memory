@@ -1,0 +1,5077 @@
+study: experiments/electricity
+analysis:
+  panel: unseen_336
+  metric: mse
+  checkpoint: minimum val_mse, earliest tie
+  seeds:
+  - 11
+  - 23
+  - 37
+  - 53
+  - 71
+  heads:
+  - 1
+  - 2
+  - 4
+  modes:
+  - direct
+  - residual
+  variants:
+  - exp_base
+  - poly_base
+  - exp_query
+  - poly_query
+  - exp_temp
+  - poly_coeff
+  primary:
+  - poly_coeff
+  - exp_temp
+  resamples: 10000
+  bootstrap_seed: 20261214
+  shapes:
+  - - 8
+    - 256
+  - - 12
+    - 384
+  peak_rate: 0.0001
+runs:
+- study: electricity
+  run_id: r121d2117b427
+  label: electricity-horizon-l8d256-exp_base-direct-h1-s11
+  forecast_mode: direct
+  heads: 1
+  variant: exp_base
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r121d2117b427/config.yaml
+      sha256: bcbd42da0b148ca6584a06f6de3431256769d7d2593eeb2f980479cf8eb7bc5d
+- study: electricity
+  run_id: rcfe76d9dd0c6
+  label: electricity-horizon-l8d256-exp_base-direct-h1-s23
+  forecast_mode: direct
+  heads: 1
+  variant: exp_base
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rcfe76d9dd0c6/config.yaml
+      sha256: edf11562a61cd74200d13db5d9b797e94fe9cb1119e9fce0f369bf292023e6c8
+- study: electricity
+  run_id: rbeb15267b56a
+  label: electricity-horizon-l8d256-exp_base-direct-h1-s37
+  forecast_mode: direct
+  heads: 1
+  variant: exp_base
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rbeb15267b56a/config.yaml
+      sha256: 084c38425d2b227ca18298faeadd64de1378c3b174be2cd6925eb390a084223a
+- study: electricity
+  run_id: r3c9724e6f83a
+  label: electricity-horizon-l8d256-exp_base-direct-h1-s53
+  forecast_mode: direct
+  heads: 1
+  variant: exp_base
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3c9724e6f83a/config.yaml
+      sha256: f9e78a514c74f521fe7c9a4456433206ca0ddf22eeea58fc119413869038ba2f
+- study: electricity
+  run_id: r59ebf26d1971
+  label: electricity-horizon-l8d256-exp_base-direct-h1-s71
+  forecast_mode: direct
+  heads: 1
+  variant: exp_base
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r59ebf26d1971/config.yaml
+      sha256: b55c8f7fe8ba69c7aee263b9c39d8bf289eb3dd8865a371a224712d31965ae91
+- study: electricity
+  run_id: r739561431db8
+  label: electricity-horizon-l8d256-poly_base-direct-h1-s11
+  forecast_mode: direct
+  heads: 1
+  variant: poly_base
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r739561431db8/config.yaml
+      sha256: 8ad98a7931d61e2740804e94c9f65ff362348b8e767f374dc5f2c1f868457717
+- study: electricity
+  run_id: re62de66e5968
+  label: electricity-horizon-l8d256-poly_base-direct-h1-s23
+  forecast_mode: direct
+  heads: 1
+  variant: poly_base
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re62de66e5968/config.yaml
+      sha256: 81de2b7d7a278429aa5613bf64b03c8c9fdbd0106a78336c14eef14bd308c1a9
+- study: electricity
+  run_id: r22272409efbf
+  label: electricity-horizon-l8d256-poly_base-direct-h1-s37
+  forecast_mode: direct
+  heads: 1
+  variant: poly_base
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r22272409efbf/config.yaml
+      sha256: 39046ebc30009dc895d33462d0f83177e1900a686842da78cba4180b38b3aa06
+- study: electricity
+  run_id: rebe76f4f16ea
+  label: electricity-horizon-l8d256-poly_base-direct-h1-s53
+  forecast_mode: direct
+  heads: 1
+  variant: poly_base
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rebe76f4f16ea/config.yaml
+      sha256: 8459acf7ee601ef49f344773a7f20d8f58c685b0a5b9697bd7aae518b50b7ab4
+- study: electricity
+  run_id: rc4b89a95d383
+  label: electricity-horizon-l8d256-poly_base-direct-h1-s71
+  forecast_mode: direct
+  heads: 1
+  variant: poly_base
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc4b89a95d383/config.yaml
+      sha256: c7f911f3c0454b4ae24ac457e0ccc2c0c1f9234d904ad49b9954185d873a008d
+- study: electricity
+  run_id: r00e14fd04e3c
+  label: electricity-horizon-l8d256-exp_query-direct-h1-s11
+  forecast_mode: direct
+  heads: 1
+  variant: exp_query
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r00e14fd04e3c/config.yaml
+      sha256: ab87d5b82ebc8fb900ded3885d5f1082cb66211c9104710b538abb4f3ed6432d
+- study: electricity
+  run_id: r72d63deabd5b
+  label: electricity-horizon-l8d256-exp_query-direct-h1-s23
+  forecast_mode: direct
+  heads: 1
+  variant: exp_query
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r72d63deabd5b/config.yaml
+      sha256: de55b3495ba97e9ba0b03831f9ff1efd4cd4717450dea22f4c21f991384b23ae
+- study: electricity
+  run_id: r0bc93ff66d7c
+  label: electricity-horizon-l8d256-exp_query-direct-h1-s37
+  forecast_mode: direct
+  heads: 1
+  variant: exp_query
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0bc93ff66d7c/config.yaml
+      sha256: 5e62d796777ef217d9f593a641a14f1ee63c0cfaf1bd4086cd71fc7fafaa6e68
+- study: electricity
+  run_id: r28e1668e0a84
+  label: electricity-horizon-l8d256-exp_query-direct-h1-s53
+  forecast_mode: direct
+  heads: 1
+  variant: exp_query
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r28e1668e0a84/config.yaml
+      sha256: fc5e4eaf24b929d90d6bd14d841caf77072f47a8a20703dd86f427ff4cb4bd45
+- study: electricity
+  run_id: r32360c87ab23
+  label: electricity-horizon-l8d256-exp_query-direct-h1-s71
+  forecast_mode: direct
+  heads: 1
+  variant: exp_query
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r32360c87ab23/config.yaml
+      sha256: 34257aa673972d949b23887f371f488d0d45e0c8525feed0069832bdf61f944e
+- study: electricity
+  run_id: ra497bd62b0ee
+  label: electricity-horizon-l8d256-poly_query-direct-h1-s11
+  forecast_mode: direct
+  heads: 1
+  variant: poly_query
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra497bd62b0ee/config.yaml
+      sha256: 7256a739b4b71edecfd79926ff2b2ebd3e4f74ea0e98671e29406f2d9edb6fee
+- study: electricity
+  run_id: re5068d120821
+  label: electricity-horizon-l8d256-poly_query-direct-h1-s23
+  forecast_mode: direct
+  heads: 1
+  variant: poly_query
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re5068d120821/config.yaml
+      sha256: 949c3d49545a81edb1ba3ad149484d8372d851f9bc5d1e3e01c24e550c42f435
+- study: electricity
+  run_id: ree23009bdce6
+  label: electricity-horizon-l8d256-poly_query-direct-h1-s37
+  forecast_mode: direct
+  heads: 1
+  variant: poly_query
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ree23009bdce6/config.yaml
+      sha256: 48562b2ea8bb7c5de205743f859b9df8d8e1a0be5feb800119b39cc8a431425d
+- study: electricity
+  run_id: rb0f32060526c
+  label: electricity-horizon-l8d256-poly_query-direct-h1-s53
+  forecast_mode: direct
+  heads: 1
+  variant: poly_query
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb0f32060526c/config.yaml
+      sha256: f88b609c6200b0cea709ed1e1e0accde99538f2bff0ff6c325e3a787dd4dce74
+- study: electricity
+  run_id: r1cd04e1d0c62
+  label: electricity-horizon-l8d256-poly_query-direct-h1-s71
+  forecast_mode: direct
+  heads: 1
+  variant: poly_query
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r1cd04e1d0c62/config.yaml
+      sha256: 296a5450bfcb35f2ef5a0e1ed267012fafeb968447c83fc718f929807e7acbaa
+- study: electricity
+  run_id: r6f8678fdb87e
+  label: electricity-horizon-l8d256-exp_temp-direct-h1-s11
+  forecast_mode: direct
+  heads: 1
+  variant: exp_temp
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r6f8678fdb87e/config.yaml
+      sha256: fad9f57029da27df1bf2f0be52f7de7748d7b1779beef8a5106db898e92ec71f
+- study: electricity
+  run_id: rc02d8733f5c0
+  label: electricity-horizon-l8d256-exp_temp-direct-h1-s23
+  forecast_mode: direct
+  heads: 1
+  variant: exp_temp
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc02d8733f5c0/config.yaml
+      sha256: a415d677abaae022e4d14c407588b933593f8b6756c0bf891a3e80640cd05cbc
+- study: electricity
+  run_id: re06c14508789
+  label: electricity-horizon-l8d256-exp_temp-direct-h1-s37
+  forecast_mode: direct
+  heads: 1
+  variant: exp_temp
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re06c14508789/config.yaml
+      sha256: 8f8fb5f08e2885097d49a6a88dafc086fea0c11e73cb4a5052c7a9f78a6cbb55
+- study: electricity
+  run_id: ref345a94cb85
+  label: electricity-horizon-l8d256-exp_temp-direct-h1-s53
+  forecast_mode: direct
+  heads: 1
+  variant: exp_temp
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ref345a94cb85/config.yaml
+      sha256: cd762934a5e0f2558e9b723b81678e7f8f9644f861dcadca94fd5449c58b86cb
+- study: electricity
+  run_id: r2e30466e06f2
+  label: electricity-horizon-l8d256-exp_temp-direct-h1-s71
+  forecast_mode: direct
+  heads: 1
+  variant: exp_temp
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2e30466e06f2/config.yaml
+      sha256: e184bbddeed3498fff97ed6c6f38ee8dac8a62c1120b858df06b4582f2ec33fb
+- study: electricity
+  run_id: r405590c2d991
+  label: electricity-horizon-l8d256-poly_coeff-direct-h1-s11
+  forecast_mode: direct
+  heads: 1
+  variant: poly_coeff
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r405590c2d991/config.yaml
+      sha256: 92df6693060ec8437ca2fefa2e6e8cea5d1aa379bc0a78e7103d241895c40bbd
+- study: electricity
+  run_id: r8b0311be6ec4
+  label: electricity-horizon-l8d256-poly_coeff-direct-h1-s23
+  forecast_mode: direct
+  heads: 1
+  variant: poly_coeff
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8b0311be6ec4/config.yaml
+      sha256: a2fed1922f183e49cd12f3cf966c2d43025bb505247ce4f0922c54ef4a5648db
+- study: electricity
+  run_id: rfb1c028ccbcd
+  label: electricity-horizon-l8d256-poly_coeff-direct-h1-s37
+  forecast_mode: direct
+  heads: 1
+  variant: poly_coeff
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfb1c028ccbcd/config.yaml
+      sha256: fa36fa2a12c32404068d3ff74dedd1bff1e621cec91c6a83ec1483a1ed4e5627
+- study: electricity
+  run_id: r14e5a96b7c15
+  label: electricity-horizon-l8d256-poly_coeff-direct-h1-s53
+  forecast_mode: direct
+  heads: 1
+  variant: poly_coeff
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r14e5a96b7c15/config.yaml
+      sha256: a7a343ca52e25d848b3ed97bd2eb64c8fd01622b7add0a4e30c5a1d010cd9815
+- study: electricity
+  run_id: re4fa9f4cfc63
+  label: electricity-horizon-l8d256-poly_coeff-direct-h1-s71
+  forecast_mode: direct
+  heads: 1
+  variant: poly_coeff
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re4fa9f4cfc63/config.yaml
+      sha256: 1433f977546ea8354efc79afa38c9dda66d464860e2fd73bf05bbd1201c6d28b
+- study: electricity
+  run_id: r7ff77176cdc0
+  label: electricity-horizon-l8d256-exp_base-direct-h2-s11
+  forecast_mode: direct
+  heads: 2
+  variant: exp_base
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r7ff77176cdc0/config.yaml
+      sha256: 6265a0802986da99dee1f2dfbf39b46162200cd429dbe5b6c30f0c0f9b80b90f
+- study: electricity
+  run_id: rf21b4fceffc3
+  label: electricity-horizon-l8d256-exp_base-direct-h2-s23
+  forecast_mode: direct
+  heads: 2
+  variant: exp_base
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf21b4fceffc3/config.yaml
+      sha256: 07d34d62a731c1127df7245e722d326f84d1ed9b7b4b431c12785742fa4a5f8d
+- study: electricity
+  run_id: reeb3b970801f
+  label: electricity-horizon-l8d256-exp_base-direct-h2-s37
+  forecast_mode: direct
+  heads: 2
+  variant: exp_base
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/reeb3b970801f/config.yaml
+      sha256: 421c42e18089994829ddd37b4751317db57024e9e3c63302cfc513e6a241ca05
+- study: electricity
+  run_id: rf9d387c03c44
+  label: electricity-horizon-l8d256-exp_base-direct-h2-s53
+  forecast_mode: direct
+  heads: 2
+  variant: exp_base
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf9d387c03c44/config.yaml
+      sha256: a8aa8dbcc21ff77c5b91dcb85f02d9604440d7666e9727b362b100f90e02059e
+- study: electricity
+  run_id: rbab3d8daaf81
+  label: electricity-horizon-l8d256-exp_base-direct-h2-s71
+  forecast_mode: direct
+  heads: 2
+  variant: exp_base
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rbab3d8daaf81/config.yaml
+      sha256: 2ed38484659737847afa8d5ea250bdc99f1d68e6ac8a613ab0af6e96ddee3126
+- study: electricity
+  run_id: r7acc697e79de
+  label: electricity-horizon-l8d256-poly_base-direct-h2-s11
+  forecast_mode: direct
+  heads: 2
+  variant: poly_base
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r7acc697e79de/config.yaml
+      sha256: be8134233e41a1de19c87fdbc8f4bc57dca6faf67520dd0f19ad5d4cfaa8576a
+- study: electricity
+  run_id: r7c9e904bb7ad
+  label: electricity-horizon-l8d256-poly_base-direct-h2-s23
+  forecast_mode: direct
+  heads: 2
+  variant: poly_base
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r7c9e904bb7ad/config.yaml
+      sha256: 2d2a4667b92132927828b97e4861254bb8d6e197f1d7fb4ce17b0f7bc509fcae
+- study: electricity
+  run_id: r4c255255a7fd
+  label: electricity-horizon-l8d256-poly_base-direct-h2-s37
+  forecast_mode: direct
+  heads: 2
+  variant: poly_base
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4c255255a7fd/config.yaml
+      sha256: ea01281cf0fdbae8e92cf4ff995b497e89048866478da3435118d1341051b605
+- study: electricity
+  run_id: r747b4c0f09f1
+  label: electricity-horizon-l8d256-poly_base-direct-h2-s53
+  forecast_mode: direct
+  heads: 2
+  variant: poly_base
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r747b4c0f09f1/config.yaml
+      sha256: a6ef399b256da93c72dc784dfabe2b855a9fd69588215d9671b39c67c57dfed6
+- study: electricity
+  run_id: r8cb07ac690e1
+  label: electricity-horizon-l8d256-poly_base-direct-h2-s71
+  forecast_mode: direct
+  heads: 2
+  variant: poly_base
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8cb07ac690e1/config.yaml
+      sha256: c21d5b405eb18a490512be1ee4e1820c4e930174764b72b158d3cafc5cba72c0
+- study: electricity
+  run_id: rb369b6a73ccb
+  label: electricity-horizon-l8d256-exp_query-direct-h2-s11
+  forecast_mode: direct
+  heads: 2
+  variant: exp_query
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb369b6a73ccb/config.yaml
+      sha256: 519859ce66c2f7d03ffe18ffabfb19ae2dc78dff0d7411d24d21405a7f2c1c6a
+- study: electricity
+  run_id: r025d30fc7dff
+  label: electricity-horizon-l8d256-exp_query-direct-h2-s23
+  forecast_mode: direct
+  heads: 2
+  variant: exp_query
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r025d30fc7dff/config.yaml
+      sha256: 10886cad9ac3d8b5d2ad38574faa60de026f9de9a8b3bac8e55239d93b89d321
+- study: electricity
+  run_id: r5bb44eda8319
+  label: electricity-horizon-l8d256-exp_query-direct-h2-s37
+  forecast_mode: direct
+  heads: 2
+  variant: exp_query
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5bb44eda8319/config.yaml
+      sha256: 1758650bfe9e82d4d1edf316dc5a0ef9b8fc2fc8f96b13a786eb9d6201213429
+- study: electricity
+  run_id: r8697f654a5eb
+  label: electricity-horizon-l8d256-exp_query-direct-h2-s53
+  forecast_mode: direct
+  heads: 2
+  variant: exp_query
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8697f654a5eb/config.yaml
+      sha256: 6c3a4ec6dc68638d293b4e7d1bd947bfab5e3a0ce6e08792cfe5e0a9848a8075
+- study: electricity
+  run_id: r56a465a5b5e0
+  label: electricity-horizon-l8d256-exp_query-direct-h2-s71
+  forecast_mode: direct
+  heads: 2
+  variant: exp_query
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r56a465a5b5e0/config.yaml
+      sha256: 6f96da9791c0c1a0c1bc31ebac8209264a7e49456ce3469fcaea95c8c033a20b
+- study: electricity
+  run_id: rb4e9c1325bc1
+  label: electricity-horizon-l8d256-poly_query-direct-h2-s11
+  forecast_mode: direct
+  heads: 2
+  variant: poly_query
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb4e9c1325bc1/config.yaml
+      sha256: 40cb1291372fa59defd51720dc44fd391e847c802220c1d5f16f8bb213170548
+- study: electricity
+  run_id: r4cb9de347b5e
+  label: electricity-horizon-l8d256-poly_query-direct-h2-s23
+  forecast_mode: direct
+  heads: 2
+  variant: poly_query
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4cb9de347b5e/config.yaml
+      sha256: 2e68e97ddf013ef8fc1ae812ff461ef170045e1fad505ab001528df9e6f6cc2f
+- study: electricity
+  run_id: ra5ee74f4c7ff
+  label: electricity-horizon-l8d256-poly_query-direct-h2-s37
+  forecast_mode: direct
+  heads: 2
+  variant: poly_query
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra5ee74f4c7ff/config.yaml
+      sha256: 6129e927b6683cf181fcad1a32661138544506d359c7d6262b26aebf2db963dc
+- study: electricity
+  run_id: r2dab530711d2
+  label: electricity-horizon-l8d256-poly_query-direct-h2-s53
+  forecast_mode: direct
+  heads: 2
+  variant: poly_query
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2dab530711d2/config.yaml
+      sha256: 6566fa1700b10d581f0fc0c3abbcf4f9c111bdbf88efa058ea7a0d5b21c83ea6
+- study: electricity
+  run_id: r4f35913a25e3
+  label: electricity-horizon-l8d256-poly_query-direct-h2-s71
+  forecast_mode: direct
+  heads: 2
+  variant: poly_query
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4f35913a25e3/config.yaml
+      sha256: 34e6794bf1a3739ac869e7c3485bfaeffb2e7c6798d0040a1ed43266c8ca43b0
+- study: electricity
+  run_id: r48edda7b820c
+  label: electricity-horizon-l8d256-exp_temp-direct-h2-s11
+  forecast_mode: direct
+  heads: 2
+  variant: exp_temp
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r48edda7b820c/config.yaml
+      sha256: 114ed14dc922b25da71f9dc45f907d00c9189e39048d4da36630bbdfdc55878f
+- study: electricity
+  run_id: rcaa90325beeb
+  label: electricity-horizon-l8d256-exp_temp-direct-h2-s23
+  forecast_mode: direct
+  heads: 2
+  variant: exp_temp
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rcaa90325beeb/config.yaml
+      sha256: 6a04b97d3031663618b42851517689852103048e790c5d10c9aa10355968dc27
+- study: electricity
+  run_id: rabc71d77b0c2
+  label: electricity-horizon-l8d256-exp_temp-direct-h2-s37
+  forecast_mode: direct
+  heads: 2
+  variant: exp_temp
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rabc71d77b0c2/config.yaml
+      sha256: 13f1b59010ddf025824738b3ef312b865a58271edc60040d28574c385f92a6e0
+- study: electricity
+  run_id: rccec9d2c9923
+  label: electricity-horizon-l8d256-exp_temp-direct-h2-s53
+  forecast_mode: direct
+  heads: 2
+  variant: exp_temp
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rccec9d2c9923/config.yaml
+      sha256: 0bd908c2520ba4a2a89970b4a564ac553b07a113e1c880bbb8bfb978114015f0
+- study: electricity
+  run_id: r5c1782d5784e
+  label: electricity-horizon-l8d256-exp_temp-direct-h2-s71
+  forecast_mode: direct
+  heads: 2
+  variant: exp_temp
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5c1782d5784e/config.yaml
+      sha256: 539e7014a920c70a099603b71e5e1a2b49ff8cba4ee12fbc87d93f04a9ab5403
+- study: electricity
+  run_id: r550fbb791f3d
+  label: electricity-horizon-l8d256-poly_coeff-direct-h2-s11
+  forecast_mode: direct
+  heads: 2
+  variant: poly_coeff
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r550fbb791f3d/config.yaml
+      sha256: 64b74280fd7896d5c8549376e3c7ca95b596cb5499c7ec7cba8429a6b317eb22
+- study: electricity
+  run_id: r2684ea737ea3
+  label: electricity-horizon-l8d256-poly_coeff-direct-h2-s23
+  forecast_mode: direct
+  heads: 2
+  variant: poly_coeff
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2684ea737ea3/config.yaml
+      sha256: 1e87e48e0739608560f77f4cb7e1f5b126e23c9b2e46a68be84b4c7905bbcd12
+- study: electricity
+  run_id: r9af618297a6c
+  label: electricity-horizon-l8d256-poly_coeff-direct-h2-s37
+  forecast_mode: direct
+  heads: 2
+  variant: poly_coeff
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9af618297a6c/config.yaml
+      sha256: c5adc094d25e8c3be0cac62dcb30153afebda985aaf25f4bbf20a7adf2082dda
+- study: electricity
+  run_id: r4737fef33c54
+  label: electricity-horizon-l8d256-poly_coeff-direct-h2-s53
+  forecast_mode: direct
+  heads: 2
+  variant: poly_coeff
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4737fef33c54/config.yaml
+      sha256: 9778c27d6ca16bdda8f21b965f31025dbdb7ed49ce26ec15e450c15c4170c2b0
+- study: electricity
+  run_id: r46b72121c877
+  label: electricity-horizon-l8d256-poly_coeff-direct-h2-s71
+  forecast_mode: direct
+  heads: 2
+  variant: poly_coeff
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r46b72121c877/config.yaml
+      sha256: 55a219f20008665347b1511881d1251459159ac1c815e03a9ef29a3dabbd5568
+- study: electricity
+  run_id: r56a4b945bc9f
+  label: electricity-horizon-l8d256-exp_base-direct-h4-s11
+  forecast_mode: direct
+  heads: 4
+  variant: exp_base
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r56a4b945bc9f/config.yaml
+      sha256: 7034379dc6f439e3beab673008897947b9e36f22906a9ea5b7930ee883357bf6
+- study: electricity
+  run_id: r2b6f9e7f02f4
+  label: electricity-horizon-l8d256-exp_base-direct-h4-s23
+  forecast_mode: direct
+  heads: 4
+  variant: exp_base
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2b6f9e7f02f4/config.yaml
+      sha256: 07aca09591c5d70eb56e99a4b719262f1a2da43be64a67c32133d81b22a891cd
+- study: electricity
+  run_id: r1ab896bdf9ca
+  label: electricity-horizon-l8d256-exp_base-direct-h4-s37
+  forecast_mode: direct
+  heads: 4
+  variant: exp_base
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r1ab896bdf9ca/config.yaml
+      sha256: d48fbc145fccca3944fd1d36e7bcf3850e31e7db98cf026fd8b7de9b53bd3162
+- study: electricity
+  run_id: rfba482a81c31
+  label: electricity-horizon-l8d256-exp_base-direct-h4-s53
+  forecast_mode: direct
+  heads: 4
+  variant: exp_base
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfba482a81c31/config.yaml
+      sha256: f6b26295a87dcba57310f51e35297f8543f2904cc3fabaccf6cd7a64a48396af
+- study: electricity
+  run_id: r5e7ed4e1154f
+  label: electricity-horizon-l8d256-exp_base-direct-h4-s71
+  forecast_mode: direct
+  heads: 4
+  variant: exp_base
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5e7ed4e1154f/config.yaml
+      sha256: cd1fb282a65dcabfe6a149b69b4c61a36facf69d6dab48db5e138f9e51a5c2a7
+- study: electricity
+  run_id: r86a85e0a0fb9
+  label: electricity-horizon-l8d256-poly_base-direct-h4-s11
+  forecast_mode: direct
+  heads: 4
+  variant: poly_base
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r86a85e0a0fb9/config.yaml
+      sha256: 8de571ceb45f4b6d72287c43e66652b5ff686fb73d11a6cd01ab6ca704b62c48
+- study: electricity
+  run_id: r8fdc4d5f7244
+  label: electricity-horizon-l8d256-poly_base-direct-h4-s23
+  forecast_mode: direct
+  heads: 4
+  variant: poly_base
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8fdc4d5f7244/config.yaml
+      sha256: 85a825af0b7931f561e28694eb64067d6d2282f928916d1f7a194ec9228f08d6
+- study: electricity
+  run_id: ra64a1eb898a4
+  label: electricity-horizon-l8d256-poly_base-direct-h4-s37
+  forecast_mode: direct
+  heads: 4
+  variant: poly_base
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra64a1eb898a4/config.yaml
+      sha256: 4e83d81808f4c00b925015a1b67278909cc3c2c124ef9e3cc5bfa70c774535b4
+- study: electricity
+  run_id: rd93c4f8c6c73
+  label: electricity-horizon-l8d256-poly_base-direct-h4-s53
+  forecast_mode: direct
+  heads: 4
+  variant: poly_base
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd93c4f8c6c73/config.yaml
+      sha256: 2e6f51b72fb02ef01bd512b40d22aa1db157d4ef4c0d736a69e9f040500a05a7
+- study: electricity
+  run_id: r944402c258d4
+  label: electricity-horizon-l8d256-poly_base-direct-h4-s71
+  forecast_mode: direct
+  heads: 4
+  variant: poly_base
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r944402c258d4/config.yaml
+      sha256: f1e3657b22e051625ffc717e4dc56da76eb0374c748d6656fb6ecf31dc647cc3
+- study: electricity
+  run_id: r202903318279
+  label: electricity-horizon-l8d256-exp_query-direct-h4-s11
+  forecast_mode: direct
+  heads: 4
+  variant: exp_query
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r202903318279/config.yaml
+      sha256: c33b00c2475bee9e5cc752b06eeff187efbbb7fa1115c867824dab95525f34cd
+- study: electricity
+  run_id: rfcfc98fa0aec
+  label: electricity-horizon-l8d256-exp_query-direct-h4-s23
+  forecast_mode: direct
+  heads: 4
+  variant: exp_query
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfcfc98fa0aec/config.yaml
+      sha256: 88db64e76ab7762dd841e97c8aab1c14360dfda00680961e56366aca705a811a
+- study: electricity
+  run_id: rf1d1e2f8f3f1
+  label: electricity-horizon-l8d256-exp_query-direct-h4-s37
+  forecast_mode: direct
+  heads: 4
+  variant: exp_query
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf1d1e2f8f3f1/config.yaml
+      sha256: 98de3d208e1e0297d8da0195e3db92631e0d8c03f3c05bb5cb7ca40dff56890a
+- study: electricity
+  run_id: rc92f44ffa4fa
+  label: electricity-horizon-l8d256-exp_query-direct-h4-s53
+  forecast_mode: direct
+  heads: 4
+  variant: exp_query
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc92f44ffa4fa/config.yaml
+      sha256: b75955fd6ce27badddc871854587e12cc943a0a7ea5f13bfb1373c3346f2bb10
+- study: electricity
+  run_id: reb7b05cf459e
+  label: electricity-horizon-l8d256-exp_query-direct-h4-s71
+  forecast_mode: direct
+  heads: 4
+  variant: exp_query
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/reb7b05cf459e/config.yaml
+      sha256: 9cbee6a2bfec92aef409aa8f6557b49ac4287f27acf4798756fc2049105d74a5
+- study: electricity
+  run_id: r1b3b63d1bdcc
+  label: electricity-horizon-l8d256-poly_query-direct-h4-s11
+  forecast_mode: direct
+  heads: 4
+  variant: poly_query
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r1b3b63d1bdcc/config.yaml
+      sha256: bb9a0dd5e09724b8cfa24c5c28d4e12d4b28f08ca0de644cffbbd83aa4fed871
+- study: electricity
+  run_id: ra6e8651ccd52
+  label: electricity-horizon-l8d256-poly_query-direct-h4-s23
+  forecast_mode: direct
+  heads: 4
+  variant: poly_query
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra6e8651ccd52/config.yaml
+      sha256: 645b20123c772b2856b9280d48d2caff8b12cd13356a87f0346acb307b38e3b8
+- study: electricity
+  run_id: r3269cc1ea572
+  label: electricity-horizon-l8d256-poly_query-direct-h4-s37
+  forecast_mode: direct
+  heads: 4
+  variant: poly_query
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3269cc1ea572/config.yaml
+      sha256: 3d36153d701f64f7198ee9c2311f09d19d924cbadbe518d5f0d64ad7adc1ced7
+- study: electricity
+  run_id: rbf29c2fe9170
+  label: electricity-horizon-l8d256-poly_query-direct-h4-s53
+  forecast_mode: direct
+  heads: 4
+  variant: poly_query
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rbf29c2fe9170/config.yaml
+      sha256: 7940e19f10533ed4368345415d950dc0f409516552c6e96b3dbc6e48dc0560aa
+- study: electricity
+  run_id: r37248def6324
+  label: electricity-horizon-l8d256-poly_query-direct-h4-s71
+  forecast_mode: direct
+  heads: 4
+  variant: poly_query
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r37248def6324/config.yaml
+      sha256: cb3e05c7063d4704fa5dbbe283d8a3ab263f11f8c72fb61d028d405d6d9ddc96
+- study: electricity
+  run_id: rffbd0c224503
+  label: electricity-horizon-l8d256-exp_temp-direct-h4-s11
+  forecast_mode: direct
+  heads: 4
+  variant: exp_temp
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rffbd0c224503/config.yaml
+      sha256: 7c22ddb0134206232b08151544a7f2da7304e6fbedd4941ee7fcb14bc73f8494
+- study: electricity
+  run_id: r07c955a11b85
+  label: electricity-horizon-l8d256-exp_temp-direct-h4-s23
+  forecast_mode: direct
+  heads: 4
+  variant: exp_temp
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r07c955a11b85/config.yaml
+      sha256: c6c60d6df7c2a89f21399d229806a5e3adb5b23cd3d7ddf10ad8d565fab60288
+- study: electricity
+  run_id: rd6a653592634
+  label: electricity-horizon-l8d256-exp_temp-direct-h4-s37
+  forecast_mode: direct
+  heads: 4
+  variant: exp_temp
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd6a653592634/config.yaml
+      sha256: 9a1f60665fd2e0e8719e2be23f97624d1bcad2ff5f58b55f7375fa8ab4d83678
+- study: electricity
+  run_id: r50ccb20b60af
+  label: electricity-horizon-l8d256-exp_temp-direct-h4-s53
+  forecast_mode: direct
+  heads: 4
+  variant: exp_temp
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r50ccb20b60af/config.yaml
+      sha256: f5ee94db73c2db7cef360eec2eefa6f72af683043ce0fcb080cb4012edc41a7a
+- study: electricity
+  run_id: rb8764662e060
+  label: electricity-horizon-l8d256-exp_temp-direct-h4-s71
+  forecast_mode: direct
+  heads: 4
+  variant: exp_temp
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb8764662e060/config.yaml
+      sha256: 10893a78fd0c21a935b10006f43c7be24b3fdcc76460b307e671bd8fce837ca2
+- study: electricity
+  run_id: r0223f3d0fbac
+  label: electricity-horizon-l8d256-poly_coeff-direct-h4-s11
+  forecast_mode: direct
+  heads: 4
+  variant: poly_coeff
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0223f3d0fbac/config.yaml
+      sha256: cfb3aa9a14f7603378687c12b9d046ff2b1708b97676f9e19717105c2465be9d
+- study: electricity
+  run_id: rc82071884fe6
+  label: electricity-horizon-l8d256-poly_coeff-direct-h4-s23
+  forecast_mode: direct
+  heads: 4
+  variant: poly_coeff
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc82071884fe6/config.yaml
+      sha256: 5c0dfe6724d8fd5d0d463cf2c5511175c9c696ac7833f5793251d3ede5ef7e28
+- study: electricity
+  run_id: r4620429c8e71
+  label: electricity-horizon-l8d256-poly_coeff-direct-h4-s37
+  forecast_mode: direct
+  heads: 4
+  variant: poly_coeff
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4620429c8e71/config.yaml
+      sha256: c5900a946cb7c4c2feeffb8a4d8a3040d692a06df9caedd5efc70b6dca977b40
+- study: electricity
+  run_id: r391052484c72
+  label: electricity-horizon-l8d256-poly_coeff-direct-h4-s53
+  forecast_mode: direct
+  heads: 4
+  variant: poly_coeff
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r391052484c72/config.yaml
+      sha256: 8590e6276916f4cb77330f1d3c47adc8728eea355ecdb05702140a1bb9c9a2bd
+- study: electricity
+  run_id: r4571fa93d387
+  label: electricity-horizon-l8d256-poly_coeff-direct-h4-s71
+  forecast_mode: direct
+  heads: 4
+  variant: poly_coeff
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4571fa93d387/config.yaml
+      sha256: dc79758772b8af6b15b71a03bf86efe48e5f4528b8d50dd19bc504d1642cb1b8
+- study: electricity
+  run_id: r6aae426a6aaf
+  label: electricity-horizon-l8d256-exp_base-residual-h1-s11
+  forecast_mode: residual
+  heads: 1
+  variant: exp_base
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r6aae426a6aaf/config.yaml
+      sha256: 690f14410f6d1120e2d27bc2738a9492de25e74e86fb3c3edaa24cf1a69e921c
+- study: electricity
+  run_id: r23b427c7b857
+  label: electricity-horizon-l8d256-exp_base-residual-h1-s23
+  forecast_mode: residual
+  heads: 1
+  variant: exp_base
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r23b427c7b857/config.yaml
+      sha256: 4454e9a6da19e3198ff555fff25d7be2367407c2b1c87b1de85c56df9c198563
+- study: electricity
+  run_id: r836720e52273
+  label: electricity-horizon-l8d256-exp_base-residual-h1-s37
+  forecast_mode: residual
+  heads: 1
+  variant: exp_base
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r836720e52273/config.yaml
+      sha256: 4ae2a781fd03274c3949919fc0415edf06cc60302b54603a9f5a1f2c9a0a26ac
+- study: electricity
+  run_id: rc46344e1c0f3
+  label: electricity-horizon-l8d256-exp_base-residual-h1-s53
+  forecast_mode: residual
+  heads: 1
+  variant: exp_base
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc46344e1c0f3/config.yaml
+      sha256: 41a6f05e3e6a886c9b696a33df88efce4d8314cf08485fc8e337741668c8b859
+- study: electricity
+  run_id: rd0ec2839fb21
+  label: electricity-horizon-l8d256-exp_base-residual-h1-s71
+  forecast_mode: residual
+  heads: 1
+  variant: exp_base
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd0ec2839fb21/config.yaml
+      sha256: 598bb7106eb5e0355ff33c05cf1f12d016bcb4887a788080dd2b4ccc618c9d0b
+- study: electricity
+  run_id: r96ee10d190be
+  label: electricity-horizon-l8d256-poly_base-residual-h1-s11
+  forecast_mode: residual
+  heads: 1
+  variant: poly_base
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r96ee10d190be/config.yaml
+      sha256: 01226b671699363c5880649ed044ef85c269cdcbdf603cb94d36a7a80dd81204
+- study: electricity
+  run_id: rdd18821739cf
+  label: electricity-horizon-l8d256-poly_base-residual-h1-s23
+  forecast_mode: residual
+  heads: 1
+  variant: poly_base
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rdd18821739cf/config.yaml
+      sha256: 31aef3cd129f203949e72d9fae6485f0dedcfb7680df6d606a5766a606625df8
+- study: electricity
+  run_id: rae8fbe012ace
+  label: electricity-horizon-l8d256-poly_base-residual-h1-s37
+  forecast_mode: residual
+  heads: 1
+  variant: poly_base
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rae8fbe012ace/config.yaml
+      sha256: 7af64c585165402605eb56384dd119bf16cddada11bbc9b3f3f2680c178381d3
+- study: electricity
+  run_id: r97dac04846f8
+  label: electricity-horizon-l8d256-poly_base-residual-h1-s53
+  forecast_mode: residual
+  heads: 1
+  variant: poly_base
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r97dac04846f8/config.yaml
+      sha256: 5d56d7e7b5261bff3ca52ace2f7f7e40503cf92ffc853112b105b8313e852f6c
+- study: electricity
+  run_id: r26bfff1c9339
+  label: electricity-horizon-l8d256-poly_base-residual-h1-s71
+  forecast_mode: residual
+  heads: 1
+  variant: poly_base
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r26bfff1c9339/config.yaml
+      sha256: b1543250f13354ae96ac024121d2f8f2bbea675954844939d79fe4a9ef99d7a8
+- study: electricity
+  run_id: r0b34c89b537c
+  label: electricity-horizon-l8d256-exp_query-residual-h1-s11
+  forecast_mode: residual
+  heads: 1
+  variant: exp_query
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0b34c89b537c/config.yaml
+      sha256: 13a2a70e13369e9e7998da28caa4f27c09802301e9ff4ffc840c87a569969978
+- study: electricity
+  run_id: ra77b68aed246
+  label: electricity-horizon-l8d256-exp_query-residual-h1-s23
+  forecast_mode: residual
+  heads: 1
+  variant: exp_query
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra77b68aed246/config.yaml
+      sha256: 6291a08d4b1615a3e83b2f31d40e3b818deae3981aa5029c733a6b4adc658625
+- study: electricity
+  run_id: r095b9dd85970
+  label: electricity-horizon-l8d256-exp_query-residual-h1-s37
+  forecast_mode: residual
+  heads: 1
+  variant: exp_query
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r095b9dd85970/config.yaml
+      sha256: 5d95c9e42c4e91bebae1a1138f6c9a22ec7acb8b4e2f33f7e8079098bc1570fe
+- study: electricity
+  run_id: r816c10db4d8a
+  label: electricity-horizon-l8d256-exp_query-residual-h1-s53
+  forecast_mode: residual
+  heads: 1
+  variant: exp_query
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r816c10db4d8a/config.yaml
+      sha256: c630c1cf0349965a19116994d1a02418a1dcc828ab9c0fa6e891eaab68380dff
+- study: electricity
+  run_id: rd70648bf9ed6
+  label: electricity-horizon-l8d256-exp_query-residual-h1-s71
+  forecast_mode: residual
+  heads: 1
+  variant: exp_query
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd70648bf9ed6/config.yaml
+      sha256: 74960d728d31304516799fa89ac453196237d9ac172451ea83e64d1982a1face
+- study: electricity
+  run_id: r578b438a69a3
+  label: electricity-horizon-l8d256-poly_query-residual-h1-s11
+  forecast_mode: residual
+  heads: 1
+  variant: poly_query
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r578b438a69a3/config.yaml
+      sha256: 8fa44e996a53ec63fdc43f0dc505e6b4804d40bba2d93ac3f01fb56101d7c1de
+- study: electricity
+  run_id: r1b8005aad1b3
+  label: electricity-horizon-l8d256-poly_query-residual-h1-s23
+  forecast_mode: residual
+  heads: 1
+  variant: poly_query
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r1b8005aad1b3/config.yaml
+      sha256: d93316349dc37255f41d69343ae7a0feb4ebbbc44b1687d26d0fe39622b89abf
+- study: electricity
+  run_id: rf5a4d548a37a
+  label: electricity-horizon-l8d256-poly_query-residual-h1-s37
+  forecast_mode: residual
+  heads: 1
+  variant: poly_query
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf5a4d548a37a/config.yaml
+      sha256: 66e0dd34a2c230e59a069d2beb637b5a255aced82d7809dd95f6ff5cd636760a
+- study: electricity
+  run_id: r736d72de973d
+  label: electricity-horizon-l8d256-poly_query-residual-h1-s53
+  forecast_mode: residual
+  heads: 1
+  variant: poly_query
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r736d72de973d/config.yaml
+      sha256: 6e57c8e39cf9468e84e1b6def7425725de01bed5fe2b55e604cbb64ca2d4803f
+- study: electricity
+  run_id: rd08454262857
+  label: electricity-horizon-l8d256-poly_query-residual-h1-s71
+  forecast_mode: residual
+  heads: 1
+  variant: poly_query
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd08454262857/config.yaml
+      sha256: 15f275faab2f01663be82df3b2261cc5b089b29819279e7401fdd8734847f631
+- study: electricity
+  run_id: r072dc27ff977
+  label: electricity-horizon-l8d256-exp_temp-residual-h1-s11
+  forecast_mode: residual
+  heads: 1
+  variant: exp_temp
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r072dc27ff977/config.yaml
+      sha256: 1dcb1c9ea8a3892d4368d5fefb2614f5731d2329f3181d39229f951f93a5d3ff
+- study: electricity
+  run_id: rcf5f4bda89d2
+  label: electricity-horizon-l8d256-exp_temp-residual-h1-s23
+  forecast_mode: residual
+  heads: 1
+  variant: exp_temp
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rcf5f4bda89d2/config.yaml
+      sha256: 66c57bcb459f8dd681d4084ffb620ffbea768510484e650490ff6730460049d6
+- study: electricity
+  run_id: r5deffb1b4165
+  label: electricity-horizon-l8d256-exp_temp-residual-h1-s37
+  forecast_mode: residual
+  heads: 1
+  variant: exp_temp
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5deffb1b4165/config.yaml
+      sha256: 8839c737031b2d0e15d75795ff5394e7119cd1a54b5ab630eab85c516908dfaf
+- study: electricity
+  run_id: rc3e6a6607fc3
+  label: electricity-horizon-l8d256-exp_temp-residual-h1-s53
+  forecast_mode: residual
+  heads: 1
+  variant: exp_temp
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc3e6a6607fc3/config.yaml
+      sha256: 72780d384e3c7989637587919187227eab5168640034724177a518424035c777
+- study: electricity
+  run_id: r97b502adedc5
+  label: electricity-horizon-l8d256-exp_temp-residual-h1-s71
+  forecast_mode: residual
+  heads: 1
+  variant: exp_temp
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r97b502adedc5/config.yaml
+      sha256: fa9f3ea9b5aafd9874aacb2a985a1d4113216256c0faf53ab8f0edf450633e39
+- study: electricity
+  run_id: r9d754b484441
+  label: electricity-horizon-l8d256-poly_coeff-residual-h1-s11
+  forecast_mode: residual
+  heads: 1
+  variant: poly_coeff
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9d754b484441/config.yaml
+      sha256: b84d3576846571b0ff0dd8e9bdfea7cab016b164020a09bf91229f4c5766bfb6
+- study: electricity
+  run_id: r9096777b6961
+  label: electricity-horizon-l8d256-poly_coeff-residual-h1-s23
+  forecast_mode: residual
+  heads: 1
+  variant: poly_coeff
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9096777b6961/config.yaml
+      sha256: f3289cec4fbdc1ab01e54f6aae075f92f337eb08171045daad5aa0e256a871c4
+- study: electricity
+  run_id: rfbb94bd34e79
+  label: electricity-horizon-l8d256-poly_coeff-residual-h1-s37
+  forecast_mode: residual
+  heads: 1
+  variant: poly_coeff
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfbb94bd34e79/config.yaml
+      sha256: a0b6fc58708e6fc456e846447eb850f022090a004a692417345e67e452184a54
+- study: electricity
+  run_id: rd1f91c907f74
+  label: electricity-horizon-l8d256-poly_coeff-residual-h1-s53
+  forecast_mode: residual
+  heads: 1
+  variant: poly_coeff
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd1f91c907f74/config.yaml
+      sha256: 5aaf96916ccd482d7998d908342185abb811c8caca2d695e786d7cabce344565
+- study: electricity
+  run_id: r5439dedde65e
+  label: electricity-horizon-l8d256-poly_coeff-residual-h1-s71
+  forecast_mode: residual
+  heads: 1
+  variant: poly_coeff
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5439dedde65e/config.yaml
+      sha256: caa882e8f0ca18152f825c518326b32e502d87700e6b9684a0ca29a5f820dc3b
+- study: electricity
+  run_id: re4ca7ecf2166
+  label: electricity-horizon-l8d256-exp_base-residual-h2-s11
+  forecast_mode: residual
+  heads: 2
+  variant: exp_base
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re4ca7ecf2166/config.yaml
+      sha256: 8bf2d5f621654ad03cd3ed8d7d1efee1bdc595a2a0ccf5320afb835947324fb1
+- study: electricity
+  run_id: rd10b6ccfaeb1
+  label: electricity-horizon-l8d256-exp_base-residual-h2-s23
+  forecast_mode: residual
+  heads: 2
+  variant: exp_base
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd10b6ccfaeb1/config.yaml
+      sha256: ac55070d197966d9cd15a195c534188f698fc7025bece11c1424f610f7419010
+- study: electricity
+  run_id: r54f09b12bde3
+  label: electricity-horizon-l8d256-exp_base-residual-h2-s37
+  forecast_mode: residual
+  heads: 2
+  variant: exp_base
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r54f09b12bde3/config.yaml
+      sha256: 78ce253bf71bef3b2923621c62718642baa7ddf9a8bfe6c45678842fd9ed462f
+- study: electricity
+  run_id: r58c95bb04f05
+  label: electricity-horizon-l8d256-exp_base-residual-h2-s53
+  forecast_mode: residual
+  heads: 2
+  variant: exp_base
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r58c95bb04f05/config.yaml
+      sha256: 4c2a392b9e185262055ec5177f68aeed0bca2b59a7f3fa468183e555ef139b37
+- study: electricity
+  run_id: r4dd203cff5a8
+  label: electricity-horizon-l8d256-exp_base-residual-h2-s71
+  forecast_mode: residual
+  heads: 2
+  variant: exp_base
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4dd203cff5a8/config.yaml
+      sha256: 16822031221f491b9fbba0379d81b383c289979911c2e7e42885b898b134abbd
+- study: electricity
+  run_id: r33bfa7c50823
+  label: electricity-horizon-l8d256-poly_base-residual-h2-s11
+  forecast_mode: residual
+  heads: 2
+  variant: poly_base
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r33bfa7c50823/config.yaml
+      sha256: 9bbbd571e3349cf2df0d7e39ecd14ffb2dfc17676e414077fe0349ebb940de93
+- study: electricity
+  run_id: r44384f517338
+  label: electricity-horizon-l8d256-poly_base-residual-h2-s23
+  forecast_mode: residual
+  heads: 2
+  variant: poly_base
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r44384f517338/config.yaml
+      sha256: 7a91ac272c2b083b044e2e16b41428311dbd8d9ac51f3fd5b3ebc78089519837
+- study: electricity
+  run_id: r7da195cb2a0a
+  label: electricity-horizon-l8d256-poly_base-residual-h2-s37
+  forecast_mode: residual
+  heads: 2
+  variant: poly_base
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r7da195cb2a0a/config.yaml
+      sha256: 8a05306d741e658aa1de2a1bbed4880fb63fc98f4b2e906bf57d6b78b284d32d
+- study: electricity
+  run_id: r79364de5a5bb
+  label: electricity-horizon-l8d256-poly_base-residual-h2-s53
+  forecast_mode: residual
+  heads: 2
+  variant: poly_base
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r79364de5a5bb/config.yaml
+      sha256: 8e5695cb49c315092eb3c28d9f3b777f834cf05ce28806d83f1c5c73f8d3d20f
+- study: electricity
+  run_id: r4bb0d083f559
+  label: electricity-horizon-l8d256-poly_base-residual-h2-s71
+  forecast_mode: residual
+  heads: 2
+  variant: poly_base
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4bb0d083f559/config.yaml
+      sha256: 298bff833730e26c90421902aea55cfbff5dcf78df281b29564b482c2aa4fe91
+- study: electricity
+  run_id: rd4ba69ee14e0
+  label: electricity-horizon-l8d256-exp_query-residual-h2-s11
+  forecast_mode: residual
+  heads: 2
+  variant: exp_query
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd4ba69ee14e0/config.yaml
+      sha256: 58da5112af9b7dc7eae608b30298ad7b1b6210e4151efa4ba76a54d1c2494b6b
+- study: electricity
+  run_id: rae8fbdcb62f9
+  label: electricity-horizon-l8d256-exp_query-residual-h2-s23
+  forecast_mode: residual
+  heads: 2
+  variant: exp_query
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rae8fbdcb62f9/config.yaml
+      sha256: 1b3d44c078c5e5339b708306d3ec003332c2b682dfb7ad4f245b80db4cedd0b5
+- study: electricity
+  run_id: rda939788c61e
+  label: electricity-horizon-l8d256-exp_query-residual-h2-s37
+  forecast_mode: residual
+  heads: 2
+  variant: exp_query
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rda939788c61e/config.yaml
+      sha256: 655383ed0b4cdbf29a7815ae007aa056c64500638856ab171284544c2664410c
+- study: electricity
+  run_id: r5a994f70c025
+  label: electricity-horizon-l8d256-exp_query-residual-h2-s53
+  forecast_mode: residual
+  heads: 2
+  variant: exp_query
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5a994f70c025/config.yaml
+      sha256: a1664db49bcd114c5937f1ae03752c28a77a7c42b827a2b99f9310015257a615
+- study: electricity
+  run_id: r658bd21545b4
+  label: electricity-horizon-l8d256-exp_query-residual-h2-s71
+  forecast_mode: residual
+  heads: 2
+  variant: exp_query
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r658bd21545b4/config.yaml
+      sha256: a31c4240303434d707cc76594aca2ccd61cfbb6f5142313686b5c404fc9ae7d3
+- study: electricity
+  run_id: r370975de0da1
+  label: electricity-horizon-l8d256-poly_query-residual-h2-s11
+  forecast_mode: residual
+  heads: 2
+  variant: poly_query
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r370975de0da1/config.yaml
+      sha256: 0fb616d213bbd086a48f5e36ffd704abc2b4484b2007d05a6adb4326e35dd199
+- study: electricity
+  run_id: rbcfe15aa392c
+  label: electricity-horizon-l8d256-poly_query-residual-h2-s23
+  forecast_mode: residual
+  heads: 2
+  variant: poly_query
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rbcfe15aa392c/config.yaml
+      sha256: 379dccfa046c7fe5309918010d26827451bf5420a51308aedefdce420da8a927
+- study: electricity
+  run_id: rfb0f2f36caa9
+  label: electricity-horizon-l8d256-poly_query-residual-h2-s37
+  forecast_mode: residual
+  heads: 2
+  variant: poly_query
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfb0f2f36caa9/config.yaml
+      sha256: fa7a05cb07d62ff6d344bd96b6293dac919186f291f2ec59580154d9e434b20d
+- study: electricity
+  run_id: r3f4561d73892
+  label: electricity-horizon-l8d256-poly_query-residual-h2-s53
+  forecast_mode: residual
+  heads: 2
+  variant: poly_query
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3f4561d73892/config.yaml
+      sha256: 2654bf110d3c92c0b298354730a0a59f9cef07791e07c95c89dc37cb4c35bbaf
+- study: electricity
+  run_id: rc3330af91ffe
+  label: electricity-horizon-l8d256-poly_query-residual-h2-s71
+  forecast_mode: residual
+  heads: 2
+  variant: poly_query
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc3330af91ffe/config.yaml
+      sha256: 4395065911eaaf66cdf4afada5020b5540000eeef5ebb053876f4ef7c556c6ee
+- study: electricity
+  run_id: rfb3c6a55a263
+  label: electricity-horizon-l8d256-exp_temp-residual-h2-s11
+  forecast_mode: residual
+  heads: 2
+  variant: exp_temp
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfb3c6a55a263/config.yaml
+      sha256: 0cbf8d54a38004fa774a384abda33c220da87df4002e270f646f0ced9a60057d
+- study: electricity
+  run_id: r4019d7ff3e75
+  label: electricity-horizon-l8d256-exp_temp-residual-h2-s23
+  forecast_mode: residual
+  heads: 2
+  variant: exp_temp
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4019d7ff3e75/config.yaml
+      sha256: e792342a6db0a3e78c97ebf883ac1685f468cc51118085c439a47ffa84c481b0
+- study: electricity
+  run_id: rb3ea002c1696
+  label: electricity-horizon-l8d256-exp_temp-residual-h2-s37
+  forecast_mode: residual
+  heads: 2
+  variant: exp_temp
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb3ea002c1696/config.yaml
+      sha256: 551501faee651e515eee6d297761cf75f3391777bf64b9be4f4f9d8d4cfd02b2
+- study: electricity
+  run_id: r911e0bb66505
+  label: electricity-horizon-l8d256-exp_temp-residual-h2-s53
+  forecast_mode: residual
+  heads: 2
+  variant: exp_temp
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r911e0bb66505/config.yaml
+      sha256: 7ec60ad630375ff50729281c8bac507d440185583b2c128c51832d9b875528d7
+- study: electricity
+  run_id: r4428b9e0e6b5
+  label: electricity-horizon-l8d256-exp_temp-residual-h2-s71
+  forecast_mode: residual
+  heads: 2
+  variant: exp_temp
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4428b9e0e6b5/config.yaml
+      sha256: 2d823b9535970b5dd581747c70cb246c5e878b517c3ebedfe2f80d05276c1120
+- study: electricity
+  run_id: r76811d058e70
+  label: electricity-horizon-l8d256-poly_coeff-residual-h2-s11
+  forecast_mode: residual
+  heads: 2
+  variant: poly_coeff
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r76811d058e70/config.yaml
+      sha256: 04794fc9ffcd3e8d066990df25ef35f7311d20d543261ee2f2d54e62d532d9e8
+- study: electricity
+  run_id: r2bbd08f3a238
+  label: electricity-horizon-l8d256-poly_coeff-residual-h2-s23
+  forecast_mode: residual
+  heads: 2
+  variant: poly_coeff
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2bbd08f3a238/config.yaml
+      sha256: 48909c0aa7de9678d53fb24bc951cf99693cb894dcc1eec60d3ac8703148db3a
+- study: electricity
+  run_id: r575d7f8ae79a
+  label: electricity-horizon-l8d256-poly_coeff-residual-h2-s37
+  forecast_mode: residual
+  heads: 2
+  variant: poly_coeff
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r575d7f8ae79a/config.yaml
+      sha256: 5eb75bfda1072e0be337fc7a26ff5b91f226c7cfe8063e9b926b250379893666
+- study: electricity
+  run_id: raa04a1f7cd1d
+  label: electricity-horizon-l8d256-poly_coeff-residual-h2-s53
+  forecast_mode: residual
+  heads: 2
+  variant: poly_coeff
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/raa04a1f7cd1d/config.yaml
+      sha256: d61ce5fd01fe84f9a8011d926c1a561762180401b96552728ec3feeae1751be2
+- study: electricity
+  run_id: ra9d7afcf099f
+  label: electricity-horizon-l8d256-poly_coeff-residual-h2-s71
+  forecast_mode: residual
+  heads: 2
+  variant: poly_coeff
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra9d7afcf099f/config.yaml
+      sha256: 0e3e81f8a6d938a2412504490e69e843e43f966e47ad16bdcb32efa8a858da7d
+- study: electricity
+  run_id: r758671a23c2c
+  label: electricity-horizon-l8d256-exp_base-residual-h4-s11
+  forecast_mode: residual
+  heads: 4
+  variant: exp_base
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r758671a23c2c/config.yaml
+      sha256: 3b9cb482e2b7c3177ef61453f5febea74300c4d2e15d9ad7e0b829a0dfa34a80
+- study: electricity
+  run_id: rca2be915848d
+  label: electricity-horizon-l8d256-exp_base-residual-h4-s23
+  forecast_mode: residual
+  heads: 4
+  variant: exp_base
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rca2be915848d/config.yaml
+      sha256: ae85425e8cc7afb2558667e164c2503364866466bf2a305c110365e6bb8dbe22
+- study: electricity
+  run_id: r3f440e877d45
+  label: electricity-horizon-l8d256-exp_base-residual-h4-s37
+  forecast_mode: residual
+  heads: 4
+  variant: exp_base
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3f440e877d45/config.yaml
+      sha256: 8b0152adad0b68e7453a919d48cac9f64fee3712b242979e5d92dafd1b82a532
+- study: electricity
+  run_id: rf59c4b5e860a
+  label: electricity-horizon-l8d256-exp_base-residual-h4-s53
+  forecast_mode: residual
+  heads: 4
+  variant: exp_base
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf59c4b5e860a/config.yaml
+      sha256: 91ee6ca4e18c9043395cc1e13e73ea171aac3f48be09a930eface2cfe4343c0f
+- study: electricity
+  run_id: r21a9837a81b0
+  label: electricity-horizon-l8d256-exp_base-residual-h4-s71
+  forecast_mode: residual
+  heads: 4
+  variant: exp_base
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r21a9837a81b0/config.yaml
+      sha256: db67bb873038902f1ad4b41892ee680a2cad53054a479175b219e1ab83a93452
+- study: electricity
+  run_id: r02d9cb50868b
+  label: electricity-horizon-l8d256-poly_base-residual-h4-s11
+  forecast_mode: residual
+  heads: 4
+  variant: poly_base
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r02d9cb50868b/config.yaml
+      sha256: 59c815fa146ef7c7564d9e022cd9d153393a42e1017d1aecbf60776cd773cbff
+- study: electricity
+  run_id: rd467a4e79729
+  label: electricity-horizon-l8d256-poly_base-residual-h4-s23
+  forecast_mode: residual
+  heads: 4
+  variant: poly_base
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd467a4e79729/config.yaml
+      sha256: 9610e74a4072435eca5274538051699950fedcaa929848ab0eb1f4ce4bb3b71c
+- study: electricity
+  run_id: re885fb400e63
+  label: electricity-horizon-l8d256-poly_base-residual-h4-s37
+  forecast_mode: residual
+  heads: 4
+  variant: poly_base
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re885fb400e63/config.yaml
+      sha256: 5888b206db861eb34aea41addf0ab4d6ed1675eb77bc1f35cd56f128b0ebecf5
+- study: electricity
+  run_id: r132afef2e8d0
+  label: electricity-horizon-l8d256-poly_base-residual-h4-s53
+  forecast_mode: residual
+  heads: 4
+  variant: poly_base
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r132afef2e8d0/config.yaml
+      sha256: 994f132a0ddf7f72d6e498e68101e4b5290e049ebbc42454da663ad0aae3afe6
+- study: electricity
+  run_id: r9957525bc031
+  label: electricity-horizon-l8d256-poly_base-residual-h4-s71
+  forecast_mode: residual
+  heads: 4
+  variant: poly_base
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9957525bc031/config.yaml
+      sha256: b769ac56465833413848e5a3b2b1674a38bf29451cf8e3718d75165f17430541
+- study: electricity
+  run_id: rb06182d42371
+  label: electricity-horizon-l8d256-exp_query-residual-h4-s11
+  forecast_mode: residual
+  heads: 4
+  variant: exp_query
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb06182d42371/config.yaml
+      sha256: 4d7a5ad85193df8e638ec02f5663515b9db815f55c4ab89f4376385d57fa4248
+- study: electricity
+  run_id: r233d96c93b56
+  label: electricity-horizon-l8d256-exp_query-residual-h4-s23
+  forecast_mode: residual
+  heads: 4
+  variant: exp_query
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r233d96c93b56/config.yaml
+      sha256: 81c64b712bc00b4f38c6d8f903b57f6173ddd3b804380949bd35857543e6bf76
+- study: electricity
+  run_id: r80c508e3fdb3
+  label: electricity-horizon-l8d256-exp_query-residual-h4-s37
+  forecast_mode: residual
+  heads: 4
+  variant: exp_query
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r80c508e3fdb3/config.yaml
+      sha256: 13b51d3b9b0e479e5f25ab0d8a85263adeb7f413e84749c5e501e81d66c582de
+- study: electricity
+  run_id: rf2f72f32885c
+  label: electricity-horizon-l8d256-exp_query-residual-h4-s53
+  forecast_mode: residual
+  heads: 4
+  variant: exp_query
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf2f72f32885c/config.yaml
+      sha256: e3d607ce9ad5d6b501d04f2d7a172054d023516202c55df9c536584d373f8959
+- study: electricity
+  run_id: r3c063e8a7a45
+  label: electricity-horizon-l8d256-exp_query-residual-h4-s71
+  forecast_mode: residual
+  heads: 4
+  variant: exp_query
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3c063e8a7a45/config.yaml
+      sha256: 316c8db70a15ca0d47bf07794f361760223eb37bdad931fe5b7d96898b434a65
+- study: electricity
+  run_id: rfef01f3b251c
+  label: electricity-horizon-l8d256-poly_query-residual-h4-s11
+  forecast_mode: residual
+  heads: 4
+  variant: poly_query
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfef01f3b251c/config.yaml
+      sha256: ea972b015156c2c354221faeefc6a09cb9adad4b21b19076ff74caf3532d428a
+- study: electricity
+  run_id: rc6547c7212ec
+  label: electricity-horizon-l8d256-poly_query-residual-h4-s23
+  forecast_mode: residual
+  heads: 4
+  variant: poly_query
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc6547c7212ec/config.yaml
+      sha256: fb91647d155505b83140a75417ca43c62d41d0ed331698823837923305cc751f
+- study: electricity
+  run_id: r9d5498df4fe9
+  label: electricity-horizon-l8d256-poly_query-residual-h4-s37
+  forecast_mode: residual
+  heads: 4
+  variant: poly_query
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9d5498df4fe9/config.yaml
+      sha256: b24046098bfe80fb2cea77b28e898e9ca592c229c2d13c9c36d8d862009cd647
+- study: electricity
+  run_id: rfbbd763b8e2d
+  label: electricity-horizon-l8d256-poly_query-residual-h4-s53
+  forecast_mode: residual
+  heads: 4
+  variant: poly_query
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfbbd763b8e2d/config.yaml
+      sha256: beb44b4ab7a1bbf28dbd3a6f2874b4bfb391831f959fe800abe62539f88c50ea
+- study: electricity
+  run_id: rfb8a6da8bd03
+  label: electricity-horizon-l8d256-poly_query-residual-h4-s71
+  forecast_mode: residual
+  heads: 4
+  variant: poly_query
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfb8a6da8bd03/config.yaml
+      sha256: ab825baeeb7b01b78e5318fb609fa34e26891f23930d9f5454d20f1957b7ff18
+- study: electricity
+  run_id: r35fcbf221600
+  label: electricity-horizon-l8d256-exp_temp-residual-h4-s11
+  forecast_mode: residual
+  heads: 4
+  variant: exp_temp
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r35fcbf221600/config.yaml
+      sha256: e9aad6f2b4e026b77c6d0bda457b76b02bcdf871e1ac5da5bdcef8b21dcd0a8e
+- study: electricity
+  run_id: r663a3742883c
+  label: electricity-horizon-l8d256-exp_temp-residual-h4-s23
+  forecast_mode: residual
+  heads: 4
+  variant: exp_temp
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r663a3742883c/config.yaml
+      sha256: 19e139a43e85072f58c79c185a652abe005da0499dfb1d30ccf1a9f69db1e546
+- study: electricity
+  run_id: r4b94f46a6914
+  label: electricity-horizon-l8d256-exp_temp-residual-h4-s37
+  forecast_mode: residual
+  heads: 4
+  variant: exp_temp
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4b94f46a6914/config.yaml
+      sha256: 9459ddd94060c53843e23893b3e780b83cfea248e452bc9fb039f922f6d9b19e
+- study: electricity
+  run_id: r6d276699b099
+  label: electricity-horizon-l8d256-exp_temp-residual-h4-s53
+  forecast_mode: residual
+  heads: 4
+  variant: exp_temp
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r6d276699b099/config.yaml
+      sha256: f76c77127efe643760dc009c083fd62d0fabfef82b19b8d8dc701493ed2aa823
+- study: electricity
+  run_id: r63d69fb2ca1f
+  label: electricity-horizon-l8d256-exp_temp-residual-h4-s71
+  forecast_mode: residual
+  heads: 4
+  variant: exp_temp
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r63d69fb2ca1f/config.yaml
+      sha256: 96e678356e586b69aaadb10923bd87bd2056c377b139024470658ff826b46c79
+- study: electricity
+  run_id: r020f07678ed6
+  label: electricity-horizon-l8d256-poly_coeff-residual-h4-s11
+  forecast_mode: residual
+  heads: 4
+  variant: poly_coeff
+  seed: 11
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r020f07678ed6/config.yaml
+      sha256: 3bdd38b4e889243490a7dcaf48b6113c1a8e23d8300e12ed040d827fb5d6aad7
+- study: electricity
+  run_id: rade609c3000d
+  label: electricity-horizon-l8d256-poly_coeff-residual-h4-s23
+  forecast_mode: residual
+  heads: 4
+  variant: poly_coeff
+  seed: 23
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rade609c3000d/config.yaml
+      sha256: c878978a6ac9cf8194a88db343c5ad35a784eb94d248a3e0ccf2df45d5448050
+- study: electricity
+  run_id: r35d87c6810d2
+  label: electricity-horizon-l8d256-poly_coeff-residual-h4-s37
+  forecast_mode: residual
+  heads: 4
+  variant: poly_coeff
+  seed: 37
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r35d87c6810d2/config.yaml
+      sha256: b3acae2c3e8e5fa17a5ee40dddb38dd2f799a8f203447cdb50ac1f63f2bde868
+- study: electricity
+  run_id: rc8d9954e871e
+  label: electricity-horizon-l8d256-poly_coeff-residual-h4-s53
+  forecast_mode: residual
+  heads: 4
+  variant: poly_coeff
+  seed: 53
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc8d9954e871e/config.yaml
+      sha256: 7f7c040db04283652c6ed31d4bc57f9937dea5ea268500c6fa1785eadd424cfb
+- study: electricity
+  run_id: ra1ada2ba7027
+  label: electricity-horizon-l8d256-poly_coeff-residual-h4-s71
+  forecast_mode: residual
+  heads: 4
+  variant: poly_coeff
+  seed: 71
+  rate: 0.0001
+  layers: 8
+  width: 256
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra1ada2ba7027/config.yaml
+      sha256: 6ddb09573baaea415b6e92b190e17bb2cb3bf57a74f3d032cb5df687cf84f32f
+- study: electricity
+  run_id: r74d528de8240
+  label: electricity-horizon-l12d384-exp_base-direct-h1-s11
+  forecast_mode: direct
+  heads: 1
+  variant: exp_base
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r74d528de8240/config.yaml
+      sha256: 795d32cb0cb3d4ef548253b2dda6b83694411259f88eac75972094100b016ce0
+- study: electricity
+  run_id: rff63f7bd8fce
+  label: electricity-horizon-l12d384-exp_base-direct-h1-s23
+  forecast_mode: direct
+  heads: 1
+  variant: exp_base
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rff63f7bd8fce/config.yaml
+      sha256: 1fc7a808c62a88a520a39a957d079604ca628bcf26877db7a5eda9a39a745297
+- study: electricity
+  run_id: r93228f2b9255
+  label: electricity-horizon-l12d384-exp_base-direct-h1-s37
+  forecast_mode: direct
+  heads: 1
+  variant: exp_base
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r93228f2b9255/config.yaml
+      sha256: e94834338c3c897e732e3488ae0d3ce8d15639ebf656aeb6897904f91e8a91fb
+- study: electricity
+  run_id: rf23194323f7e
+  label: electricity-horizon-l12d384-exp_base-direct-h1-s53
+  forecast_mode: direct
+  heads: 1
+  variant: exp_base
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf23194323f7e/config.yaml
+      sha256: 599172f8f292c722b3edd732f06e95acc8a1022ebc6452fdbe9421018183a643
+- study: electricity
+  run_id: r81f7e746368b
+  label: electricity-horizon-l12d384-exp_base-direct-h1-s71
+  forecast_mode: direct
+  heads: 1
+  variant: exp_base
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r81f7e746368b/config.yaml
+      sha256: 87f29490d9f40e74bff5c344785fa6450676cae50be5a0df68cb19b6fe05b5da
+- study: electricity
+  run_id: r54417a647552
+  label: electricity-horizon-l12d384-poly_base-direct-h1-s11
+  forecast_mode: direct
+  heads: 1
+  variant: poly_base
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r54417a647552/config.yaml
+      sha256: 9ab0f937740fabe5822ecc4603e3510146ee49cdeef02e1e7f3426331670b0c3
+- study: electricity
+  run_id: re3d54d1d7158
+  label: electricity-horizon-l12d384-poly_base-direct-h1-s23
+  forecast_mode: direct
+  heads: 1
+  variant: poly_base
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re3d54d1d7158/config.yaml
+      sha256: 9ebace32ed5396b8cda035c5219d6616f0a5b61751f4c3b3fe978f22be4d1594
+- study: electricity
+  run_id: r0d9e6c723e45
+  label: electricity-horizon-l12d384-poly_base-direct-h1-s37
+  forecast_mode: direct
+  heads: 1
+  variant: poly_base
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0d9e6c723e45/config.yaml
+      sha256: 4371e25bb269017f7d83429c82be34730ba5efe4381b66472f11256290f62636
+- study: electricity
+  run_id: r898162861e09
+  label: electricity-horizon-l12d384-poly_base-direct-h1-s53
+  forecast_mode: direct
+  heads: 1
+  variant: poly_base
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r898162861e09/config.yaml
+      sha256: 701b78b5f86453e6d88b623a81b484bee525485d466c39a7f9845df2c5026718
+- study: electricity
+  run_id: rd713ca80ec37
+  label: electricity-horizon-l12d384-poly_base-direct-h1-s71
+  forecast_mode: direct
+  heads: 1
+  variant: poly_base
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd713ca80ec37/config.yaml
+      sha256: 30553b13c63e7a8e3a343683502b88801b47d907e749df252f199a2372440944
+- study: electricity
+  run_id: r4be2dc91bdcc
+  label: electricity-horizon-l12d384-exp_query-direct-h1-s11
+  forecast_mode: direct
+  heads: 1
+  variant: exp_query
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4be2dc91bdcc/config.yaml
+      sha256: f7fa1801d960f1e7d073be5c4d0ef4e123977d29e7095c1ec286b7d8af21ad25
+- study: electricity
+  run_id: r27612dc54aef
+  label: electricity-horizon-l12d384-exp_query-direct-h1-s23
+  forecast_mode: direct
+  heads: 1
+  variant: exp_query
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r27612dc54aef/config.yaml
+      sha256: f892d22f602cb5ba57bb477de2ec52d82c12c119b3ac999f06946a5db6ccfa3d
+- study: electricity
+  run_id: rd4e475354840
+  label: electricity-horizon-l12d384-exp_query-direct-h1-s37
+  forecast_mode: direct
+  heads: 1
+  variant: exp_query
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd4e475354840/config.yaml
+      sha256: 9c294da164767fdc5193cb234c1bc3d1b58572899e7990d239cda052ee295796
+- study: electricity
+  run_id: rac57a0f06c79
+  label: electricity-horizon-l12d384-exp_query-direct-h1-s53
+  forecast_mode: direct
+  heads: 1
+  variant: exp_query
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rac57a0f06c79/config.yaml
+      sha256: 0c0ec7f2da0b45b8056aae0df3e7ca1ad54903953f175f43c4b311bc63a44b20
+- study: electricity
+  run_id: r9685f1467f11
+  label: electricity-horizon-l12d384-exp_query-direct-h1-s71
+  forecast_mode: direct
+  heads: 1
+  variant: exp_query
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9685f1467f11/config.yaml
+      sha256: fb2038132f5be82bd54e9dc98d0375c7fc9ab8da46c44b2a7efec62bf4abdb8b
+- study: electricity
+  run_id: rd5de7f94e97b
+  label: electricity-horizon-l12d384-poly_query-direct-h1-s11
+  forecast_mode: direct
+  heads: 1
+  variant: poly_query
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd5de7f94e97b/config.yaml
+      sha256: 87ce51c587f0ced594601094630619818bcfe2c19264660ac7c6bc224bf4ee74
+- study: electricity
+  run_id: r35f8f2e66b92
+  label: electricity-horizon-l12d384-poly_query-direct-h1-s23
+  forecast_mode: direct
+  heads: 1
+  variant: poly_query
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r35f8f2e66b92/config.yaml
+      sha256: 56010fc554376c113b929e37babc759387a7cc7c2adee12cc2ca1e2280826db8
+- study: electricity
+  run_id: r318714a57b08
+  label: electricity-horizon-l12d384-poly_query-direct-h1-s37
+  forecast_mode: direct
+  heads: 1
+  variant: poly_query
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r318714a57b08/config.yaml
+      sha256: b8e9c91407b46f97e21d0fb6d40bca6030cee304217f5dfec321e9377df94ca8
+- study: electricity
+  run_id: r818b2b5535a3
+  label: electricity-horizon-l12d384-poly_query-direct-h1-s53
+  forecast_mode: direct
+  heads: 1
+  variant: poly_query
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r818b2b5535a3/config.yaml
+      sha256: e5e0600e639743f447e19b9587c6365506be259d913f1e0b4db80b52c570ab50
+- study: electricity
+  run_id: re4052a05c3a1
+  label: electricity-horizon-l12d384-poly_query-direct-h1-s71
+  forecast_mode: direct
+  heads: 1
+  variant: poly_query
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re4052a05c3a1/config.yaml
+      sha256: a308cf4f3bdd0052310c3932ce4c7b66920058354e0cc3d4c8046cdd0ce47d51
+- study: electricity
+  run_id: re1a266d1f034
+  label: electricity-horizon-l12d384-exp_temp-direct-h1-s11
+  forecast_mode: direct
+  heads: 1
+  variant: exp_temp
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re1a266d1f034/config.yaml
+      sha256: b7b4754caf1fd1a2baabb874c994c7d5921a0ba93fa6f69a4e63889debebd314
+- study: electricity
+  run_id: r9a14fdb89035
+  label: electricity-horizon-l12d384-exp_temp-direct-h1-s23
+  forecast_mode: direct
+  heads: 1
+  variant: exp_temp
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9a14fdb89035/config.yaml
+      sha256: c84924b778ab3ac3b865bf04ba708741a695e847771ae87b6f9b28683e6d2303
+- study: electricity
+  run_id: r8f126bcfeadf
+  label: electricity-horizon-l12d384-exp_temp-direct-h1-s37
+  forecast_mode: direct
+  heads: 1
+  variant: exp_temp
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8f126bcfeadf/config.yaml
+      sha256: 8c1eb3830f08f147cfdc31c4c9d2c7fdf4d43529cf72b076146b4383e7fccf8c
+- study: electricity
+  run_id: r6028c1daadce
+  label: electricity-horizon-l12d384-exp_temp-direct-h1-s53
+  forecast_mode: direct
+  heads: 1
+  variant: exp_temp
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r6028c1daadce/config.yaml
+      sha256: 87f70fee2ed4abb63074ed315f20e606e49d9c0bf82985ae08245316cc28a93a
+- study: electricity
+  run_id: r8d077468c797
+  label: electricity-horizon-l12d384-exp_temp-direct-h1-s71
+  forecast_mode: direct
+  heads: 1
+  variant: exp_temp
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8d077468c797/config.yaml
+      sha256: 617371e0b1726737a05ecc8d2a5cae5f8aad8b06d1c4d3bc53d272c562e08aae
+- study: electricity
+  run_id: r20eae434556f
+  label: electricity-horizon-l12d384-poly_coeff-direct-h1-s11
+  forecast_mode: direct
+  heads: 1
+  variant: poly_coeff
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r20eae434556f/config.yaml
+      sha256: 9c4505400bbcee04cb28f3981ae630dd6151e92ec722c94dd151479581d8513b
+- study: electricity
+  run_id: rf32570b294f3
+  label: electricity-horizon-l12d384-poly_coeff-direct-h1-s23
+  forecast_mode: direct
+  heads: 1
+  variant: poly_coeff
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf32570b294f3/config.yaml
+      sha256: e00c8be19943b36b34e0c2bf9d9be894904ea7abaf6274b5e5ddc0a08773014c
+- study: electricity
+  run_id: r83305649c5fc
+  label: electricity-horizon-l12d384-poly_coeff-direct-h1-s37
+  forecast_mode: direct
+  heads: 1
+  variant: poly_coeff
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r83305649c5fc/config.yaml
+      sha256: b68b9397ae7d2796a16419dec018c3db1decf35af59a78e91b502a7e234399a3
+- study: electricity
+  run_id: r5df126a57129
+  label: electricity-horizon-l12d384-poly_coeff-direct-h1-s53
+  forecast_mode: direct
+  heads: 1
+  variant: poly_coeff
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5df126a57129/config.yaml
+      sha256: b7276a9031cd28d67106aeb768c83b1a913857c296bee86ba01f103c46ba467d
+- study: electricity
+  run_id: r9d67fb9615e5
+  label: electricity-horizon-l12d384-poly_coeff-direct-h1-s71
+  forecast_mode: direct
+  heads: 1
+  variant: poly_coeff
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9d67fb9615e5/config.yaml
+      sha256: 8d8c599eacddf10df16372d04fe855063560d7234db3fa4b95fbbbf84a50c742
+- study: electricity
+  run_id: rd66bfc611fbb
+  label: electricity-horizon-l12d384-exp_base-direct-h2-s11
+  forecast_mode: direct
+  heads: 2
+  variant: exp_base
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd66bfc611fbb/config.yaml
+      sha256: 0f7e178c518cfa5e4dc54f7783c5740b3dce2142fb40669a71e3cbcee9f7c7a7
+- study: electricity
+  run_id: r1182baf00ab1
+  label: electricity-horizon-l12d384-exp_base-direct-h2-s23
+  forecast_mode: direct
+  heads: 2
+  variant: exp_base
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r1182baf00ab1/config.yaml
+      sha256: 43d7e7130992f922577b334d981b483fbe6ba3d5b32d4d444de86a6dce156b32
+- study: electricity
+  run_id: re5275e2291e0
+  label: electricity-horizon-l12d384-exp_base-direct-h2-s37
+  forecast_mode: direct
+  heads: 2
+  variant: exp_base
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re5275e2291e0/config.yaml
+      sha256: a68384663d7df5474a63350b2276bfae809610a4848ac91b5cbac9d3c5e8eecc
+- study: electricity
+  run_id: rfe50ba40f7f8
+  label: electricity-horizon-l12d384-exp_base-direct-h2-s53
+  forecast_mode: direct
+  heads: 2
+  variant: exp_base
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfe50ba40f7f8/config.yaml
+      sha256: 7db073aef2e8f67a2f3ca84dd16b0ef50800bd12fb404495cbbfb969f4cf6a7c
+- study: electricity
+  run_id: rae9c57ce149f
+  label: electricity-horizon-l12d384-exp_base-direct-h2-s71
+  forecast_mode: direct
+  heads: 2
+  variant: exp_base
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rae9c57ce149f/config.yaml
+      sha256: 0d3262f4d11f5344776241be6e743bc522fb70d1e38efc10ce27b68a034a9abf
+- study: electricity
+  run_id: r42b5997e003d
+  label: electricity-horizon-l12d384-poly_base-direct-h2-s11
+  forecast_mode: direct
+  heads: 2
+  variant: poly_base
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r42b5997e003d/config.yaml
+      sha256: f1b0ad4e9516e811dfaece70df09fe63d49a340f1f47250dc5468a36c8a9efe9
+- study: electricity
+  run_id: rb63935da3fe7
+  label: electricity-horizon-l12d384-poly_base-direct-h2-s23
+  forecast_mode: direct
+  heads: 2
+  variant: poly_base
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb63935da3fe7/config.yaml
+      sha256: 652d320d7e4cd57dd4767cbc6a125f3e3c80d1a3b6f39f73ea150a215b09f3a8
+- study: electricity
+  run_id: r77da41d4d536
+  label: electricity-horizon-l12d384-poly_base-direct-h2-s37
+  forecast_mode: direct
+  heads: 2
+  variant: poly_base
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r77da41d4d536/config.yaml
+      sha256: 5bab7e546f4e7705aa82d54a91542d39723c651698c83da7bde565d9ee10375f
+- study: electricity
+  run_id: r7a2a584ac76c
+  label: electricity-horizon-l12d384-poly_base-direct-h2-s53
+  forecast_mode: direct
+  heads: 2
+  variant: poly_base
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r7a2a584ac76c/config.yaml
+      sha256: e6f0402dce367f3e6184a8c3bf2641e5b42ffbc910e7bca0c535b9227cc396fc
+- study: electricity
+  run_id: r921782036923
+  label: electricity-horizon-l12d384-poly_base-direct-h2-s71
+  forecast_mode: direct
+  heads: 2
+  variant: poly_base
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r921782036923/config.yaml
+      sha256: 5cde056eb6dd7d2dccbb1e2534464c38931eebb2b7394de01837ed3a21f6be1f
+- study: electricity
+  run_id: raf1f811e56de
+  label: electricity-horizon-l12d384-exp_query-direct-h2-s11
+  forecast_mode: direct
+  heads: 2
+  variant: exp_query
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/raf1f811e56de/config.yaml
+      sha256: 26baa1229f9a8afa83b3d851f4b63a279dc63e09369a6283d333cdd4ee8c4c52
+- study: electricity
+  run_id: rac3cef5cc817
+  label: electricity-horizon-l12d384-exp_query-direct-h2-s23
+  forecast_mode: direct
+  heads: 2
+  variant: exp_query
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rac3cef5cc817/config.yaml
+      sha256: 7438d2d306dacf4e1e16ec914f675d202dd9864dae2de925bb787c95c6330bba
+- study: electricity
+  run_id: re1afd8778c28
+  label: electricity-horizon-l12d384-exp_query-direct-h2-s37
+  forecast_mode: direct
+  heads: 2
+  variant: exp_query
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re1afd8778c28/config.yaml
+      sha256: 0cac81bfcbadc9efdea6b79dc0ecd6a788d71434caed5351e4270879ba244fb8
+- study: electricity
+  run_id: r245f80769f33
+  label: electricity-horizon-l12d384-exp_query-direct-h2-s53
+  forecast_mode: direct
+  heads: 2
+  variant: exp_query
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r245f80769f33/config.yaml
+      sha256: d2628bc5824183fd93345f575d343cd2607687b3516727197bd4e91de2223b16
+- study: electricity
+  run_id: r198fd54f39d9
+  label: electricity-horizon-l12d384-exp_query-direct-h2-s71
+  forecast_mode: direct
+  heads: 2
+  variant: exp_query
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r198fd54f39d9/config.yaml
+      sha256: fec3344dbaf5aa99a8c752e641aa38f090ffce032b7cb5f6182c7f0287ca312c
+- study: electricity
+  run_id: r248628940f6b
+  label: electricity-horizon-l12d384-poly_query-direct-h2-s11
+  forecast_mode: direct
+  heads: 2
+  variant: poly_query
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r248628940f6b/config.yaml
+      sha256: 5e8e78f28ea9fd1e65da2d0ead3063ba11d95cec171f19195794c3da90945370
+- study: electricity
+  run_id: r4783d2665cc0
+  label: electricity-horizon-l12d384-poly_query-direct-h2-s23
+  forecast_mode: direct
+  heads: 2
+  variant: poly_query
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4783d2665cc0/config.yaml
+      sha256: defcb2afc481e235ab3a2e5a63bc6868a269aed48311ce24f18b93fe7403188e
+- study: electricity
+  run_id: rd8a0dd6eaeb5
+  label: electricity-horizon-l12d384-poly_query-direct-h2-s37
+  forecast_mode: direct
+  heads: 2
+  variant: poly_query
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd8a0dd6eaeb5/config.yaml
+      sha256: 5873b7385b90d0f082d3a50a9988841126e76929c60e7f790bf580cb4d170524
+- study: electricity
+  run_id: ra0ed0d8eb365
+  label: electricity-horizon-l12d384-poly_query-direct-h2-s53
+  forecast_mode: direct
+  heads: 2
+  variant: poly_query
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra0ed0d8eb365/config.yaml
+      sha256: 7b157767e87578ffbeadf5facd1a7d2dcaa80785d1794a1a49fa6e05c6ae10f7
+- study: electricity
+  run_id: r9beb8451bcc5
+  label: electricity-horizon-l12d384-poly_query-direct-h2-s71
+  forecast_mode: direct
+  heads: 2
+  variant: poly_query
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9beb8451bcc5/config.yaml
+      sha256: 9d3877e156fd6ff1c6d0d3324d81569df8c89955749bae9bb67fa036e9508318
+- study: electricity
+  run_id: r6db4cacb031c
+  label: electricity-horizon-l12d384-exp_temp-direct-h2-s11
+  forecast_mode: direct
+  heads: 2
+  variant: exp_temp
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r6db4cacb031c/config.yaml
+      sha256: 1043942b288713e0fedfe46e9d65378293b83fbcd292a80ca47c5b03c63f0f7f
+- study: electricity
+  run_id: re6070d590d68
+  label: electricity-horizon-l12d384-exp_temp-direct-h2-s23
+  forecast_mode: direct
+  heads: 2
+  variant: exp_temp
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re6070d590d68/config.yaml
+      sha256: 04459f59011d605f442e02e17a982c1e9240be0d814f42b874946b8df1d05109
+- study: electricity
+  run_id: r3184f83f8b86
+  label: electricity-horizon-l12d384-exp_temp-direct-h2-s37
+  forecast_mode: direct
+  heads: 2
+  variant: exp_temp
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3184f83f8b86/config.yaml
+      sha256: 6f3b2d14984e9f17b3b684ea464a96b27df1f4aaffee07be200236cfe329e5d2
+- study: electricity
+  run_id: r3b8240feb192
+  label: electricity-horizon-l12d384-exp_temp-direct-h2-s53
+  forecast_mode: direct
+  heads: 2
+  variant: exp_temp
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3b8240feb192/config.yaml
+      sha256: a5162872a7d2f307a90f0636aa69016b93a8b317b9efad12543f8a1ba7f9001d
+- study: electricity
+  run_id: r18bd6a9750a0
+  label: electricity-horizon-l12d384-exp_temp-direct-h2-s71
+  forecast_mode: direct
+  heads: 2
+  variant: exp_temp
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r18bd6a9750a0/config.yaml
+      sha256: 576fe13bb8f9fb4afc657ddd016e19802c8f2030dc406b17fe85dd3eaa49b46f
+- study: electricity
+  run_id: r04dc0a764fa8
+  label: electricity-horizon-l12d384-poly_coeff-direct-h2-s11
+  forecast_mode: direct
+  heads: 2
+  variant: poly_coeff
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r04dc0a764fa8/config.yaml
+      sha256: 08f49ff6d2c53ba78e3ec214315f96ae2f1a6345d189de7c77364828785240bd
+- study: electricity
+  run_id: r8746bce49d58
+  label: electricity-horizon-l12d384-poly_coeff-direct-h2-s23
+  forecast_mode: direct
+  heads: 2
+  variant: poly_coeff
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8746bce49d58/config.yaml
+      sha256: b7040f8c08ad34a7a03f43b45cde7d71e3282e7809d2ff8a653547b139051ff4
+- study: electricity
+  run_id: rd26b607bbdd1
+  label: electricity-horizon-l12d384-poly_coeff-direct-h2-s37
+  forecast_mode: direct
+  heads: 2
+  variant: poly_coeff
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd26b607bbdd1/config.yaml
+      sha256: 12f360a8aedc002991d5be946e2455378512474cb2faa412315120a45c3c1d08
+- study: electricity
+  run_id: r0d971bc309eb
+  label: electricity-horizon-l12d384-poly_coeff-direct-h2-s53
+  forecast_mode: direct
+  heads: 2
+  variant: poly_coeff
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0d971bc309eb/config.yaml
+      sha256: 0403e61b6e97abd2ffa0ef12809bd4b6dcbeca8093f7023b170841f814cb1092
+- study: electricity
+  run_id: r90d45cfb6eb6
+  label: electricity-horizon-l12d384-poly_coeff-direct-h2-s71
+  forecast_mode: direct
+  heads: 2
+  variant: poly_coeff
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r90d45cfb6eb6/config.yaml
+      sha256: 722f731f4b42865764dad5bd294bc3a1c7ddf761745dcbb450d61abc9f7a5545
+- study: electricity
+  run_id: ra5c59d3df884
+  label: electricity-horizon-l12d384-exp_base-direct-h4-s11
+  forecast_mode: direct
+  heads: 4
+  variant: exp_base
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra5c59d3df884/config.yaml
+      sha256: 1816d1d642ca4fbb790d742b0f7ec95cd8870d98433cf29f42b259388e92d2fc
+- study: electricity
+  run_id: r3cdb11aec849
+  label: electricity-horizon-l12d384-exp_base-direct-h4-s23
+  forecast_mode: direct
+  heads: 4
+  variant: exp_base
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3cdb11aec849/config.yaml
+      sha256: 85ac2e95fdc30ebe8b9e515e1dc2a687bfc2392a327ac48021f758dacb1692d7
+- study: electricity
+  run_id: reda0117a76bd
+  label: electricity-horizon-l12d384-exp_base-direct-h4-s37
+  forecast_mode: direct
+  heads: 4
+  variant: exp_base
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/reda0117a76bd/config.yaml
+      sha256: 3444d953da9e7427255a8e1e99515670305bb3119d933141303121a33d7a637b
+- study: electricity
+  run_id: rddca0b48a463
+  label: electricity-horizon-l12d384-exp_base-direct-h4-s53
+  forecast_mode: direct
+  heads: 4
+  variant: exp_base
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rddca0b48a463/config.yaml
+      sha256: 8576d47eb6b35cf347a73c5786b0f2d522286252b400eaea27240a9c726d6a7e
+- study: electricity
+  run_id: r87cb61a8be4b
+  label: electricity-horizon-l12d384-exp_base-direct-h4-s71
+  forecast_mode: direct
+  heads: 4
+  variant: exp_base
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r87cb61a8be4b/config.yaml
+      sha256: 524272f059701db53cda7f6cc50349b2f1daeefc9f9c0ab07728f1c8bd47e668
+- study: electricity
+  run_id: rd0d4904b44f7
+  label: electricity-horizon-l12d384-poly_base-direct-h4-s11
+  forecast_mode: direct
+  heads: 4
+  variant: poly_base
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd0d4904b44f7/config.yaml
+      sha256: f7a9719d109699502f8e7be6affbc06118c1821365f51a822e5964cb1468c3fa
+- study: electricity
+  run_id: rc946e01b8ca7
+  label: electricity-horizon-l12d384-poly_base-direct-h4-s23
+  forecast_mode: direct
+  heads: 4
+  variant: poly_base
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc946e01b8ca7/config.yaml
+      sha256: 3e6dd98a3d7a31b52d8227676cdb628d2e37dcdde766330e8f6027add742932b
+- study: electricity
+  run_id: r2f51779e5a7b
+  label: electricity-horizon-l12d384-poly_base-direct-h4-s37
+  forecast_mode: direct
+  heads: 4
+  variant: poly_base
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2f51779e5a7b/config.yaml
+      sha256: cad824acc9378d7d66ed5071b358b46a9b4fc2366eb971a084055b2b61838378
+- study: electricity
+  run_id: re017211d7c86
+  label: electricity-horizon-l12d384-poly_base-direct-h4-s53
+  forecast_mode: direct
+  heads: 4
+  variant: poly_base
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re017211d7c86/config.yaml
+      sha256: 16dc66de06d9ff44d77015931d8613715ef7b828b409bec27ca08c7271c4a396
+- study: electricity
+  run_id: r49a3217fb73c
+  label: electricity-horizon-l12d384-poly_base-direct-h4-s71
+  forecast_mode: direct
+  heads: 4
+  variant: poly_base
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r49a3217fb73c/config.yaml
+      sha256: e530d565d99ba5f872bf0e5800d4eeab63880479a75e0828eb2c786e7c18b59a
+- study: electricity
+  run_id: r36b1099efb3b
+  label: electricity-horizon-l12d384-exp_query-direct-h4-s11
+  forecast_mode: direct
+  heads: 4
+  variant: exp_query
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r36b1099efb3b/config.yaml
+      sha256: 67a67c286f3f8da4623eec11a54829850940a586e9f710a31bfe6ef809909677
+- study: electricity
+  run_id: r4b456892be85
+  label: electricity-horizon-l12d384-exp_query-direct-h4-s23
+  forecast_mode: direct
+  heads: 4
+  variant: exp_query
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4b456892be85/config.yaml
+      sha256: e7a8e2ead6faee984f796a1d0894aa6c0c4861a41ac9abe8c4f2f4af19ca2162
+- study: electricity
+  run_id: ra8867b1ad1a2
+  label: electricity-horizon-l12d384-exp_query-direct-h4-s37
+  forecast_mode: direct
+  heads: 4
+  variant: exp_query
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra8867b1ad1a2/config.yaml
+      sha256: 61ac466c0ccf89f9cd65a2197ecc12db4e4f5cf39565660e223dc34c38eb955b
+- study: electricity
+  run_id: r62eb87a4e267
+  label: electricity-horizon-l12d384-exp_query-direct-h4-s53
+  forecast_mode: direct
+  heads: 4
+  variant: exp_query
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r62eb87a4e267/config.yaml
+      sha256: 1d1c213eb3e68249095b12cfb57fe6e2b179239f3284b74f9e5090b27a5edf55
+- study: electricity
+  run_id: rbbc7f94d44d0
+  label: electricity-horizon-l12d384-exp_query-direct-h4-s71
+  forecast_mode: direct
+  heads: 4
+  variant: exp_query
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rbbc7f94d44d0/config.yaml
+      sha256: 52689e5e618c0bac84a5f7840518e195d9af5d5ccc6168ed143435e0a65a3568
+- study: electricity
+  run_id: rc94a70d7dd1f
+  label: electricity-horizon-l12d384-poly_query-direct-h4-s11
+  forecast_mode: direct
+  heads: 4
+  variant: poly_query
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc94a70d7dd1f/config.yaml
+      sha256: 3dca9f1b644a3272fbd3c5a5c676ce6a5348b00a716a6d0c3abe86f39f84aa7d
+- study: electricity
+  run_id: rd1cd30f3b30b
+  label: electricity-horizon-l12d384-poly_query-direct-h4-s23
+  forecast_mode: direct
+  heads: 4
+  variant: poly_query
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd1cd30f3b30b/config.yaml
+      sha256: 3fdb832f5ab540500dfadbc6cbed12129fbed6c4af14e9d5f0eade9000b928c0
+- study: electricity
+  run_id: rc17a5cc0515c
+  label: electricity-horizon-l12d384-poly_query-direct-h4-s37
+  forecast_mode: direct
+  heads: 4
+  variant: poly_query
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc17a5cc0515c/config.yaml
+      sha256: de61d45abfdae8279ec572d875c70ee098d7f7632f6230cf6ef2c50bc152cc1c
+- study: electricity
+  run_id: r66fe14ad1804
+  label: electricity-horizon-l12d384-poly_query-direct-h4-s53
+  forecast_mode: direct
+  heads: 4
+  variant: poly_query
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r66fe14ad1804/config.yaml
+      sha256: 20f08c481f62a901115b22f55c868cf13c8ad7a42a68de1281d1781df58f4234
+- study: electricity
+  run_id: r96dac1ca736f
+  label: electricity-horizon-l12d384-poly_query-direct-h4-s71
+  forecast_mode: direct
+  heads: 4
+  variant: poly_query
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r96dac1ca736f/config.yaml
+      sha256: 2e800784b7668df7bdb638d535fbcfd979b105bc24ce951d453130f60bfa9fe0
+- study: electricity
+  run_id: r323162070473
+  label: electricity-horizon-l12d384-exp_temp-direct-h4-s11
+  forecast_mode: direct
+  heads: 4
+  variant: exp_temp
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r323162070473/config.yaml
+      sha256: 694d404ffd22cabb4258f27a1a1164bb8d8aeba79139313ad4d9208010e10155
+- study: electricity
+  run_id: rca313492116d
+  label: electricity-horizon-l12d384-exp_temp-direct-h4-s23
+  forecast_mode: direct
+  heads: 4
+  variant: exp_temp
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rca313492116d/config.yaml
+      sha256: 6a52fc34a8dc69e58e0a9a835d792fed6bf8195372bdcb996456235195e5347c
+- study: electricity
+  run_id: r28d9031e447e
+  label: electricity-horizon-l12d384-exp_temp-direct-h4-s37
+  forecast_mode: direct
+  heads: 4
+  variant: exp_temp
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r28d9031e447e/config.yaml
+      sha256: 79270ac29fc4ec7fb56facb3640eb65414a5cb62cf89ee0939367dbfab6fb960
+- study: electricity
+  run_id: r1733156c0fdc
+  label: electricity-horizon-l12d384-exp_temp-direct-h4-s53
+  forecast_mode: direct
+  heads: 4
+  variant: exp_temp
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r1733156c0fdc/config.yaml
+      sha256: e4fba08e439cd2b1cf91331bf483173bb3bcd5fb772f1c32e3d3129eb2eabd0b
+- study: electricity
+  run_id: r61dd922e5f7a
+  label: electricity-horizon-l12d384-exp_temp-direct-h4-s71
+  forecast_mode: direct
+  heads: 4
+  variant: exp_temp
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r61dd922e5f7a/config.yaml
+      sha256: a9ced528d6059012315475a194dbe30178595620ed742287f6f67d47feaa6375
+- study: electricity
+  run_id: re855eea4c6d0
+  label: electricity-horizon-l12d384-poly_coeff-direct-h4-s11
+  forecast_mode: direct
+  heads: 4
+  variant: poly_coeff
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re855eea4c6d0/config.yaml
+      sha256: 4dbe48e11e6abbbb4927c6dcb12eea52b01f98b98c82243c424918cca6f9fa45
+- study: electricity
+  run_id: r25558fa7acf8
+  label: electricity-horizon-l12d384-poly_coeff-direct-h4-s23
+  forecast_mode: direct
+  heads: 4
+  variant: poly_coeff
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r25558fa7acf8/config.yaml
+      sha256: 6e89b0318144d94a902e7ac76dbec1144477cca1e32da4a5ea9f66080a621613
+- study: electricity
+  run_id: rbf9506f22836
+  label: electricity-horizon-l12d384-poly_coeff-direct-h4-s37
+  forecast_mode: direct
+  heads: 4
+  variant: poly_coeff
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rbf9506f22836/config.yaml
+      sha256: e8c701c962b01ed7c6b5c7d0b2b8c043a1fc156c25ac57a81d2ea85a817ba06c
+- study: electricity
+  run_id: r3982b4e0d795
+  label: electricity-horizon-l12d384-poly_coeff-direct-h4-s53
+  forecast_mode: direct
+  heads: 4
+  variant: poly_coeff
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3982b4e0d795/config.yaml
+      sha256: a8b8df5bab80fdbd2afe36bc65d5a8ac36038f5243f6aff14a5a91f720d52c1d
+- study: electricity
+  run_id: r563b0c1e585b
+  label: electricity-horizon-l12d384-poly_coeff-direct-h4-s71
+  forecast_mode: direct
+  heads: 4
+  variant: poly_coeff
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r563b0c1e585b/config.yaml
+      sha256: 3a17fa430aea269a8741a7282c02689753ba40a6fcd02c15ba58a44533209cb6
+- study: electricity
+  run_id: r3cd97a696fc8
+  label: electricity-horizon-l12d384-exp_base-residual-h1-s11
+  forecast_mode: residual
+  heads: 1
+  variant: exp_base
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3cd97a696fc8/config.yaml
+      sha256: 330697399a685b3e1550d8ed9d3214bcf153ce95c9f68d71600a9cd2a9b55324
+- study: electricity
+  run_id: r274e910ff813
+  label: electricity-horizon-l12d384-exp_base-residual-h1-s23
+  forecast_mode: residual
+  heads: 1
+  variant: exp_base
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r274e910ff813/config.yaml
+      sha256: df863d45e26b287c86740e45f199c88d53aa133ade3b0747087aeefbb8f41c84
+- study: electricity
+  run_id: re3ca421bb654
+  label: electricity-horizon-l12d384-exp_base-residual-h1-s37
+  forecast_mode: residual
+  heads: 1
+  variant: exp_base
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re3ca421bb654/config.yaml
+      sha256: 21ff5596a651d3b27c924cb18c4de563999d90f21797de1fe4d0cce7400e709c
+- study: electricity
+  run_id: r40eb9f8ed2e7
+  label: electricity-horizon-l12d384-exp_base-residual-h1-s53
+  forecast_mode: residual
+  heads: 1
+  variant: exp_base
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r40eb9f8ed2e7/config.yaml
+      sha256: f43ff5cfedce6fd449c41cdfb74c86166f70791fb39aeb11abe9b961d6de92bf
+- study: electricity
+  run_id: r444bd37177cc
+  label: electricity-horizon-l12d384-exp_base-residual-h1-s71
+  forecast_mode: residual
+  heads: 1
+  variant: exp_base
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r444bd37177cc/config.yaml
+      sha256: 686d7361c61867e9e80704be3d9751766a93fcff6dd68d2ffdeba72d542d1367
+- study: electricity
+  run_id: r490c8ec5fed3
+  label: electricity-horizon-l12d384-poly_base-residual-h1-s11
+  forecast_mode: residual
+  heads: 1
+  variant: poly_base
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r490c8ec5fed3/config.yaml
+      sha256: 8fc52855aed59ee96201bd23ccd2694640f61e3008fe67fb44cf2f39a4b6de00
+- study: electricity
+  run_id: r53d6296837de
+  label: electricity-horizon-l12d384-poly_base-residual-h1-s23
+  forecast_mode: residual
+  heads: 1
+  variant: poly_base
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r53d6296837de/config.yaml
+      sha256: 4fdb3323948b8fe57c7cab77ed14a2ce2734fb4ac537ceea55feb22f8ac45da3
+- study: electricity
+  run_id: ra75144780e2f
+  label: electricity-horizon-l12d384-poly_base-residual-h1-s37
+  forecast_mode: residual
+  heads: 1
+  variant: poly_base
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra75144780e2f/config.yaml
+      sha256: 700c37e93bc489d9185150682a74163bd015775d7100e9fede627325ba087247
+- study: electricity
+  run_id: r215739222ed2
+  label: electricity-horizon-l12d384-poly_base-residual-h1-s53
+  forecast_mode: residual
+  heads: 1
+  variant: poly_base
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r215739222ed2/config.yaml
+      sha256: 7e46c4a7aacf80bbd26302b2df791787a3e723f541d8e476e7d76b1bc196e5f8
+- study: electricity
+  run_id: r433b8952cf79
+  label: electricity-horizon-l12d384-poly_base-residual-h1-s71
+  forecast_mode: residual
+  heads: 1
+  variant: poly_base
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r433b8952cf79/config.yaml
+      sha256: c9717b94c2e3c0a73d0a79c86af28bcf4e52281a990cc5c50e661873f069885a
+- study: electricity
+  run_id: r90527cd3b9a9
+  label: electricity-horizon-l12d384-exp_query-residual-h1-s11
+  forecast_mode: residual
+  heads: 1
+  variant: exp_query
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r90527cd3b9a9/config.yaml
+      sha256: fef7915cd121ac0ccc6b02b07795c4c7e90e8479f7a017bb6ea70f6db1ce1d89
+- study: electricity
+  run_id: rd787c02d6774
+  label: electricity-horizon-l12d384-exp_query-residual-h1-s23
+  forecast_mode: residual
+  heads: 1
+  variant: exp_query
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd787c02d6774/config.yaml
+      sha256: 204d4caf6ed80ca6b2dc0fc1e5a3cdcaea397493343d0e514bf472d6f5bdfbae
+- study: electricity
+  run_id: rea9937ae687e
+  label: electricity-horizon-l12d384-exp_query-residual-h1-s37
+  forecast_mode: residual
+  heads: 1
+  variant: exp_query
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rea9937ae687e/config.yaml
+      sha256: 47099330027945270d8e6845a814e50bc374a56f07317a1131b90670b95f45e2
+- study: electricity
+  run_id: rcea1f3c501eb
+  label: electricity-horizon-l12d384-exp_query-residual-h1-s53
+  forecast_mode: residual
+  heads: 1
+  variant: exp_query
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rcea1f3c501eb/config.yaml
+      sha256: bf768867cefbbe927211b0c509e8c3aab994252f95c3314d2de3402292d3e32a
+- study: electricity
+  run_id: r5cd70ca2ae74
+  label: electricity-horizon-l12d384-exp_query-residual-h1-s71
+  forecast_mode: residual
+  heads: 1
+  variant: exp_query
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5cd70ca2ae74/config.yaml
+      sha256: 3464deeb5967a39492955453c336dcdc3f69a0a048591e0437dafe3e22f0e69f
+- study: electricity
+  run_id: r16c035af2b00
+  label: electricity-horizon-l12d384-poly_query-residual-h1-s11
+  forecast_mode: residual
+  heads: 1
+  variant: poly_query
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r16c035af2b00/config.yaml
+      sha256: dca4d8ae9f1b48c0ecb4fb41a00b15d237d528e92a01ff6eb42375398882990f
+- study: electricity
+  run_id: r790eefb2262f
+  label: electricity-horizon-l12d384-poly_query-residual-h1-s23
+  forecast_mode: residual
+  heads: 1
+  variant: poly_query
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r790eefb2262f/config.yaml
+      sha256: 1091294aeae3597674f98eff406a45db21237c77a68a403507fae4abd15b9f63
+- study: electricity
+  run_id: r31a2004c79f5
+  label: electricity-horizon-l12d384-poly_query-residual-h1-s37
+  forecast_mode: residual
+  heads: 1
+  variant: poly_query
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r31a2004c79f5/config.yaml
+      sha256: 6c991204636498c938897c1f11acda35f7875a841f626634a065c2c337772684
+- study: electricity
+  run_id: r90c0d82032c5
+  label: electricity-horizon-l12d384-poly_query-residual-h1-s53
+  forecast_mode: residual
+  heads: 1
+  variant: poly_query
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r90c0d82032c5/config.yaml
+      sha256: 66265b0dc813db6d4479bb750fb47fae800a7a4a08d2922ac1a6adbf871c62be
+- study: electricity
+  run_id: r6f482d43fb84
+  label: electricity-horizon-l12d384-poly_query-residual-h1-s71
+  forecast_mode: residual
+  heads: 1
+  variant: poly_query
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r6f482d43fb84/config.yaml
+      sha256: 6aee4633dac07cc4eccfdc04ec1833917713b74421b72b3a8f1d6a4d470775e7
+- study: electricity
+  run_id: r27c48bfc2d9b
+  label: electricity-horizon-l12d384-exp_temp-residual-h1-s11
+  forecast_mode: residual
+  heads: 1
+  variant: exp_temp
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r27c48bfc2d9b/config.yaml
+      sha256: 6894d22a2c4fe4ec7cdf5ae69991da83a7f616b2469be1c5bebb371389f198f6
+- study: electricity
+  run_id: r2d7a8f587c52
+  label: electricity-horizon-l12d384-exp_temp-residual-h1-s23
+  forecast_mode: residual
+  heads: 1
+  variant: exp_temp
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2d7a8f587c52/config.yaml
+      sha256: f621e4eee46d69d1a5bac54e63fdede53602f1b0fb90b0e5bdd1a34998371206
+- study: electricity
+  run_id: rd407e028e366
+  label: electricity-horizon-l12d384-exp_temp-residual-h1-s37
+  forecast_mode: residual
+  heads: 1
+  variant: exp_temp
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd407e028e366/config.yaml
+      sha256: 3fb3ed9c7487e6b5350f17751243f9408e8cb677776eb95e4620128307fafb91
+- study: electricity
+  run_id: r755b30446649
+  label: electricity-horizon-l12d384-exp_temp-residual-h1-s53
+  forecast_mode: residual
+  heads: 1
+  variant: exp_temp
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r755b30446649/config.yaml
+      sha256: ace4dd2b7d9c121d04c130a21a01e4626373b50796f16cfb6303ced2f16c9bc6
+- study: electricity
+  run_id: rf94325f2eb20
+  label: electricity-horizon-l12d384-exp_temp-residual-h1-s71
+  forecast_mode: residual
+  heads: 1
+  variant: exp_temp
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf94325f2eb20/config.yaml
+      sha256: c6b660f704b1658118e99d04d5f26de501251ef64650f225ca2ea3fe3f4202b6
+- study: electricity
+  run_id: r3a04e98657c0
+  label: electricity-horizon-l12d384-poly_coeff-residual-h1-s11
+  forecast_mode: residual
+  heads: 1
+  variant: poly_coeff
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3a04e98657c0/config.yaml
+      sha256: 183871e66693be32375ddf34efb13feaac097fbb477508bd2eb93316c3dcf952
+- study: electricity
+  run_id: r07b3be7ca916
+  label: electricity-horizon-l12d384-poly_coeff-residual-h1-s23
+  forecast_mode: residual
+  heads: 1
+  variant: poly_coeff
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r07b3be7ca916/config.yaml
+      sha256: f8d7f7006e2231c0bf164def5b37c7748ac2990aa9a149b20e32ad6085e2d8cb
+- study: electricity
+  run_id: rfc2b74c389d7
+  label: electricity-horizon-l12d384-poly_coeff-residual-h1-s37
+  forecast_mode: residual
+  heads: 1
+  variant: poly_coeff
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfc2b74c389d7/config.yaml
+      sha256: df1aa6e7d861303389e4a336c2fdef0a6dd7b063ff79b019d4ba497599a763c8
+- study: electricity
+  run_id: r232fb1b5f330
+  label: electricity-horizon-l12d384-poly_coeff-residual-h1-s53
+  forecast_mode: residual
+  heads: 1
+  variant: poly_coeff
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r232fb1b5f330/config.yaml
+      sha256: 409814412ef1fa07e7e04f454bb0d91cfb3326e7355b335444a3eb06654ddcb6
+- study: electricity
+  run_id: ra8f03bedf618
+  label: electricity-horizon-l12d384-poly_coeff-residual-h1-s71
+  forecast_mode: residual
+  heads: 1
+  variant: poly_coeff
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra8f03bedf618/config.yaml
+      sha256: 19de6cf13c649e29053ed22b89f4bb457d58e4383b8edafb6bc55c2a35a1da98
+- study: electricity
+  run_id: r2ca5cbdb621c
+  label: electricity-horizon-l12d384-exp_base-residual-h2-s11
+  forecast_mode: residual
+  heads: 2
+  variant: exp_base
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2ca5cbdb621c/config.yaml
+      sha256: 9ff21c59e582d51f81ab356f8f0d72a8c2fbdabdbb5bbc8f4067c032a19b19a2
+- study: electricity
+  run_id: rccb9276059d6
+  label: electricity-horizon-l12d384-exp_base-residual-h2-s23
+  forecast_mode: residual
+  heads: 2
+  variant: exp_base
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rccb9276059d6/config.yaml
+      sha256: ba0cd00f7e1478142d94572fc65847e399be94a6eb46d88e3ec4861bc0f887df
+- study: electricity
+  run_id: rb4f147f6f454
+  label: electricity-horizon-l12d384-exp_base-residual-h2-s37
+  forecast_mode: residual
+  heads: 2
+  variant: exp_base
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb4f147f6f454/config.yaml
+      sha256: 302a70094ee24fa00d42099e062c203d8edc0ed0cd1c2bb358c57bdb0d9eba41
+- study: electricity
+  run_id: rc32fad574f5f
+  label: electricity-horizon-l12d384-exp_base-residual-h2-s53
+  forecast_mode: residual
+  heads: 2
+  variant: exp_base
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc32fad574f5f/config.yaml
+      sha256: 52fa1ac81fee5e2a89a5525a8bedcf5a7ede9d513a8c442b43931dcdb31924e8
+- study: electricity
+  run_id: ra85bfc4ed8e7
+  label: electricity-horizon-l12d384-exp_base-residual-h2-s71
+  forecast_mode: residual
+  heads: 2
+  variant: exp_base
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra85bfc4ed8e7/config.yaml
+      sha256: d06e6be05e4254118eb7b487b1d301ce1ca129fc4aa6fbe7aaf8eb76fc022031
+- study: electricity
+  run_id: r71b243ce6f82
+  label: electricity-horizon-l12d384-poly_base-residual-h2-s11
+  forecast_mode: residual
+  heads: 2
+  variant: poly_base
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r71b243ce6f82/config.yaml
+      sha256: fc1495f54361c46b04f1ff7ab4e28f5ca09f8741864f703ed36a6c70e69ef153
+- study: electricity
+  run_id: rdbe261efa252
+  label: electricity-horizon-l12d384-poly_base-residual-h2-s23
+  forecast_mode: residual
+  heads: 2
+  variant: poly_base
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rdbe261efa252/config.yaml
+      sha256: 3e7949295cfc7bd79d9e99332353ea732ba3a9a781954be7facae85763a66773
+- study: electricity
+  run_id: rbe001f2e3f22
+  label: electricity-horizon-l12d384-poly_base-residual-h2-s37
+  forecast_mode: residual
+  heads: 2
+  variant: poly_base
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rbe001f2e3f22/config.yaml
+      sha256: cf7dba2dd4299789d47c86b5d2f27787cb20b5e4a1a22c4e06187b34efc70833
+- study: electricity
+  run_id: rc7496597dd48
+  label: electricity-horizon-l12d384-poly_base-residual-h2-s53
+  forecast_mode: residual
+  heads: 2
+  variant: poly_base
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc7496597dd48/config.yaml
+      sha256: 198de6bd713e7c6c536f0e7dafd80211b355ff67c115167b0c510cd19e74389f
+- study: electricity
+  run_id: rf8bc5a06ca07
+  label: electricity-horizon-l12d384-poly_base-residual-h2-s71
+  forecast_mode: residual
+  heads: 2
+  variant: poly_base
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf8bc5a06ca07/config.yaml
+      sha256: e7c1ff1ecc6b222f2a7ede1160c35fa28677cdc4fb5984607ae35036f0d6b388
+- study: electricity
+  run_id: r3f4f46e3704d
+  label: electricity-horizon-l12d384-exp_query-residual-h2-s11
+  forecast_mode: residual
+  heads: 2
+  variant: exp_query
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3f4f46e3704d/config.yaml
+      sha256: 43c09dd7a6a4927bf4570214fb7f231fa172b8277d6517f3d2d96ac833325d3e
+- study: electricity
+  run_id: rd97526a5114a
+  label: electricity-horizon-l12d384-exp_query-residual-h2-s23
+  forecast_mode: residual
+  heads: 2
+  variant: exp_query
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd97526a5114a/config.yaml
+      sha256: 1438ed4372f9f6d7faac2f477a91e94cc0c9b8743aa8036dbbc3bbe42155d651
+- study: electricity
+  run_id: r48bf298f13e2
+  label: electricity-horizon-l12d384-exp_query-residual-h2-s37
+  forecast_mode: residual
+  heads: 2
+  variant: exp_query
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r48bf298f13e2/config.yaml
+      sha256: ca13e87974619fb3f79202293036c61fa184d5c6c186892e9b300702c6b9120a
+- study: electricity
+  run_id: rb57a8c9214d9
+  label: electricity-horizon-l12d384-exp_query-residual-h2-s53
+  forecast_mode: residual
+  heads: 2
+  variant: exp_query
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb57a8c9214d9/config.yaml
+      sha256: 1f37c5ce6f85f357d0fb5073a212cb0c494bada54d67245628e0e9e508984909
+- study: electricity
+  run_id: r73c566271faf
+  label: electricity-horizon-l12d384-exp_query-residual-h2-s71
+  forecast_mode: residual
+  heads: 2
+  variant: exp_query
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r73c566271faf/config.yaml
+      sha256: 692d1e966c275a545efa428880e2968f64c44cbd93bee93a5e4bdcd03d60a032
+- study: electricity
+  run_id: rb9a7b707ab61
+  label: electricity-horizon-l12d384-poly_query-residual-h2-s11
+  forecast_mode: residual
+  heads: 2
+  variant: poly_query
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb9a7b707ab61/config.yaml
+      sha256: eea8d6607063f5c07457822fe025cd172ede0358bcefa8ebdfdbaf518bc5f9af
+- study: electricity
+  run_id: re0c9c4a93fbb
+  label: electricity-horizon-l12d384-poly_query-residual-h2-s23
+  forecast_mode: residual
+  heads: 2
+  variant: poly_query
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re0c9c4a93fbb/config.yaml
+      sha256: 9db7dfbd59a11dbee862266ff8265c0679b9b9ec67d2853bf93dddec84798865
+- study: electricity
+  run_id: r0e843c55cf0e
+  label: electricity-horizon-l12d384-poly_query-residual-h2-s37
+  forecast_mode: residual
+  heads: 2
+  variant: poly_query
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0e843c55cf0e/config.yaml
+      sha256: b645159f11bba777d2ac015f05eff4675b152e17d8038c45b4678084a4cad1a5
+- study: electricity
+  run_id: rffbfbb8b4ad2
+  label: electricity-horizon-l12d384-poly_query-residual-h2-s53
+  forecast_mode: residual
+  heads: 2
+  variant: poly_query
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rffbfbb8b4ad2/config.yaml
+      sha256: 2e23bb2f66927b398ad05852a0ad21509885c3dccfeb97a30befb3d8fd94ac62
+- study: electricity
+  run_id: rba5a303a5d00
+  label: electricity-horizon-l12d384-poly_query-residual-h2-s71
+  forecast_mode: residual
+  heads: 2
+  variant: poly_query
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rba5a303a5d00/config.yaml
+      sha256: f40a260c6ceef6d6ec4fd8bddafeabd9c0f65cf010ed8bbc787fca83dc7be10b
+- study: electricity
+  run_id: r71c770b68525
+  label: electricity-horizon-l12d384-exp_temp-residual-h2-s11
+  forecast_mode: residual
+  heads: 2
+  variant: exp_temp
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r71c770b68525/config.yaml
+      sha256: d804d4cb41524cf80d5df86403badec009a1df00a25c00423fd3dec095ae862c
+- study: electricity
+  run_id: rde94b9294ae5
+  label: electricity-horizon-l12d384-exp_temp-residual-h2-s23
+  forecast_mode: residual
+  heads: 2
+  variant: exp_temp
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rde94b9294ae5/config.yaml
+      sha256: 8d74a4c9b58b99d304197809d9241543affb4faf5dae87c31bb1faf7e592ba30
+- study: electricity
+  run_id: r8ea24b23aa04
+  label: electricity-horizon-l12d384-exp_temp-residual-h2-s37
+  forecast_mode: residual
+  heads: 2
+  variant: exp_temp
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8ea24b23aa04/config.yaml
+      sha256: 6a7bb2f2758beef960fcfcc7d00286aa1fc1d48826131f8d4a1a48d7bd1f164f
+- study: electricity
+  run_id: r69fb8279ee14
+  label: electricity-horizon-l12d384-exp_temp-residual-h2-s53
+  forecast_mode: residual
+  heads: 2
+  variant: exp_temp
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r69fb8279ee14/config.yaml
+      sha256: 515d7f843aa3facae4c123d4079384ff3543ed49420830bafbb202b7e0cc1de9
+- study: electricity
+  run_id: r34498a510a41
+  label: electricity-horizon-l12d384-exp_temp-residual-h2-s71
+  forecast_mode: residual
+  heads: 2
+  variant: exp_temp
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r34498a510a41/config.yaml
+      sha256: 5284a8fd880d68cd6da315e862f3f702774b10d4651fba5db8a7e4638a04c7c5
+- study: electricity
+  run_id: rd0b057df4757
+  label: electricity-horizon-l12d384-poly_coeff-residual-h2-s11
+  forecast_mode: residual
+  heads: 2
+  variant: poly_coeff
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd0b057df4757/config.yaml
+      sha256: 8226f93d4f412d728195c609b6a929df61374fd767b08ea93d9de87509ed01b9
+- study: electricity
+  run_id: r623853478e23
+  label: electricity-horizon-l12d384-poly_coeff-residual-h2-s23
+  forecast_mode: residual
+  heads: 2
+  variant: poly_coeff
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r623853478e23/config.yaml
+      sha256: da0618c2cb67ee4214f0a393e3869e2ac5d53ea32d923eb323f235dd23ea362c
+- study: electricity
+  run_id: rf0f5c4b6de62
+  label: electricity-horizon-l12d384-poly_coeff-residual-h2-s37
+  forecast_mode: residual
+  heads: 2
+  variant: poly_coeff
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf0f5c4b6de62/config.yaml
+      sha256: 0ac6f2a19042fa15bdbeb8289a9badf7593cf82cd1d82479af406f97ed09c47e
+- study: electricity
+  run_id: rb251e5b038f9
+  label: electricity-horizon-l12d384-poly_coeff-residual-h2-s53
+  forecast_mode: residual
+  heads: 2
+  variant: poly_coeff
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb251e5b038f9/config.yaml
+      sha256: 63c680cdc75e7fa8ecec77ad3fdaa0b9a46dc05ab7d11ecf94a4a3e79f64d3e5
+- study: electricity
+  run_id: r041faafdb0f3
+  label: electricity-horizon-l12d384-poly_coeff-residual-h2-s71
+  forecast_mode: residual
+  heads: 2
+  variant: poly_coeff
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r041faafdb0f3/config.yaml
+      sha256: ebf1db680f12c1307e3fee7c87d79afae51d761dfbad4fe597cf8adf665c896a
+- study: electricity
+  run_id: r47e4f0e7c8f8
+  label: electricity-horizon-l12d384-exp_base-residual-h4-s11
+  forecast_mode: residual
+  heads: 4
+  variant: exp_base
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r47e4f0e7c8f8/config.yaml
+      sha256: 5f02e077579b5028529a8ef8fd39bedd876242987b98328014568b39cbdc0862
+- study: electricity
+  run_id: r44ae324e59a0
+  label: electricity-horizon-l12d384-exp_base-residual-h4-s23
+  forecast_mode: residual
+  heads: 4
+  variant: exp_base
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r44ae324e59a0/config.yaml
+      sha256: d9e547369a2667b83adf715227af8281fd3011be21031ee2b1f19438e5bebb72
+- study: electricity
+  run_id: r3a1340e92dec
+  label: electricity-horizon-l12d384-exp_base-residual-h4-s37
+  forecast_mode: residual
+  heads: 4
+  variant: exp_base
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3a1340e92dec/config.yaml
+      sha256: 783fd2e2aadd37d1e8c6493bf1b3df9cccdcd4a4a7987dc5dc9cb334f18a6a7b
+- study: electricity
+  run_id: rbcdd7894cead
+  label: electricity-horizon-l12d384-exp_base-residual-h4-s53
+  forecast_mode: residual
+  heads: 4
+  variant: exp_base
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rbcdd7894cead/config.yaml
+      sha256: 87bbb7edcc984736a79ec75e423d9c3d91927801aa06fb0761a012de6fae76c5
+- study: electricity
+  run_id: r989fef7685f2
+  label: electricity-horizon-l12d384-exp_base-residual-h4-s71
+  forecast_mode: residual
+  heads: 4
+  variant: exp_base
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r989fef7685f2/config.yaml
+      sha256: e0604a07c0baf784367cfdd71bd227fd56ff052266ca58e4f59597f71d0fd7b0
+- study: electricity
+  run_id: ra6ad9e6d98e5
+  label: electricity-horizon-l12d384-poly_base-residual-h4-s11
+  forecast_mode: residual
+  heads: 4
+  variant: poly_base
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra6ad9e6d98e5/config.yaml
+      sha256: 8c7de46fc0bc6307f4811b7dcea86337dce54aacac8e08c995ba3c58a1c46587
+- study: electricity
+  run_id: r2d55b3e24a0e
+  label: electricity-horizon-l12d384-poly_base-residual-h4-s23
+  forecast_mode: residual
+  heads: 4
+  variant: poly_base
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2d55b3e24a0e/config.yaml
+      sha256: 323e4dd3835ce0d9dcef1456f37031d8c4787c7b9e65cebb9600bd3bee140582
+- study: electricity
+  run_id: r9a4f121617c3
+  label: electricity-horizon-l12d384-poly_base-residual-h4-s37
+  forecast_mode: residual
+  heads: 4
+  variant: poly_base
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9a4f121617c3/config.yaml
+      sha256: 2872afa81d4e62f8e511203b06b411c23e1aaff90eb3cc694112fa56d96a2b3c
+- study: electricity
+  run_id: r24aa14c18ac9
+  label: electricity-horizon-l12d384-poly_base-residual-h4-s53
+  forecast_mode: residual
+  heads: 4
+  variant: poly_base
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r24aa14c18ac9/config.yaml
+      sha256: 55ac7f8366825c7b0efcd7b42e1ce89c4a84ca3b5c4a348ee3713e69ad96a916
+- study: electricity
+  run_id: ra977019f41af
+  label: electricity-horizon-l12d384-poly_base-residual-h4-s71
+  forecast_mode: residual
+  heads: 4
+  variant: poly_base
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra977019f41af/config.yaml
+      sha256: 1b9dad1e17a4ff9f368d9e3f6c8cefccd289cb8d3707f689d0aa20f7e17f843c
+- study: electricity
+  run_id: rf95ea1e0a78e
+  label: electricity-horizon-l12d384-exp_query-residual-h4-s11
+  forecast_mode: residual
+  heads: 4
+  variant: exp_query
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf95ea1e0a78e/config.yaml
+      sha256: 8cb83b10b2c9cadd9c17971352d43bf709a7c5e6a643414146ed34938768585b
+- study: electricity
+  run_id: re16e08a8e1a6
+  label: electricity-horizon-l12d384-exp_query-residual-h4-s23
+  forecast_mode: residual
+  heads: 4
+  variant: exp_query
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re16e08a8e1a6/config.yaml
+      sha256: 18c2cce3188539f3678b4e6e8e5f602818bf78d9868aa1545e9e32e4fe7bd7de
+- study: electricity
+  run_id: r3ef7751f82be
+  label: electricity-horizon-l12d384-exp_query-residual-h4-s37
+  forecast_mode: residual
+  heads: 4
+  variant: exp_query
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3ef7751f82be/config.yaml
+      sha256: 0d5955bb1f1397508c3572f98776460bb366df8cca95afb908d10e4dc8e06f9b
+- study: electricity
+  run_id: r40fef23ec63b
+  label: electricity-horizon-l12d384-exp_query-residual-h4-s53
+  forecast_mode: residual
+  heads: 4
+  variant: exp_query
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r40fef23ec63b/config.yaml
+      sha256: 531983697a710fd5d24a5b1fcf9400ec9ff4c7c41558b2e858b3462899a47442
+- study: electricity
+  run_id: r6534af567b7b
+  label: electricity-horizon-l12d384-exp_query-residual-h4-s71
+  forecast_mode: residual
+  heads: 4
+  variant: exp_query
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r6534af567b7b/config.yaml
+      sha256: 953a404479289c3b9c5f280c5bf39cd599750135ba9c372982958045d9ed60bf
+- study: electricity
+  run_id: r329b13344cd9
+  label: electricity-horizon-l12d384-poly_query-residual-h4-s11
+  forecast_mode: residual
+  heads: 4
+  variant: poly_query
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r329b13344cd9/config.yaml
+      sha256: 3393fe4596b1020cb32a0f6a60f54da768c490f8c013e0c2f67926392a2eb1fd
+- study: electricity
+  run_id: reae20757d238
+  label: electricity-horizon-l12d384-poly_query-residual-h4-s23
+  forecast_mode: residual
+  heads: 4
+  variant: poly_query
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/reae20757d238/config.yaml
+      sha256: 4aaf4e65e141641f7f510af926918cf2198dc49167f3724fc9391458ea92664a
+- study: electricity
+  run_id: r059b275b105d
+  label: electricity-horizon-l12d384-poly_query-residual-h4-s37
+  forecast_mode: residual
+  heads: 4
+  variant: poly_query
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r059b275b105d/config.yaml
+      sha256: 02d1c6cb30ddf1825f86e32e510625d9fc805053513b6493c857e594df2a4e9e
+- study: electricity
+  run_id: ra25c8d1e3d2d
+  label: electricity-horizon-l12d384-poly_query-residual-h4-s53
+  forecast_mode: residual
+  heads: 4
+  variant: poly_query
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra25c8d1e3d2d/config.yaml
+      sha256: d365a486e152567564a73f4d5b2d9a53b1080810893773c6f3c5005ff1a60e8c
+- study: electricity
+  run_id: r509d328885ea
+  label: electricity-horizon-l12d384-poly_query-residual-h4-s71
+  forecast_mode: residual
+  heads: 4
+  variant: poly_query
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r509d328885ea/config.yaml
+      sha256: 043a0e6e558103e9537470917cbf4ec5eff1ba2993a74ac5971c3a7dc6d21831
+- study: electricity
+  run_id: r879f7fd1fe34
+  label: electricity-horizon-l12d384-exp_temp-residual-h4-s11
+  forecast_mode: residual
+  heads: 4
+  variant: exp_temp
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r879f7fd1fe34/config.yaml
+      sha256: 93763f062317110d8ebe629f58de91c70580823672f3a1ab67bd719164d6363e
+- study: electricity
+  run_id: r78c10b272011
+  label: electricity-horizon-l12d384-exp_temp-residual-h4-s23
+  forecast_mode: residual
+  heads: 4
+  variant: exp_temp
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r78c10b272011/config.yaml
+      sha256: 6776a4f131e4eac065c2561e49422f7e2f615d7abe5c563c8a1e76a8099ac076
+- study: electricity
+  run_id: rcab1da5f4943
+  label: electricity-horizon-l12d384-exp_temp-residual-h4-s37
+  forecast_mode: residual
+  heads: 4
+  variant: exp_temp
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rcab1da5f4943/config.yaml
+      sha256: 43d03eaf5eea2e8188f8793ee7c9c31dacf3292a86418550d0e5a22f62c7344c
+- study: electricity
+  run_id: r28e21e693ac8
+  label: electricity-horizon-l12d384-exp_temp-residual-h4-s53
+  forecast_mode: residual
+  heads: 4
+  variant: exp_temp
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r28e21e693ac8/config.yaml
+      sha256: 82ad2fc00f8a862cad465b34add9e5f1a0fc6a7597b33c05c2209aee0c9fc3aa
+- study: electricity
+  run_id: r127df4533f75
+  label: electricity-horizon-l12d384-exp_temp-residual-h4-s71
+  forecast_mode: residual
+  heads: 4
+  variant: exp_temp
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r127df4533f75/config.yaml
+      sha256: c74b4f7bff3456f81e9cf5ea45e0022c59ac5969dedfddcda73f74388065b5cd
+- study: electricity
+  run_id: r6e5469a3c27c
+  label: electricity-horizon-l12d384-poly_coeff-residual-h4-s11
+  forecast_mode: residual
+  heads: 4
+  variant: poly_coeff
+  seed: 11
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r6e5469a3c27c/config.yaml
+      sha256: c6c2d06949a3dbdcfe42e290c6c2e69276b81df920fb41a7b73c9cbad20057ad
+- study: electricity
+  run_id: r61d9c68fae6b
+  label: electricity-horizon-l12d384-poly_coeff-residual-h4-s23
+  forecast_mode: residual
+  heads: 4
+  variant: poly_coeff
+  seed: 23
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r61d9c68fae6b/config.yaml
+      sha256: 054d1bb9c9732df29933882af9ead8f8cc32be2e062534d76599fe6fc3c4aadc
+- study: electricity
+  run_id: ra7369107463e
+  label: electricity-horizon-l12d384-poly_coeff-residual-h4-s37
+  forecast_mode: residual
+  heads: 4
+  variant: poly_coeff
+  seed: 37
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra7369107463e/config.yaml
+      sha256: 2682eac93535a007c97b0a757d15c4a906ecd025365323b7deb1f13571e4a554
+- study: electricity
+  run_id: rdbdf009429a8
+  label: electricity-horizon-l12d384-poly_coeff-residual-h4-s53
+  forecast_mode: residual
+  heads: 4
+  variant: poly_coeff
+  seed: 53
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rdbdf009429a8/config.yaml
+      sha256: 0b05d1a85726ae98beea5276c8f5afc1e9a31a4c341e506038a52f6069d19bc4
+- study: electricity
+  run_id: r547821daee25
+  label: electricity-horizon-l12d384-poly_coeff-residual-h4-s71
+  forecast_mode: residual
+  heads: 4
+  variant: poly_coeff
+  seed: 71
+  rate: 0.0001
+  layers: 12
+  width: 384
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r547821daee25/config.yaml
+      sha256: 6197f18c23ae12d1c706151c779a616c9b5e632a29f6e9abe01162209d0f9faa

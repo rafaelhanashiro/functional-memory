@@ -267,3 +267,39 @@ scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare --cons
 # After committing the new inputs and checking cluster limits
 sbatch --parsable --array=0-61%4 --gres=gpu:1 --exclude=collie,dogo,doodle,mastiff,terrier --output=slurm-%A_%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)" "$offset"
 ```
+
+## Forecast-day conditioning at the two larger sizes
+
+Repeat the six forecast-day variants at eight layers of width 256 and
+twelve layers of width 384. Each shape has 180 fresh runs with one, two
+or four attention heads, direct or residual forecasting, and the same
+five paired seeds. The per-head Q/K and value widths are 256, 128 and
+64 for the first shape and 384, 192 and 96 for the second. The earlier
+twelve-layer model had six heads. Keep the polynomial degree at four.
+The day-conditioned temperature direction has initial variance equal
+to the inverse of the hidden width.
+
+Use the same data, 42 patches, 96 leads, 64 windows per update and
+10,000 updates as in the four-layer comparison. Fix the peak rate
+at 0.0001, selected in the preceding every-patch comparison with a
+constant input at both larger sizes. The CPU ridge fit uses one
+OpenBLAS thread with Haswell dispatch on both host types to keep its
+arithmetic consistent. Each residual run records the fitted weight hash.
+The [forecast-day report](../../results/exploratory/electricity_horizon/README.md)
+compares each shape separately. The new selection contains only fresh
+executions, including six eight-layer direct controls at settings used
+previously. The previous controls lack the per-customer daily metrics.
+
+The new runs start at membership index 1243 on the launch revision.
+Record the current offset before allocating a fresh comparison. The
+allocator interleaves shapes with both fully conditioned variants first.
+Commit the inputs and selection and check live scheduler limits before
+submission.
+
+```bash
+py=scaffolds/transformer/.venv/bin/python
+offset=$("$py" -c 'import yaml; print(len(yaml.safe_load(open("experiments/electricity/sweep.yaml"))["run_ids"]))')
+"$py" -m experiments.electricity.prepare_horizon --scaled
+# Once the frozen inputs are committed
+sbatch --parsable --job-name=electricity-horizon --array=0-359%6 --partition=standard,long --gres=gpu:1 --exclude=collie,dogo,doodle,mastiff,terrier --export=ALL,OPENBLAS_CORETYPE=Haswell --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)" "$offset"
+```

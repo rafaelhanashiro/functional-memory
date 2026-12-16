@@ -184,6 +184,7 @@ def execute(run, commit, root):
                     slurm_array_index=int(os.environ["SLURM_ARRAY_TASK_ID"]),
                     slurm_restart_count=int(os.getenv("SLURM_RESTART_COUNT", "0")), dependency_lock_sha256=lock,
                     jax=jax.__version__, backend=jax.default_backend(),
+                    openblas_coretype=os.getenv("OPENBLAS_CORETYPE"),
                     attention_backend=recipe.get("model", {}).get("attention_backend"),
                     matmul_precision=os.getenv("JAX_DEFAULT_MATMUL_PRECISION"))
     attempts = [*record.get("attempts", []), {**hardware, "launch_commit": commit, "started_utc": now()}]

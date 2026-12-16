@@ -9,12 +9,14 @@ from pathlib import Path
 import numpy as np
 import yaml
 
-from scaffolds.records.selections import refresh_selection, verify_pinned_runs
+from scaffolds.records.selections import run_sources, verify_pinned_runs
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 STUDY = ROOT / "experiments/electricity"
 SELECTION = HERE / "selection.yaml"
+SCALED_SELECTION = HERE / "selection_scaled.yaml"
+SCALED_SHAPES = [(8, 256), (12, 384)]
 SEEDS = [11, 23, 37, 53, 71]
 HEADS = [1, 2, 4]
 MODES = ["direct", "residual"]
@@ -23,25 +25,36 @@ CELLS = list(product(MODES, HEADS, VARIANTS))
 PLAN = dict(panel="unseen_336", metric="mse", checkpoint="minimum val_mse, earliest tie",
             seeds=SEEDS, heads=HEADS, modes=MODES, variants=VARIANTS, primary=["poly_coeff", "exp_temp"],
             resamples=10000, bootstrap_seed=20261214)
+SCALED_PLAN = dict(PLAN, shapes=[list(shape) for shape in SCALED_SHAPES], peak_rate=0.0001)
 
 
 def read(path):
     return json.loads(path.read_text())
 
 
-def recipe(run):
+def recipe(run, scaled=False):
     cfg = yaml.safe_load((run / "config.yaml").read_text())
     settings = cfg["data"]["dataset_config"]
     model, seed = cfg["model"], cfg["train"]["seed"]
+    shape = (model["num_layers"], model["hidden_size"])
+    heads = model["num_heads"]
+    polynomial = settings["horizon_variant"].startswith("poly_")
     common = dict(customers=241, context=336, patch=8, horizon=96, objective="all",
-                  constant_feature=True, selection_context=336, scale="causal_prefix")
+                  constant_feature=True, selection_context=336, scale="causal_prefix",
+                  forecast_days=4, day_embedding_std=0.1, forecast_layer="last")
     if (not common.items() <= settings.items() or model["initialization"] != "transformer_reference"
             or cfg["optim"]["total_steps"] != 10000 or cfg["data"]["shuffle_seed"] != seed
-            or (model["num_layers"], model["hidden_size"]) != (4, 128)):
+            or (settings["forecast_mode"] == "residual") != ("ridge" in settings)
+            or shape not in (SCALED_SHAPES if scaled else [(4, 128)])
+            or model["num_kv_heads"] != heads or heads * model["qk_head_dim"] != shape[1]
+            or heads * model["value_head_dim"] != shape[1] or model["attention_normalization"]
+            or model["attention_degree"] != (4 if polynomial else None)
+            or model["attention_coefficient_conditioning"] != ("query" if polynomial else "static")):
         raise ValueError(f"Unexpected comparison settings for {run.name}")
     return dict(study="electricity", run_id=run.name, label=cfg["train"]["wandb_run_name"],
                 forecast_mode=settings["forecast_mode"], heads=model["num_heads"],
-                variant=settings["horizon_variant"], seed=seed, rate=cfg["optim"]["learning_rate"])
+                variant=settings["horizon_variant"], seed=seed, rate=cfg["optim"]["learning_rate"],
+                **(dict(layers=shape[0], width=shape[1]) if scaled else {}))
 
 
 def cell(entry):
@@ -56,15 +69,35 @@ def check_grid(entries):
         raise ValueError("Expected the complete matched grid of 180 distinct Electricity runs")
 
 
-def select(path):
+def grids(entries, scaled):
+    """Require an exact grid for each requested shape, with no reuse across shapes."""
+    if not scaled:
+        check_grid(entries)
+        return {"": entries}
+    if (len({e["run_id"] for e in entries}) != len(entries)
+            or {(e["layers"], e["width"]) for e in entries} != set(SCALED_SHAPES)
+            or {e["rate"] for e in entries} != {SCALED_PLAN["peak_rate"]}):
+        raise ValueError("Expected two disjoint Electricity grids at the fixed peak rate")
+    groups = {}
+    for depth, width in SCALED_SHAPES:
+        group = [e for e in entries if (e["layers"], e["width"]) == (depth, width)]
+        check_grid(group)
+        groups[f"_l{depth}_d{width}"] = group
+    return groups
+
+
+def select(path, scaled=False):
     ids = [row.split()[0] for row in path.read_text().splitlines() if row.strip()]
-    entries = [recipe(STUDY / "runs" / rid) for rid in ids]
-    check_grid(entries)
-    entries.sort(key=lambda e: (CELLS.index(cell(e)), e["seed"]))
-    with SELECTION.open("x") as f:
-        yaml.safe_dump(dict(study="experiments/electricity", analysis=PLAN, runs=entries), f, sort_keys=False)
-    refresh_selection(HERE)
-    print(f"Pinned {len(entries)} runs in {SELECTION}")
+    entries = [recipe(STUDY / "runs" / rid, scaled) for rid in ids]
+    grids(entries, scaled)
+    entries.sort(key=lambda e: (e.get("layers", 4), CELLS.index(cell(e)), e["seed"]))
+    for e in entries:
+        e["sources"] = run_sources(ROOT, e["study"], e["run_id"])
+    selection = SCALED_SELECTION if scaled else SELECTION
+    plan = SCALED_PLAN if scaled else PLAN
+    with selection.open("x") as f:
+        yaml.safe_dump(dict(study="experiments/electricity", analysis=plan, runs=entries), f, sort_keys=False)
+    print(f"Pinned {len(entries)} runs in {selection}")
 
 
 def score(run, entry, customers):
@@ -76,6 +109,9 @@ def score(run, entry, customers):
             or (c["forecast_mode"], c["horizon_variant"], c["seed"])
             != (entry["forecast_mode"], entry["variant"], entry["seed"])):
         raise ValueError(f"Invalid checkpoint or settings for {run.name}")
+    if ((c["layers"], c["width"], c["heads"], c["peak_rate"])
+            != (entry.get("layers", 4), entry.get("width", 128), entry["heads"], entry["rate"])):
+        raise ValueError(f"Completion disagrees with model shape or rate for {run.name}")
     panel = c["scores"][PLAN["panel"]]
     days = np.array([panel["mse_by_customer_day"][i] for i in customers])
     if (days.shape != (40, 4) or not np.isfinite(days).all() or np.min(days) < 0
@@ -243,17 +279,19 @@ def write(name, rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scaled", action="store_true", help="Use the two larger forecast-day grids")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--select", type=Path, help="Create selection once from run IDs, first token per line")
     mode.add_argument("--status", action="store_true", help="Check live outcomes without writing results")
     args = parser.parse_args()
     if args.select:
-        return select(args.select)
-    sel = yaml.safe_load(SELECTION.read_text())
-    if sel["analysis"] != PLAN:
+        return select(args.select, args.scaled)
+    selection = SCALED_SELECTION if args.scaled else SELECTION
+    sel = yaml.safe_load(selection.read_text())
+    if sel["analysis"] != (SCALED_PLAN if args.scaled else PLAN):
         raise ValueError("Unexpected comparison plan")
     entries = sel["runs"]
-    check_grid(entries)
+    groups = grids(entries, args.scaled)
     outcomes = {}
     for e in entries:
         rid = e["run_id"]
@@ -267,21 +305,31 @@ def main():
             path, = run.glob("numerical_failure_step_*.json")
             failure = read(path)
             print(rid, e["label"], "numerical_failure", failure["step"], failure["reason"])
-    print(f"Selected {len(entries)} runs", dict(Counter(outcomes.values())))
+    for suffix, group in groups.items():
+        print(f"Selected {len(group)} runs{suffix.replace('_', ' ')}",
+              dict(Counter(outcomes[e["run_id"]] for e in group)))
     if args.status:
         return
     if set(outcomes.values()) - {"complete", "numerical_failure"}:
         parser.error("Grid still in progress. Use --status to inspect outcomes.")
     verify_pinned_runs(ROOT, entries)
     for e in entries:
-        if not recipe(STUDY / "runs" / e["run_id"]).items() <= e.items():
+        if not recipe(STUDY / "runs" / e["run_id"], args.scaled).items() <= e.items():
             raise ValueError(f"Recipe disagrees with {e['run_id']}")
+    for suffix, group in groups.items():
+        tables(group, outcomes, suffix)
+
+
+def tables(entries, outcomes, suffix):
     summary, cells = summaries(entries, outcomes)
     comparisons = paired(cells)
-    write("summary.csv", summary)
-    write("paired.csv", comparisons)
-    write("pooled.csv", pooled(cells))
-    plot(comparisons)
+    write(f"summary{suffix}.csv", summary)
+    write(f"paired{suffix}.csv", comparisons)
+    write(f"pooled{suffix}.csv", pooled(cells))
+    if suffix:
+        print(suffix.lstrip("_"))
+    else:
+        plot(comparisons)
     for row in comparisons:
         if (row.get("lead") == "overall" and row["A"].endswith("/poly_coeff")
                 and row["B"].endswith("/exp_temp") and "C" not in row):

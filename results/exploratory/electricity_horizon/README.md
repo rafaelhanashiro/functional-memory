@@ -159,12 +159,55 @@ replication on independent customers or a new dataset. Retain the
 query-only controls and test the last two days separately before
 recommending day-dependent coefficients more broadly.
 
+## Replication at two larger sizes
+
+The [larger grids](selection_scaled.yaml) repeat the six attention variants,
+three head counts, two forecasting modes and five paired seeds separately
+for eight layers at width 256 and twelve layers at width 384. The 360 runs
+use the original customers, calendar periods and checkpoint rule. Each
+shape uses a peak learning rate of 0.0001 for every arm, following the
+earlier validation results at these sizes. The four-layer grid used 0.001.
+Comparisons across shapes therefore vary the rate as well as depth,
+width and channels per head. The shared test set limits conclusions about
+generalization to additional customers and dates.
+
+At each size, inspect the two-head residual comparison for days 3 and 4
+and the four-head direct comparison as well as the overall six matched
+contrasts. Compare each fully conditioned model to its day-dependent
+query control to separate the changes in the two families. A smaller
+error for the polynomial against exponential attention can also reflect
+an increase in error from adding temperature.
+
+The scaled report writes the same three tables for each shape, with
+suffixes `_l8_d256` and `_l12_d384` on `summary`, `paired` and `pooled`.
+It excludes incomplete five-seed cells from estimates, retains the failed
+run IDs, and marks comparisons that require a missing estimate incomplete.
+Only the four-layer report generates the figure above.
+
 ## Regeneration
 
-Run from the checkout root to rebuild all tables and the figure from
+Run from the checkout root to rebuild the four-layer tables and figure from
 the pinned selection. The report verifies each selected source before
 computing scores.
 
 ```bash
 scaffolds/transformer/.venv/bin/python -m results.exploratory.electricity_horizon.report
+```
+
+For the two larger shapes the initial selection takes the allocator's
+output with one explicit run ID per line, optionally followed by its label.
+Create it once on the fresh runs and inspect live counts without changing
+the selection.
+
+```bash
+scaffolds/transformer/.venv/bin/python -m results.exploratory.electricity_horizon.report --scaled --select /path/to/run_ids.txt
+scaffolds/transformer/.venv/bin/python -m results.exploratory.electricity_horizon.report --scaled --status
+```
+
+After every run reaches a terminal outcome, pin the completed measurements.
+Use only the last command to regenerate the scaled tables from pinned data.
+
+```bash
+scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh results/exploratory/electricity_horizon
+scaffolds/transformer/.venv/bin/python -m results.exploratory.electricity_horizon.report --scaled
 ```
