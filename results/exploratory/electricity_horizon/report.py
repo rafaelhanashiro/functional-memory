@@ -269,6 +269,88 @@ def plot(comparisons):
         fig.savefig(HERE / f"conditioning.{ext}", dpi=150, metadata=metadata)
 
 
+def scaled_followup(results):
+    """Exploratory tests of the two-head residual gap across days and model sizes."""
+    weights = bootstrap_weights()
+    deltas = {}
+    rows = []
+
+    def contrast(name, delta):
+        if delta is None:
+            rows.append(dict(contrast=name, status="incomplete"))
+            return
+        lo, hi = np.quantile(weights @ delta.reshape(-1), [.025, .975])
+        rows.append(dict(contrast=name, status="complete", delta_mse=delta.mean(), lo=lo, hi=hi))
+
+    for suffix, (cells, _) in results.items():
+        keys = [("residual", 2, variant) for variant in PLAN["primary"]]
+        name = suffix.lstrip("_")
+        if all(key in cells for key in keys):
+            delta = cells[keys[0]] - cells[keys[1]]
+            deltas[name] = delta[:, :, 0]
+            contrast(name + "_day4_minus_day1", delta[:, :, 4] - delta[:, :, 1])
+        else:
+            contrast(name + "_day4_minus_day1", None)
+    contrast("l12_d384_minus_l8_d256_overall",
+             deltas["l12_d384"] - deltas["l8_d256"] if len(deltas) == 2 else None)
+    write("two_head_residual_interactions.csv", rows)
+
+
+def plot_scaled(results):
+    """Use one horizontal scale for the primary contrast and the within-family control."""
+    from matplotlib.figure import Figure
+    from matplotlib.lines import Line2D
+
+    fig = Figure(figsize=(10.5, 5.5), facecolor="white")
+    axes = fig.subplots(1, 2)
+    fig.subplots_adjust(left=.18, right=.975, top=.785, bottom=.185, wspace=.12)
+    dark, muted = "#172D43", "#52667A"
+    styles = [("_l8_d256", "6.9M", "#007A75", "o", .155),
+              ("_l12_d384", "23M", "#7547A5", "D", -.155)]
+    fig.text(.028, .918, "Does giving polynomial coefficients the forecast day help?",
+             fontsize=14, fontweight="bold", color=dark)
+    handles = [Line2D([], [], label=label, marker=marker, color=color, lw=1.7, markersize=5.5)
+               for _, label, color, marker, _ in styles]
+    fig.legend(handles=handles, loc="upper right", bbox_to_anchor=(.986, .975), ncol=2,
+               frameon=False, columnspacing=1.2, handlelength=1.5, handletextpad=.6, labelcolor=dark)
+    for ax, other, title in zip(axes, ("exp_temp", "poly_query"),
+                                ("Against Exp with day-dependent temperature", "Against Poly with day in the query only")):
+        ax.set_title(title, fontsize=10.5, color=dark, pad=10, fontweight="bold")
+        ax.set_xlim(-4.4, 4.4)
+        ax.set_ylim(-.52, 5.52)
+        ax.set_xticks([-4, -2, 0, 2, 4])
+        ax.set_axisbelow(True)
+        ax.xaxis.grid(True, color="#DDE6EC", lw=.7)
+        ax.axhspan(-.52, 2.5, color="#F3F6FA", zorder=-2)
+        ax.axvline(0, color="#62788A", lw=1)
+        labels = []
+        for y, (mode, count) in zip(range(5, -1, -1), product(MODES, HEADS)):
+            prefix = f"{mode}/{count}/"
+            labels.append(f"{mode.title()}    {count} head" + ("s" if count > 1 else ""))
+            for suffix, _, color, marker, offset in styles:
+                comparisons = results[suffix][1]
+                row, = [r for r in comparisons if r["A"] == prefix + "poly_coeff"
+                        and r["B"] == prefix + other and "C" not in r and r.get("lead", "overall") == "overall"]
+                if row["status"] != "complete":
+                    ax.text(.2, y + offset, "Incomplete", color=color, va="center", fontsize=8)
+                    continue
+                x, left, right = [1000 * row[k] for k in ("delta_mse", "lo", "hi")]
+                ax.errorbar(x, y + offset, xerr=[[x - left], [right - x]], fmt=marker, color=color,
+                            elinewidth=1.55, capsize=2.6, markersize=5.4)
+        ax.set_yticks(range(5, -1, -1), labels if ax is axes[0] else [])
+        ax.tick_params(length=0, labelsize=9.5, colors=dark, pad=6)
+        ax.spines[:].set_visible(False)
+    fig.text(.028, .071, "Change in standardized test MSE × 1,000     ·     Left of zero favors day-dependent polynomial coefficients.",
+             fontsize=10, color=dark)
+    fig.text(.028, .026, "Bars show paired 95% bootstrap intervals over five seeds and 40 unseen customers. Shading marks ridge residual forecasts.",
+             fontsize=9, color=muted)
+    for ext in ("pdf", "png"):
+        metadata = {"Creator": "Electricity forecasting study"}
+        if ext == "pdf":
+            metadata.update(CreationDate=None, ModDate=None)
+        fig.savefig(HERE / f"conditioning_scaled.{ext}", dpi=150, metadata=metadata)
+
+
 def write(name, rows):
     with (HERE / name).open("w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=dict.fromkeys(k for r in rows for k in r), lineterminator="\n")
@@ -316,8 +398,10 @@ def main():
     for e in entries:
         if not recipe(STUDY / "runs" / e["run_id"], args.scaled).items() <= e.items():
             raise ValueError(f"Recipe disagrees with {e['run_id']}")
-    for suffix, group in groups.items():
-        tables(group, outcomes, suffix)
+    results = {suffix: tables(group, outcomes, suffix) for suffix, group in groups.items()}
+    if args.scaled:
+        scaled_followup(results)
+        plot_scaled(results)
 
 
 def tables(entries, outcomes, suffix):
@@ -335,6 +419,7 @@ def tables(entries, outcomes, suffix):
                 and row["B"].endswith("/exp_temp") and "C" not in row):
             print(f"{row['A']} minus {row['B']}   {row['delta_mse']:+.6f}  "
                   f"[{row['lo']:+.6f}, {row['hi']:+.6f}]")
+    return cells, comparisons
 
 
 if __name__ == "__main__":

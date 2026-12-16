@@ -6,7 +6,11 @@ Does conditioning polynomial coefficients on the forecast day improve the
 96-hour forecast more than conditioning exponential temperature? Does the
 answer change with the number of heads or a linear forecast to correct?
 
-## Findings
+The [two larger grids](#replication-at-two-larger-sizes) add 360 runs.
+The five-seed results show no consistent benefit from giving the
+forecast day to polynomial coefficients beyond the day-dependent query.
+
+## Four-layer findings
 
 All 180 runs completed 10,000 updates. **Correcting a ridge forecast
 helped consistently. Conditioning polynomial coefficients on the day had
@@ -154,35 +158,123 @@ this split. They omit uncertainty over calendar periods and have no
 multiple-comparison adjustment. A change in head count also changes the
 dimension per head.
 
-**Open decision.** The two-head residual result warrants a matched
-replication on independent customers or a new dataset. Retain the
-query-only controls and test the last two days separately before
-recommending day-dependent coefficients more broadly.
-
 ## Replication at two larger sizes
 
-The [larger grids](selection_scaled.yaml) repeat the six attention variants,
-three head counts, two forecasting modes and five paired seeds separately
-for eight layers at width 256 and twelve layers at width 384. The 360 runs
-use the original customers, calendar periods and checkpoint rule. Each
-shape uses a peak learning rate of 0.0001 for every arm, following the
-earlier validation results at these sizes. The four-layer grid used 0.001.
-Comparisons across shapes therefore vary the rate as well as depth,
-width and channels per head. The shared test set limits conclusions about
-generalization to additional customers and dates.
+**All 360 runs finished. The two-head residual polynomial had lower mean
+test error at both sizes. The data give little evidence that conditioning
+its coefficients on the day explains that advantage, or that the advantage
+grows with size or forecast distance.**
 
-At each size, inspect the two-head residual comparison for days 3 and 4
-and the four-head direct comparison as well as the overall six matched
-contrasts. Compare each fully conditioned model to its day-dependent
-query control to separate the changes in the two families. A smaller
-error for the polynomial against exponential attention can also reflect
-an increase in error from adding temperature.
+The [larger grids](selection_scaled.yaml) repeat all six variants across
+one, two and four heads, direct and residual forecasts, and five paired
+seeds. Each shape has 180 runs of 10,000 updates. The 6.9M model has eight
+layers of width 256 and the 23M model has twelve layers of width 384. All
+180 residual runs used identical ridge weights. Checkpoints follow the
+same validation rule and all models use the original customers and dates.
+Both larger shapes use the peak rate of 0.0001 selected in the earlier
+validation study. The four-layer comparison used 0.001. Comparisons with
+the four-layer model therefore also change the learning rate. Changing
+width at fixed head count changes channels per head.
 
-The scaled report writes the same three tables for each shape, with
-suffixes `_l8_d256` and `_l12_d384` on `summary`, `paired` and `pooled`.
-It excludes incomplete five-seed cells from estimates, retains the failed
-run IDs, and marks comparisons that require a missing estimate incomplete.
-Only the four-layer report generates the figure above.
+### Fully conditioned models
+
+Each row compares Exp with a day-dependent temperature to Poly with
+day-dependent coefficients. Both use day-dependent queries. Entries are
+five-seed mean test MSE on 40 unseen customers. The change is
+100 × (Poly / Exp − 1), so negative values favor Poly.
+
+| Forecast | Heads | 6.9M Exp | 6.9M Poly | Change | 23M Exp | 23M Poly | Change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Direct | 1 | 0.120650 | 0.120099 | −0.46% | 0.118283 | 0.117396 | −0.75% |
+| Direct | 2 | 0.118836 | 0.120630 | +1.51% | 0.117206 | 0.119670 | +2.10% |
+| Direct | 4 | 0.118709 | 0.120471 | +1.48% | 0.116008 | 0.117425 | +1.22% |
+| Residual | 1 | 0.118195 | 0.117987 | −0.18% | 0.117224 | 0.117098 | −0.11% |
+| Residual | 2 | 0.117643 | 0.116836 | −0.69% | 0.117738 | 0.116144 | −1.35% |
+| Residual | 4 | 0.116780 | 0.116322 | −0.39% | 0.116368 | 0.116029 | −0.29% |
+
+![Paired differences for both model sizes against the exponential and polynomial controls](conditioning_scaled.png)
+
+Poly had lower mean MSE in all six residual comparisons. Every one of
+their paired 95% intervals included zero. The only one of the twelve
+primary intervals excluding zero favored **Exp in 23M direct forecasts
+with two heads**. Exp won all five seeds and 37 of 40 customers. Poly
+minus Exp was +0.002464 (+0.001028 to +0.003968). The earlier four-head
+direct disadvantage for Poly remained smaller in both larger models and
+both intervals included zero. These are unadjusted intervals across many
+comparisons.
+
+### Two-head residual forecasts by day
+
+Poly won 3 of 5 seeds and 32 of 40 customers at 6.9M, and 4 of 5 seeds
+and 34 of 40 customers at 23M. The paired MSE differences were −0.000807
+(−0.002463 to +0.000873) and −0.001593 (−0.003666 to +0.000585).
+The earlier four-layer reduction of 1.53% thus repeated in direction
+with more uncertainty.
+
+| Change in MSE relative to Exp | Day 1 | Day 2 | Day 3 | Day 4 |
+| --- | ---: | ---: | ---: | ---: |
+| 6.9M | −0.12% | −0.96% | −0.94% | −0.63% |
+| 23M | −1.29% | −1.75% | −1.26% | −1.18% |
+
+The largest relative improvement came on day 2 at each size. All eight
+daily intervals included zero. In an [exploratory paired analysis](two_head_residual_interactions.csv)
+we subtracted the day 1 Poly minus Exp gap from the day 4 gap, preserving
+the same customers and seeds in each draw. The change was −0.000767
+(−0.002589 to +0.000798) at 6.9M and −0.000452 (−0.003156 to +0.002247)
+at 23M. The change in the overall gap from 6.9M to 23M was −0.000786
+(−0.002628 to +0.000875). These intervals allow both growth and shrinkage
+of the advantage.
+
+### Does conditioning the coefficients account for the gain?
+
+The two-head residual ablation at 23M helps separate the attention family
+from the effect of giving the coefficients a forecast day.
+
+| Day input to attention | Exp | Poly | Poly minus Exp |
+| --- | ---: | ---: | ---: |
+| None | 0.117710 | 0.115770 | −0.001941 |
+| Query only | 0.117238 | 0.116145 | −0.001093 |
+| Query and kernel | 0.117738 | 0.116144 | −0.001593 |
+
+With no day input to attention, Poly won all five seeds and 38 of 40
+customers (−0.003273 to −0.000851). With day in the query only, Poly
+again won all five seeds (−0.002141 to −0.000305). Giving the day to
+the coefficients changed Poly MSE by less than 0.000001. Giving it to
+the temperature raised Exp MSE by 0.000500. At 6.9M the corresponding
+changes were −0.000417 and +0.000491. All four incremental intervals
+included zero.
+
+Across the six settings at each size, equally weighted, Poly with
+day-dependent coefficients had 0.22% and 0.13% higher MSE than Exp with
+day-dependent temperature. Within each family, adding day information
+beyond the query lowered mean Poly MSE by 0.08% and 0.20% and Exp MSE
+by 0.05% and 0.18%. The differences between those **absolute** changes
+were −0.000034 (−0.001254 to +0.001059) and −0.000019 (−0.000758 to
++0.000702). A few settings differed. At 23M, day-dependent coefficients
+helped Poly over query alone in one- and four-head direct forecasts and
+hurt it with four heads on residuals.
+
+### Ridge correction and model selection
+
+Ridge correction lowered mean MSE by 2.48% at 6.9M (0.120105 to 0.117123)
+and 0.96% at 23M (0.117883 to 0.116757). Both intervals included zero.
+The effect was smaller than the earlier 5.42% reduction. The lowest test
+means occurred with four-head residual forecasts at both sizes. At 6.9M
+this was Exp without day input to attention (0.115822), and at 23M it
+was Poly with day in the query only (0.115099). Selecting the lowest
+mean validation MSE instead favored base Exp in both grids, with one
+head and ridge correction at 6.9M (test 0.117822) and four heads and
+direct forecasts at 23M (test 0.116474). The test rankings are descriptive.
+
+| Model | Per-variant scores and run IDs | Paired intervals | Pooled comparisons |
+| --- | --- | --- | --- |
+| 6.9M | [Summary](summary_l8_d256.csv) | [Paired](paired_l8_d256.csv) | [Pooled](pooled_l8_d256.csv) |
+| 23M | [Summary](summary_l12_d384.csv) | [Paired](paired_l12_d384.csv) | [Pooled](pooled_l12_d384.csv) |
+
+**Open decision.** Test the 23M two-head residual family comparison on
+an independent panel of customers or dates. Use the base and query-only
+arms as controls. The current shared test panel gives little reason to
+adopt day-dependent coefficients as the default.
 
 ## Regeneration
 
@@ -205,7 +297,8 @@ scaffolds/transformer/.venv/bin/python -m results.exploratory.electricity_horizo
 ```
 
 After every run reaches a terminal outcome, pin the completed measurements.
-Use only the last command to regenerate the scaled tables from pinned data.
+Use only the last command to regenerate the scaled tables, interaction
+checks and figure from pinned data.
 
 ```bash
 scaffolds/transformer/.venv/bin/python -m scaffolds.records refresh results/exploratory/electricity_horizon
