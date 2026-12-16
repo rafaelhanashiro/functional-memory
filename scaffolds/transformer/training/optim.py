@@ -27,13 +27,25 @@ def make_optimizer(config: Config):
     excluded = frozenset(
         spec.name for spec in attention_parameter_specs(config.model) if not spec.weight_decay
     )
-    adam = optax.adamw(
-            learning_rate=schedule,
-            b1=config.optim.beta1,
-            b2=config.optim.beta2,
-            weight_decay=config.optim.weight_decay,
-            mask=partial(attention_weight_decay_mask, excluded_names=excluded),
-        )
+    # Optax AdamW in its original order. Only the adaptive term gets W's
+    # multiplier, so its shrinkage remains eta(t) * weight_decay at every rate.
+    projection_scale = config.optim.query_projection_learning_rate_scale
+    transforms = [optax.scale_by_adam(b1=config.optim.beta1, b2=config.optim.beta2)]
+    if projection_scale != 1.0:
+        def scale_projection(updates, params):
+            def scale_parameter(path, value):
+                keys = tuple(entry.key for entry in path if isinstance(entry, jax.tree_util.DictKey))
+                return value * projection_scale if keys and keys[0] == "query_polynomial_kernel" else value
+
+            return jax.tree.map_with_path(scale_parameter, updates)
+
+        transforms.append(optax.stateless(scale_projection))
+    adam = optax.chain(
+        *transforms,
+        optax.add_decayed_weights(config.optim.weight_decay,
+                                  mask=partial(attention_weight_decay_mask, excluded_names=excluded)),
+        optax.scale_by_learning_rate(schedule),
+    )
     if (config.continuation.parent_checkpoint and config.continuation.optimizer == "parent"
             and continuation_introduces_parameters(config)):
         # Newly introduced parameters have their own Adam clock; using the backbone's

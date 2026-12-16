@@ -1538,8 +1538,9 @@ class OptimConfig:
     learning_rate: float = 1e-3
     min_learning_rate: float = 1e-4
     # Multiply only the diagonal tanh query generator's stored a and b updates.
-    # The projection W and all other parameters retain the base LR schedule.
     query_coefficient_learning_rate_scale: float = 1.0
+    # Scale W's adaptive step independently, keeping its decoupled shrinkage fixed.
+    query_projection_learning_rate_scale: float = 1.0
     # "two_over_order" gives each sigmoid query gate of coefficient order r the learning rate 2/r times the
     # schedule's and "order_over_two" r/2 times it, its Adam step and decoupled weight decay alike
     # (training/optim.py ORDER_LEARNING_RATES); "constant" keeps one rate.
@@ -1734,6 +1735,9 @@ def validate_config(config: Config) -> None:
     config.model.__post_init__()
     data, optim, train = config.data, config.optim, config.train
     continuation = config.continuation
+    query_lr_setting = next((f"optim.{name}" for name in (
+        "query_coefficient_learning_rate_scale", "query_projection_learning_rate_scale"
+    ) if getattr(optim, name) != 1.0), None)
     if config.model.attention_kernel_basis == "bspline":
         # B-spline coefficients weight basis functions, not monomial orders: the coefficient
         # penalty (a_0^2 + sum r^2 a_r^2), the query readout LR scale (which acts on the monomial
@@ -1742,8 +1746,8 @@ def validate_config(config: Config) -> None:
         # only; an identical-architecture continuation keeps every array.
         if optim.coefficient_penalty != 0:
             raise ValueError("optim.coefficient_penalty is defined on monomial coefficients, not a B-spline basis")
-        if optim.query_coefficient_learning_rate_scale != 1.0:
-            raise ValueError("optim.query_coefficient_learning_rate_scale applies to monomial query coefficients, "
+        if query_lr_setting:
+            raise ValueError(f"{query_lr_setting} applies to monomial query coefficients, "
                              "not a B-spline basis")
         if getattr(optim, "coefficient_release_schedule", None) is not None:
             raise ValueError("A coefficient release schedule indexes monomial orders 0..m; "
@@ -1756,8 +1760,8 @@ def validate_config(config: Config) -> None:
         # them: a coefficient release, a separate query-readout learning rate, and continuations do not apply.
         if getattr(optim, "coefficient_release_schedule", None) is not None:
             raise ValueError("A coefficient release schedule is not qualified with per-degree score biases")
-        if optim.query_coefficient_learning_rate_scale != 1.0:
-            raise ValueError("optim.query_coefficient_learning_rate_scale is not qualified with per-degree score biases")
+        if query_lr_setting:
+            raise ValueError(f"{query_lr_setting} is not qualified with per-degree score biases")
         if continuation.parent_checkpoint:
             raise ValueError("Checkpoint continuations are not qualified with per-degree score biases")
     if (config.model.attention_score_transform != "identity"
@@ -1770,8 +1774,8 @@ def validate_config(config: Config) -> None:
         if getattr(optim, "coefficient_release_schedule", None) is not None:
             raise ValueError("A coefficient release schedule is not qualified with a score transform, a polynomial "
                              "prefactor or a constant-coefficient start")
-        if optim.query_coefficient_learning_rate_scale != 1.0:
-            raise ValueError("optim.query_coefficient_learning_rate_scale is not qualified with a score transform, "
+        if query_lr_setting:
+            raise ValueError(f"{query_lr_setting} is not qualified with a score transform, "
                              "a polynomial prefactor or a constant-coefficient start")
         if continuation.parent_checkpoint and not (continuation.preserve_all_parameters
                                                    and continuation.optimizer == "parent"):
@@ -1904,19 +1908,23 @@ def validate_config(config: Config) -> None:
     if (not isinstance(query_scale, (int, float)) or isinstance(query_scale, bool)
             or not math.isfinite(query_scale) or query_scale <= 0):
         raise ValueError("optim.query_coefficient_learning_rate_scale must be finite and positive")
-    if query_scale != 1.0:
+    projection_scale = optim.query_projection_learning_rate_scale
+    if (not isinstance(projection_scale, (int, float)) or isinstance(projection_scale, bool)
+            or not math.isfinite(projection_scale) or projection_scale <= 0):
+        raise ValueError("optim.query_projection_learning_rate_scale must be finite and positive")
+    if query_lr_setting:
         model = config.model
         if (model.attention_mechanism != "dot_product" or model.attention_coefficients != "learned"
                 or model.attention_coefficient_parameterization != "direct"
                 or model.attention_coefficient_conditioning != "query"
                 or model.attention_coefficient_activation != "tanh"
                 or model.attention_coefficient_readout != "diagonal"):
-            raise ValueError("optim.query_coefficient_learning_rate_scale requires learned direct "
+            raise ValueError(f"{query_lr_setting} requires learned direct "
                              "query-conditioned tanh coefficients with diagonal readout")
         if model.attention_coefficient_gate != "none":
-            raise ValueError("optim.query_coefficient_learning_rate_scale does not cover coefficient gates")
+            raise ValueError(f"{query_lr_setting} does not cover coefficient gates")
         if continuation.parent_checkpoint:
-            raise ValueError("optim.query_coefficient_learning_rate_scale is not supported for "
+            raise ValueError(f"{query_lr_setting} is not supported for "
                              "checkpoint continuations; their introduced parameters use "
                              "continuation.new_parameter_learning_rate, and a fork trains every "
                              "parameter on optim's schedule")

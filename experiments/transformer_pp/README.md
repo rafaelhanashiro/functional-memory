@@ -454,6 +454,53 @@ sbatch --parsable --partition=standard --gres=gpu:1 --cpus-per-task=16 --mem=128
 The record captures the submission command and job ID. Resumptions keep the run ID,
 recipe, launch commit and checkpoint.
 
+### Degree-eight query learning rates
+
+Does validation perplexity improve if the offsets and amplitudes $(b,a)$ or
+the projection $W$ train faster or slower? Each run starts from the recipe of
+`r25fffc16c2f3` (degree 8, $d_K=64$, query tanh, seed 42). There is one joint
+AdamW update per batch of 256. The backbone warms up for 455 updates to 0.001,
+then follows cosine decay to 0.0001 over the remainder of 7,570 updates.
+The multipliers apply throughout. At projection multiplier $s$, the adaptive
+direction is scaled before adding weight decay, equivalent to a decay
+coefficient $0.1/s$ at the new rate. This keeps per-step shrinkage identical.
+The fresh runs use the current max-abs evaluation of head RMSNorm. The control
+uses plain arithmetic for the same function. Compare validation-best and
+terminal PPL separately. Each setting has one seed.
+
+| Run | $a,b$ LR | $W$ LR | Effective $W$ decay at that LR |
+| --- | ---: | ---: | ---: |
+| `r25fffc16c2f3` (control) | 1× | 1× | 0.1 |
+| `r5bc3f0ec26e2` | 2× | 1× | 0.1 |
+| `r0b2baa0e3efe` | 0.5× | 1× | 0.1 |
+| `re5ef443eb902` | 1× | 2× | 0.05 |
+| `r9c369e5657d9` | 1× | 0.5× | 0.2 |
+| `r4efadaa55c05` | 2× | 2× | 0.05 |
+| `r6191c7e4c03a` | 0.5× | 0.5× | 0.2 |
+
+Home cluster **Kennel**. Submit once per run from the committed sweep
+worktree after checking live partition limits and existing allocations.
+Each allocation uses the shared Transformer++ acceptance checks, including
+the independent rate tests, pilot and fresh-process resume.
+
+```bash
+submit_query_lr() {
+  local run=$1 partition=$2
+  local d="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition="$partition" --time=24:00:00 --gres=gpu:1 \
+    --cpus-per-task=16 --mem=128G --exclude=collie,dogo,doodle,samoyed,terrier \
+    --job-name="$run" --output="$d/training.log" --error="$d/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.acceptance \
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,B300,H100
+}
+submit_query_lr r0b2baa0e3efe standard
+submit_query_lr r6191c7e4c03a standard
+submit_query_lr r5bc3f0ec26e2 long
+submit_query_lr r4efadaa55c05 long
+submit_query_lr re5ef443eb902 long
+submit_query_lr r9c369e5657d9 long
+```
+
 ### Query coefficient optimization
 
 Two degree-four query/tanh runs test weight decay on the projection and a higher

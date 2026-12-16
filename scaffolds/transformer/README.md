@@ -547,6 +547,14 @@ factorial scaling or optimizer moments. The optimizer state layout stays unchang
 The multiplier is frozen in each run's recipe and supports ordinary checkpoint
 resumption. Checkpoint continuations from a different recipe use their existing
 `continuation.new_parameter_learning_rate` option instead.
+For the same diagonal tanh generator, `optim.query_projection_learning_rate_scale`
+(default 1) independently multiplies the Adam direction of `query_polynomial_kernel`
+after moment normalization and before decoupled decay. At multiplier $s$, base rate
+$\eta_t$ and decay $\lambda$, the projection update is
+$W \leftarrow (1-\eta_t\lambda) W - s\eta_t \hat m/(\sqrt{\hat v}+\epsilon)$
+when projection decay is enabled. This is equivalent to rate $s\eta_t$ with
+decay $\lambda/s$. The backbone always uses its base schedule.
+
 For tanh, `attention_coefficient_amplitude_initial` (default 1) sets the starting
 `a_r`, and `attention_coefficient_projection_initial_std` (default 0) draws each kernel
 entry from `N(0, std^2)`. The draw uses a mechanism stream derived from the seed
