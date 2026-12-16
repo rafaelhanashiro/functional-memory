@@ -1,0 +1,252 @@
+{
+  "schedules": [
+    {
+      "key": "schedules",
+      "title": "Do four coefficient updates help?",
+      "layout": "pair",
+      "tables": [
+        {
+          "title": "Best PPL through update 4,000",
+          "head": [
+            "Model",
+            "Standard",
+            "Split",
+            "Repeat"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Static"
+              },
+              {
+                "text": "16.3542",
+                "value": 16.35423348321457,
+                "run_id": "r9c69dd7cfc8d",
+                "best": true
+              },
+              {
+                "text": "16.5894",
+                "value": 16.58943550202624,
+                "run_id": "rf642ac2eb783"
+              },
+              {
+                "text": "16.3552",
+                "value": 16.355182518442373,
+                "run_id": "r5d3d4361db55"
+              }
+            ],
+            [
+              {
+                "text": "Query"
+              },
+              {
+                "text": "16.3990",
+                "value": 16.398973309494394,
+                "run_id": "r25fffc16c2f3",
+                "best": true
+              },
+              {
+                "text": "16.7743",
+                "value": 16.7742901454237,
+                "run_id": "r28dc68b54473"
+              },
+              {
+                "text": "16.9257",
+                "value": 16.925722872085196,
+                "run_id": "r58ffd9f90a58"
+              }
+            ],
+            [
+              {
+                "text": "SoS"
+              },
+              {
+                "text": "16.2064",
+                "value": 16.20636875272835,
+                "run_id": "r39d0469cc122",
+                "best": true
+              },
+              {
+                "text": "16.2154",
+                "value": 16.215375767247163,
+                "run_id": "r1bbabd7803fa"
+              },
+              {
+                "text": "16.3153",
+                "value": 16.315292376167644,
+                "run_id": "rb54578b6b74c"
+              }
+            ]
+          ]
+        },
+        {
+          "title": "Best PPL over all 7,570 updates",
+          "head": [
+            "Model",
+            "Standard",
+            "Split",
+            "Repeat"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Static"
+              },
+              {
+                "text": "14.2942",
+                "value": 14.294211762019286,
+                "run_id": "r9c69dd7cfc8d",
+                "best": true
+              },
+              {
+                "text": "14.4776",
+                "value": 14.477561330807504,
+                "run_id": "rf642ac2eb783"
+              },
+              {
+                "text": "Running",
+                "muted": true,
+                "run_id": "r5d3d4361db55"
+              }
+            ],
+            [
+              {
+                "text": "Query"
+              },
+              {
+                "text": "14.3228",
+                "value": 14.322804520454994,
+                "run_id": "r25fffc16c2f3",
+                "best": true
+              },
+              {
+                "text": "14.6569",
+                "value": 14.656923505282782,
+                "run_id": "r28dc68b54473"
+              },
+              {
+                "text": "Running",
+                "muted": true,
+                "run_id": "r58ffd9f90a58"
+              }
+            ],
+            [
+              {
+                "text": "SoS"
+              },
+              {
+                "text": "14.0014",
+                "value": 14.001357630560802,
+                "run_id": "r39d0469cc122",
+                "best": true
+              },
+              {
+                "text": "14.0167",
+                "value": 14.016730021186682,
+                "run_id": "r1bbabd7803fa"
+              },
+              {
+                "text": "Running",
+                "muted": true,
+                "run_id": "rb54578b6b74c"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "spikes": [
+    {
+      "key": "spikes",
+      "title": "Why did query lose its early lead?",
+      "tables": [
+        {
+          "head": [
+            "Validation PPL",
+            "Step 598",
+            "Step 603"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Before update"
+              },
+              {
+                "text": "37.323",
+                "value": 37.32322965109258,
+                "run_id": "r63edab72ee89"
+              },
+              {
+                "text": "38.482",
+                "value": 38.48179073608646,
+                "run_id": "r63edab72ee89"
+              }
+            ],
+            [
+              {
+                "text": "Coefficients only"
+              },
+              {
+                "text": "37.318",
+                "value": 37.317902579810124,
+                "run_id": "r63edab72ee89"
+              },
+              {
+                "text": "38.464",
+                "value": 38.46388299912952,
+                "run_id": "r63edab72ee89"
+              }
+            ],
+            [
+              {
+                "text": "Backbone only"
+              },
+              {
+                "text": "39.929",
+                "value": 39.928771370939955,
+                "run_id": "r63edab72ee89"
+              },
+              {
+                "text": "41.751",
+                "value": 41.75115466558168,
+                "run_id": "r63edab72ee89"
+              }
+            ],
+            [
+              {
+                "text": "Full update"
+              },
+              {
+                "text": "39.923",
+                "value": 39.92309574215822,
+                "run_id": "r63edab72ee89"
+              },
+              {
+                "text": "41.725",
+                "value": 41.724850300857035,
+                "run_id": "r63edab72ee89"
+              }
+            ],
+            [
+              {
+                "text": "Block one head"
+              },
+              {
+                "text": "37.190",
+                "value": 37.190206223194764,
+                "run_id": "rbbd5bbb6875a"
+              },
+              {
+                "text": "38.114",
+                "value": 38.114318329240874,
+                "run_id": "rbbd5bbb6875a"
+              }
+            ]
+          ],
+          "compact": true
+        }
+      ]
+    }
+  ]
+}
