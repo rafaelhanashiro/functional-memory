@@ -38,7 +38,7 @@ update_record(run, dict(status="running", source_commit=commit, attempts=[*recor
                  parent_run_id=Path(parent).name, gpu_type="B300", gpu_count=1)))
 PY
 rc=0
-"$py" -m experiments.transformer_pp.query_spike_replay "$run" "$parent" || rc=$?
+"$py" -m experiments.transformer_pp.query_spike_replay "$run" "$parent" "${@:4}" || rc=$?
 "$py" - "$run" "$rc" <<'PY'
 import datetime, json, sys
 from pathlib import Path

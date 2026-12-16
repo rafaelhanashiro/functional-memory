@@ -4897,3 +4897,19 @@ for id in r63edab72ee89 r3a6cd945f4d2; do
     experiments/transformer_pp/query_spike_replay.sbatch "$run" "$PARENT" "$(git rev-parse HEAD)"
 done
 ```
+
+For the more selective check, set LOCALIZATION to the absolute directory
+of completed run `r63edab72ee89`. In `rbbd5bbb6875a` we stop only the
+gradient through the identified head's output before RMSNorm. The four
+coefficient updates remain unchanged. An unmasked pass through the same
+compiled program controls for numerical differences in the replay.
+
+```bash
+id=rbbd5bbb6875a
+run="experiments/transformer_pp/runs/$id"
+sbatch --parsable --partition=standard --nodelist=akita --gres=gpu:1 \
+  --cpus-per-task=16 --mem=128G --time=02:00:00 --job-name="$id" \
+  --output="$run/training.log" --error="$run/training.log" \
+  experiments/transformer_pp/query_spike_replay.sbatch "$run" "$PARENT" "$(git rev-parse HEAD)" \
+  --localization "$LOCALIZATION"
+```

@@ -182,6 +182,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
     parser.add_argument("parent", type=Path)
+    parser.add_argument("--localization", type=Path)
     args = parser.parse_args()
     run, parent = args.run.resolve(), args.parent.resolve()
     recipe = yaml.safe_load((run / "config.yaml").read_text())["evaluation"]
@@ -192,7 +193,10 @@ def main():
             stream.write(json.dumps(row, sort_keys=True, allow_nan=False) + "\n")
             stream.flush()
 
-        if recipe["mode"] == "trajectory":
+        if recipe["mode"] == "head_removal":
+            from experiments.transformer_pp.query_spike_head_removal import run_diagnostic
+            run_diagnostic(parent, recipe, args.localization, emit)
+        elif recipe["mode"] == "trajectory":
             continue_pair(parent, recipe, emit)
         elif recipe["mode"] == "replay":
             for update in recipe["updates"]:
