@@ -65,7 +65,7 @@ main {
   display: grid;
   gap: 12px;
 }
-/* A card list after a page's section (Polynomial learning dynamics) stands clear of the section's last caption. */
+/* A card list after a page's section (Polynomial diagnostics) stands clear of the section's last caption. */
 .result + .subpages, [data-source] + .subpages { margin-top: 36px; }
 .subpage {
   display: flex;
@@ -615,6 +615,11 @@ body:not(.has-categories) .move-category { display: none; }
   gap: 18px 24px;
 }
 .table-pair h3 { margin: 0 0 8px; }
+.coefficient-substeps .table-pair { grid-template-columns: repeat(auto-fit, minmax(min(440px, 100%), 1fr)); }
+@media (max-width: 500px) {
+  .coefficient-substeps .results-table { font-size: 0.875rem; }
+  .coefficient-substeps .results-table :is(th, td) { padding-inline: 5px; }
+}
 /* The home page's reference-model tables: each value reads left to right after its setting. */
 .recipe .results-table td + td { text-align: left; white-space: normal; }
 .figure {

@@ -64,6 +64,7 @@ kernels, MLP, and Piecewise kernels' Splines and Negative-score branches), `fox.
 pages; it also copies their figures from the result collections that draw them into `figures/`),
 `learned_polynomials.py` (`data/learned-polynomials/`: the models and one file per layer of the
 learned-weight measurement, which `learned-polynomials.js` draws one layer and head at a time),
+`coefficient_substeps.py` (the Coefficient optimization diagnostic, including the paired replay figure),
 and `home.py` (the home page's reference model, from `experiments/transformer_pp/recipe.yaml`
 and the softmax reference run's parameter count). `results.js` draws the tables of all but the
 first two from cells the generators format. A cell or page text can carry an inline definition: a

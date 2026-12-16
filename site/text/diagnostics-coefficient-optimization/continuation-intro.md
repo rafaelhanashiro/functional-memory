@@ -1,0 +1,1 @@
+We changed only update 598. The backbone gradients for all four groups used the coefficients from the start of the batch. We kept all four coefficient updates, then resumed ordinary split training at 599.

@@ -1,0 +1,1 @@
+We varied how often the polynomial coefficients update relative to the backbone. For query and SoS, each update trains the entire coefficient generator. SoS uses a softplus input and an exponential prefactor.
