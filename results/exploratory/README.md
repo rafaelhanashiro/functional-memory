@@ -6,6 +6,7 @@ either promoted into its own canonical result collection or deleted with its run
 
 | Topic | Question | Opened |
 | --- | --- | --- |
+| [electricity_linear](electricity_linear/README.md) | How do simple polynomial scores and native FLA Gated DeltaNet compare with exponential and degree-four attention at three scales? | 2026-12-17 |
 | [electricity_horizon](electricity_horizon/README.md) | Can polynomial coefficients use the forecast day more effectively than exponential temperature? | 2026-12-14 |
 | [electricity](electricity/README.md) | Does predicting after every patch help polynomial attention forecast unseen electricity customers? | 2026-12-14 |
 | [etth1](../../experiments/etth1/results/README.md) | Does polynomial attention improve direct oil-temperature forecasts over softmax, unnormalized exponential attention and linear regression? | 2026-12-13 |

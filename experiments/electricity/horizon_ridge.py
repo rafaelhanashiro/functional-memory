@@ -1,7 +1,6 @@
 """Fixed ridge forecasts for the Electricity residual comparison."""
 import hashlib
 
-import jax.numpy as jnp
 import numpy as np
 
 from experiments.electricity import baselines, data
@@ -57,6 +56,7 @@ def fit(series):
 
 def predict(x, weights, *, last_only):
     """Forecast the next 96 hours from each causal prefix, or just the last one."""
+    import jax.numpy as jnp
     hours = x.shape[1]
     if hours < PATCH or hours > CONTEXT or hours % PATCH:
         raise ValueError("Ridge history must contain 1 to 42 complete eight-hour patches")

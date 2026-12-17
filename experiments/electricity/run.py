@@ -9,21 +9,18 @@ from pathlib import Path
 import socket
 import time
 
-import jax
-import jax.numpy as jnp
+from types import SimpleNamespace
 import numpy as np
 import yaml
 
-from experiments.electricity import baselines, data, forecast
-from experiments.electricity.prepare import STUDY, ROOT
+from experiments.electricity import baselines, data
 from scaffolds.launch.frozen import changes, frozen_hash
-from scaffolds.records import capture_artifacts, load_run, load_study, update_record
-from scaffolds.transformer.configs import load_config
-from scaffolds.transformer.models.architectures.continuous import create_continuous_state, parameter_count
-from scaffolds.transformer.training import forecast as runtime
+from scaffolds.records import capture_artifacts, load_run, update_record
 from scaffolds.transformer.training import tracking
 from scaffolds.transformer.training.metrics import write_json_atomic
-from scaffolds.transformer.training.optim import make_learning_rate_schedule
+
+STUDY = Path(__file__).resolve().parent
+ROOT = STUDY.parents[1]
 
 
 def now():
@@ -34,7 +31,51 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def train(run, root, series, config, hardware):
+class JaxEngine:
+    def __init__(self, config, ridge):
+        import jax.numpy as jnp
+        from experiments.electricity import forecast
+        from scaffolds.transformer.models.architectures.continuous import create_continuous_state, parameter_count
+        from scaffolds.transformer.training import forecast as runtime
+        from scaffolds.transformer.training.optim import make_learning_rate_schedule
+        self.runtime = runtime
+        self.batch = config.data.batch_size
+        settings = config.data.dataset_config
+        patch = settings["patch"]
+        constant = settings.get("constant_feature", False)
+        state = create_continuous_state(config, input_dim=patch+int(constant), output_dim=settings["horizon"])
+        self.state = state.replace(step=jnp.asarray(0, dtype=jnp.int32))
+        self.update, self.forward, _, _ = forecast.functions(
+            state.graphdef, patch, settings["objective"], constant_feature=constant, ridge_weights=ridge)
+        self.rate = make_learning_rate_schedule(config)
+        self.count = parameter_count(state.params)
+
+    @property
+    def step(self):
+        return int(self.state.step)
+
+    def pilot(self, batch, path):
+        return self.runtime.pilot(self.state, self.update, self.forward, batch, path)
+
+    def restore(self, path):
+        self.state = self.runtime.restore(path, self.state)
+
+    def block(self, batches):
+        import jax
+        logs = []
+        for inputs in batches:
+            self.state, stats = self.update(self.state, *inputs)
+            logs.append(stats)
+        return np.asarray(jax.device_get(logs))
+
+    def predict(self, history):
+        return self.runtime.predictions(self.forward, self.state.params, history, self.batch)
+
+    def publish(self, run, rows):
+        self.runtime.commit_epoch(run, self.state, rows)
+
+
+def train(run, root, series, config, hardware, native_recipe=None):
     settings = config.data.dataset_config
     patch, objective = settings["patch"], settings["objective"]
     offset = settings.get("customer_offset", 0)
@@ -46,31 +87,32 @@ def train(run, root, series, config, hardware):
     blocks, remainder = divmod(config.optim.total_steps, interval)
     if remainder or not blocks:
         raise ValueError("Validation blocks do not cover the budget")
-    constant = settings.get("constant_feature", False)
-    state = create_continuous_state(config, input_dim=patch + int(constant), output_dim=settings["horizon"])
-    state = state.replace(step=jnp.asarray(0, dtype=jnp.int32))
     ridge_weights = ridge_fit = None
     if settings.get("forecast_mode") == "residual":
         from experiments.electricity import horizon_ridge
         if settings["ridge"] != horizon_ridge.RECIPE:
             raise ValueError("Frozen ridge specification differs from implementation")
         ridge_weights, ridge_fit = horizon_ridge.fit(series)
-    update, predict, _, _ = forecast.functions(state.graphdef, patch, objective, constant_feature=constant,
-                                               ridge_weights=ridge_weights)
-    schedule = make_learning_rate_schedule(config)
-    count = parameter_count(state.params)
-    identity = {**settings, "mechanism": runtime.mechanism(config.model), "seed": seed,
+    if native_recipe is not None:
+        from experiments.electricity import native
+        engine = native.Engine(native_recipe, ridge_weights)
+        mechanism = "gdn"
+    else:
+        engine = JaxEngine(config, ridge_weights)
+        mechanism = settings.get("linear_variant") or engine.runtime.mechanism(config.model)
+    count = engine.count
+    identity = {**settings, "mechanism": mechanism, "seed": seed,
                 "layers": config.model.num_layers, "width": config.model.hidden_size,
-                "degree": config.model.attention_degree, "peak_rate": config.optim.learning_rate,
+                "degree": getattr(config.model, "attention_degree", None), "peak_rate": config.optim.learning_rate,
                 "parameter_count": count, "budget": config.optim.total_steps}
-    if "horizon_variant" in settings:
+    if "horizon_variant" in settings or "linear_variant" in settings:
         identity["heads"] = config.model.num_heads
         if ridge_fit:
             identity["ridge_fit"] = ridge_fit
     print("Pilot", identity, flush=True)
     random_patch = patch if objective == "random" else None
     pilot_batch = next(sample.batches(seed, 1, 1, batch, random_patch=random_patch))
-    acceptance = runtime.pilot(state, update, predict, pilot_batch, run / ".runtime")
+    acceptance = engine.pilot(pilot_batch, run / ".runtime")
     update_record(run, {"acceptance": acceptance, "parameter_count": count})
     write_json_atomic(run / "metadata.json", {**identity, "runtime": hardware})
     print("Pilot passed", acceptance, flush=True)
@@ -78,25 +120,22 @@ def train(run, root, series, config, hardware):
     history = run / "metrics.jsonl"
     rows = [json.loads(line) for line in history.read_text().splitlines()] if history.exists() else []
     if rows:
-        state = runtime.restore(run / "checkpoints" / str(rows[-1]["step"]), state)
-        if int(state.step) != len(rows) * interval or int(state.step) != rows[-1]["step"]:
+        engine.restore(run / "checkpoints" / str(rows[-1]["step"]))
+        if engine.step != len(rows) * interval or engine.step != rows[-1]["step"]:
             raise ValueError("Inconsistent resume point")
-    mirror, wandb_id = tracking.init_run(config, hardware)
+    mirror, wandb_id = (native.init_mirror(native_recipe, hardware) if native_recipe is not None
+                        else tracking.init_run(config, hardware))
     update_record(run, {"wandb_run_id": wandb_id, "wandb_mirror_status": "active" if mirror else "unavailable"})
     try:
         for block in range(len(rows) + 1, blocks + 1):
             start = time.monotonic()
-            logs = []
-            for inputs in sample.batches(seed, block, interval, batch, random_patch=random_patch):
-                state, stats = update(state, *inputs)
-                logs.append(stats)
-            stats = np.asarray(jax.device_get(logs))
+            stats = engine.block(sample.batches(seed, block, interval, batch, random_patch=random_patch))
             bad = np.flatnonzero(~np.isfinite(stats).all(axis=1))
             if len(bad):
                 raise FloatingPointError("Nonfinite loss, gradients or parameters",
                                          (block-1) * interval + int(bad[0]) + 1)
             step = block * interval
-            estimates = runtime.predictions(predict, state.params, validation.history, batch)
+            estimates = engine.predict(validation.history)
             try:
                 scores = validation.scores(estimates)
             except FloatingPointError as error:
@@ -104,23 +143,23 @@ def train(run, root, series, config, hardware):
             row = {"step": step, "train_mse": float(stats[:, 0].mean()),
                    "grad_norm_max": float(stats[:, 1].max()), "val_mse": scores["mse"],
                    "val_mae": scores["mae"], "val_mase24": scores["mase24"],
-                   "learning_rate": float(schedule(step - 1)), "seconds": time.monotonic() - start}
+                   "learning_rate": float(engine.rate(step - 1)), "seconds": time.monotonic() - start}
             rows.append(row)
-            runtime.commit_epoch(run, state, rows)
+            engine.publish(run, rows)
             print(json.dumps(row), flush=True)
             tracking._log(mirror, {"train/mse": row["train_mse"], "train/grad_norm_max": row["grad_norm_max"],
                                    "train/learning_rate": row["learning_rate"], "val/mse": scores["mse"],
                                    "val/mae": scores["mae"], "val/mase24": scores["mase24"]}, step)
-        if int(state.step) != config.optim.total_steps:
+        if engine.step != config.optim.total_steps:
             raise ValueError("Budget mismatch")
-        best = runtime.best_row(rows)
-        chosen = runtime.restore(run / "checkpoints" / str(best["step"]), state)
-        if int(chosen.step) != best["step"]:
+        best = min(rows, key=lambda row: row["val_mse"])
+        engine.restore(run / "checkpoints" / str(best["step"]))
+        if engine.step != best["step"]:
             raise ValueError("Selected checkpoint step mismatch")
         write_json_atomic(run / "best_validation.json",
                           {**best, "selection_rule": "minimum val_mse, earliest tie"})
         def prediction(x, context):
-            return runtime.predictions(predict, chosen.params, x, batch)
+            return engine.predict(x)
         scores = data.evaluate(series, root, prediction, n_train=settings["customers"], customer_offset=offset)
         primary = scores["unseen_336"]
         if mirror:
@@ -142,7 +181,11 @@ def complete(run, summary, attempts):
     checkpoint = None
     if "best_step" in summary:
         checkpoint = run / "checkpoints" / str(summary["best_step"])
-        runtime.prune(checkpoint.parent, {checkpoint.name})
+        if summary.get("linear_variant") == "gdn":
+            from experiments.electricity.native import prune
+        else:
+            from scaffolds.transformer.training.forecast import prune
+        prune(checkpoint.parent, {checkpoint.name})
     artifacts = capture_artifacts(run, checkpoint)
     if checkpoint:
         artifacts["selected_checkpoint"].update(step=summary["best_step"], role="validation_best")
@@ -161,7 +204,11 @@ def execute(run, commit, root):
     if digest(run / "config.yaml") != record["config"]["sha256"]:
         raise ValueError("Recipe checksum differs")
     dataset = data.manifest()
-    study = load_study(STUDY)
+    # A job only needs the frozen study inputs and its own record. Avoid
+    # opening thousands of other jobs' mutable outputs on every array start.
+    study = yaml.safe_load((STUDY / "sweep.yaml").read_text())
+    if study["run_ids"].count(run.name) != 1:
+        raise ValueError("Expected a unique study member")
     lock = digest(ROOT / "scaffolds/transformer/uv.lock")
     if dataset != study["dataset"] or lock != study["dependency_lock_sha256"]:
         raise ValueError("Dataset identity or dependency lock changed")
@@ -173,20 +220,30 @@ def execute(run, commit, root):
         sources[key] = dict(path=str(path), sha256=source["sha256"])
     recipe = yaml.safe_load((run / "config.yaml").read_text())
     baseline = "baselines" in recipe
-    devices = jax.local_devices()
-    if not baseline and (len(devices) != 1 or devices[0].platform != "gpu"):
-        raise RuntimeError(f"Expected one GPU, received {devices}")
+    is_native = recipe.get("implementation") == "native_fla"
+    if is_native:
+        from experiments.electricity import native
+        lock = digest(ROOT / "scaffolds/transformer/native_fla/uv.lock")
+        if lock != recipe["reference"]["lock_sha256"]:
+            raise ValueError("Native FLA lock checksum differs")
+        backend = native.environment(recipe)
+    else:
+        import jax
+        devices = jax.local_devices()
+        if not baseline and (len(devices) != 1 or devices[0].platform != "gpu"):
+            raise RuntimeError(f"Expected one GPU, received {devices}")
+        backend = dict(gpu_type=None if baseline else devices[0].device_kind,
+                       jax=jax.__version__, backend=jax.default_backend(),
+                       matmul_precision=os.getenv("JAX_DEFAULT_MATMUL_PRECISION"))
     hardware = dict(cluster="kennel", node=socket.gethostname(), gpu_count=0 if baseline else 1,
-                    gpu_type=None if baseline else devices[0].device_kind,
                     cuda_environment=os.getenv("TRANSFORMER_CUDA_ENVIRONMENT"),
                     slurm_partition=os.environ["SLURM_JOB_PARTITION"], slurm_job_id=os.environ["SLURM_JOB_ID"],
                     slurm_array_id=os.environ["SLURM_ARRAY_JOB_ID"],
                     slurm_array_index=int(os.environ["SLURM_ARRAY_TASK_ID"]),
                     slurm_restart_count=int(os.getenv("SLURM_RESTART_COUNT", "0")), dependency_lock_sha256=lock,
-                    jax=jax.__version__, backend=jax.default_backend(),
                     openblas_coretype=os.getenv("OPENBLAS_CORETYPE"),
                     attention_backend=recipe.get("model", {}).get("attention_backend"),
-                    matmul_precision=os.getenv("JAX_DEFAULT_MATMUL_PRECISION"))
+                    **backend)
     attempts = [*record.get("attempts", []), {**hardware, "launch_commit": commit, "started_utc": now()}]
     update_record(run, {"status": "running", "home_cluster": "kennel", "source_commit": commit,
                         "runtime": hardware, "attempts": attempts, "dataset": sources,
@@ -200,10 +257,14 @@ def execute(run, commit, root):
         if baseline:
             summary = baselines.evaluate(series, root)
         else:
-            config = load_config(run / "config.yaml")
+            if is_native:
+                config = SimpleNamespace(**{k: SimpleNamespace(**recipe[k]) for k in ("data", "model", "optim", "train")})
+            else:
+                from scaffolds.transformer.configs import load_config
+                config = load_config(run / "config.yaml")
             if (ROOT / config.train.workdir).resolve() != run:
                 raise ValueError("Run path does not match recipe")
-            summary = train(run, root, series, config, hardware)
+            summary = train(run, root, series, config, hardware, recipe if is_native else None)
         summary["status"] = "complete"
         write_json_atomic(output, summary)
         complete(run, summary, attempts)

@@ -303,3 +303,71 @@ offset=$("$py" -c 'import yaml; print(len(yaml.safe_load(open("experiments/elect
 # Once the frozen inputs are committed
 sbatch --parsable --job-name=electricity-horizon --array=0-359%6 --partition=standard,long --gres=gpu:1 --exclude=collie,dogo,doodle,mastiff,terrier --export=ALL,OPENBLAS_CORETYPE=Haswell --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)" "$offset"
 ```
+
+## Linear attention and native Gated DeltaNet
+
+The [linear attention comparison](../../results/exploratory/electricity_linear/README.md)
+asks whether a learned intercept, query dependence, or curvature improves
+on the score itself. It also compares with the reference Gated DeltaNet
+(GDN) backbone from Flash Linear Attention (FLA). The comparison pairs
+all 180 day-independent exponential and degree-four controls above with
+450 fresh runs. These cross five new architectures, three sizes, one,
+two or four heads, direct or ridge-residual forecasting, and seeds 11,
+23, 37, 53 and 71. All use the same customer split, sampled windows,
+prefix features, supervision at all 42 patches, validation and test panels.
+The four new dot-product models use the same Transformer++ scaffold as
+the controls. They use a fixed linear, learned static affine, query-dependent
+affine or query-dependent quadratic score.
+
+The GDN path instantiates the upstream PyTorch `GatedDeltaNetModel` at
+revision `516143e31fce09925e6c39ac37148444bad176c4`, the Transformer++
+native FLA baseline revision. We replace the vocabulary interfaces with
+a 9-channel patch projection and a 96-channel readout. Both use the
+upstream linear initializer. The normalizations, convolution, gates,
+recurrence and feed-forward blocks come from FLA. No calendar inputs or
+lead-specific attention parameters are used.
+
+| Transformer++ layers × width | GDN layers × width | GDN feed-forward width | Total key width | GDN trainable parameters |
+| --- | --- | ---: | ---: | ---: |
+| 4 × 128 | 4 × 128 | 296 | 96 | 870,632–873,152 |
+| 8 × 256 | 8 × 256 | 600 | 192 | 6,895,472–6,905,504 |
+| 12 × 384 | 16 × 320 | 848 | 240 | 22,979,648–23,004,704 |
+
+The total key width is three quarters of hidden width, divided evenly
+across heads. Total value width is twice the total key width. The largest
+GDN uses 16 layers because a width of 384 would require a 288-channel
+single key head beyond FLA's 256-channel limit. This preserves the
+projection ratios across all head counts at each parameter budget.
+
+Every model uses 10,000 AdamW updates on batches of 64, with 500
+warmup steps and cosine decay to a tenth of peak. The peak is 0.001
+at the smallest size and 0.0001 at both larger sizes. The GDN optimizer
+uses PyTorch fused AdamW with the native exemptions for normalization,
+biases and parameters flagged to skip decay. It uses FP32 master weights
+and BF16 autocast. The JAX models run in FP32. GDN training replays
+the FLA forward and backward kernels in a CUDA graph with the optimizer
+outside the graph. Every job must pass the full-batch pilot and replay
+a nonzero update from a restored checkpoint. GDN also checks graph
+execution against eager execution. The common JAX receipt tool records
+its expected config rejection for PyTorch recipes. Native execution
+checks the dedicated lock and installed FLA source revision directly.
+
+Kennel membership starts at 1603 for this launch. For a fresh allocation
+capture the offset before running the allocator. Use the existing Kennel
+CUDA environments and sync the separate FLA lock in the same worktree.
+The ID file is temporary. The selection records the actual runs.
+
+```bash
+py=scaffolds/transformer/.venv/bin/python
+uv sync --project scaffolds/transformer/native_fla --locked --link-mode hardlink
+scaffolds/transformer/native_fla/.venv/bin/python -m pytest -q experiments/electricity/tests/test_native.py
+"$py" -m pytest -q experiments/electricity/tests
+offset=$("$py" -c 'import yaml; print(len(yaml.safe_load(open("experiments/electricity/sweep.yaml"))["run_ids"]))')
+ids=$(mktemp)
+"$py" -m experiments.electricity.linear > "$ids"
+"$py" -m results.exploratory.electricity_linear.report --select "$ids"
+# Once inputs and selection are committed and live limits checked
+commit=$(git rev-parse HEAD)
+sbatch --parsable --job-name=elec-gdn --array=360-449%3 --partition=standard,long --gres=gpu:1 --exclude=akita,collie,dogo,doodle,shiba,terrier --time=02:00:00 --mem=28G --export=ALL,OPENBLAS_CORETYPE=Haswell --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$commit" "$offset"
+sbatch --parsable --job-name=elec-linear --array=0-359%6 --partition=standard,long --gres=gpu:1 --exclude=collie,dogo,mastiff,samoyed --export=ALL,OPENBLAS_CORETYPE=Haswell --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$commit" "$offset"
+```

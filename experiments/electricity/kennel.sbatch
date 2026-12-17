@@ -27,6 +27,8 @@ trap 'rm -rf "$job_tmp"' EXIT
 export TMPDIR="$job_tmp"
 if grep -q '^baselines:' "$run/config.yaml"; then
     export JAX_PLATFORMS=cpu
+elif grep -q '^implementation: native_fla' "$run/config.yaml"; then
+    source experiments/electricity/native_runtime.sh
 else
     source scaffolds/transformer/launchers/kennel_runtime.sh
     python_cmd="scaffolds/transformer/$TRANSFORMER_ENVIRONMENT_DIR/bin/python"
