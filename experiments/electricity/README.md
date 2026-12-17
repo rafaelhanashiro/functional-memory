@@ -371,3 +371,36 @@ commit=$(git rev-parse HEAD)
 sbatch --parsable --job-name=elec-gdn --array=360-449%3 --partition=standard,long --gres=gpu:1 --exclude=akita,collie,dogo,doodle,shiba,terrier --time=02:00:00 --mem=28G --export=ALL,OPENBLAS_CORETYPE=Haswell --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$commit" "$offset"
 sbatch --parsable --job-name=elec-linear --array=0-359%6 --partition=standard,long --gres=gpu:1 --exclude=collie,dogo,mastiff,samoyed --export=ALL,OPENBLAS_CORETYPE=Haswell --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$commit" "$offset"
 ```
+
+## Complete the degree-eight comparisons
+
+The [degree-eight comparison](../../results/exploratory/electricity_degree_eight/README.md)
+pairs every learned polynomial from the first 2,053 Electricity runs with
+the same setting at degree eight. The allocator verifies that source list,
+loads the recipes with their historical defaults and checks their hashes.
+It keeps the data, batching, objective, attention parameterization, model
+shape, optimizer schedule and seed fixed. Runs differing only in degree
+or inactive naming fields share a target. In particular, the base horizon
+variant has no day input, so the same target serves the query-dependent
+degree-one, two and four models. The fixed score remains a linear control.
+
+The 738 new runs start at membership index 2,053. The first 354 cover
+the head-count and forecast-day experiments, alternating sizes. The
+remaining 384 cover the earlier ablations. Each job runs on one GPU.
+Use a fresh checkout of the source study with no degree-eight completion
+selection to allocate. The dry run also works after allocation.
+
+```bash
+py=scaffolds/transformer/.venv/bin/python
+"$py" -m experiments.electricity.degree_eight --dry-run
+offset=$("$py" -c 'import yaml; print(len(yaml.safe_load(open("experiments/electricity/sweep.yaml"))["run_ids"]))')
+ids=$(mktemp)
+"$py" -m experiments.electricity.degree_eight --allocate > "$ids"
+"$py" -m scaffolds.records index experiments/electricity
+JAX_PLATFORMS=cpu "$py" -m pytest -q experiments/electricity/tests
+# Commit the inputs and selection, verify the frozen set and check current Kennel limits.
+commit=$(git rev-parse HEAD)
+python3 scaffolds/launch/frozen.py check --launch-commit "$commit" --experiment electricity --scaffold transformer
+outdir=$(mktemp -d "$HOME/electricity-degree-eight-XXXXXXXX")
+sbatch --parsable --job-name=elec-degree8 --array=0-737%9 --partition=standard,long --gres=gpu:1 --exclude=collie,dogo,doodle,mastiff --time=02:00:00 --mem=24G --export=ALL,OPENBLAS_CORETYPE=Haswell --output="$outdir/slurm-%A-%a.out" experiments/electricity/kennel.sbatch "$commit" "$offset"
+```
