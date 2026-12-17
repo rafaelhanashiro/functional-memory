@@ -8,15 +8,41 @@ compare with exponential attention and the native FLA implementation of
 Gated DeltaNet (GDN) at similar parameter counts? Does starting from a
 ridge forecast change the answer?
 
-## Status and open decision
+## Findings and open decision
 
-The [previous experiment](../electricity_horizon/README.md) found that
-ridge correction gave the clearest improvement at the smallest scale.
-The 450 new runs extend the comparison to four simpler polynomial rules
-and GDN. Estimates for these variants are pending. The open decision
-is whether any advantage over fixed linear attention is consistent
-across heads, sizes and prediction modes and warrants replication on
-another dataset.
+All 450 new runs and 180 matched controls completed 10,000 updates.
+The [cell summaries](summary.csv) report standardized test MSE for
+unseen customers using 336 hours of history. The following comparisons
+average equally over one, two and four heads and the five paired seeds.
+
+**The forecast mode changes the ranking.** In direct forecasting,
+GDN and exponential attention were close at 0.87M (0.12433 and
+0.12471). Exponential had the lowest mean MSE at 6.9M (0.11978) and
+23M (0.11711). When learning a correction to ridge, GDN had the
+lowest mean at all three sizes (0.11648, 0.11594 and 0.11552).
+Its advantage over the degree-four polynomial remains uncertain.
+The [paired 95% intervals](pooled.csv) for that residual comparison
+include zero at all three sizes.
+
+At 23M the degree-four polynomial lost to exponential by 0.00130 MSE
+when predicting directly and beat it by 0.00120 when correcting ridge.
+All five seeds favored the corresponding winner after averaging over
+heads. For GDN the direct disadvantage was 0.00443 and the residual
+advantage was 0.00193. The [change in the GDN minus exponential
+difference](interactions.csv) was −0.00636, with a 95% interval of
+[−0.00993, −0.00343]. The feed-forward dimensions, recurrent block,
+precision and training implementation differ, so this is a comparison
+of complete forecasters.
+
+**A quadratic term helped direct forecasts.** Moving from query-dependent
+affine to query-dependent quadratic scores reduced direct MSE by
+0.00457, 0.00290 and 0.00240 across increasing sizes. All three paired
+intervals excluded zero. Moving from static to query-dependent affine
+scores gave mixed results. The [head-specific comparisons](paired.csv)
+show how these differences vary with head count.
+
+The open question is whether the change in ranking with ridge correction
+replicates on another dataset or time split, particularly at 23M.
 
 ## Runs and controls
 
