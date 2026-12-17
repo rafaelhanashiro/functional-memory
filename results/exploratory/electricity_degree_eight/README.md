@@ -29,6 +29,14 @@ eight layers of width 256, four heads, direct prediction and seeds 11,
 23 and 37. They support the primary MSE comparison and separate averages
 by lead and by customer. They lack joint customer-by-day errors.
 
+The ridge recipe is the same throughout. The new runs use Haswell
+OpenBLAS dispatch, as do the larger controls. All 45 small degree-four
+residual controls and 44 of the 45 small exponential residual controls
+used the SkylakeX fit. Recomputing both fits with the same 640,000
+training windows reproduced their recorded hashes. Only 50 of 1,354,752
+FP32 weights differed, by at most 7.46 × 10⁻⁹. The corresponding
+comparisons include this floating-point difference.
+
 The earlier experiments also vary the positions supervised, the number
 and identity of training customers, patch length, constant input,
 learning rate and training duration. Matched comparisons use the same
