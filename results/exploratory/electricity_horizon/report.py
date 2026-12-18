@@ -233,7 +233,7 @@ def plot(comparisons):
     fig.text(.03, .91, "Does conditioning on the forecast day help polynomial attention?",
              fontsize=15, fontweight="bold", color=dark)
     for ax, other, title in zip(axes, ("exp_temp", "poly_query"),
-                                ("Against exponential with temperature", "Against polynomial with day in query only")):
+                                ("Against exp with day-dependent temperature", "Against polynomial with day in query only")):
         ax.set_title(title, fontsize=10.3, loc="left", color=dark, pad=10, fontweight="bold")
         ax.axvline(0, color="#657687", lw=1.1)
         ax.axhline(2.5, color="#D4DEE4", lw=1)

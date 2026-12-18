@@ -126,7 +126,7 @@ def figure(rows, ridge, recipes, directory):
         ax.imshow([[r[metric] for r in line] for line in cells],
                   aspect="auto", interpolation="nearest", cmap=colors)
         for j, method in enumerate(NEURAL):
-            name = STYLE[method][0].replace("Unnormalized exp", "Unnormalized\nexp")
+            name = "exp" if method == "exp" else STYLE[method][0]
             ax.text(j, -.95, name, ha="center", va="center", weight="bold", fontsize=9.5)
             if j:
                 ax.axvline(j - .5, color="white", lw=1)
