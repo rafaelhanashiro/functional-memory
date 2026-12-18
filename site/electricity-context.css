@@ -1,0 +1,95 @@
+/* The paired bars share one scale across all evaluation histories. */
+.context-chart {
+  --final: #7a899e;
+  --every: #315bc0;
+  --baseline: #ab5714;
+  margin: 16px 0 4px;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.context-controls, .context-controls [role="radiogroup"], .context-axis {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.context-controls { flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
+.context-controls [role="radiogroup"] { gap: 3px; }
+#context-label { margin-right: 6px; font-weight: 600; }
+.context-controls label { position: relative; cursor: pointer; text-align: center; white-space: nowrap; }
+.context-controls input { position: absolute; opacity: 0; }
+.context-controls label span {
+  display: block;
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: #fff;
+  color: #475569;
+  font-weight: 500;
+}
+.context-controls label:hover span { background: #dce6fc; }
+.context-controls label :checked + span { color: #fff; background: var(--every); }
+.context-controls :focus-visible + span { outline: 2px solid var(--text); outline-offset: 2px; }
+.context-controls [data-window], .context-axis span { color: #475569; font-size: 0.85rem; }
+.context-controls [data-window] span { display: inline-block; white-space: pre; }
+.context-chart .results-table :is(th, td) { padding: 10px 12px; }
+.context-chart .results-table :is(th, td):nth-child(2) { width: 100%; }
+.context-chart th:nth-child(3)::before, .context-chart th:nth-child(4)::before,
+.context-ridge::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 6px;
+  background: var(--final);
+}
+.context-chart th:nth-child(4)::before { background: var(--every); }
+.context-bars { position: relative; display: grid; gap: 4px; }
+.context-bars span { height: 8px; background: var(--final); border-radius: 0 3px 3px 0; }
+.context-bars span + span { background: var(--every); }
+.context-bars::after {
+  content: "";
+  position: absolute;
+  inset: -5px auto -5px var(--ridge);
+  border-left: 2px dashed var(--baseline);
+}
+.context-ridge { margin: 8px 2px 0; }
+.context-summary { margin: 14px 0 0; line-height: 1.65; }
+.context-ridge::before {
+  height: 0;
+  width: 16px;
+  vertical-align: middle;
+  border-top: 2px dashed var(--baseline);
+  background: none;
+}
+
+/* On narrow displays, place each pair under its values. */
+@media (max-width: 780px) {
+  .context-chart .results-table tr {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    align-items: center;
+  }
+  .time-series .context-chart .results-table :is(th, td) {
+    padding: 6px 3px;
+    font-size: clamp(0.75rem, 2.8vw, 0.875rem);
+    white-space: normal;
+    border: 0;
+  }
+  .context-chart .results-table :is(th, td):nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding: 6px 10px 10px;
+  }
+  .context-chart .results-table thead tr { background: #f1f5f9; }
+  .context-chart .results-table tbody tr + tr { border-top: 1px solid var(--rule); }
+  .context-controls label span { padding-inline: 8px; }
+}
+@media (max-width: 400px) {
+  .context-controls, .context-controls [data-window] { font-size: 0.8rem; }
+  .context-controls [role="radiogroup"] { width: 100%; }
+  .context-controls label span { padding-inline: 6px; }
+}
+@media (max-width: 360px) {
+  .context-controls [role="radiogroup"] { display: grid; grid-template-columns: repeat(3, 1fr); }
+  #context-label { grid-column: 1 / -1; }
+}

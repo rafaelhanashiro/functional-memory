@@ -40,20 +40,25 @@ def change(value, reference):
 
 
 def electricity():
-    data = [r for r in read(POWER / "summary.csv") if r["panel"] == "unseen_336"]
+    data = read(POWER / "summary.csv")
 
-    def score(method, role, layers, seeds, objective="all"):
-        row = one(data, role=role, layers=layers, customers="241", context="336", patch="8",
+    def score(method, role, layers, seeds, objective="all", history=336):
+        # Training context stays fixed. Only the test panel changes with history.
+        row = one(data, panel=f"unseen_{history}", role=role, layers=layers, customers="241", context="336", patch="8",
                   budget="10000", seeds=seeds, mechanism=method, objective=objective,
                   degree="4" if method in ("query", "static") else "")
         return float(row["mse"])
 
     primary = []
-    for method, label in METHODS.items():
-        last, every = [score(method, "primary", "4", "3", obj) for obj in ("last", "all")]
-        cells = [number(last, 5), number(every, 5)]
-        bold_lowest(cells)
-        primary.append([text(label), *cells, change(every, last)])
+    for history in (96, 192, 336):
+        ridge = one(data, panel=f"unseen_{history}", role="baseline", mechanism="ridge")
+        rows = []
+        for method, label in METHODS.items():
+            last, every = [score(method, "primary", "4", "3", obj, history) for obj in ("last", "all")]
+            cells = [number(last, 5), number(every, 5)]
+            bold_lowest(cells)
+            rows.append([text(label), *cells, change(every, last)])
+        primary.append(dict(hours=history, ridge=number(float(ridge["mse"]), 5), rows=rows))
 
     scaling = []
     for role, layers, size, seeds in (("constant", "4", "0.87M", "3"), ("constant", "8", "6.9M", "3"),
@@ -61,14 +66,10 @@ def electricity():
         cells = [number(score(method, role, layers, seeds), 5) for method in METHODS]
         bold_lowest(cells)
         scaling.append([text(size), text(seeds if seeds == "3" else "7 new"), *cells])
-    return [
-        section("supervision", None,
-                ["Attention", "Final patch", "Every patch", "Change"], primary,
-                "Mean test sMSE across three seeds and 40 unseen customers. Change is relative to final-patch training."),
-        section("scaling", "Model size with every-patch training",
-                ["Parameters", "Seeds", "Softmax", METHODS["exp"], "Static poly", "Query poly"], scaling,
-                "Bold marks the lowest MSE in each row. The last row repeats the 23M comparison with seven new seeds."),
-    ]
+    sizes = section("scaling", "Model size with every-patch training",
+                    ["Parameters", "Seeds", "Softmax", METHODS["exp"], "Static poly", "Query poly"], scaling,
+                    "Bold marks the lowest MSE in each row. The last row repeats the 23M comparison with seven new seeds.")
+    return dict(supervision=primary, scaling=[sizes])
 
 
 # Keep the original keys for the four-layer model and its editable text.
@@ -246,7 +247,7 @@ def etth1():
 
 
 if __name__ == "__main__":
-    data = {part["key"]: [part] for part in electricity()}
+    data = electricity()
     data.update(horizon(), etth1=etth1())
     data.update(gdn())
     (SITE / "data/time-series.json").write_text(

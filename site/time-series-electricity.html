@@ -6,6 +6,7 @@
 <title>Electricity · Functional Memory</title>
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="electricity-context.css">
 <script defer src="vendor/marked/marked.min.js"></script>
 <script defer src="vendor/katex/katex.min.js"></script>
 <script type="module" src="text.js"></script>
@@ -72,8 +73,26 @@
         </details>
         <div class="text-block note" data-text="objective"></div>
         <details class="collapsible-section">
-          <summary data-title="supervision">Final patch vs. every patch</summary>
-          <div class="collapsible-body" data-source="data/time-series.json" data-key="supervision"></div>
+          <summary data-title="supervision">Final patch vs. every patch by context length</summary>
+          <div class="collapsible-body">
+            <div class="text-block intro" data-text="supervision"></div>
+            <div class="text-block" data-text="context"></div>
+            <figure class="context-chart">
+              <div class="context-controls">
+                <div role="radiogroup" aria-labelledby="context-label">
+                  <span id="context-label">Test context <var>L</var></span>
+                </div>
+                <span data-window aria-live="polite" aria-atomic="true"></span>
+              </div>
+              <div data-scores></div>
+              <figcaption class="table-caption">
+                Lower sMSE is better. Neural model scores average over three seeds and 40 unseen customers.
+                Change is relative to final-patch training.
+              </figcaption>
+            </figure>
+            <div class="text-block note" data-text="supervision-notes" hidden></div>
+            <p class="context-summary" hidden></p>
+          </div>
         </details>
       </section>
     </div>

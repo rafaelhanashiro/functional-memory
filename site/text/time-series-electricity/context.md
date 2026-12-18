@@ -1,0 +1,1 @@
+We train with 336 hours of history. At test time we give the same models the most recent $L$ hours and score only the final patch. The 96 forecast hours stay fixed. We fit ridge separately for each $L$.
