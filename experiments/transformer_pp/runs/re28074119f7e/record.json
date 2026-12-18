@@ -1,10 +1,30 @@
 {
+  "attempts": [
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-split-lr/experiments/transformer_pp/runs/re28074119f7e/.runtime/acceptance/B200-1",
+      "allocation": "JobId=41434 JobName=re28074119f7e UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=20132 Nice=0 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:14 TimeLimit=1-00:00:00 TimeMin=N/A SubmitTime=2026-12-18T00:30:23 EligibleTime=2026-12-18T00:30:23 AccrueTime=2026-12-18T00:30:23 StartTime=2026-12-18T00:30:24 EndTime=2026-12-19T00:30:24 Deadline=N/A PreemptEligibleTime=2026-12-18T00:30:24 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-18T00:30:24 Scheduler=Main Partition=standard AllocNode:Sid=kennel:3453364 ReqNodeList=(null) ExcNodeList=collie,dogo,doodle,mastiff,samoyed,terrier NodeList=shiba BatchHost=shiba NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-split-lr/scaffolds/transformer/launchers/kennel.sbatch WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-split-lr StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-split-lr/experiments/transformer_pp/runs/re28074119f7e/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/query-split-lr/experiments/transformer_pp/runs/re28074119f7e/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 86400,
+      "config_path": "experiments/transformer_pp/runs/re28074119f7e/config.yaml",
+      "config_sha256": "9171803af78564b8a12468739037c2e8c4330164e143134595c848577903ecb9",
+      "gpu_count": 1,
+      "gpu_type": "B200",
+      "home_cluster": "kennel",
+      "launch_commit": "a839ca2c2caf560c012ef7d0cac7398ca5069a11",
+      "slurm_job_id": "41434",
+      "slurm_partition": "standard",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-12-18T05:30:38.886085+00:00",
+      "stop_after_step": null
+    }
+  ],
   "config": {
     "path": "experiments/transformer_pp/runs/re28074119f7e/config.yaml",
     "sha256": "9171803af78564b8a12468739037c2e8c4330164e143134595c848577903ecb9"
   },
+  "frozen_execution_sha256": "89b84b172de165c43836459f9c7bdbc005be6bf6185202037f390292bfb48f54",
   "home_cluster": "kennel",
   "label": "query-m8-split4-lr-C-ab0.5-w0.125",
+  "log_path": "experiments/transformer_pp/runs/re28074119f7e/training.log",
   "name": "query-m8-split4-lr-C-ab0.5-w0.125",
   "receipt": {
     "arrays_count": 56,
@@ -14,5 +34,31 @@
   },
   "record_schema_version": 1,
   "run_id": "re28074119f7e",
-  "status": "planned"
+  "source_commit": "a839ca2c2caf560c012ef7d0cac7398ca5069a11",
+  "status": "acceptance",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=standard",
+      "--time=24:00:00",
+      "--gres=gpu:1",
+      "--cpus-per-task=16",
+      "--mem=128G",
+      "--exclude=collie,dogo,doodle,samoyed,terrier,mastiff",
+      "--export=ALL,TRANSFORMER_STALL_MINUTES=60",
+      "--job-name=re28074119f7e",
+      "--output=experiments/transformer_pp/runs/re28074119f7e/training.log",
+      "--error=experiments/transformer_pp/runs/re28074119f7e/training.log",
+      "scaffolds/transformer/launchers/kennel.sbatch",
+      "experiments.transformer_pp.coefficient_substeps_acceptance",
+      "experiments/transformer_pp/runs/re28074119f7e/config.yaml",
+      "a839ca2c2caf560c012ef7d0cac7398ca5069a11",
+      "1",
+      "B200,B300"
+    ],
+    "partition": "standard",
+    "slurm_job_id": "41434",
+    "submitted_utc": "2026-12-18T05:30:23.929274+00:00"
+  }
 }
