@@ -1,0 +1,3588 @@
+{
+  "supervision": [
+    {
+      "key": "supervision",
+      "title": null,
+      "tables": [
+        {
+          "head": [
+            "Attention",
+            "Final patch",
+            "Every patch",
+            "Change"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.13596",
+                "value": 0.135961057
+              },
+              {
+                "text": "0.12422",
+                "value": 0.124215605,
+                "best": true
+              },
+              {
+                "text": "−8.64%"
+              }
+            ],
+            [
+              {
+                "text": "exp"
+              },
+              {
+                "text": "0.13795",
+                "value": 0.1379539376
+              },
+              {
+                "text": "0.12712",
+                "value": 0.1271157548,
+                "best": true
+              },
+              {
+                "text": "−7.86%"
+              }
+            ],
+            [
+              {
+                "text": "Static polynomial"
+              },
+              {
+                "text": "0.13370",
+                "value": 0.1336997385
+              },
+              {
+                "text": "0.12797",
+                "value": 0.1279710099,
+                "best": true
+              },
+              {
+                "text": "−4.28%"
+              }
+            ],
+            [
+              {
+                "text": "Query polynomial"
+              },
+              {
+                "text": "0.13260",
+                "value": 0.1325992489
+              },
+              {
+                "text": "0.12860",
+                "value": 0.1285957043,
+                "best": true
+              },
+              {
+                "text": "−3.02%"
+              }
+            ]
+          ],
+          "caption": "Mean test sMSE across three seeds and 40 unseen customers. Change is relative to final-patch training."
+        }
+      ]
+    }
+  ],
+  "scaling": [
+    {
+      "key": "scaling",
+      "title": "Model size with every-patch training",
+      "tables": [
+        {
+          "head": [
+            "Parameters",
+            "Seeds",
+            "Softmax",
+            "exp",
+            "Static poly",
+            "Query poly"
+          ],
+          "rows": [
+            [
+              {
+                "text": "0.87M"
+              },
+              {
+                "text": "3"
+              },
+              {
+                "text": "0.12126",
+                "value": 0.1212556123,
+                "best": true
+              },
+              {
+                "text": "0.12391",
+                "value": 0.1239144578
+              },
+              {
+                "text": "0.12509",
+                "value": 0.1250892616
+              },
+              {
+                "text": "0.12530",
+                "value": 0.1252970501
+              }
+            ],
+            [
+              {
+                "text": "6.9M"
+              },
+              {
+                "text": "3"
+              },
+              {
+                "text": "0.11886",
+                "value": 0.1188587871
+              },
+              {
+                "text": "0.11878",
+                "value": 0.1187849416,
+                "best": true
+              },
+              {
+                "text": "0.12077",
+                "value": 0.1207660369
+              },
+              {
+                "text": "0.11944",
+                "value": 0.1194401493
+              }
+            ],
+            [
+              {
+                "text": "23M"
+              },
+              {
+                "text": "3"
+              },
+              {
+                "text": "0.11683",
+                "value": 0.1168343873
+              },
+              {
+                "text": "0.11474",
+                "value": 0.1147391684,
+                "best": true
+              },
+              {
+                "text": "0.11596",
+                "value": 0.1159637536
+              },
+              {
+                "text": "0.11670",
+                "value": 0.1167045636
+              }
+            ],
+            [
+              {
+                "text": "23M"
+              },
+              {
+                "text": "7 new"
+              },
+              {
+                "text": "0.11665",
+                "value": 0.1166468718
+              },
+              {
+                "text": "0.11653",
+                "value": 0.1165325896,
+                "best": true
+              },
+              {
+                "text": "0.11739",
+                "value": 0.1173899196
+              },
+              {
+                "text": "0.11831",
+                "value": 0.1183054993
+              }
+            ]
+          ],
+          "caption": "Bold marks the lowest MSE in each row. The last row repeats the 23M comparison with seven new seeds."
+        }
+      ]
+    }
+  ],
+  "horizon": [
+    {
+      "key": "variants",
+      "title": "Test error by attention variant",
+      "tables": [
+        {
+          "head": [
+            "Variant",
+            "1 head",
+            "2 heads",
+            "4 heads"
+          ],
+          "rows": [
+            [
+              {
+                "text": "exp base"
+              },
+              {
+                "text": "0.12830",
+                "value": 0.1282972224
+              },
+              {
+                "text": "0.12370",
+                "value": 0.1237013297
+              },
+              {
+                "text": "0.12214",
+                "value": 0.1221369156
+              }
+            ],
+            [
+              {
+                "text": "Poly base"
+              },
+              {
+                "text": "0.12747",
+                "value": 0.1274709352
+              },
+              {
+                "text": "0.12679",
+                "value": 0.126787146
+              },
+              {
+                "text": "0.12467",
+                "value": 0.1246691065
+              }
+            ],
+            [
+              {
+                "text": "exp query"
+              },
+              {
+                "text": "0.12453",
+                "value": 0.1245294354
+              },
+              {
+                "text": "0.12355",
+                "value": 0.1235541522
+              },
+              {
+                "text": "0.12061",
+                "value": 0.120605635
+              }
+            ],
+            [
+              {
+                "text": "Poly query"
+              },
+              {
+                "text": "0.12414",
+                "value": 0.1241438737
+              },
+              {
+                "text": "0.12491",
+                "value": 0.1249077853
+              },
+              {
+                "text": "0.12297",
+                "value": 0.1229675969
+              }
+            ],
+            [
+              {
+                "text": "exp temp."
+              },
+              {
+                "text": "0.12449",
+                "value": 0.1244927234
+              },
+              {
+                "text": "0.12312",
+                "value": 0.1231219983,
+                "best": true
+              },
+              {
+                "text": "0.11993",
+                "value": 0.1199342231,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Poly coeff."
+              },
+              {
+                "text": "0.12373",
+                "value": 0.1237320784,
+                "best": true
+              },
+              {
+                "text": "0.12398",
+                "value": 0.123984733
+              },
+              {
+                "text": "0.12519",
+                "value": 0.1251915251
+              }
+            ]
+          ],
+          "caption": "Four layers, width 128. Mean test sMSE over five paired seeds. Bold marks the lowest error per column."
+        }
+      ]
+    },
+    {
+      "key": "days",
+      "title": "Poly coefficients vs. exp temperature",
+      "tables": [
+        {
+          "head": [
+            "Horizon",
+            "1 head",
+            "2 heads",
+            "4 heads"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Day 1"
+              },
+              {
+                "text": "−0.87%"
+              },
+              {
+                "text": "+1.31%"
+              },
+              {
+                "text": "+5.51%"
+              }
+            ],
+            [
+              {
+                "text": "Day 2"
+              },
+              {
+                "text": "−1.08%"
+              },
+              {
+                "text": "+0.61%"
+              },
+              {
+                "text": "+4.16%"
+              }
+            ],
+            [
+              {
+                "text": "Day 3"
+              },
+              {
+                "text": "−0.71%"
+              },
+              {
+                "text": "+0.12%"
+              },
+              {
+                "text": "+3.27%"
+              }
+            ],
+            [
+              {
+                "text": "Day 4"
+              },
+              {
+                "text": "+0.02%"
+              },
+              {
+                "text": "+0.90%"
+              },
+              {
+                "text": "+4.84%"
+              }
+            ],
+            [
+              {
+                "text": "All 96 h"
+              },
+              {
+                "text": "−0.61%"
+              },
+              {
+                "text": "+0.70%"
+              },
+              {
+                "text": "+4.38%"
+              }
+            ]
+          ],
+          "caption": "Change in test sMSE relative to exp. Negative values favor Poly."
+        }
+      ]
+    }
+  ],
+  "residual-horizon": [
+    {
+      "key": "residual-variants",
+      "title": "Test error by attention variant",
+      "tables": [
+        {
+          "head": [
+            "Variant",
+            "1 head",
+            "2 heads",
+            "4 heads"
+          ],
+          "rows": [
+            [
+              {
+                "text": "exp base"
+              },
+              {
+                "text": "0.11824",
+                "value": 0.118242241
+              },
+              {
+                "text": "0.11803",
+                "value": 0.1180297337
+              },
+              {
+                "text": "0.11704",
+                "value": 0.1170399675
+              }
+            ],
+            [
+              {
+                "text": "Poly base"
+              },
+              {
+                "text": "0.11760",
+                "value": 0.1176046934
+              },
+              {
+                "text": "0.11727",
+                "value": 0.1172731029
+              },
+              {
+                "text": "0.11710",
+                "value": 0.1171030202
+              }
+            ],
+            [
+              {
+                "text": "exp query"
+              },
+              {
+                "text": "0.11805",
+                "value": 0.1180493175
+              },
+              {
+                "text": "0.11760",
+                "value": 0.117600494
+              },
+              {
+                "text": "0.11648",
+                "value": 0.1164795765,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Poly query"
+              },
+              {
+                "text": "0.11760",
+                "value": 0.1176000301
+              },
+              {
+                "text": "0.11739",
+                "value": 0.117392596
+              },
+              {
+                "text": "0.11703",
+                "value": 0.1170321506
+              }
+            ],
+            [
+              {
+                "text": "exp temp."
+              },
+              {
+                "text": "0.11782",
+                "value": 0.1178160511
+              },
+              {
+                "text": "0.11826",
+                "value": 0.1182558475
+              },
+              {
+                "text": "0.11654",
+                "value": 0.1165437933
+              }
+            ],
+            [
+              {
+                "text": "Poly coeff."
+              },
+              {
+                "text": "0.11747",
+                "value": 0.1174744914,
+                "best": true
+              },
+              {
+                "text": "0.11645",
+                "value": 0.1164478266,
+                "best": true
+              },
+              {
+                "text": "0.11717",
+                "value": 0.117165939
+              }
+            ]
+          ],
+          "caption": "Four layers, width 128. Mean test sMSE over five paired seeds. Bold marks the lowest error per column."
+        }
+      ]
+    },
+    {
+      "key": "residual-days",
+      "title": "Poly coefficients vs. exp temperature",
+      "tables": [
+        {
+          "head": [
+            "Horizon",
+            "1 head",
+            "2 heads",
+            "4 heads"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Day 1"
+              },
+              {
+                "text": "+0.93%"
+              },
+              {
+                "text": "−1.12%"
+              },
+              {
+                "text": "+1.01%"
+              }
+            ],
+            [
+              {
+                "text": "Day 2"
+              },
+              {
+                "text": "−0.74%"
+              },
+              {
+                "text": "−1.22%"
+              },
+              {
+                "text": "+0.66%"
+              }
+            ],
+            [
+              {
+                "text": "Day 3"
+              },
+              {
+                "text": "−0.73%"
+              },
+              {
+                "text": "−1.55%"
+              },
+              {
+                "text": "+0.37%"
+              }
+            ],
+            [
+              {
+                "text": "Day 4"
+              },
+              {
+                "text": "−0.36%"
+              },
+              {
+                "text": "−2.01%"
+              },
+              {
+                "text": "+0.27%"
+              }
+            ],
+            [
+              {
+                "text": "All 96 h"
+              },
+              {
+                "text": "−0.29%"
+              },
+              {
+                "text": "−1.53%"
+              },
+              {
+                "text": "+0.53%"
+              }
+            ]
+          ],
+          "caption": "Change in test sMSE relative to exp. Negative values favor Poly."
+        }
+      ]
+    }
+  ],
+  "horizon-6m9": [
+    {
+      "key": "variants-6m9",
+      "title": "Test error by attention variant",
+      "tables": [
+        {
+          "head": [
+            "Variant",
+            "1 head",
+            "2 heads",
+            "4 heads"
+          ],
+          "rows": [
+            [
+              {
+                "text": "exp base"
+              },
+              {
+                "text": "0.120781",
+                "value": 0.1207807941
+              },
+              {
+                "text": "0.118843",
+                "value": 0.118842539
+              },
+              {
+                "text": "0.119712",
+                "value": 0.1197124098
+              }
+            ],
+            [
+              {
+                "text": "Poly base"
+              },
+              {
+                "text": "0.121078",
+                "value": 0.1210783015
+              },
+              {
+                "text": "0.120545",
+                "value": 0.1205445917
+              },
+              {
+                "text": "0.120450",
+                "value": 0.1204495034
+              }
+            ],
+            [
+              {
+                "text": "exp query"
+              },
+              {
+                "text": "0.120553",
+                "value": 0.1205530007
+              },
+              {
+                "text": "0.120063",
+                "value": 0.1200633257
+              },
+              {
+                "text": "0.118856",
+                "value": 0.1188564016
+              }
+            ],
+            [
+              {
+                "text": "Poly query"
+              },
+              {
+                "text": "0.120656",
+                "value": 0.1206559586
+              },
+              {
+                "text": "0.120093",
+                "value": 0.1200929725
+              },
+              {
+                "text": "0.120870",
+                "value": 0.1208704334
+              }
+            ],
+            [
+              {
+                "text": "exp temp."
+              },
+              {
+                "text": "0.120650",
+                "value": 0.1206504057
+              },
+              {
+                "text": "0.118836",
+                "value": 0.1188364812,
+                "best": true
+              },
+              {
+                "text": "0.118709",
+                "value": 0.1187093211,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Poly coeff."
+              },
+              {
+                "text": "0.120099",
+                "value": 0.1200988885,
+                "best": true
+              },
+              {
+                "text": "0.120630",
+                "value": 0.1206299985
+              },
+              {
+                "text": "0.120471",
+                "value": 0.1204714433
+              }
+            ]
+          ],
+          "caption": "Eight layers, width 256. Mean test sMSE over five paired seeds. Bold marks the lowest error per column."
+        }
+      ]
+    },
+    {
+      "key": "days-6m9",
+      "title": "Poly coefficients vs. exp temperature",
+      "tables": [
+        {
+          "head": [
+            "Horizon",
+            "1 head",
+            "2 heads",
+            "4 heads"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Day 1"
+              },
+              {
+                "text": "+0.29%"
+              },
+              {
+                "text": "+2.78%"
+              },
+              {
+                "text": "+1.30%"
+              }
+            ],
+            [
+              {
+                "text": "Day 2"
+              },
+              {
+                "text": "−1.98%"
+              },
+              {
+                "text": "+1.35%"
+              },
+              {
+                "text": "+1.02%"
+              }
+            ],
+            [
+              {
+                "text": "Day 3"
+              },
+              {
+                "text": "+0.16%"
+              },
+              {
+                "text": "+1.14%"
+              },
+              {
+                "text": "+1.50%"
+              }
+            ],
+            [
+              {
+                "text": "Day 4"
+              },
+              {
+                "text": "−0.34%"
+              },
+              {
+                "text": "+1.14%"
+              },
+              {
+                "text": "+1.95%"
+              }
+            ],
+            [
+              {
+                "text": "All 96 h"
+              },
+              {
+                "text": "−0.46%"
+              },
+              {
+                "text": "+1.51%"
+              },
+              {
+                "text": "+1.48%"
+              }
+            ]
+          ],
+          "caption": "Change in test sMSE relative to exp. Negative values favor Poly."
+        }
+      ]
+    }
+  ],
+  "residual-horizon-6m9": [
+    {
+      "key": "residual-variants-6m9",
+      "title": "Test error by attention variant",
+      "tables": [
+        {
+          "head": [
+            "Variant",
+            "1 head",
+            "2 heads",
+            "4 heads"
+          ],
+          "rows": [
+            [
+              {
+                "text": "exp base"
+              },
+              {
+                "text": "0.117822",
+                "value": 0.1178216162
+              },
+              {
+                "text": "0.116387",
+                "value": 0.1163865415,
+                "best": true
+              },
+              {
+                "text": "0.115822",
+                "value": 0.1158223776,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Poly base"
+              },
+              {
+                "text": "0.116963",
+                "value": 0.1169632996,
+                "best": true
+              },
+              {
+                "text": "0.117408",
+                "value": 0.1174084463
+              },
+              {
+                "text": "0.117047",
+                "value": 0.1170470298
+              }
+            ],
+            [
+              {
+                "text": "exp query"
+              },
+              {
+                "text": "0.118293",
+                "value": 0.1182931462
+              },
+              {
+                "text": "0.117152",
+                "value": 0.1171517124
+              },
+              {
+                "text": "0.116267",
+                "value": 0.1162666108
+              }
+            ],
+            [
+              {
+                "text": "Poly query"
+              },
+              {
+                "text": "0.117936",
+                "value": 0.1179363116
+              },
+              {
+                "text": "0.117252",
+                "value": 0.1172521624
+              },
+              {
+                "text": "0.116110",
+                "value": 0.1161102477
+              }
+            ],
+            [
+              {
+                "text": "exp temp."
+              },
+              {
+                "text": "0.118195",
+                "value": 0.1181952912
+              },
+              {
+                "text": "0.117643",
+                "value": 0.1176427227
+              },
+              {
+                "text": "0.116780",
+                "value": 0.1167797366
+              }
+            ],
+            [
+              {
+                "text": "Poly coeff."
+              },
+              {
+                "text": "0.117987",
+                "value": 0.1179873095
+              },
+              {
+                "text": "0.116836",
+                "value": 0.1168355934
+              },
+              {
+                "text": "0.116322",
+                "value": 0.1163216157
+              }
+            ]
+          ],
+          "caption": "Eight layers, width 256. Mean test sMSE over five paired seeds. Bold marks the lowest error per column."
+        }
+      ]
+    },
+    {
+      "key": "residual-days-6m9",
+      "title": "Poly coefficients vs. exp temperature",
+      "tables": [
+        {
+          "head": [
+            "Horizon",
+            "1 head",
+            "2 heads",
+            "4 heads"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Day 1"
+              },
+              {
+                "text": "+0.19%"
+              },
+              {
+                "text": "−0.12%"
+              },
+              {
+                "text": "−0.01%"
+              }
+            ],
+            [
+              {
+                "text": "Day 2"
+              },
+              {
+                "text": "−0.21%"
+              },
+              {
+                "text": "−0.96%"
+              },
+              {
+                "text": "+0.03%"
+              }
+            ],
+            [
+              {
+                "text": "Day 3"
+              },
+              {
+                "text": "−0.47%"
+              },
+              {
+                "text": "−0.94%"
+              },
+              {
+                "text": "−0.56%"
+              }
+            ],
+            [
+              {
+                "text": "Day 4"
+              },
+              {
+                "text": "−0.13%"
+              },
+              {
+                "text": "−0.63%"
+              },
+              {
+                "text": "−0.81%"
+              }
+            ],
+            [
+              {
+                "text": "All 96 h"
+              },
+              {
+                "text": "−0.18%"
+              },
+              {
+                "text": "−0.69%"
+              },
+              {
+                "text": "−0.39%"
+              }
+            ]
+          ],
+          "caption": "Change in test sMSE relative to exp. Negative values favor Poly."
+        }
+      ]
+    }
+  ],
+  "horizon-23m": [
+    {
+      "key": "variants-23m",
+      "title": "Test error by attention variant",
+      "tables": [
+        {
+          "head": [
+            "Variant",
+            "1 head",
+            "2 heads",
+            "4 heads"
+          ],
+          "rows": [
+            [
+              {
+                "text": "exp base"
+              },
+              {
+                "text": "0.116194",
+                "value": 0.1161944734,
+                "best": true
+              },
+              {
+                "text": "0.118664",
+                "value": 0.1186638089
+              },
+              {
+                "text": "0.116474",
+                "value": 0.1164741852
+              }
+            ],
+            [
+              {
+                "text": "Poly base"
+              },
+              {
+                "text": "0.119194",
+                "value": 0.1191936026
+              },
+              {
+                "text": "0.117789",
+                "value": 0.1177889546
+              },
+              {
+                "text": "0.118235",
+                "value": 0.1182354603
+              }
+            ],
+            [
+              {
+                "text": "exp query"
+              },
+              {
+                "text": "0.118839",
+                "value": 0.1188392971
+              },
+              {
+                "text": "0.118160",
+                "value": 0.1181604599
+              },
+              {
+                "text": "0.116189",
+                "value": 0.1161894757
+              }
+            ],
+            [
+              {
+                "text": "Poly query"
+              },
+              {
+                "text": "0.118847",
+                "value": 0.1188470938
+              },
+              {
+                "text": "0.118657",
+                "value": 0.1186567094
+              },
+              {
+                "text": "0.118666",
+                "value": 0.1186661584
+              }
+            ],
+            [
+              {
+                "text": "exp temp."
+              },
+              {
+                "text": "0.118283",
+                "value": 0.1182831573
+              },
+              {
+                "text": "0.117206",
+                "value": 0.1172061671,
+                "best": true
+              },
+              {
+                "text": "0.116008",
+                "value": 0.1160084614,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Poly coeff."
+              },
+              {
+                "text": "0.117396",
+                "value": 0.1173955405
+              },
+              {
+                "text": "0.119670",
+                "value": 0.1196696705
+              },
+              {
+                "text": "0.117425",
+                "value": 0.117425408
+              }
+            ]
+          ],
+          "caption": "Twelve layers, width 384. Mean test sMSE over five paired seeds. Bold marks the lowest error per column."
+        }
+      ]
+    },
+    {
+      "key": "days-23m",
+      "title": "Poly coefficients vs. exp temperature",
+      "tables": [
+        {
+          "head": [
+            "Horizon",
+            "1 head",
+            "2 heads",
+            "4 heads"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Day 1"
+              },
+              {
+                "text": "+0.26%"
+              },
+              {
+                "text": "+3.47%"
+              },
+              {
+                "text": "+1.27%"
+              }
+            ],
+            [
+              {
+                "text": "Day 2"
+              },
+              {
+                "text": "−1.41%"
+              },
+              {
+                "text": "+2.04%"
+              },
+              {
+                "text": "+0.72%"
+              }
+            ],
+            [
+              {
+                "text": "Day 3"
+              },
+              {
+                "text": "−0.44%"
+              },
+              {
+                "text": "+1.43%"
+              },
+              {
+                "text": "+0.86%"
+              }
+            ],
+            [
+              {
+                "text": "Day 4"
+              },
+              {
+                "text": "−1.19%"
+              },
+              {
+                "text": "+1.88%"
+              },
+              {
+                "text": "+1.91%"
+              }
+            ],
+            [
+              {
+                "text": "All 96 h"
+              },
+              {
+                "text": "−0.75%"
+              },
+              {
+                "text": "+2.10%"
+              },
+              {
+                "text": "+1.22%"
+              }
+            ]
+          ],
+          "caption": "Change in test sMSE relative to exp. Negative values favor Poly."
+        }
+      ]
+    }
+  ],
+  "residual-horizon-23m": [
+    {
+      "key": "residual-variants-23m",
+      "title": "Test error by attention variant",
+      "tables": [
+        {
+          "head": [
+            "Variant",
+            "1 head",
+            "2 heads",
+            "4 heads"
+          ],
+          "rows": [
+            [
+              {
+                "text": "exp base"
+              },
+              {
+                "text": "0.118554",
+                "value": 0.1185536414
+              },
+              {
+                "text": "0.117710",
+                "value": 0.1177102996
+              },
+              {
+                "text": "0.116106",
+                "value": 0.1161058214
+              }
+            ],
+            [
+              {
+                "text": "Poly base"
+              },
+              {
+                "text": "0.117231",
+                "value": 0.1172308852
+              },
+              {
+                "text": "0.115770",
+                "value": 0.1157696804,
+                "best": true
+              },
+              {
+                "text": "0.115765",
+                "value": 0.1157648287
+              }
+            ],
+            [
+              {
+                "text": "exp query"
+              },
+              {
+                "text": "0.118160",
+                "value": 0.1181599333
+              },
+              {
+                "text": "0.117238",
+                "value": 0.117238112
+              },
+              {
+                "text": "0.115514",
+                "value": 0.1155140184
+              }
+            ],
+            [
+              {
+                "text": "Poly query"
+              },
+              {
+                "text": "0.117738",
+                "value": 0.1177377198
+              },
+              {
+                "text": "0.116145",
+                "value": 0.1161448743
+              },
+              {
+                "text": "0.115099",
+                "value": 0.1150994946,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "exp temp."
+              },
+              {
+                "text": "0.117224",
+                "value": 0.1172242783
+              },
+              {
+                "text": "0.117738",
+                "value": 0.1177376989
+              },
+              {
+                "text": "0.116368",
+                "value": 0.116368276
+              }
+            ],
+            [
+              {
+                "text": "Poly coeff."
+              },
+              {
+                "text": "0.117098",
+                "value": 0.1170982591,
+                "best": true
+              },
+              {
+                "text": "0.116144",
+                "value": 0.1161442047
+              },
+              {
+                "text": "0.116029",
+                "value": 0.1160290083
+              }
+            ]
+          ],
+          "caption": "Twelve layers, width 384. Mean test sMSE over five paired seeds. Bold marks the lowest error per column."
+        }
+      ]
+    },
+    {
+      "key": "residual-days-23m",
+      "title": "Poly coefficients vs. exp temperature",
+      "tables": [
+        {
+          "head": [
+            "Horizon",
+            "1 head",
+            "2 heads",
+            "4 heads"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Day 1"
+              },
+              {
+                "text": "−1.12%"
+              },
+              {
+                "text": "−1.29%"
+              },
+              {
+                "text": "−0.01%"
+              }
+            ],
+            [
+              {
+                "text": "Day 2"
+              },
+              {
+                "text": "+0.19%"
+              },
+              {
+                "text": "−1.75%"
+              },
+              {
+                "text": "+0.18%"
+              }
+            ],
+            [
+              {
+                "text": "Day 3"
+              },
+              {
+                "text": "+0.20%"
+              },
+              {
+                "text": "−1.26%"
+              },
+              {
+                "text": "−0.33%"
+              }
+            ],
+            [
+              {
+                "text": "Day 4"
+              },
+              {
+                "text": "+0.06%"
+              },
+              {
+                "text": "−1.18%"
+              },
+              {
+                "text": "−0.81%"
+              }
+            ],
+            [
+              {
+                "text": "All 96 h"
+              },
+              {
+                "text": "−0.11%"
+              },
+              {
+                "text": "−1.35%"
+              },
+              {
+                "text": "−0.29%"
+              }
+            ]
+          ],
+          "caption": "Change in test sMSE relative to exp. Negative values favor Poly."
+        }
+      ]
+    }
+  ],
+  "horizon-overview": [
+    {
+      "key": "horizon-sizes",
+      "title": "Forecast-day conditioning",
+      "tables": [
+        {
+          "head": [
+            "Heads",
+            "0.87M",
+            "6.9M",
+            "23M"
+          ],
+          "rows": [
+            [
+              {
+                "text": "1"
+              },
+              {
+                "text": "−0.61%"
+              },
+              {
+                "text": "−0.46%"
+              },
+              {
+                "text": "−0.75%"
+              }
+            ],
+            [
+              {
+                "text": "2"
+              },
+              {
+                "text": "+0.70%"
+              },
+              {
+                "text": "+1.51%"
+              },
+              {
+                "text": "+2.10%"
+              }
+            ],
+            [
+              {
+                "text": "4"
+              },
+              {
+                "text": "+4.38%"
+              },
+              {
+                "text": "+1.48%"
+              },
+              {
+                "text": "+1.22%"
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "All heads"
+                },
+                {
+                  "text": "+1.46%"
+                },
+                {
+                  "text": "+0.84%"
+                },
+                {
+                  "text": "+0.85%"
+                }
+              ],
+              "className": "divider"
+            }
+          ],
+          "caption": "Change in test sMSE for Poly coefficients relative to exp temperature. Negative values favor Poly. The last row compares mean errors across head counts."
+        }
+      ]
+    },
+    {
+      "key": "coefficient-effect",
+      "title": "What does the day input to the coefficients add?",
+      "tables": [
+        {
+          "head": [
+            "Heads",
+            "0.87M",
+            "6.9M",
+            "23M"
+          ],
+          "rows": [
+            [
+              {
+                "text": "1"
+              },
+              {
+                "text": "−0.33%"
+              },
+              {
+                "text": "−0.46%"
+              },
+              {
+                "text": "−1.22%"
+              }
+            ],
+            [
+              {
+                "text": "2"
+              },
+              {
+                "text": "−0.74%"
+              },
+              {
+                "text": "+0.45%"
+              },
+              {
+                "text": "+0.85%"
+              }
+            ],
+            [
+              {
+                "text": "4"
+              },
+              {
+                "text": "+1.81%"
+              },
+              {
+                "text": "−0.33%"
+              },
+              {
+                "text": "−1.05%"
+              }
+            ]
+          ],
+          "caption": "Change in test sMSE relative to Poly with the day in the query alone. Negative values favor adding the day to the coefficients."
+        }
+      ]
+    }
+  ],
+  "residual-horizon-overview": [
+    {
+      "key": "residual-horizon-sizes",
+      "title": "Forecast-day conditioning",
+      "tables": [
+        {
+          "head": [
+            "Heads",
+            "0.87M",
+            "6.9M",
+            "23M"
+          ],
+          "rows": [
+            [
+              {
+                "text": "1"
+              },
+              {
+                "text": "−0.29%"
+              },
+              {
+                "text": "−0.18%"
+              },
+              {
+                "text": "−0.11%"
+              }
+            ],
+            [
+              {
+                "text": "2"
+              },
+              {
+                "text": "−1.53%"
+              },
+              {
+                "text": "−0.69%"
+              },
+              {
+                "text": "−1.35%"
+              }
+            ],
+            [
+              {
+                "text": "4"
+              },
+              {
+                "text": "+0.53%"
+              },
+              {
+                "text": "−0.39%"
+              },
+              {
+                "text": "−0.29%"
+              }
+            ],
+            {
+              "cells": [
+                {
+                  "text": "All heads"
+                },
+                {
+                  "text": "−0.43%"
+                },
+                {
+                  "text": "−0.42%"
+                },
+                {
+                  "text": "−0.59%"
+                }
+              ],
+              "className": "divider"
+            }
+          ],
+          "caption": "Change in test sMSE for Poly coefficients relative to exp temperature. Negative values favor Poly. The last row compares mean errors across head counts."
+        }
+      ]
+    },
+    {
+      "key": "horizon-days",
+      "title": "Two heads by forecast day",
+      "tables": [
+        {
+          "head": [
+            "Horizon",
+            "0.87M",
+            "6.9M",
+            "23M"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Day 1"
+              },
+              {
+                "text": "−1.12%"
+              },
+              {
+                "text": "−0.12%"
+              },
+              {
+                "text": "−1.29%"
+              }
+            ],
+            [
+              {
+                "text": "Day 2"
+              },
+              {
+                "text": "−1.22%"
+              },
+              {
+                "text": "−0.96%"
+              },
+              {
+                "text": "−1.75%"
+              }
+            ],
+            [
+              {
+                "text": "Day 3"
+              },
+              {
+                "text": "−1.55%"
+              },
+              {
+                "text": "−0.94%"
+              },
+              {
+                "text": "−1.26%"
+              }
+            ],
+            [
+              {
+                "text": "Day 4"
+              },
+              {
+                "text": "−2.01%"
+              },
+              {
+                "text": "−0.63%"
+              },
+              {
+                "text": "−1.18%"
+              }
+            ],
+            [
+              {
+                "text": "All 96 h"
+              },
+              {
+                "text": "−1.53%"
+              },
+              {
+                "text": "−0.69%"
+              },
+              {
+                "text": "−1.35%"
+              }
+            ]
+          ],
+          "caption": "Each day covers 24 hours. Negative values favor Poly over exp."
+        }
+      ]
+    }
+  ],
+  "residual-effect": [
+    {
+      "key": "residual-effect",
+      "title": "Effect of ridge correction on the Horizon models",
+      "tables": [
+        {
+          "head": [
+            "Size",
+            "Direct",
+            "Residual",
+            "Change"
+          ],
+          "rows": [
+            [
+              {
+                "text": "0.87M"
+              },
+              {
+                "text": "0.124124",
+                "value": 0.1241238008
+              },
+              {
+                "text": "0.117397",
+                "value": 0.1173972707
+              },
+              {
+                "text": "−5.42%"
+              }
+            ],
+            [
+              {
+                "text": "6.9M"
+              },
+              {
+                "text": "0.120105",
+                "value": 0.1201053761
+              },
+              {
+                "text": "0.117123",
+                "value": 0.1171234317
+              },
+              {
+                "text": "−2.48%"
+              }
+            ],
+            [
+              {
+                "text": "23M"
+              },
+              {
+                "text": "0.117883",
+                "value": 0.1178832269
+              },
+              {
+                "text": "0.116757",
+                "value": 0.1167572797
+              },
+              {
+                "text": "−0.96%"
+              }
+            ]
+          ],
+          "caption": "Mean test sMSE over six variants, three head counts and five seeds. Change is relative to direct prediction."
+        }
+      ]
+    }
+  ],
+  "etth1": [
+    {
+      "key": "temperature",
+      "title": "Transformer oil temperature on ETTh1",
+      "tables": [
+        {
+          "head": [
+            "Method",
+            "Validation MSE",
+            "Test MSE",
+            "Seed SD",
+            "Test MAE"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "0.10039",
+                "value": 0.10038782335682916
+              },
+              {
+                "text": "0.07098",
+                "value": 0.0709777434182505
+              },
+              {
+                "text": "0.00507",
+                "value": 0.005068788880720888
+              },
+              {
+                "text": "0.21110",
+                "value": 0.21110320987825837
+              }
+            ],
+            [
+              {
+                "text": "exp"
+              },
+              {
+                "text": "0.09921",
+                "value": 0.0992102059668561
+              },
+              {
+                "text": "0.06235",
+                "value": 0.06235420365354309
+              },
+              {
+                "text": "0.00267",
+                "value": 0.0026733801425893704
+              },
+              {
+                "text": "0.19547",
+                "value": 0.19547353090050693
+              }
+            ],
+            [
+              {
+                "text": "Static polynomial"
+              },
+              {
+                "text": "0.09883",
+                "value": 0.09883315035946252,
+                "best": true
+              },
+              {
+                "text": "0.06346",
+                "value": 0.06346114343501949
+              },
+              {
+                "text": "0.00568",
+                "value": 0.005683138409572715
+              },
+              {
+                "text": "0.19637",
+                "value": 0.19637287664493042
+              }
+            ],
+            [
+              {
+                "text": "Query polynomial"
+              },
+              {
+                "text": "0.09896",
+                "value": 0.09895642710418792
+              },
+              {
+                "text": "0.06365",
+                "value": 0.06364594575374345
+              },
+              {
+                "text": "0.00452",
+                "value": 0.004522671836018506
+              },
+              {
+                "text": "0.19686",
+                "value": 0.19686407012601326
+              }
+            ],
+            [
+              {
+                "text": "Ridge regression"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "0.05795",
+                "value": 0.05795484445670276,
+                "best": true
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "0.18049",
+                "value": 0.18048606554569063,
+                "best": true
+              }
+            ]
+          ],
+          "caption": "Seed SD measures variation in test MSE across ten seeds. Ridge regression uses one deterministic fit."
+        }
+      ]
+    }
+  ],
+  "gdn-870k": [
+    {
+      "key": "gdn-870k-diff",
+      "title": "Paired differences",
+      "tables": [
+        {
+          "head": [
+            "Models",
+            "Δ sMSE",
+            "95% interval"
+          ],
+          "rows": [
+            [
+              {
+                "text": "GDN − exp"
+              },
+              {
+                "text": "−0.00038"
+              },
+              {
+                "text": "[−0.00306, 0.00202]"
+              }
+            ],
+            [
+              {
+                "text": "Poly 4 − exp"
+              },
+              {
+                "text": "+0.00160"
+              },
+              {
+                "text": "[−0.00007, 0.00315]"
+              }
+            ],
+            [
+              {
+                "text": "GDN − Poly 4"
+              },
+              {
+                "text": "−0.00198"
+              },
+              {
+                "text": "[−0.00416, −0.00004]"
+              }
+            ],
+            [
+              {
+                "text": "Poly 2 − Poly 1"
+              },
+              {
+                "text": "−0.00457"
+              },
+              {
+                "text": "[−0.00775, −0.00206]"
+              }
+            ]
+          ],
+          "caption": "First model minus second, averaged over head counts. Paired bootstrap intervals resample seeds and customers."
+        }
+      ]
+    },
+    {
+      "key": "gdn-870k-heads",
+      "title": "Test sMSE by head count",
+      "tables": [
+        {
+          "head": [
+            "Model",
+            "1",
+            "2",
+            "4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "exp"
+              },
+              {
+                "text": "0.12830",
+                "value": 0.1282972224
+              },
+              {
+                "text": "0.12370",
+                "value": 0.1237013297,
+                "best": true
+              },
+              {
+                "text": "0.12214",
+                "value": 0.1221369156,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Linear"
+              },
+              {
+                "text": "0.13677",
+                "value": 0.136766306
+              },
+              {
+                "text": "0.13103",
+                "value": 0.1310267005
+              },
+              {
+                "text": "0.12900",
+                "value": 0.1290029671
+              }
+            ],
+            [
+              {
+                "text": "Static 1"
+              },
+              {
+                "text": "0.13451",
+                "value": 0.1345062342
+              },
+              {
+                "text": "0.13049",
+                "value": 0.1304861265
+              },
+              {
+                "text": "0.12813",
+                "value": 0.1281336383
+              }
+            ],
+            [
+              {
+                "text": "Poly 1"
+              },
+              {
+                "text": "0.13329",
+                "value": 0.1332868312
+              },
+              {
+                "text": "0.13198",
+                "value": 0.1319765471
+              },
+              {
+                "text": "0.12858",
+                "value": 0.1285823892
+              }
+            ],
+            [
+              {
+                "text": "Poly 2"
+              },
+              {
+                "text": "0.12889",
+                "value": 0.1288908057
+              },
+              {
+                "text": "0.12563",
+                "value": 0.1256336275
+              },
+              {
+                "text": "0.12562",
+                "value": 0.1256232584
+              }
+            ],
+            [
+              {
+                "text": "Poly 4"
+              },
+              {
+                "text": "0.12747",
+                "value": 0.1274709352
+              },
+              {
+                "text": "0.12679",
+                "value": 0.126787146
+              },
+              {
+                "text": "0.12467",
+                "value": 0.1246691065
+              }
+            ],
+            [
+              {
+                "text": "GDN"
+              },
+              {
+                "text": "0.12544",
+                "value": 0.1254380961,
+                "best": true
+              },
+              {
+                "text": "0.12380",
+                "value": 0.1237979995
+              },
+              {
+                "text": "0.12375",
+                "value": 0.1237459904
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "residual-gdn-870k": [
+    {
+      "key": "residual-gdn-870k-diff",
+      "title": "Paired differences",
+      "tables": [
+        {
+          "head": [
+            "Models",
+            "Δ sMSE",
+            "95% interval"
+          ],
+          "rows": [
+            [
+              {
+                "text": "GDN − exp"
+              },
+              {
+                "text": "−0.00129"
+              },
+              {
+                "text": "[−0.00254, 0.00010]"
+              }
+            ],
+            [
+              {
+                "text": "Poly 4 − exp"
+              },
+              {
+                "text": "−0.00044"
+              },
+              {
+                "text": "[−0.00119, 0.00016]"
+              }
+            ],
+            [
+              {
+                "text": "GDN − Poly 4"
+              },
+              {
+                "text": "−0.00084"
+              },
+              {
+                "text": "[−0.00206, 0.00066]"
+              }
+            ],
+            [
+              {
+                "text": "Poly 2 − Poly 1"
+              },
+              {
+                "text": "−0.00078"
+              },
+              {
+                "text": "[−0.00159, 0.00001]"
+              }
+            ]
+          ],
+          "caption": "First model minus second, averaged over head counts. Paired bootstrap intervals resample seeds and customers."
+        }
+      ]
+    },
+    {
+      "key": "residual-gdn-870k-heads",
+      "title": "Test sMSE by head count",
+      "tables": [
+        {
+          "head": [
+            "Model",
+            "1",
+            "2",
+            "4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "exp"
+              },
+              {
+                "text": "0.11824",
+                "value": 0.118242241
+              },
+              {
+                "text": "0.11803",
+                "value": 0.1180297337
+              },
+              {
+                "text": "0.11704",
+                "value": 0.1170399675
+              }
+            ],
+            [
+              {
+                "text": "Linear"
+              },
+              {
+                "text": "0.11839",
+                "value": 0.1183868069
+              },
+              {
+                "text": "0.11822",
+                "value": 0.1182233972
+              },
+              {
+                "text": "0.11840",
+                "value": 0.118403218
+              }
+            ],
+            [
+              {
+                "text": "Static 1"
+              },
+              {
+                "text": "0.11866",
+                "value": 0.1186634101
+              },
+              {
+                "text": "0.11854",
+                "value": 0.1185407173
+              },
+              {
+                "text": "0.11805",
+                "value": 0.1180486914
+              }
+            ],
+            [
+              {
+                "text": "Poly 1"
+              },
+              {
+                "text": "0.11832",
+                "value": 0.1183220971
+              },
+              {
+                "text": "0.11824",
+                "value": 0.1182416004
+              },
+              {
+                "text": "0.11812",
+                "value": 0.1181230366
+              }
+            ],
+            [
+              {
+                "text": "Poly 2"
+              },
+              {
+                "text": "0.11797",
+                "value": 0.117970068
+              },
+              {
+                "text": "0.11725",
+                "value": 0.1172513016
+              },
+              {
+                "text": "0.11713",
+                "value": 0.1171342845
+              }
+            ],
+            [
+              {
+                "text": "Poly 4"
+              },
+              {
+                "text": "0.11760",
+                "value": 0.1176046934
+              },
+              {
+                "text": "0.11727",
+                "value": 0.1172731029
+              },
+              {
+                "text": "0.11710",
+                "value": 0.1171030202
+              }
+            ],
+            [
+              {
+                "text": "GDN"
+              },
+              {
+                "text": "0.11643",
+                "value": 0.1164273009,
+                "best": true
+              },
+              {
+                "text": "0.11651",
+                "value": 0.1165130541,
+                "best": true
+              },
+              {
+                "text": "0.11651",
+                "value": 0.1165106056,
+                "best": true
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "gdn-6m9": [
+    {
+      "key": "gdn-6m9-diff",
+      "title": "Paired differences",
+      "tables": [
+        {
+          "head": [
+            "Models",
+            "Δ sMSE",
+            "95% interval"
+          ],
+          "rows": [
+            [
+              {
+                "text": "GDN − exp"
+              },
+              {
+                "text": "+0.00181"
+              },
+              {
+                "text": "[−0.00042, 0.00472]"
+              }
+            ],
+            [
+              {
+                "text": "Poly 4 − exp"
+              },
+              {
+                "text": "+0.00091"
+              },
+              {
+                "text": "[−0.00043, 0.00239]"
+              }
+            ],
+            [
+              {
+                "text": "GDN − Poly 4"
+              },
+              {
+                "text": "+0.00090"
+              },
+              {
+                "text": "[−0.00101, 0.00320]"
+              }
+            ],
+            [
+              {
+                "text": "Poly 2 − Poly 1"
+              },
+              {
+                "text": "−0.00290"
+              },
+              {
+                "text": "[−0.00522, −0.00104]"
+              }
+            ]
+          ],
+          "caption": "First model minus second, averaged over head counts. Paired bootstrap intervals resample seeds and customers."
+        }
+      ]
+    },
+    {
+      "key": "gdn-6m9-heads",
+      "title": "Test sMSE by head count",
+      "tables": [
+        {
+          "head": [
+            "Model",
+            "1",
+            "2",
+            "4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "exp"
+              },
+              {
+                "text": "0.12078",
+                "value": 0.1207807941,
+                "best": true
+              },
+              {
+                "text": "0.11884",
+                "value": 0.118842539,
+                "best": true
+              },
+              {
+                "text": "0.11971",
+                "value": 0.1197124098,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Linear"
+              },
+              {
+                "text": "0.12930",
+                "value": 0.1292967202
+              },
+              {
+                "text": "0.12689",
+                "value": 0.1268908484
+              },
+              {
+                "text": "0.12776",
+                "value": 0.1277635456
+              }
+            ],
+            [
+              {
+                "text": "Static 1"
+              },
+              {
+                "text": "0.12683",
+                "value": 0.1268308836
+              },
+              {
+                "text": "0.12597",
+                "value": 0.125966232
+              },
+              {
+                "text": "0.12654",
+                "value": 0.1265381088
+              }
+            ],
+            [
+              {
+                "text": "Poly 1"
+              },
+              {
+                "text": "0.12671",
+                "value": 0.1267126467
+              },
+              {
+                "text": "0.12544",
+                "value": 0.1254402507
+              },
+              {
+                "text": "0.12448",
+                "value": 0.1244764601
+              }
+            ],
+            [
+              {
+                "text": "Poly 2"
+              },
+              {
+                "text": "0.12249",
+                "value": 0.1224868743
+              },
+              {
+                "text": "0.12245",
+                "value": 0.1224476125
+              },
+              {
+                "text": "0.12299",
+                "value": 0.1229852281
+              }
+            ],
+            [
+              {
+                "text": "Poly 4"
+              },
+              {
+                "text": "0.12108",
+                "value": 0.1210783015
+              },
+              {
+                "text": "0.12054",
+                "value": 0.1205445917
+              },
+              {
+                "text": "0.12045",
+                "value": 0.1204495034
+              }
+            ],
+            [
+              {
+                "text": "GDN"
+              },
+              {
+                "text": "0.12134",
+                "value": 0.121340792
+              },
+              {
+                "text": "0.12072",
+                "value": 0.1207230743
+              },
+              {
+                "text": "0.12271",
+                "value": 0.1227143756
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "residual-gdn-6m9": [
+    {
+      "key": "residual-gdn-6m9-diff",
+      "title": "Paired differences",
+      "tables": [
+        {
+          "head": [
+            "Models",
+            "Δ sMSE",
+            "95% interval"
+          ],
+          "rows": [
+            [
+              {
+                "text": "GDN − exp"
+              },
+              {
+                "text": "−0.00074"
+              },
+              {
+                "text": "[−0.00255, 0.00133]"
+              }
+            ],
+            [
+              {
+                "text": "Poly 4 − exp"
+              },
+              {
+                "text": "+0.00046"
+              },
+              {
+                "text": "[−0.00030, 0.00126]"
+              }
+            ],
+            [
+              {
+                "text": "GDN − Poly 4"
+              },
+              {
+                "text": "−0.00120"
+              },
+              {
+                "text": "[−0.00328, 0.00114]"
+              }
+            ],
+            [
+              {
+                "text": "Poly 2 − Poly 1"
+              },
+              {
+                "text": "−0.00100"
+              },
+              {
+                "text": "[−0.00275, 0.00036]"
+              }
+            ]
+          ],
+          "caption": "First model minus second, averaged over head counts. Paired bootstrap intervals resample seeds and customers."
+        }
+      ]
+    },
+    {
+      "key": "residual-gdn-6m9-heads",
+      "title": "Test sMSE by head count",
+      "tables": [
+        {
+          "head": [
+            "Model",
+            "1",
+            "2",
+            "4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "exp"
+              },
+              {
+                "text": "0.11782",
+                "value": 0.1178216162
+              },
+              {
+                "text": "0.11639",
+                "value": 0.1163865415
+              },
+              {
+                "text": "0.11582",
+                "value": 0.1158223776
+              }
+            ],
+            [
+              {
+                "text": "Linear"
+              },
+              {
+                "text": "0.11852",
+                "value": 0.1185225169
+              },
+              {
+                "text": "0.11824",
+                "value": 0.1182368017
+              },
+              {
+                "text": "0.11851",
+                "value": 0.1185095568
+              }
+            ],
+            [
+              {
+                "text": "Static 1"
+              },
+              {
+                "text": "0.11849",
+                "value": 0.1184889865
+              },
+              {
+                "text": "0.11764",
+                "value": 0.117643646
+              },
+              {
+                "text": "0.11789",
+                "value": 0.1178864195
+              }
+            ],
+            [
+              {
+                "text": "Poly 1"
+              },
+              {
+                "text": "0.11832",
+                "value": 0.1183217092
+              },
+              {
+                "text": "0.11808",
+                "value": 0.1180801049
+              },
+              {
+                "text": "0.11761",
+                "value": 0.1176117882
+              }
+            ],
+            [
+              {
+                "text": "Poly 2"
+              },
+              {
+                "text": "0.11714",
+                "value": 0.1171427341
+              },
+              {
+                "text": "0.11682",
+                "value": 0.1168245978
+              },
+              {
+                "text": "0.11705",
+                "value": 0.1170453078
+              }
+            ],
+            [
+              {
+                "text": "Poly 4"
+              },
+              {
+                "text": "0.11696",
+                "value": 0.1169632996
+              },
+              {
+                "text": "0.11741",
+                "value": 0.1174084463
+              },
+              {
+                "text": "0.11705",
+                "value": 0.1170470298
+              }
+            ],
+            [
+              {
+                "text": "GDN"
+              },
+              {
+                "text": "0.11610",
+                "value": 0.1161001747,
+                "best": true
+              },
+              {
+                "text": "0.11616",
+                "value": 0.1161630038,
+                "best": true
+              },
+              {
+                "text": "0.11555",
+                "value": 0.1155463587,
+                "best": true
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "gdn-23m": [
+    {
+      "key": "gdn-23m-diff",
+      "title": "Paired differences",
+      "tables": [
+        {
+          "head": [
+            "Models",
+            "Δ sMSE",
+            "95% interval"
+          ],
+          "rows": [
+            [
+              {
+                "text": "GDN − exp"
+              },
+              {
+                "text": "+0.00443"
+              },
+              {
+                "text": "[0.00189, 0.00769]"
+              }
+            ],
+            [
+              {
+                "text": "Poly 4 − exp"
+              },
+              {
+                "text": "+0.00130"
+              },
+              {
+                "text": "[0.00019, 0.00265]"
+              }
+            ],
+            [
+              {
+                "text": "GDN − Poly 4"
+              },
+              {
+                "text": "+0.00313"
+              },
+              {
+                "text": "[0.00103, 0.00554]"
+              }
+            ],
+            [
+              {
+                "text": "Poly 2 − Poly 1"
+              },
+              {
+                "text": "−0.00240"
+              },
+              {
+                "text": "[−0.00435, −0.00076]"
+              }
+            ]
+          ],
+          "caption": "First model minus second, averaged over head counts. Paired bootstrap intervals resample seeds and customers."
+        }
+      ]
+    },
+    {
+      "key": "gdn-23m-heads",
+      "title": "Test sMSE by head count",
+      "tables": [
+        {
+          "head": [
+            "Model",
+            "1",
+            "2",
+            "4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "exp"
+              },
+              {
+                "text": "0.11619",
+                "value": 0.1161944734,
+                "best": true
+              },
+              {
+                "text": "0.11866",
+                "value": 0.1186638089
+              },
+              {
+                "text": "0.11647",
+                "value": 0.1164741852,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Linear"
+              },
+              {
+                "text": "0.12660",
+                "value": 0.1266003952
+              },
+              {
+                "text": "0.12488",
+                "value": 0.1248786563
+              },
+              {
+                "text": "0.12682",
+                "value": 0.1268213556
+              }
+            ],
+            [
+              {
+                "text": "Static 1"
+              },
+              {
+                "text": "0.12217",
+                "value": 0.1221740213
+              },
+              {
+                "text": "0.12292",
+                "value": 0.1229228437
+              },
+              {
+                "text": "0.12355",
+                "value": 0.1235546384
+              }
+            ],
+            [
+              {
+                "text": "Poly 1"
+              },
+              {
+                "text": "0.12479",
+                "value": 0.1247947213
+              },
+              {
+                "text": "0.12263",
+                "value": 0.1226289116
+              },
+              {
+                "text": "0.12329",
+                "value": 0.1232919466
+              }
+            ],
+            [
+              {
+                "text": "Poly 2"
+              },
+              {
+                "text": "0.12095",
+                "value": 0.1209471616
+              },
+              {
+                "text": "0.12063",
+                "value": 0.1206336314
+              },
+              {
+                "text": "0.12194",
+                "value": 0.1219443606
+              }
+            ],
+            [
+              {
+                "text": "Poly 4"
+              },
+              {
+                "text": "0.11919",
+                "value": 0.1191936026
+              },
+              {
+                "text": "0.11779",
+                "value": 0.1177889546,
+                "best": true
+              },
+              {
+                "text": "0.11824",
+                "value": 0.1182354603
+              }
+            ],
+            [
+              {
+                "text": "GDN"
+              },
+              {
+                "text": "0.12235",
+                "value": 0.1223513677
+              },
+              {
+                "text": "0.12085",
+                "value": 0.1208504242
+              },
+              {
+                "text": "0.12141",
+                "value": 0.1214076092
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "residual-gdn-23m": [
+    {
+      "key": "residual-gdn-23m-diff",
+      "title": "Paired differences",
+      "tables": [
+        {
+          "head": [
+            "Models",
+            "Δ sMSE",
+            "95% interval"
+          ],
+          "rows": [
+            [
+              {
+                "text": "GDN − exp"
+              },
+              {
+                "text": "−0.00193"
+              },
+              {
+                "text": "[−0.00339, −0.00048]"
+              }
+            ],
+            [
+              {
+                "text": "Poly 4 − exp"
+              },
+              {
+                "text": "−0.00120"
+              },
+              {
+                "text": "[−0.00221, −0.00026]"
+              }
+            ],
+            [
+              {
+                "text": "GDN − Poly 4"
+              },
+              {
+                "text": "−0.00073"
+              },
+              {
+                "text": "[−0.00235, 0.00110]"
+              }
+            ],
+            [
+              {
+                "text": "Poly 2 − Poly 1"
+              },
+              {
+                "text": "−0.00119"
+              },
+              {
+                "text": "[−0.00279, 0.00012]"
+              }
+            ]
+          ],
+          "caption": "First model minus second, averaged over head counts. Paired bootstrap intervals resample seeds and customers."
+        }
+      ]
+    },
+    {
+      "key": "residual-gdn-23m-heads",
+      "title": "Test sMSE by head count",
+      "tables": [
+        {
+          "head": [
+            "Model",
+            "1",
+            "2",
+            "4"
+          ],
+          "rows": [
+            [
+              {
+                "text": "exp"
+              },
+              {
+                "text": "0.11855",
+                "value": 0.1185536414
+              },
+              {
+                "text": "0.11771",
+                "value": 0.1177102996
+              },
+              {
+                "text": "0.11611",
+                "value": 0.1161058214
+              }
+            ],
+            [
+              {
+                "text": "Linear"
+              },
+              {
+                "text": "0.11822",
+                "value": 0.1182152907
+              },
+              {
+                "text": "0.11845",
+                "value": 0.1184492322
+              },
+              {
+                "text": "0.11771",
+                "value": 0.1177139371
+              }
+            ],
+            [
+              {
+                "text": "Static 1"
+              },
+              {
+                "text": "0.11759",
+                "value": 0.1175909292
+              },
+              {
+                "text": "0.11850",
+                "value": 0.1185015228
+              },
+              {
+                "text": "0.11777",
+                "value": 0.1177672688
+              }
+            ],
+            [
+              {
+                "text": "Poly 1"
+              },
+              {
+                "text": "0.11813",
+                "value": 0.118126404
+              },
+              {
+                "text": "0.11780",
+                "value": 0.1178005053
+              },
+              {
+                "text": "0.11766",
+                "value": 0.1176606569
+              }
+            ],
+            [
+              {
+                "text": "Poly 2"
+              },
+              {
+                "text": "0.11795",
+                "value": 0.1179503078
+              },
+              {
+                "text": "0.11646",
+                "value": 0.1164611179
+              },
+              {
+                "text": "0.11559",
+                "value": 0.1155919216,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Poly 4"
+              },
+              {
+                "text": "0.11723",
+                "value": 0.1172308852
+              },
+              {
+                "text": "0.11577",
+                "value": 0.1157696804
+              },
+              {
+                "text": "0.11576",
+                "value": 0.1157648287
+              }
+            ],
+            [
+              {
+                "text": "GDN"
+              },
+              {
+                "text": "0.11551",
+                "value": 0.11550598,
+                "best": true
+              },
+              {
+                "text": "0.11500",
+                "value": 0.1150036358,
+                "best": true
+              },
+              {
+                "text": "0.11606",
+                "value": 0.1160630818
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "gdn": [
+    {
+      "key": "gdn",
+      "title": "Gated DeltaNet, polynomial attention and exp",
+      "tables": [
+        {
+          "head": [
+            "Model",
+            "0.87M",
+            "6.9M",
+            "23M"
+          ],
+          "rows": [
+            [
+              {
+                "text": "exp"
+              },
+              {
+                "text": "0.12471",
+                "value": 0.1247118226
+              },
+              {
+                "text": "0.11978",
+                "value": 0.1197785809,
+                "best": true
+              },
+              {
+                "text": "0.11711",
+                "value": 0.1171108225,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Linear"
+              },
+              {
+                "text": "0.13227",
+                "value": 0.1322653245
+              },
+              {
+                "text": "0.12798",
+                "value": 0.1279837047
+              },
+              {
+                "text": "0.12610",
+                "value": 0.1261001357
+              }
+            ],
+            [
+              {
+                "text": "Static 1"
+              },
+              {
+                "text": "0.13104",
+                "value": 0.1310419996
+              },
+              {
+                "text": "0.12645",
+                "value": 0.1264450748
+              },
+              {
+                "text": "0.12288",
+                "value": 0.1228838345
+              }
+            ],
+            [
+              {
+                "text": "Poly 1"
+              },
+              {
+                "text": "0.13128",
+                "value": 0.1312819225
+              },
+              {
+                "text": "0.12554",
+                "value": 0.1255431192
+              },
+              {
+                "text": "0.12357",
+                "value": 0.1235718598
+              }
+            ],
+            [
+              {
+                "text": "Poly 2"
+              },
+              {
+                "text": "0.12672",
+                "value": 0.1267158972
+              },
+              {
+                "text": "0.12264",
+                "value": 0.1226399049
+              },
+              {
+                "text": "0.12118",
+                "value": 0.1211750512
+              }
+            ],
+            [
+              {
+                "text": "Poly 4"
+              },
+              {
+                "text": "0.12631",
+                "value": 0.1263090625
+              },
+              {
+                "text": "0.12069",
+                "value": 0.1206907989
+              },
+              {
+                "text": "0.11841",
+                "value": 0.1184060059
+              }
+            ],
+            [
+              {
+                "text": "GDN"
+              },
+              {
+                "text": "0.12433",
+                "value": 0.124327362,
+                "best": true
+              },
+              {
+                "text": "0.12159",
+                "value": 0.1215927473
+              },
+              {
+                "text": "0.12154",
+                "value": 0.121536467
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "residual-gdn": [
+    {
+      "key": "residual-gdn",
+      "title": "Model comparison",
+      "layout": "pair",
+      "tables": [
+        {
+          "head": [
+            "Model",
+            "0.87M",
+            "6.9M",
+            "23M"
+          ],
+          "rows": [
+            [
+              {
+                "text": "exp"
+              },
+              {
+                "text": "0.11777",
+                "value": 0.1177706474
+              },
+              {
+                "text": "0.11668",
+                "value": 0.1166768451
+              },
+              {
+                "text": "0.11746",
+                "value": 0.1174565875
+              }
+            ],
+            [
+              {
+                "text": "Linear"
+              },
+              {
+                "text": "0.11834",
+                "value": 0.1183378074
+              },
+              {
+                "text": "0.11842",
+                "value": 0.1184229584
+              },
+              {
+                "text": "0.11813",
+                "value": 0.1181261534
+              }
+            ],
+            [
+              {
+                "text": "Static 1"
+              },
+              {
+                "text": "0.11842",
+                "value": 0.1184176063
+              },
+              {
+                "text": "0.11801",
+                "value": 0.1180063507
+              },
+              {
+                "text": "0.11795",
+                "value": 0.1179532403
+              }
+            ],
+            [
+              {
+                "text": "Poly 1"
+              },
+              {
+                "text": "0.11823",
+                "value": 0.1182289114
+              },
+              {
+                "text": "0.11800",
+                "value": 0.1180045341
+              },
+              {
+                "text": "0.11786",
+                "value": 0.1178625221
+              }
+            ],
+            [
+              {
+                "text": "Poly 2"
+              },
+              {
+                "text": "0.11745",
+                "value": 0.1174518847
+              },
+              {
+                "text": "0.11700",
+                "value": 0.1170042132
+              },
+              {
+                "text": "0.11667",
+                "value": 0.1166677824
+              }
+            ],
+            [
+              {
+                "text": "Poly 4"
+              },
+              {
+                "text": "0.11733",
+                "value": 0.1173269389
+              },
+              {
+                "text": "0.11714",
+                "value": 0.1171395919
+              },
+              {
+                "text": "0.11626",
+                "value": 0.1162551315
+              }
+            ],
+            [
+              {
+                "text": "GDN"
+              },
+              {
+                "text": "0.11648",
+                "value": 0.1164836535,
+                "best": true
+              },
+              {
+                "text": "0.11594",
+                "value": 0.1159365124,
+                "best": true
+              },
+              {
+                "text": "0.11552",
+                "value": 0.1155242325,
+                "best": true
+              }
+            ]
+          ],
+          "title": "Ridge residual"
+        },
+        {
+          "head": [
+            "Model",
+            "0.87M",
+            "6.9M",
+            "23M"
+          ],
+          "rows": [
+            [
+              {
+                "text": "exp"
+              },
+              {
+                "text": "0.12471",
+                "value": 0.1247118226
+              },
+              {
+                "text": "0.11978",
+                "value": 0.1197785809,
+                "best": true
+              },
+              {
+                "text": "0.11711",
+                "value": 0.1171108225,
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Linear"
+              },
+              {
+                "text": "0.13227",
+                "value": 0.1322653245
+              },
+              {
+                "text": "0.12798",
+                "value": 0.1279837047
+              },
+              {
+                "text": "0.12610",
+                "value": 0.1261001357
+              }
+            ],
+            [
+              {
+                "text": "Static 1"
+              },
+              {
+                "text": "0.13104",
+                "value": 0.1310419996
+              },
+              {
+                "text": "0.12645",
+                "value": 0.1264450748
+              },
+              {
+                "text": "0.12288",
+                "value": 0.1228838345
+              }
+            ],
+            [
+              {
+                "text": "Poly 1"
+              },
+              {
+                "text": "0.13128",
+                "value": 0.1312819225
+              },
+              {
+                "text": "0.12554",
+                "value": 0.1255431192
+              },
+              {
+                "text": "0.12357",
+                "value": 0.1235718598
+              }
+            ],
+            [
+              {
+                "text": "Poly 2"
+              },
+              {
+                "text": "0.12672",
+                "value": 0.1267158972
+              },
+              {
+                "text": "0.12264",
+                "value": 0.1226399049
+              },
+              {
+                "text": "0.12118",
+                "value": 0.1211750512
+              }
+            ],
+            [
+              {
+                "text": "Poly 4"
+              },
+              {
+                "text": "0.12631",
+                "value": 0.1263090625
+              },
+              {
+                "text": "0.12069",
+                "value": 0.1206907989
+              },
+              {
+                "text": "0.11841",
+                "value": 0.1184060059
+              }
+            ],
+            [
+              {
+                "text": "GDN"
+              },
+              {
+                "text": "0.12433",
+                "value": 0.124327362,
+                "best": true
+              },
+              {
+                "text": "0.12159",
+                "value": 0.1215927473
+              },
+              {
+                "text": "0.12154",
+                "value": 0.121536467
+              }
+            ]
+          ],
+          "title": "Direct reference"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETTh1 · Functional Memory</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/marked/marked.min.js"></script>
+<script defer src="vendor/katex/katex.min.js"></script>
+<script type="module" src="text.js"></script>
+<script type="module" src="results.js"></script>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a class="brand" href="index.html">Functional Memory</a>
+    <nav>
+      <a href="runs.html">Runs</a>
+      <a href="diagnostics.html">Diagnostics</a>
+      <a href="time-series.html" aria-current="true">Time series</a>
+    </nav>
+  </header>
+  <main class="time-series">
+    <a class="back" href="time-series.html">← Time series</a>
+    <h1 class="page-title">ETTh1</h1>
+    <div class="text-block page-text" data-text="page"></div>
+    <div data-source="data/time-series.json" data-key="etth1"></div>
+    <section class="result">
+      <h2 data-title="grid">Selecting the forecast model</h2>
+      <div class="text-block intro" data-text="grid"></div>
+      <a class="figure" href="figures/time-series/grid.png"><img src="figures/time-series/grid.png" alt="ETTh1 validation and test MSE across input representations, patch lengths and learning rates, with the validation choices outlined" loading="lazy"></a>
+      <div class="text-block note" data-text="grid-notes"></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

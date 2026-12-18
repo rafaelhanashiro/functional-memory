@@ -13,6 +13,7 @@ for (const group of document.querySelectorAll(".setting-tabs")) {
     for (const tab of tabs) {
       const active = tab.dataset.tab === id;
       tab.setAttribute("aria-selected", active ? "true" : "false");
+      tab.tabIndex = active ? 0 : -1;
     }
     for (const [key, panel] of panels) {
       panel.hidden = key !== id;
@@ -24,6 +25,26 @@ for (const group of document.querySelectorAll(".setting-tabs")) {
     tab.addEventListener("click", () => select(tab.dataset.tab, true));
   }
 
-  const initial = location.hash.slice(1);
-  select(panels.has(initial) ? initial : tabs[0]?.dataset.tab, false);
+  group.addEventListener("keydown", (event) => {
+    const index = tabs.indexOf(event.target);
+    if (index < 0 || event.altKey || event.ctrlKey || event.metaKey) return;
+    const next = {
+      ArrowRight: (index + 1) % tabs.length,
+      ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    select(tabs[next].dataset.tab, true);
+    tabs[next].focus();
+  });
+
+  function selectFromHash() {
+    const id = location.hash.slice(1);
+    const tab = tabs.find((button) => button.dataset.tab === id || button.dataset.alias === id);
+    select((tab ?? tabs[0])?.dataset.tab, false);
+  }
+  window.addEventListener("hashchange", selectFromHash);
+  selectFromHash();
 }
