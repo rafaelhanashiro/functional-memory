@@ -68,7 +68,7 @@ def build(site, out):
     # Pages in the site's order: home, each section's pages and then its own index, then any other
     # published page that has texts.
     pages = ["index"]
-    for section in ("runs", "diagnostics"):
+    for section in ("runs", "diagnostics", "time-series"):
         pages += sorted(path.stem for path in site.glob(f"{section}-*.html")) + [section]
     pages += sorted(path.stem for path in out.glob("*.html")
                     if path.stem not in pages and (site / "text" / path.stem).is_dir())

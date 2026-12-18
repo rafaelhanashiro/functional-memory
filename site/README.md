@@ -64,12 +64,24 @@ kernels, MLP, and Piecewise kernels' Splines and Negative-score branches), `fox.
 pages; it also copies their figures from the result collections that draw them into `figures/`),
 `learned_polynomials.py` (`data/learned-polynomials/`: the models and one file per layer of the
 learned-weight measurement, which `learned-polynomials.js` draws one layer and head at a time),
-`coefficient_substeps.py` (the Coefficient optimization diagnostic, including the paired replay figure),
+`coefficient_substeps.py` (extra updates and the replay figure in the Coefficient optimization diagnostic, whose Taylor warmup table comes from `coefficient_optimization.py`),
 and `home.py` (the home page's reference model, from `experiments/transformer_pp/recipe.yaml`
 and the softmax reference run's parameter count). `results.js` draws the tables of all but the
 first two from cells the generators format. A cell or page text can carry an inline definition: a
 `.definition-term` button whose `popovertarget` names a `.definition-popup`, which `definitions.js`
 shows on hover, focus or tap.
+
+The Time series tab (`time-series.html`) links to two studies. The Electricity page
+(`time-series-electricity.html`) defines the models in `#models` and covers
+[training and scaling](../results/exploratory/electricity/README.md),
+[forecast-day conditioning](../results/exploratory/electricity_horizon/README.md) (`#horizon`)
+and [Gated DeltaNet and low-degree attention](../results/exploratory/electricity_linear/README.md)
+(`#comparison`, also accessible via `#gdn`). These tabs use direct prediction.
+The `#residual` tab collects both studies' ridge corrections and matched direct forecasts.
+The [preliminary ETTh1 study](../experiments/etth1/results/README.md)
+has its own page (`time-series-etth1.html`). When a refresh is requested, run
+`python3 site/data/time_series.py` to build `data/time-series.json` from the report CSVs
+and copy their figures into `figures/time-series/`.
 
 The home page, `index.html`, which the site's name in every header links to, introduces the
 project in its text and shows the reference model under it.

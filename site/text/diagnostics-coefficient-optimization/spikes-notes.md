@@ -1,3 +1,3 @@
-At both spikes, the coefficients alone helped slightly. The backbone update raised PPL in both cases. Blocking one head’s gradient reversed both increases.
+At **598**, two coefficient steps drove one head’s output RMS to 0.00011, below the [0.001 RMSNorm floor](diagnostics-gradient-spikes.html#first-token). At **603**, the spike came before any coefficient step, with RMS above the floor (0.0041).
 
-At **598**, the first two coefficient updates pushed one head’s output RMS to 0.00011, below the [RMSNorm floor](diagnostics-gradient-spikes.html#first-token) on the third group. At **603**, the spike occurred on the first group, before any coefficient update that step. The head’s output RMS was 0.0041, above the 0.001 floor.
+We changed only update 598, computing all four backbone gradients with the coefficient parameters from the start of that batch. Neither continuation reproduced the spike at 603.

@@ -1,5 +1,4 @@
-"""Write coefficient_optimization.json, the tables of the Coefficient optimization page (under Reference Polynomial):
-how the polynomial coefficients train, from the runs' records.
+"""Write the coefficient sweeps for Runs and the Taylor warmup table for Diagnostics.
 
     python3 site/data/coefficient_optimization.py
 
@@ -73,7 +72,7 @@ def warmup() -> dict:
 
 
 def main() -> None:
-    data = {"coefficient_optimization": [weight_decay(), learning_rate(), warmup()]}
+    data = {"coefficient_optimization": [weight_decay(), learning_rate()], "release": [warmup()]}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote {output.relative_to(ROOT)}")

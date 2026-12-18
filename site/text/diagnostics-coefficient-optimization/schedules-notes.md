@@ -1,1 +1,1 @@
-Split raised best validation PPL by **0.334 for query**, 0.183 for static and 0.015 for SoS. Each comparison uses one seed.
+Query and SoS train the full coefficient generator, applying [weight decay](runs-coefficient-optimization.html) to its projection at each coefficient step. SoS uses softplus inputs and an exponential prefactor.

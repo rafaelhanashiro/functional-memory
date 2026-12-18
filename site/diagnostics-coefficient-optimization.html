@@ -18,6 +18,7 @@
     <nav>
       <a href="runs.html">Runs</a>
       <a href="diagnostics.html" aria-current="true">Diagnostics</a>
+      <a href="time-series.html">Time series</a>
       <a href="literature.html">Literature</a>
       <a href="meeting.html">Meetings</a>
       <a href="queue.html">Plan</a>
@@ -29,13 +30,17 @@
     <h1 class="page-title">Coefficient optimization</h1>
     <div class="text-block page-text" data-text="page"></div>
     <div id="schedules" data-source="data/coefficient_substeps.json" data-key="schedules"></div>
-    <div id="spikes" data-source="data/coefficient_substeps.json" data-key="spikes"></div>
     <section class="result" id="continuation">
-      <h2 data-title="continuation">Did preventing the spike at update 598 help later?</h2>
+      <h2 data-title="continuation">Two gradient spikes in Query</h2>
       <div class="text-block intro" data-text="continuation-intro"></div>
       <a class="figure" href="figures/learning-dynamics/query-split-spikes.png"><img src="figures/learning-dynamics/query-split-spikes.png" alt="Independent replays trace the loss jumps at 598 and 603 to the backbone. Changing the backbone gradient at 598 saved 1.954 PPL at update 600 and 0.014 at 1,000." loading="lazy"></a>
       <div class="text-block note" data-text="continuation-notes"></div>
     </section>
+    <details class="collapsible-section" id="spikes">
+      <summary data-title="spikes">Replay details and exact PPL</summary>
+      <div data-source="data/coefficient_substeps.json" data-key="spikes"></div>
+    </details>
+    <div id="release" data-source="data/coefficient_optimization.json" data-key="release"></div>
   </main>
 </div>
 </body>

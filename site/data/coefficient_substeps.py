@@ -28,35 +28,21 @@ MODELS = (
 )
 
 
-def schedule_tables(study):
-    partial, full = [], []
+def schedule_table(study):
+    rows = []
     for label, *runs in MODELS:
-        early, final = [], []
+        cells = []
         for run_id in runs:
             run = study / "runs" / run_id
             status = json.loads((run / "record.json").read_text())["status"]
-            with (run / "metrics.jsonl").open() as stream:
-                # The repeat runs may still be writing later evaluations.
-                prefix = []
-                for line in stream:
-                    row = json.loads(line)
-                    prefix.append(row["validation_nll"])
-                    if row["step"] >= 4000:
-                        break
-            if not prefix or row["step"] != 4000:
-                raise ValueError(f"Missing validation at update 4000 for {run_id}")
-            early.append(number(math.exp(min(prefix)), 4, run_id))
             if status == "complete":
                 best = json.loads((run / "best_validation.json").read_text())
-                final.append(number(best["validation_perplexity"], 4, run_id))
+                cells.append(number(best["validation_perplexity"], 4, run_id))
             else:
-                final.append(dict(text(status.replace("_", " ").capitalize(), muted=True), run_id=run_id))
-        for body, cells in [(partial, early), (full, final)]:
-            bold_lowest(cells)
-            body.append([text(label), *cells])
-    return [{"title": title, "head": ["Model", "Standard", "Split", "Repeat"], "rows": rows}
-            for title, rows in [("Best PPL through update 4,000", partial),
-                                ("Best PPL over all 7,570 updates", full)]]
+                cells.append(dict(text(status.replace("_", " ").capitalize(), muted=True), run_id=run_id))
+        bold_lowest(cells)
+        rows.append([text(label), *cells])
+    return {"head": ["Model", "Standard", "Split", "Repeat"], "rows": rows, "compact": True}
 
 
 def spike_table(study, replay_study, topic):
@@ -103,10 +89,9 @@ def main():
     args = parser.parse_args()
     topic = args.replay_study / "staging/query_split_spikes"
     data = {
-        "schedules": [{"key": "schedules", "title": "Do four coefficient updates help?",
-                       "layout": "pair", "tables": schedule_tables(args.study)}],
-        "spikes": [{"key": "spikes", "title": "Why did query lose its early lead?",
-                    "tables": [spike_table(args.study, args.replay_study, topic)]}],
+        "schedules": [{"key": "schedules", "title": "Best validation PPL over 7,570 updates",
+                       "tables": [schedule_table(args.study)]}],
+        "spikes": [{"key": "spikes", "tables": [spike_table(args.study, args.replay_study, topic)]}],
     }
     shutil.copyfile(topic / "query_split_spikes.png", ROOT / "site/figures/learning-dynamics/query-split-spikes.png")
     Path(__file__).with_suffix(".json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")

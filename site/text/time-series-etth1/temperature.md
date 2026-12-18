@@ -1,0 +1,1 @@
+ETTh1 records hourly oil temperature at one electricity transformer. Each attention mechanism was tested with 12 settings and ten seeds per setting. We selected the setting with the lowest mean validation MSE for each mechanism.

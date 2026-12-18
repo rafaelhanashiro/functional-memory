@@ -1,0 +1,1 @@
+The largest relative gain shifted from **day 4** at 0.87M to **day 2** at both larger sizes. At 6.9M and 23M, the paired 95% intervals for the change in the gap from day 1 to day 4 included zero. We also found no clear evidence that the advantage grew from 6.9M to 23M.

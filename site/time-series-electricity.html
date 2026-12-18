@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electricity · Functional Memory</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<script defer src="vendor/marked/marked.min.js"></script>
+<script defer src="vendor/katex/katex.min.js"></script>
+<script type="module" src="text.js"></script>
+<script type="module" src="results.js"></script>
+<script type="module" src="tabs.js"></script>
+<script type="module" src="electricity-window.js"></script>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a class="brand" href="index.html">Functional Memory</a>
+    <nav>
+      <a href="runs.html">Runs</a>
+      <a href="diagnostics.html">Diagnostics</a>
+      <a href="time-series.html" aria-current="true">Time series</a>
+      <a href="literature.html">Literature</a>
+      <a href="meeting.html">Meetings</a>
+      <a href="queue.html">Plan</a>
+      <a href="notes.html">Notes</a>
+    </nav>
+  </header>
+  <main class="time-series">
+    <a class="back" href="time-series.html">← Time series</a>
+    <h1 class="page-title">Electricity</h1>
+    <div class="text-block page-text" data-text="page"></div>
+    <div class="setting-tabs" role="tablist" aria-label="Electricity experiment">
+      <button type="button" class="setting-tab" role="tab" id="tab-data" aria-controls="panel-data" aria-selected="true" data-tab="data">Data</button>
+      <button type="button" class="setting-tab" role="tab" id="tab-training" aria-controls="panel-training" aria-selected="false" data-tab="training" data-alias="setup">Training</button>
+      <button type="button" class="setting-tab" role="tab" id="tab-models" aria-controls="panel-models" aria-selected="false" data-tab="models">Models</button>
+      <button type="button" class="setting-tab" role="tab" id="tab-scaling" aria-controls="panel-scaling" aria-selected="false" data-tab="scaling" data-alias="electricity">Scaling</button>
+      <button type="button" class="setting-tab" role="tab" id="tab-horizon" aria-controls="panel-horizon" aria-selected="false" data-tab="horizon">Horizon</button>
+      <button type="button" class="setting-tab" role="tab" id="tab-comparison" aria-controls="panel-comparison" aria-selected="false" data-tab="comparison" data-alias="gdn">Model comparison</button>
+      <button type="button" class="setting-tab" role="tab" id="tab-residual" aria-controls="panel-residual" aria-selected="false" data-tab="residual" data-alias="residuals">Residual prediction</button>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-data" aria-labelledby="tab-data" data-panel="data">
+      <section class="result">
+        <h2 data-title="data">Monash Electricity Hourly</h2>
+        <div class="text-block" data-text="data"></div>
+      </section>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-training" aria-labelledby="tab-training" data-panel="training" hidden>
+      <section class="result">
+        <h2 data-title="setup">Training and evaluation</h2>
+        <div class="text-block" data-text="setup"></div>
+        <details class="collapsible-section">
+          <summary>How we normalize each patch</summary>
+          <div class="collapsible-body text-block" data-text="normalization"></div>
+        </details>
+        <div class="text-block" data-text="embedding"></div>
+        <details class="collapsible-section forecast-window">
+          <summary>How the forecast moves from patch to patch</summary>
+          <div class="collapsible-body">
+            <div class="text-block intro" data-text="window"></div>
+            <div class="patch-control">
+              <label for="patch-index">Forecast after patch <strong data-position></strong></label>
+              <input id="patch-index" type="range" min="1" max="42" value="42">
+            </div>
+            <div class="patch-strip" aria-hidden="true"></div>
+            <div class="patch-key">
+              <span class="observed">History <strong data-history></strong></span>
+              <span class="forecast">Target <strong data-target></strong></span>
+            </div>
+          </div>
+        </details>
+        <div class="text-block note" data-text="objective"></div>
+        <details class="collapsible-section">
+          <summary data-title="supervision">Final patch vs. every patch</summary>
+          <div class="collapsible-body" data-source="data/time-series.json" data-key="supervision"></div>
+        </details>
+      </section>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-models" aria-labelledby="tab-models" data-panel="models" hidden>
+      <section class="result">
+        <h2 data-title="backbones">Backbones</h2>
+        <div class="text-block" data-text="backbones"></div>
+        <details class="collapsible-section">
+          <summary data-title="gdn-update">Gated DeltaNet update</summary>
+          <div class="collapsible-body text-block" data-text="gdn-update"></div>
+        </details>
+      </section>
+      <section class="result">
+        <h2 data-title="attention">Attention mechanisms</h2>
+        <div class="text-block" data-text="attention"></div>
+      </section>
+      <section class="result">
+        <h2 data-title="conditioning-models">Horizon conditioning</h2>
+        <div class="text-block" data-text="conditioning-models"></div>
+      </section>
+      <section class="result">
+        <h2 data-title="ridge">Ridge baseline</h2>
+        <div class="text-block" data-text="ridge"></div>
+      </section>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-scaling" aria-labelledby="tab-scaling" data-panel="scaling" hidden>
+      <div data-source="data/time-series.json" data-key="scaling"></div>
+      <section class="result">
+        <h2 data-title="degree">Polynomial degree</h2>
+        <div class="text-block intro" data-text="degree"></div>
+        <a class="figure" href="figures/time-series/degree.png"><img src="figures/time-series/degree.png" alt="Paired changes in Electricity test MSE from degree four to degree eight at 6.9M and 23M parameters" loading="lazy"></a>
+        <div class="text-block note" data-text="degree-notes"></div>
+      </section>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-horizon" aria-labelledby="tab-horizon" data-panel="horizon" hidden>
+      <div data-source="data/time-series.json" data-key="horizon-overview"></div>
+      <section class="result">
+        <h2 data-title="horizon-details">All six attention variants</h2>
+        <div class="text-block intro" data-text="horizon-details"></div>
+        <details class="collapsible-section">
+          <summary data-title="size-23m">23M · 12 layers, width 384</summary>
+          <div class="collapsible-body" data-source="data/time-series.json" data-key="horizon-23m"></div>
+        </details>
+        <details class="collapsible-section">
+          <summary data-title="size-6m9">6.9M · 8 layers, width 256</summary>
+          <div class="collapsible-body" data-source="data/time-series.json" data-key="horizon-6m9"></div>
+        </details>
+        <details class="collapsible-section">
+          <summary data-title="size-870k">0.87M · 4 layers, width 128</summary>
+          <div class="collapsible-body" data-source="data/time-series.json" data-key="horizon"></div>
+        </details>
+      </section>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-comparison" aria-labelledby="tab-comparison" data-panel="comparison" hidden>
+      <div data-source="data/time-series.json" data-key="gdn"></div>
+      <details class="collapsible-section">
+        <summary data-title="gdn-models">Matched runs</summary>
+        <div class="collapsible-body text-block" data-text="gdn-models"></div>
+      </details>
+      <section class="result">
+        <h2 data-title="gdn-details">Paired comparisons and results by head count</h2>
+        <details class="collapsible-section" open>
+          <summary data-title="gdn-size-23m">23M parameters</summary>
+          <div class="collapsible-body" data-source="data/time-series.json" data-key="gdn-23m"></div>
+        </details>
+        <details class="collapsible-section">
+          <summary data-title="gdn-size-6m9">6.9M parameters</summary>
+          <div class="collapsible-body" data-source="data/time-series.json" data-key="gdn-6m9"></div>
+        </details>
+        <details class="collapsible-section">
+          <summary data-title="gdn-size-870k">0.87M parameters</summary>
+          <div class="collapsible-body" data-source="data/time-series.json" data-key="gdn-870k"></div>
+        </details>
+      </section>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-residual" aria-labelledby="tab-residual" data-panel="residual" hidden>
+      <section class="result">
+        <h2 data-title="forecasts">Learning a correction to ridge</h2>
+        <div class="text-block" data-text="forecasts"></div>
+      </section>
+      <div data-source="data/time-series.json" data-key="residual-gdn"></div>
+      <details class="collapsible-section">
+        <summary data-title="residual-gdn-size-23m">23M · paired differences and head counts</summary>
+        <div class="collapsible-body" data-source="data/time-series.json" data-key="residual-gdn-23m"></div>
+      </details>
+      <details class="collapsible-section">
+        <summary data-title="residual-gdn-size-6m9">6.9M · paired differences and head counts</summary>
+        <div class="collapsible-body" data-source="data/time-series.json" data-key="residual-gdn-6m9"></div>
+      </details>
+      <details class="collapsible-section">
+        <summary data-title="residual-gdn-size-870k">0.87M · paired differences and head counts</summary>
+        <div class="collapsible-body" data-source="data/time-series.json" data-key="residual-gdn-870k"></div>
+      </details>
+      <div data-source="data/time-series.json" data-key="residual-effect"></div>
+      <div data-source="data/time-series.json" data-key="residual-horizon-overview"></div>
+      <details class="collapsible-section">
+        <summary data-title="residual-size-23m">23M · attention variants and daily errors</summary>
+        <div class="collapsible-body" data-source="data/time-series.json" data-key="residual-horizon-23m"></div>
+      </details>
+      <details class="collapsible-section">
+        <summary data-title="residual-size-6m9">6.9M · attention variants and daily errors</summary>
+        <div class="collapsible-body" data-source="data/time-series.json" data-key="residual-horizon-6m9"></div>
+      </details>
+      <details class="collapsible-section">
+        <summary data-title="residual-size-870k">0.87M · attention variants and daily errors</summary>
+        <div class="collapsible-body" data-source="data/time-series.json" data-key="residual-horizon"></div>
+      </details>
+      <details class="collapsible-section">
+        <summary data-title="conditioning-intervals">Paired intervals for direct and residual forecasts</summary>
+        <div class="collapsible-body">
+          <section class="result">
+            <h2 data-title="conditioning-scaled">6.9M and 23M</h2>
+            <div class="text-block intro" data-text="conditioning-scaled"></div>
+            <a class="figure" href="figures/time-series/conditioning_scaled.png"><img src="figures/time-series/conditioning_scaled.png" alt="At 6.9M and 23M, all six residual intervals comparing Poly with exp include zero." loading="lazy"></a>
+            <div class="text-block note" data-text="conditioning-scaled-notes"></div>
+          </section>
+          <section class="result">
+            <h2 data-title="conditioning">0.87M</h2>
+            <div class="text-block intro" data-text="conditioning"></div>
+            <a class="figure" href="figures/time-series/conditioning.png"><img src="figures/time-series/conditioning.png" alt="At 0.87M, Poly beat exp with two heads and ridge correction. With four heads and direct forecasts, exp won." loading="lazy"></a>
+            <div class="text-block note" data-text="conditioning-notes"></div>
+          </section>
+        </div>
+      </details>
+    </div>
+  </main>
+</div>
+</body>
+</html>

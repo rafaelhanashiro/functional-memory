@@ -1,1 +1,2 @@
-We varied how often the polynomial coefficients update relative to the backbone. For query and SoS, each update trains the entire coefficient generator. SoS uses a softplus input and an exponential prefactor.
+> [!tip]
+> On this seed, **one coefficient step per backbone update** beat both four-step schedules for all three models. **Taylor warmup** improved Query PPL and gave mixed results for Static.

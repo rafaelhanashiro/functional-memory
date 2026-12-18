@@ -1,1 +1,1 @@
-The gain fell from **1.954 PPL at 600** to **0.014 at 1,000**. The replay diverged from the archived run by update 602. Neither branch repeated the 603 spike. The replays explain the immediate loss jumps, but how much they contributed to the final gap remains open.
+Blocking one head’s gradient at the first token reversed each PPL jump. In a separate replay, preventing the spike at 598 saved **1.954 PPL at 600** but only **0.014 at 1,000**. The final gap remains unexplained.

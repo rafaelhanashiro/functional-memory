@@ -1,1 +1,1 @@
-We changed only update 598. The backbone gradients for all four groups used the coefficients from the start of the batch. We kept all four coefficient updates, then resumed ordinary split training at 599.
+Split went from 2.45 PPL ahead of Standard at update 500 to 1.13 behind at 600. Yet with the backbone fixed, coefficient steps 2–4 together lowered loss on the same held-out batch in **all 24 checks** from update 500 onward.

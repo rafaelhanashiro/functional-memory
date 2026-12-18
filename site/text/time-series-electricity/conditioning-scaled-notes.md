@@ -1,0 +1,1 @@
+At 23M with two heads and ridge correction, Poly scored **0.116145** with day in the query alone and **0.116144** with day also in the coefficients. Even without day input to attention, Poly beat exp on all five seeds in this setting. The extra input to the coefficients explains little of that advantage.
