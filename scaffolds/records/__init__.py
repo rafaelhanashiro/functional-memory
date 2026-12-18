@@ -25,6 +25,9 @@ import yaml
 
 
 RUN_ID = re.compile(r"r[0-9a-f]{12}\Z")
+OPTIONAL_OPTIM_COLUMNS = ("query_projection_learning_rate_scale", "coefficient_substeps",
+                          "coefficient_batch_mode", "coefficient_substep_decay")
+
 INDEX_COLUMNS = (
     "run_id", "label", "status", "home_cluster", "model_id", "condition",
     "attention_mechanism", "attention_family", "attention_kernel", "qk_head_dim", "value_head_dim",
@@ -695,6 +698,7 @@ def _index_row(study: Path, record: Mapping[str, Any]) -> dict[str, Any]:
         "coefficient_penalty": optim.get("coefficient_penalty"),
         "coefficient_penalty_denominator": optim.get("coefficient_penalty_denominator"),
         "query_coefficient_learning_rate_scale": optim.get("query_coefficient_learning_rate_scale"),
+        **{name: optim[name] for name in OPTIONAL_OPTIM_COLUMNS if name in optim},
         "coefficient_release_schedule": optim.get("coefficient_release_schedule"),
         "coefficient_release_step": optim.get("coefficient_release_step"),
         "coefficient_release_end_step": optim.get("coefficient_release_end_step"),
@@ -830,10 +834,11 @@ def regenerate_index(study: str | Path) -> Path:
     with _locked(study):
         manifest = load_study(study)
         output = io.StringIO(newline="")
-        writer = csv.DictWriter(output, fieldnames=INDEX_COLUMNS, lineterminator="\n")
+        rows = [_index_row(study, record) for record in sorted(manifest["runs"], key=lambda item: item["run_id"])]
+        columns = INDEX_COLUMNS + tuple(name for name in OPTIONAL_OPTIM_COLUMNS if any(name in row for row in rows))
+        writer = csv.DictWriter(output, fieldnames=columns, lineterminator="\n")
         writer.writeheader()
-        for record in sorted(manifest["runs"], key=lambda item: item["run_id"]):
-            writer.writerow(_index_row(study, record))
+        writer.writerows(rows)
         _atomic_write(study / "runs.csv", output.getvalue())
     return study / "runs.csv"
 

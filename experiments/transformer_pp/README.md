@@ -454,6 +454,55 @@ sbatch --parsable --partition=standard --gres=gpu:1 --cpus-per-task=16 --mem=128
 The record captures the submission command and job ID. Resumptions keep the run ID,
 recipe, launch commit and checkpoint.
 
+### Split query learning rates
+
+Does faster learning of the degree-eight polynomial readout relative to its input
+projection help, or does the reverse work better? Each run starts from the same
+initialization as the original split run `r28dc68b54473`. The regular one-update
+reference is `r25fffc16c2f3`. All four use seed 42 on Kennel.
+
+| Setting | Run | LR for amplitudes and offsets | LR for projection |
+| --- | --- | ---: | ---: |
+| B | `rec86efab512a` | 0.5× | 0.25× |
+| C | `re28074119f7e` | 0.5× | 0.125× |
+| D | `r5fc7943c175b` | 0.25× | 0.5× |
+| E | `r86a664aa80f9` | 0.125× | 0.5× |
+
+Each multiplier applies to the adaptive Adam direction at each of four updates
+on consecutive groups of 64 sequences. All four use the same backbone LR, with
+455 warmup updates and cosine decay from 0.001 to 0.0001. The backbone stays
+fixed until its update on the mean of the four raw gradients. We clip each
+coefficient gradient and the averaged backbone gradient independently at norm 1.
+There are 7,570 backbone updates and 30,280 coefficient updates.
+
+The projection retains a fraction $(1-0.1\eta_t)^{1/4}$ on each substep due to
+decay alone, giving the same total shrinkage as the one-update reference.
+The original split run applied the full decay four times per batch. Comparisons
+with that run therefore change both the LR and cumulative decay. Validation
+records include train and held-out probe losses before and after each substep.
+Compare validation-best and terminal PPL separately.
+
+From the worktree root, after committing the inputs and checking live limits,
+submit each run once. The launcher checks the recipe, tests the optimizer and
+runs a pilot with checkpoint resumption before training.
+
+```bash
+submit_query_split_lr() {
+  local run=$1 partition=$2
+  local d="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition="$partition" --time=24:00:00 --gres=gpu:1 \
+    --cpus-per-task=16 --mem=128G --exclude=collie,dogo,doodle,samoyed,terrier,mastiff \
+    --export=ALL,TRANSFORMER_STALL_MINUTES=60 \
+    --job-name="$run" --output="$d/training.log" --error="$d/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.coefficient_substeps_acceptance \
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 B200,B300
+}
+submit_query_split_lr rec86efab512a standard
+submit_query_split_lr re28074119f7e standard
+submit_query_split_lr r5fc7943c175b long
+submit_query_split_lr r86a664aa80f9 long
+```
+
 ### Query coefficient optimization
 
 Two degree-four query/tanh runs test weight decay on the projection and a higher
