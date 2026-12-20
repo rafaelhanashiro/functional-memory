@@ -185,6 +185,10 @@ scaffolds/<capability>/      shared implementation, tests, and environment
   commands. Each result collection has one README for findings, limitations, and
   regeneration. Link between them rather than duplicating narrative. Generated
   sections may be rewritten, preserving authored text.
+- When preparing an editable recipe for a new run, create a unique YAML draft
+  under `/tmp/` with `mktemp`. Delete the draft after `scaffolds.records create`
+  succeeds. If allocation fails, keep it for correction. Delete abandoned drafts
+  when the experiment is discarded. Only delete drafts created for the current task.
 - `runs/<run_id>/config.yaml` is the immutable input recipe. `sweep.yaml` describes
   study defaults, membership, and common provenance; changing future defaults must
   not change any launched run's recipe. Actual runtime resolution (including backend,
