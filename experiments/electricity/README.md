@@ -404,3 +404,53 @@ python3 scaffolds/launch/frozen.py check --launch-commit "$commit" --experiment 
 outdir=$(mktemp -d "$HOME/electricity-degree-eight-XXXXXXXX")
 sbatch --parsable --job-name=elec-degree8 --array=0-737%9 --partition=standard,long --gres=gpu:1 --exclude=collie,dogo,doodle,mastiff --time=02:00:00 --mem=24G --export=ALL,OPENBLAS_CORETYPE=Haswell --output="$outdir/slurm-%A-%a.out" experiments/electricity/kennel.sbatch "$commit" "$offset"
 ```
+
+## Query-dependent sums of squares on softplus scores
+
+Does the Transformer++ weight with an exponential prefactor improve direct
+forecasts or corrections to ridge? See the [comparison and controls](../../results/exploratory/electricity_sos/README.md).
+Each setting matches a query-dependent polynomial control from the
+forecast-day and degree-eight comparisons. Use the exponential of the raw
+score times a degree-four or degree-eight sum of squares in the softplus
+of the score. The factors use the [Transformer++ Taylor initialization](../transformer_pp/results/pretraining/parametrizations/prefactors/exp_prefactor_core_degree/README.md)
+and per-head tanh conditioning without factorial scaling. Every variant
+uses unnormalized attention with per-head RMSNorm.
+
+Cross both degrees with the same three forecast-day inputs, direct or
+ridge-residual prediction, three model shapes, one, two or four heads
+and seeds 11, 23, 37, 53 and 71. Each job trains on one GPU for 10,000
+updates. The peak learning rate stays at 0.001 for four layers and 0.0001
+for eight and twelve layers. The 540 Kennel runs begin at membership
+index 2,791. The allocator guards against adding the same grid twice.
+
+From the isolated checkout at the end of the degree-eight comparison,
+prepare and verify the inputs. The dry run also works after allocation.
+
+```bash
+py=scaffolds/transformer/.venv/bin/python
+export JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+"$py" -m experiments.electricity.sos --dry-run
+"$py" -m experiments.electricity.sos --allocate
+"$py" -m results.exploratory.electricity_sos.report --select
+"$py" -m pytest -q experiments/electricity/tests
+```
+
+Commit the inputs and selection. Check live Kennel limits and GPU health
+before each submission. The first six tasks exercise both degrees, both
+forecast modes and all three shapes. Check their full-batch pilots,
+checkpoint replay and training progress before submitting the remainder.
+
+```bash
+commit=$(git rev-parse HEAD)
+python3 scaffolds/launch/frozen.py check --launch-commit "$commit" --experiment electricity --scaffold transformer
+outdir=$(mktemp -d "$HOME/electricity-sos-XXXXXXXX")
+submit_electricity_sos() {
+  sbatch --parsable --job-name=elec-sos --array="$1" --partition=standard,long --gres=gpu:1 \
+    --exclude=collie,dogo,doodle,mastiff --time=02:00:00 --mem=24G \
+    --export=ALL,OPENBLAS_CORETYPE=Haswell --output="$outdir/slurm-%A-%a.out" \
+    experiments/electricity/kennel.sbatch "$commit" 2791
+}
+submit_electricity_sos 0-5
+# After checking acceptance and progress
+submit_electricity_sos 6-539%9
+```
