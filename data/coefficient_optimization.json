@@ -1,16 +1,50 @@
 {
-  "coefficient_optimization": [
+  "learning-rate": [
     {
-      "key": "weight-decay",
-      "title": "Coefficient weight decay",
+      "key": "learning-rate",
+      "title": "Degree 4 · Query learning rate",
       "tables": [
         {
           "head": [
             "Attention",
-            "Without <var>W</var> decay",
-            "With <var>W</var> decay (0.1)",
-            "With <var>a</var>, <var>b</var>, <var>W</var> decay (0.1)"
+            "<var>a, b</var> LR ×1",
+            "<var>a, b</var> LR ×3"
           ],
+          "compact": true,
+          "rows": [
+            [
+              {
+                "text": "Query"
+              },
+              {
+                "text": "14.7738",
+                "value": 14.7737535481344,
+                "run_id": "r2b22f2ff6461"
+              },
+              {
+                "text": "14.9198",
+                "value": 14.919761055551355,
+                "run_id": "rb74fa2ebede6"
+              }
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "weight-decay": [
+    {
+      "key": "weight-decay",
+      "title": "Degree 4 · Weight decay",
+      "tables": [
+        {
+          "head": [
+            "Attention",
+            "None",
+            "<var>W</var> only",
+            "<var>a, b, W</var>"
+          ],
+          "compact": true,
           "rows": [
             [
               {
@@ -48,37 +82,6 @@
               },
               {
                 "text": "—"
-              }
-            ]
-          ]
-        }
-      ]
-    },
-    {
-      "key": "learning-rate",
-      "title": "Coefficient learning rate",
-      "tables": [
-        {
-          "head": [
-            "Attention",
-            "Coefficient LR ×1",
-            "Coefficient LR ×3"
-          ],
-          "compact": true,
-          "rows": [
-            [
-              {
-                "text": "Query"
-              },
-              {
-                "text": "14.7738",
-                "value": 14.7737535481344,
-                "run_id": "r2b22f2ff6461"
-              },
-              {
-                "text": "14.9198",
-                "value": 14.919761055551355,
-                "run_id": "rb74fa2ebede6"
               }
             ]
           ]

@@ -37,16 +37,18 @@ function render(sections, host) {
   }
 }
 
-for (const host of document.querySelectorAll("[data-source]")) {
+const tablesReady = Array.from(document.querySelectorAll("[data-source]"), (host) =>
   fetch(host.dataset.source, {cache: "no-store"})
     .then((response) => {
       if (!response.ok) throw new Error(response.statusText);
       return response.json();
     })
-    .then((data) => {
+    .then(async (data) => {
       render(data[host.dataset.key], host);
-      mountText(host);
+      await mountText(host);
       mountDefinitions(host);
     })
-    .catch(() => host.append(html("p", "empty", "Could not load the results.")));
-}
+    .catch(() => host.append(html("p", "empty", "Could not load the results.")))
+);
+// Tables and their introductions can change the height above a linked section.
+Promise.all(tablesReady).then(() => document.querySelector("[data-source]:target, .coefficient-substeps .result:target")?.scrollIntoView());

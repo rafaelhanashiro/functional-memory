@@ -16,10 +16,7 @@
       "input-norm": "The coefficient generator's input scaled to unit L2 norm, after the block's RMSNorm or on the raw input before it; the last variant multiplies a softplus-input SoS polynomial by its input, which adds one to the total degree.\n"
     },
     "runs-alternative-attention": {},
-    "runs-coefficient-optimization": {
-      "learning-rate": "Degree-4 query coefficients with the learning rate of $a$ and $b$ tripled; $W$ and the backbone keep theirs, and neither run decays $W$.\n",
-      "weight-decay": "Degree-4 query and query-key coefficients with weight decay 0.1 on the tanh projection $W$ (both query and key $W$ for query-key), or on $a$, $b$ and $W$; backbone decay is unchanged. The query-key runs also differ in kernel: fused without $W$ decay, Mosaic with it.\n"
-    },
+    "runs-coefficient-optimization": {},
     "runs-dense": {
       "page": "> [!info] Dense model\n> $$c_r(x_t) = \\frac{1}{r!}\\left[b_r + \\frac{1}{\\sqrt{K}} \\sum_{j=1}^{K} V_{rj} \\tanh(w_j^\\top x_t)\\right]$$\n>\n> We also test a sigmoid variant:\n>\n> $$c_r(x_t) = \\frac{1}{r!\\sqrt{K}} \\sum_{j=1}^{K} V_{rj}\\, \\sigma(w_j^\\top x_t)$$\n"
     },
@@ -34,7 +31,9 @@
       "reference": "None of these runs use RoPE. The ALiBi runs use fixed slopes (not learned), unlike the polynomial ALiBi above.\n"
     },
     "runs-initialization": {},
-    "runs-learning-rate": {},
+    "runs-learning-rate": {
+      "page": "Each multiplier scales the learning rate for all parameters together. For separate learning rates and weight decay on the polynomial coefficients, see [Coefficient sweeps](diagnostics-coefficient-sweeps.html).\n"
+    },
     "runs-mlp": {},
     "runs-negative-score-branches": {},
     "runs-other": {
@@ -68,12 +67,13 @@
     "diagnostics-coefficient-optimization": {
       "continuation-intro": "Split went from 2.45 PPL ahead of Standard at update 500 to 1.13 behind at 600. Yet with the backbone fixed, coefficient steps 2–4 together lowered loss on the same held-out batch in **all 24 checks** from update 500 onward.\n",
       "continuation-notes": "Blocking one head’s gradient at the first token reversed each PPL jump. In a separate replay, preventing the spike at 598 saved **1.954 PPL at 600** but only **0.014 at 1,000**. The final gap remains unexplained.\n",
-      "page": "> [!tip]\n> On this seed, **one coefficient step per backbone update** beat both four-step schedules for all three models. **Taylor warmup** improved Query PPL and gave mixed results for Static.\n",
+      "page": "> [!tip]\n> On this seed, with the original learning rates, **one coefficient step per backbone update** beat both four-step schedules for all three models. **Taylor warmup** improved Query PPL and gave mixed results for Static.\n",
       "release": "We held the degree-8 coefficients at Taylor for 455 updates while the backbone trained, then unfroze all degrees at once or one at a time. The table shows best validation PPL.\n",
-      "schedules-notes": "Query and SoS train the full coefficient generator, applying [weight decay](runs-coefficient-optimization.html) to its projection at each coefficient step. SoS uses softplus inputs and an exponential prefactor.\n",
+      "schedules-notes": "Query and SoS train the full coefficient generator, applying [weight decay](diagnostics-coefficient-sweeps.html#weight-decay) to its projection at each coefficient step. SoS uses softplus inputs and an exponential prefactor.\n",
       "schedules": "- **Standard** updates all parameters once on 256 sequences.\n- **Split** takes one coefficient step on each of four groups of 64.\n- **Repeat** takes four coefficient steps on the same 256 sequences.\n\nSplit and Repeat average four backbone gradients, each computed with the latest coefficient parameters, for one backbone update. Both clip backbone and coefficient gradients separately.\n",
       "spikes-notes": "At **598**, two coefficient steps drove one head’s output RMS to 0.00011, below the [0.001 RMSNorm floor](diagnostics-gradient-spikes.html#first-token). At **603**, the spike came before any coefficient step, with RMS above the floor (0.0041).\n\nWe changed only update 598, computing all four backbone gradients with the coefficient parameters from the start of that batch. Neither continuation reproduced the spike at 603.\n",
-      "spikes": "We replayed each spike independently and evaluated all 19 validation batches. **Block one head** stops the backbone gradient through one head’s first-token output in one sequence.\n"
+      "spikes": "We replayed each spike independently and evaluated all 19 validation batches. **Block one head** stops the backbone gradient through one head’s first-token output in one sequence.\n",
+      "stability": "With one coefficient step per batch in the [degree-8 Query sweep](diagnostics-coefficient-sweeps.html#query-coefficient-lr), halving $W$’s learning rate alone reduced tanh saturation from **28.9% to 8.8%** and clipped updates after step 500 from **6 to 1**. Doubling it raised saturation to **53.1%** with 6 clipped updates. Saturation is the fraction of activations with $|\\tanh(W^\\top x)|\\ge 0.99$ across all heads and degrees on 32 held-out sequences at update 7,500.\n\nThe best Standard run halved the learning rate for $a,b$ alone. It also had the largest gradient spike, **41.53** at update 3,976. On this seed, fewer spikes did not guarantee better PPL.\n"
     },
     "diagnostics-coefficient-plots": {
       "coefficient-trajectories": "All three figures follow head 1 in layer 8 of 15, at core degrees 8 and 12. They track the learned amplitude $a$, bias $b$ and projection norm $\\lVert W\\rVert_2$. For the regular query model these parameters generate each polynomial coefficient. For the sum-of-squares models they generate the coefficients of the two factors that are squared and added.\n",
@@ -84,6 +84,12 @@
       "residual-ppl-notes": "Multiplication gave the lowest PPL with either choice of constant. The best of these runs reached **14.159**, compared with **14.257** for [exp alone](runs-polynomial.html). These runs show where the gradients changed. They do not establish that suppressing negative-score gradients caused the gain. [Measurements and regeneration](https://github.com/rafaelhanashiro/functional-memory/tree/main/experiments/transformer_pp/results/diagnostics/learning_dynamics/query_residual_dynamics)\n",
       "residual-ppl": "The table compares best validation PPL on one seed. A fixed constant holds the degree-zero term of $R_t$ at zero. A learned constant lets that term depend on the query. $T_8$ is the degree-eight Taylor polynomial for exp.\n",
       "static-polynomial-notes": "At update 400, the mean coefficients of all four odd degrees had risen above Taylor initialization, while degrees 0, 2 and 4 had fallen. Both changes lower the weight at a negative score. At $s=-4$, the median weight across heads went from $+0.53$ at initialization to $-0.865$ by update 500 and $-2.19$ at the end of training. The model learned to subtract values at this score.\n"
+    },
+    "diagnostics-coefficient-sweeps": {
+      "learning-rate": "Degree-4 query coefficients with the learning rate of $a$ and $b$ tripled; $W$ and the backbone keep theirs, and neither run decays $W$.\n",
+      "query-coefficient-lr-notes": "**Clips** shows how many batches needed gradient clipping over updates 501–7,570. Standard clips the joint gradient. Split clips each coefficient update’s gradient and the averaged backbone gradient separately. We count each batch once.\n\nSplit E reached **14.3104**, close to default Standard (14.3228) and behind tuned Standard (14.2635). [Saturation and gradient spikes](diagnostics-coefficient-optimization.html#stability)\n",
+      "query-coefficient-lr": "For degree-8 Query, each multiplier scales the backbone learning rate **per coefficient update**. We vary the rate for amplitudes and offsets $(a,b)$ separately from the projection $W$. Split runs B–E match Standard’s total weight decay on $W$ per batch. The original Split run applied full decay four times.\n",
+      "weight-decay": "Degree-4 query and query-key coefficients with weight decay 0.1 on the tanh projection $W$ (both query and key $W$ for query-key), or on $a$, $b$ and $W$; backbone decay is unchanged. The query-key runs also differ in kernel: fused without $W$ decay, Mosaic with it.\n"
     },
     "diagnostics-continued-pretraining": {
       "cpt": "Each model trains for 2,000 more updates from a 1× checkpoint, fixed Taylor's or exp's, with the parameters it adds at learning rate $10^{-3}$; or from its own, keeping its coefficient optimizer state, at $10^{-4}$. Fixed Taylor's own start is its Taylor start.\n",
@@ -150,6 +156,7 @@
       "conditioning-scaled-notes": "At 23M with two heads and ridge correction, Poly scored **0.116145** with day in the query alone and **0.116144** with day also in the coefficients. Even without day input to attention, Poly beat exp on all five seeds in this setting. The extra input to the coefficients explains little of that advantage.\n",
       "conditioning-scaled": "The left panel compares Poly coefficients with exp temperature. The right panel isolates the effect of giving the day to the coefficients. Bars show paired 95% bootstrap intervals over seeds and customers, without adjustment for multiple comparisons.\n",
       "conditioning": "With two heads and ridge correction, Poly beat exp on all five seeds. With four heads and direct forecasts, exp had lower mean error on every day.\n",
+      "context": "We train with 336 hours of history. At test time we give the same models the most recent $L$ hours and score only the final patch. The 96 forecast hours stay fixed. We fit ridge separately for each $L$.\n",
       "data": "The [dataset](https://zenodo.org/records/4656140) records hourly demand for **321 customers** from 2012 through 2014, with **26,304 readings** each. $X_{c,t}$ denotes demand for customer $c$ at hour $t$.\n\nEach customer belongs to one split.\n\n| Split | Customers | Period |\n| --- | ---: | --- |\n| Training windows | 241 | 29 Jan 2012 – 1 Oct 2013 |\n| Validation targets | 40 | 2 Oct – 31 Dec 2013 |\n| Test targets | 40 | 2014 |\n",
       "days": "Each day covers 24 forecast hours. With four heads, exp led on all four days.\n",
       "degree": "Increasing the degree from four to eight helped most when training scored only the final patch. With every-patch training, the effect varied by model size and seed. Negative changes favor degree eight.\n",
