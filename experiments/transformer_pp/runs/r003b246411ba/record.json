@@ -1,10 +1,35 @@
 {
+  "attempts": [
+    {
+      "acceptance_directory": "/data/cl/scratch/rafah/functional-memory/transformer_pp/r003b246411ba/.runtime/acceptance/H100-1",
+      "allocation": "JobId=43638 JobName=r003b246411ba UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=20148 Nice=0 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:06 TimeLimit=1-00:00:00 TimeMin=N/A SubmitTime=2026-12-20T18:38:03 EligibleTime=2026-12-20T18:38:03 AccrueTime=2026-12-20T18:38:03 StartTime=2026-12-20T18:38:03 EndTime=2026-12-21T18:38:03 Deadline=N/A PreemptEligibleTime=2026-12-20T18:38:03 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-20T18:38:03 Scheduler=Main Partition=long AllocNode:Sid=kennel:3697128 ReqNodeList=dogo ExcNodeList=collie,doodle,mastiff,samoyed,terrier NodeList=dogo BatchHost=dogo NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-sos-split-scratch/scaffolds/transformer/launchers/kennel.sbatch WorkDir=/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-sos-split-scratch StdErr=/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-sos-split-scratch/experiments/transformer_pp/runs/r003b246411ba/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/projects/functional-memory/worktrees/static-sos-split-scratch/experiments/transformer_pp/runs/r003b246411ba/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 86400,
+      "config_path": "experiments/transformer_pp/runs/r003b246411ba/config.yaml",
+      "config_sha256": "646e56f0dfcb9610b57a57e8114e4e5cc281342c4c530b62a54daeafdc833c27",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "kennel",
+      "launch_commit": "a6cad788561ac2e83b41ed5c99c28c07d2d5675a",
+      "slurm_job_id": "43638",
+      "slurm_partition": "long",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-12-20T23:38:09.033802+00:00",
+      "stop_after_step": null
+    }
+  ],
   "config": {
     "path": "experiments/transformer_pp/runs/r003b246411ba/config.yaml",
     "sha256": "646e56f0dfcb9610b57a57e8114e4e5cc281342c4c530b62a54daeafdc833c27"
   },
+  "frozen_execution_sha256": "6eff99748a8e431128fb634c26441cde9279d1e9f2a2e85039c15456dd3f404a",
   "home_cluster": "kennel",
+  "kennel_scratch": {
+    "keep": false,
+    "root": "/data/cl/scratch/rafah/functional-memory/transformer_pp/r003b246411ba",
+    "state": "active"
+  },
   "label": "static-m8-split4-lr-c0.5",
+  "log_path": "experiments/transformer_pp/runs/r003b246411ba/training.log",
   "name": "static-m8-split4-lr-c0.5",
   "receipt": {
     "arrays_count": 52,
@@ -14,5 +39,35 @@
   },
   "record_schema_version": 1,
   "run_id": "r003b246411ba",
-  "status": "planned"
+  "source_commit": "a6cad788561ac2e83b41ed5c99c28c07d2d5675a",
+  "status": "acceptance",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=long",
+      "--time=24:00:00",
+      "--nodes=1",
+      "--gres=gpu:1",
+      "--cpus-per-task=16",
+      "--mem=128G",
+      "--nodelist=dogo",
+      "--exclude=collie,mastiff,doodle,samoyed,terrier",
+      "--export=ALL,TRANSFORMER_STALL_MINUTES=60,KENNEL_KEEP_CHECKPOINTS=0",
+      "--requeue",
+      "--open-mode=append",
+      "--job-name=r003b246411ba",
+      "--output=experiments/transformer_pp/runs/r003b246411ba/training.log",
+      "--error=experiments/transformer_pp/runs/r003b246411ba/training.log",
+      "scaffolds/transformer/launchers/kennel.sbatch",
+      "experiments.transformer_pp.coefficient_substeps_acceptance",
+      "experiments/transformer_pp/runs/r003b246411ba/config.yaml",
+      "a6cad788561ac2e83b41ed5c99c28c07d2d5675a",
+      "1",
+      "H100"
+    ],
+    "partition": "long",
+    "slurm_job_id": "43638",
+    "submitted_utc": "2026-12-20T23:38:03.552650+00:00"
+  }
 }
