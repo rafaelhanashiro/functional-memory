@@ -160,8 +160,49 @@ in a unique job directory under `SLURM_TMPDIR` or `/tmp`, and remove it at exit.
 Using NFS for these files can leave processes waiting on NFS RPCs with an idle GPU,
 and inside the worktree a test's scratch study is recorded with paths relative to
 the checkout, which the records cannot resolve again.
-Recipes, logs, checkpoints, environments, and persistent compilation caches stay
-in the worktree on NFS.
+Recipes, training logs, metrics, environments and persistent compilation caches
+stay in the worktree on NFS. ORCD storage is unchanged.
+
+### Kennel checkpoint storage
+
+New runs through the shared Transformer, Electricity and ETTh1 Kennel launchers
+use `scaffolds/launch/kennel_checkpoints.sh` and `kennel_checkpoints.py`.
+The run's ignored `checkpoints` and `.runtime` links point into the private
+`/data/cl/scratch/rafah/functional-memory/<study>/<run_id>/` directory.
+This covers production and acceptance pilot saves. Requeues on other nodes
+use the same files. The worktree holds the training log, configuration,
+measurements and execution record. [CSAIL excludes shared scratch from
+snapshots and backups](https://tig.csail.mit.edu/data-storage/nfs/snapshots/).
+On home, a deleted checkpoint still counts against quota while a snapshot references it.
+
+Check `df -h . /data/cl/scratch/rafah` before launch. Allow up to three ordinary
+states per concurrent run (latest, best, incoming), plus any captures, pilots and
+retained models. Monitor both filesystems during a sweep. Free space is shared.
+Use the normal submission for disposable runs. When weights are canonical
+or needed by a later job, add `--export=ALL,KENNEL_KEEP_CHECKPOINTS=1` to that
+job's first `sbatch` command. Combine it with any other settings in one
+`--export` option. The decision is recorded in `record.json` under `kennel_scratch`
+and survives requeue. Explicit terminal retention and gradient-event capture
+also protect the state for review. Use separate arrays for different retention.
+
+The worker prunes superseded saves during training. After the last evaluation
+the launcher verifies the selected checkpoint and completed measurements before
+discarding disposable weights. The record then has `checkpoint_retention: "none"`
+and no selected checkpoint. The raw best step remains in the validation output.
+Failed or interrupted jobs retain their state. Resolve a missing mount, invalid
+link or missing step before resubmission. If scratch was purged, recover from a
+verified copy or allocate a fresh run ID. Use the original worktree and launcher
+for existing runs. Never redirect a queued or running sweep in place.
+
+At close-out, transfer kept weights to the primary run's `checkpoints/<step>`
+when home has room. For a cross-filesystem move stage the actual files, verify
+them against the recorded file list and hashes, repoint the descriptors and
+run `python -m scaffolds.records validate experiments/<study> <run_id> --checkpoint-hashes`
+before removing the source. If delayed, leave the verified files on shared
+scratch and preserve their absolute paths and a working link in the primary run.
+Remove disposable links and temporary acceptance output only after the jobs are inactive.
+
+### Kennel CUDA environment
 
 Node CUDA toolkits differ: on 2026-09-24 `dogo` had CUDA 12.6 in `/usr/local/cuda`
 and `akita` CUDA 13.0. jaxlib assembles Triton custom-call PTX with that `ptxas`

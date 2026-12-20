@@ -240,10 +240,24 @@ scaffolds/<capability>/      shared implementation, tests, and environment
 - Checkpoints live at `experiments/<study>/runs/<run_id>/checkpoints/<step>/`, and
   the retained Slurm output at `experiments/<study>/runs/<run_id>/training.log`, on
   the run's home cluster, ignored by Git. Record job IDs/attempts in `record.json`.
-- During training keep the latest resumable checkpoint and validation best. After
-  completion retain only the validation-best checkpoint, which need not be terminal;
-  preserve terminal metrics independently. Analyses without training retain no
+- During training keep the latest resumable checkpoint and validation best.
+  Preserve terminal metrics independently. Analyses without training retain no
   checkpoints unless indispensable for reproduction.
+- **New Kennel runs** use [shared scratch](CLUSTERS.md#kennel-checkpoint-storage)
+  for intermediate checkpoints and pilot saves. Keep the worktree, recipes, records,
+  measurements, test results and training log on home. Use the shared Kennel
+  checkpoint helper in any new training launcher. Never fall back to home or
+  node-local scratch for restart state. Leave older runs and their launchers intact.
+  Check free space on both filesystems and budget for the latest, best and
+  incoming checkpoints across simultaneous jobs.
+- By default a new Kennel run keeps **no weights after verified evaluation**.
+  Preserve failures, interrupted jobs and pilot-only runs. For a user-designated
+  canonical checkpoint or a dependency (continuation, holdout, replay or
+  diagnostic), set `KENNEL_KEEP_CHECKPOINTS=1` on the first submission. Separate
+  these jobs from disposable array entries. Keep their best checkpoint on scratch
+  until it can move to home. Honor explicit terminal and diagnostic requirements.
+  Scratch can be purged. Never silently restart a run whose state is missing.
+  Other clusters keep the validation best by default.
 - A run made for a diagnostic (a `diagnostics/` result: training behavior, not a
   comparison of mechanisms) retains no checkpoint after completion, neither its
   validation best nor any captured pre-update state, unless another run or a result
@@ -443,9 +457,11 @@ scaffolds/<capability>/      shared implementation, tests, and environment
   Each run record contains the frozen set's hash.
 - Never remove a worktree while any of its jobs can still run or requeue.
 - At completion:
-  1. Move (not copy) the retained artifacts into the home cluster's artifact root:
-     each run's metrics, its validation-best checkpoint (none for a diagnostic run),
-     and one successful log.
+  1. Move the retained artifacts into the home cluster's artifact root, including
+     metrics, one successful log and only the checkpoints designated for retention.
+     On Kennel, verify the actual scratch files before removing the source. If
+     transfer must wait, preserve the scratch location in the record and keep it
+     reachable after worktree removal. Never archive a dangling link as a checkpoint.
   2. Verify their checksums, for those runs only:
      `python -m scaffolds.records validate experiments/<study> <run_id>... --checkpoint-hashes`.
      Without `--checkpoint-hashes`, `validate` checks checkpoints by file names and sizes

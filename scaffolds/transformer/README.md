@@ -122,8 +122,9 @@ batches past the parent's last. It requires packed data, the parent's optimizer 
 `train.retain_terminal_checkpoint: true` makes `scaffolds.transformer.retention`
 keep the terminal step, the full resumable state, beside the validation best.
 `retention.json` marks it, and the record describes it as `terminal_checkpoint`.
-`selected_checkpoint` remains the validation best. By default only the best is
-kept.
+`selected_checkpoint` remains the validation best when weights are kept.
+For new Kennel runs, mark a future continuation parent with
+`--export=ALL,KENNEL_KEEP_CHECKPOINTS=1` on the original submission.
 
 ## Model, runtime, and launch scripts
 
@@ -2149,6 +2150,9 @@ Studies configure these shared modules with execution modules at their root
 - `retention.py` prunes a completed run to its validation-best checkpoint and records
   the selection, keeping a capturing run's kept gradient-event states as recorded
   diagnostic checkpoints.
+- The [Kennel launcher](../../CLUSTERS.md#kennel-checkpoint-storage) uses shared
+  scratch for pilot and restart state, then retires disposable weights after
+  verification. A stop at an intermediate step skips final retention and cleanup.
 
 Kernel and throughput benchmark scripts live in `benchmarks/`; their results and the
 scaffold's hardware qualification live in [`validation/`](validation/README.md).

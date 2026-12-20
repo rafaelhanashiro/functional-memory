@@ -63,8 +63,6 @@ if [[ -z "$GPU_TYPE" ]]; then
   echo "Allocated $GPU_NAMES; this experiment accepts only $GPU_TYPES" >&2
   exit 1
 fi
-echo "run=$RUN job=$SLURM_JOB_ID restart=${SLURM_RESTART_COUNT:-0} launch_commit=$LAUNCH_COMMIT gpu_type=$GPU_TYPE"
-
 source scaffolds/transformer/launchers/kennel_runtime.sh
 PYTHON="$EXECUTION_ROOT/scaffolds/transformer/$TRANSFORMER_ENVIRONMENT_DIR/bin/python"
 if [[ ! -x "$PYTHON" ]]; then
@@ -75,6 +73,10 @@ if [[ ! -x "$PYTHON" ]]; then
   fi
   exit 1
 fi
+export PYTHONPATH="$EXECUTION_ROOT"
+source scaffolds/launch/kennel_checkpoints.sh
+kennel_prepare_checkpoints "$PYTHON" "$RUN_ROOT"
+echo "run=$RUN job=$SLURM_JOB_ID restart=${SLURM_RESTART_COUNT:-0} launch_commit=$LAUNCH_COMMIT gpu_type=$GPU_TYPE"
 echo "cuda_environment=$TRANSFORMER_CUDA_ENVIRONMENT python=$PYTHON"
 TRANSFORMER_ALLOCATION_SECONDS="$("$PYTHON" scaffolds/launch/allocation.py "$SLURM_JOB_ID")"
 export TRANSFORMER_ALLOCATION_SECONDS
@@ -85,7 +87,6 @@ export SHARED_TRANSFORMER_SOURCE_COMMIT="$LAUNCH_COMMIT"
 # Execution facts for the W&B mirror; the mode may be overridden per submission.
 export TRANSFORMER_CLUSTER=kennel TRANSFORMER_GPU_TYPE="$GPU_TYPE"
 WANDB_MODE_SETTING="${TRANSFORMER_WANDB_MODE:-online}"
-export PYTHONPATH="$EXECUTION_ROOT"
 TRANSFORMER_JOB_TMPDIR=""
 source scaffolds/launch/watchdog.sh
 finish_record() {
@@ -181,4 +182,5 @@ run_step "$PYTHON" -m scaffolds.transformer.train "$CONFIG" --wandb-mode "$WANDB
 # Final retention runs when training continues without an early-stop limit.
 if [[ -z "$STOP_AFTER_STEP" ]]; then
   run_step "$PYTHON" -m scaffolds.transformer.retention "$RUN_ROOT/config.json"
+  run_step "$PYTHON" -m scaffolds.launch.kennel_checkpoints finish "$RUN_ROOT"
 fi

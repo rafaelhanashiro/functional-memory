@@ -74,9 +74,11 @@ Use a separate worktree. Commands below assume an empty initial run list.
 New executions append collision-checked IDs and use their new indices.
 Each job verifies its commit, data and lock. Neural jobs perform a full
 batch pilot, save/reload and update replay before training. The latest
-complete validation block is resumable. Each run keeps the validation-best
-checkpoint after training. Terminal validation scores in `completion.json`
-remain separate from `best_validation.json` and selected-checkpoint test scores.
+complete validation block is resumable. New [Kennel runs](../../CLUSTERS.md#kennel-checkpoint-storage)
+keep the validation best on shared scratch through test evaluation. To keep it
+after verification, submit with `--export=ALL,KENNEL_KEEP_CHECKPOINTS=1`.
+Terminal validation scores in `completion.json` remain separate from
+`best_validation.json` and selected-checkpoint test scores.
 
 ```bash
 uv sync --project scaffolds/transformer --locked --extra cuda --link-mode hardlink

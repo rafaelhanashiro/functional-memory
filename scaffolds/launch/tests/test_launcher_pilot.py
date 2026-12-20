@@ -32,7 +32,8 @@ def test_pilot_keeps_full_recipe_and_skips_final_retention(tmp_path, stop):
     actual = [shlex.split(line) for line in calls.read_text().splitlines()]
     expected = ["-m", "scaffolds.transformer.train", "recipe.yaml", "--wandb-mode", "offline"]
     if stop is None:
-        assert actual == [expected, ["-m", "scaffolds.transformer.retention", "run/config.json"]]
+        assert actual == [expected, ["-m", "scaffolds.transformer.retention", "run/config.json"],
+                          ["-m", "scaffolds.launch.kennel_checkpoints", "finish", "run"]]
     else:
         assert actual == [[*expected, "--stop-after-step", stop]]
 

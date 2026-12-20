@@ -157,14 +157,16 @@ These are the array indices for the first allocation.
 ```bash
 commit=$(git rev-parse HEAD)
 sbatch --parsable --array=12,49,62,75 --time=00:15:00 --partition=standard --exclude=akita,collie,mastiff,dogo,doodle --output=slurm-%A-%a.out experiments/etth1/kennel.sbatch "$commit"
-sbatch --parsable --array=0-11,13-48,50-61,63-74%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/etth1/kennel.sbatch "$commit"
+sbatch --parsable --export=ALL,KENNEL_KEEP_CHECKPOINTS=1 --array=0-11,13-48,50-61,63-74%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/etth1/kennel.sbatch "$commit"
 ```
 
 Each GPU job checks the frozen code, recipe and dataset, runs a full-batch
 pilot, reloads its optimizer and parameters, and compares the next update
 and predictions before training. It saves the latest and best state every
-epoch, resumes from the last committed epoch on requeue, and retains the
-validation-best checkpoint after evaluation. The three classical controls
+epoch and resumes from the last committed epoch on requeue. The holdout
+panel needs the original weights, so its parent arrays explicitly keep the
+best checkpoint on [shared scratch](../../CLUSTERS.md#kennel-checkpoint-storage).
+Other new jobs discard weights after verified evaluation. The three classical controls
 share a CPU job per context and horizon.
 
 ## Matched follow-up on Kennel
@@ -193,7 +195,7 @@ index 268. That job stores its measurements in its own `completion.json`.
 
 ```bash
 commit=$(git rev-parse HEAD)
-sbatch --parsable --array=76-267%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/etth1/kennel.sbatch "$commit"
+sbatch --parsable --export=ALL,KENNEL_KEEP_CHECKPOINTS=1 --array=76-267%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/etth1/kennel.sbatch "$commit"
 # After all 120 panel checkpoints are available
 sbatch --parsable --array=268 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/etth1/kennel.sbatch "$commit"
 ```
