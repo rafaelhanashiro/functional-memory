@@ -617,9 +617,19 @@ body:not(.has-categories) .move-category { display: none; }
   gap: 18px 24px;
 }
 .table-pair h3 { margin: 0 0 8px; }
+.coefficient-substeps .page-text + .subpages { margin-top: 24px; }
+#query-coefficient-lr .table-pair { grid-template-columns: repeat(auto-fit, minmax(min(100%, 428px), 1fr)); }
+@media (min-width: 501px) {
+  #query-coefficient-lr :is(th, td) { padding-inline: 12px; }
+}
 @media (max-width: 500px) {
   .coefficient-substeps .results-table { font-size: 0.875rem; }
   .coefficient-substeps .results-table :is(th, td) { padding-inline: 5px; }
+  #query-coefficient-lr :is(th, td) { padding-inline: 4px; }
+}
+@media (max-width: 350px) {
+  .coefficient-substeps :is(#query-coefficient-lr, #weight-decay) .results-table { font-size: 0.8125rem; }
+  .coefficient-substeps :is(#query-coefficient-lr, #weight-decay) :is(th, td) { padding-inline: 3px; }
 }
 /* The home page's reference-model tables: each value reads left to right after its setting. */
 .recipe .results-table td + td { text-align: left; white-space: normal; }

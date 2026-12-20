@@ -1,0 +1,1 @@
+For degree-8 Query, each multiplier scales the backbone learning rate **per coefficient update**. We vary the rate for amplitudes and offsets $(a,b)$ separately from the projection $W$. Split runs B–E match Standard’s total weight decay on $W$ per batch. The original Split run applied full decay four times.

@@ -1,0 +1,1 @@
+Each multiplier scales the learning rate for all parameters together. For separate learning rates and weight decay on the polynomial coefficients, see [Coefficient sweeps](diagnostics-coefficient-sweeps.html).

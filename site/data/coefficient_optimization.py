@@ -1,4 +1,4 @@
-"""Write the coefficient sweeps for Runs and the Taylor warmup table for Diagnostics.
+"""Write the degree-four coefficient sweeps and the Taylor warmup table for Diagnostics.
 
     python3 site/data/coefficient_optimization.py
 
@@ -49,15 +49,15 @@ def release(query: str, static: str) -> str:
 
 
 def weight_decay() -> dict:
-    return {"key": "weight-decay", "title": "Coefficient weight decay",
-            "tables": [{"head": ["Attention", "Without <var>W</var> decay", "With <var>W</var> decay (0.1)",
-                                 "With <var>a</var>, <var>b</var>, <var>W</var> decay (0.1)"],
+    return {"key": "weight-decay", "title": "Degree 4 · Weight decay",
+            "tables": [{"head": ["Attention", "None", "<var>W</var> only", "<var>a, b, W</var>"],
+                        "compact": True,
                         "rows": [[text(label), *(perplexity(run_id) for run_id in runs)] for label, runs in DECAY]}]}
 
 
 def learning_rate() -> dict:
-    return {"key": "learning-rate", "title": "Coefficient learning rate",
-            "tables": [{"head": ["Attention", "Coefficient LR ×1", "Coefficient LR ×3"], "compact": True,
+    return {"key": "learning-rate", "title": "Degree 4 · Query learning rate",
+            "tables": [{"head": ["Attention", "<var>a, b</var> LR ×1", "<var>a, b</var> LR ×3"], "compact": True,
                         "rows": [[text(label), *(perplexity(run_id) for run_id in runs)]
                                  for label, runs in COEFFICIENT_LR]}]}
 
@@ -72,7 +72,7 @@ def warmup() -> dict:
 
 
 def main() -> None:
-    data = {"coefficient_optimization": [weight_decay(), learning_rate()], "release": [warmup()]}
+    data = {"learning-rate": [learning_rate()], "weight-decay": [weight_decay()], "release": [warmup()]}
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
     print(f"wrote {output.relative_to(ROOT)}")

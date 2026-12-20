@@ -1,1 +1,1 @@
-Query and SoS train the full coefficient generator, applying [weight decay](runs-coefficient-optimization.html) to its projection at each coefficient step. SoS uses softplus inputs and an exponential prefactor.
+Query and SoS train the full coefficient generator, applying [weight decay](diagnostics-coefficient-sweeps.html#weight-decay) to its projection at each coefficient step. SoS uses softplus inputs and an exponential prefactor.

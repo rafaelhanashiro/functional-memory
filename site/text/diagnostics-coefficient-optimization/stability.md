@@ -1,0 +1,3 @@
+With one coefficient step per batch in the [degree-8 Query sweep](diagnostics-coefficient-sweeps.html#query-coefficient-lr), halving $W$’s learning rate alone reduced tanh saturation from **28.9% to 8.8%** and clipped updates after step 500 from **6 to 1**. Doubling it raised saturation to **53.1%** with 6 clipped updates. Saturation is the fraction of activations with $|\tanh(W^\top x)|\ge 0.99$ across all heads and degrees on 32 held-out sequences at update 7,500.
+
+The best Standard run halved the learning rate for $a,b$ alone. It also had the largest gradient spike, **41.53** at update 3,976. On this seed, fewer spikes did not guarantee better PPL.
