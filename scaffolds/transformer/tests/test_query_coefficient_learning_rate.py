@@ -1,4 +1,4 @@
-"""Query readout LR changes affect a/b updates, not W, clipping, or Adam history."""
+"""Independent query readout and projection rates with fixed AdamW shrinkage."""
 
 import copy
 import json
@@ -89,6 +89,53 @@ def test_only_a_b_updates_scale_after_clipping_and_adam(scale):
             else:
                 np.testing.assert_array_equal(value[...], expected)
         assert READOUTS | {"query_polynomial_kernel", "token_embedding", "lm_head"} <= paths
+
+
+@pytest.mark.parametrize("readout,projection", [(2., 1.), (2., 2.), (.5, 1.), (.5, .5), (1., 2.), (1., .5)])
+def test_independent_query_rates_keep_projection_decay_and_backbone(readout, projection):
+    config = query_config()
+    config.model.attention_coefficient_kernel_weight_decay = True
+    config.optim.weight_decay = 0.1
+    params = create_state(config, jax.random.PRNGKey(0)).params
+    initial = dict(nnx.to_flat_state(params))
+    tx = make_optimizer(config)
+    config.optim.query_coefficient_learning_rate_scale = readout
+    config.optim.query_projection_learning_rate_scale = projection
+    validate_config(config)
+    candidate = make_optimizer(config)
+    schedule = make_learning_rate_schedule(config)
+    state, new_state = tx.init(params), candidate.init(params)
+    # The first nonzero LR sees pure decay. Later steps exercise clipping and Adam history.
+    for step in range(config.optim.total_steps + 1):
+        grads = jax.tree.map(lambda p: jnp.full_like(p, 0. if step < 2 else (-1.) ** step), params)
+        ref, state = tx.update(grads, state, params)
+        actual, new_state = candidate.update(grads, new_state, params)
+        for a, b in zip(jax.tree.leaves(state), jax.tree.leaves(new_state), strict=True):
+            np.testing.assert_array_equal(a, b)
+        reference = dict(nnx.to_flat_state(ref))
+        checked = set()
+        for path, value in nnx.to_flat_state(actual):
+            expected = reference[path][...]
+            if path[0] == "query_polynomial_kernel":
+                decay = -schedule(step) * config.optim.weight_decay * initial[path][...]
+                expected = decay + projection * (expected - decay)
+                checked.add(path[0])
+            elif path[0] in READOUTS:
+                expected = readout * expected
+                checked.add(path[0])
+            else:
+                np.testing.assert_array_equal(value[...], expected)
+                continue
+            np.testing.assert_allclose(value[...], expected, rtol=2e-6, atol=1e-9)
+        assert checked == READOUTS | {"query_polynomial_kernel"}
+
+
+@pytest.mark.parametrize("scale", [0, -1, float("nan"), float("inf"), True, "3"])
+def test_invalid_projection_scale_is_rejected(scale):
+    config = query_config()
+    config.optim.query_projection_learning_rate_scale = scale
+    with pytest.raises(ValueError, match="query_projection_learning_rate_scale must be finite and positive"):
+        validate_config(config)
 
 
 @pytest.mark.parametrize("decay_projection", [False, True])

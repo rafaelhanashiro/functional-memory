@@ -454,6 +454,67 @@ sbatch --parsable --partition=standard --gres=gpu:1 --cpus-per-task=16 --mem=128
 The record captures the submission command and job ID. Resumptions keep the run ID,
 recipe, launch commit and checkpoint.
 
+### Split coefficient learning rates for Static and SoS
+
+Can four coefficient updates per backbone update match or improve on one update
+when we tune only the coefficient learning rates? The Static controls are
+`r9c69dd7cfc8d` (one update) and `rf642ac2eb783` (original Split). The SoS
+controls are `r39d0469cc122` and `r1bbabd7803fa`, respectively. SoS uses the
+degree-eight sum of squares with softplus inputs and an exponential prefactor.
+Each run starts from initialization with seed 42 on Kennel.
+
+| Model | Query sweep setting | Run | Coefficient LR | Projection LR |
+| --- | --- | --- | ---: | ---: |
+| Static | B and C | `radf873a22f5a` | 0.5× | — |
+| Static | D | `r016883576ad3` | 0.25× | — |
+| Static | E | `rb2aee78c1936` | 0.125× | — |
+| SoS | B | `ra5a5deae840a` | 0.5× | 0.25× |
+| SoS | C | `r0cb563fdb77c` | 0.5× | 0.125× |
+| SoS | D | `rc9b5bc7083aa` | 0.25× | 0.5× |
+| SoS | E | `rcacc7519bef8` | 0.125× | 0.5× |
+
+Each multiplier scales the Adam direction on each of four consecutive groups
+of 64 sequences. The backbone stays fixed through those groups, then updates
+once using their mean raw backbone gradient. Each coefficient gradient and
+the mean backbone gradient are clipped separately at norm 1. The schedule
+advances once per backbone step, with 455 warmup updates and cosine decay
+from 0.001 to 0.0001 for Static and from 0.002 to 0.0002 for SoS. Each run
+has 7,570 backbone updates and 30,280 coefficient updates.
+
+Static has one coefficient tensor and no projection or coefficient decay,
+so B and C coincide. SoS scales both offsets and amplitudes at the coefficient
+rate. The projection retains $(1-0.1\eta_t)^{1/4}$ per group from decay alone.
+This matches the one-update control and the tuned Query Split sweep. The original
+SoS Split applied full decay four times, so comparisons to that run also change
+cumulative decay. Record best validation and terminal PPL separately. Retain
+the per-substep probe losses and gradient spike diagnostics.
+
+From this worktree on Kennel, submit each run once after checking partition
+limits and available GPUs. Exclude mastiff if its H100 with the CUDA initialization
+failure is available to the job. The shared acceptance checks include the optimizer
+tests and a pilot with checkpoint resume.
+
+```bash
+submit_split_rate() {
+  local run=$1 partition=$2 types=$3 exclude=$4
+  local d="experiments/transformer_pp/runs/$run"
+  sbatch --parsable --partition="$partition" --time=24:00:00 --gres=gpu:1 \
+    --cpus-per-task=16 --mem=128G --exclude="$exclude" \
+    --export=ALL,TRANSFORMER_STALL_MINUTES=60 \
+    --job-name="$run" --output="$d/training.log" --error="$d/training.log" \
+    scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.coefficient_substeps_acceptance \
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 "$types"
+}
+exclude=collie,dogo,doodle,samoyed,terrier
+submit_split_rate rcacc7519bef8 standard B200,B300 "$exclude,mastiff"
+for run in radf873a22f5a r016883576ad3 rb2aee78c1936; do
+  submit_split_rate "$run" long B200,B300,H100 "$exclude"
+done
+for run in ra5a5deae840a r0cb563fdb77c rc9b5bc7083aa; do
+  submit_split_rate "$run" long B200,B300 "$exclude,mastiff"
+done
+```
+
 ### Query coefficient optimization
 
 Two degree-four query/tanh runs test weight decay on the projection and a higher
