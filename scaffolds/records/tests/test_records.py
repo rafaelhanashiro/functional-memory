@@ -1151,6 +1151,27 @@ def test_cli_shifts_fresh_unnormalized_exponentials_with_head_rms_norm(tmp_path,
     assert yaml.safe_load((run / "config.yaml").read_text())["model"]["attention_exp_shift"] == "none"
 
 
+def test_cli_leaves_gradient_event_capture_off_for_fresh_runs(tmp_path, monkeypatch, capsys):
+    """Each capture is a full training state; a fresh recipe that turns capture on needs
+    --allow-gradient-event-capture."""
+    from scaffolds.records.__main__ import main
+
+    source = tmp_path / "recipe.yaml"
+    source.write_text(yaml.safe_dump({"model": {}, "train": {"gradient_event_capture": True}}))
+    arguments = ["records", "create", "--study", str(tmp_path / "study"), "--config", str(source)]
+    monkeypatch.setattr("sys.argv", arguments)
+    with pytest.raises(SystemExit) as failure:
+        main()
+    assert failure.value.code == 2
+    assert "--allow-gradient-event-capture" in capsys.readouterr().err
+    assert not (tmp_path / "study").exists()
+    monkeypatch.setattr("sys.argv", arguments + ["--allow-gradient-event-capture"])
+    main()
+    run = Path(capsys.readouterr().out.strip())
+    assert yaml.safe_load((run / "config.yaml").read_text())["train"]["gradient_event_capture"] is True
+    validate_record(run)
+
+
 @pytest.mark.parametrize("model", [
     {}, {"attention_normalization": False}, {"attention_normalization": False, "attention_degree": 2},
     {**HEAD_RMS_EXP, "positional_encoding": "path"},

@@ -247,6 +247,10 @@ scaffolds/<capability>/      shared implementation, tests, and environment
   kept: `checkpoint_retention: "none"`, null `selected_checkpoint` and
   `retained_best_checkpoint_step`, and empty `diagnostic_checkpoints`. Its record,
   metrics, numerical archives, and log stay.
+- Any other run keeps its gradient-event captures (`checkpoints/gradient_events/`) only
+  when the user designates it canonical. At close-out delete the rest, keep
+  `gradient_events.jsonl`, and drop them from the record's `diagnostic_checkpoints`; a
+  numerical-failure capture follows the failure rule.
 - Retain one successful log, or a matching scientific-failure log, for each run.
   Launchers append so requeues preserve earlier attempts. Remove superseded debugging
   logs when resolved. Temporary acceptance output and W&B files stay ignored within
@@ -331,6 +335,12 @@ scaffolds/<capability>/      shared implementation, tests, and environment
   own kernels. Do not inherit `none` when copying a recipe. `scaffolds.records create`
   fills it in, and fresh allocation of such a recipe with `none` requires
   `--allow-unshifted-exp`. Historical recipes and resumptions keep their setting.
+- New runs leave gradient-event capture off (`train.gradient_event_capture: false`, the
+  scaffold default): each capture is a full training state. Turn it on only for a run
+  launched for spike diagnostics. Fresh allocation of a recipe with capture on requires
+  `--allow-gradient-event-capture`, and `derive_recipe.py` turns it off unless
+  `--gradient-event-capture` is given. Historical recipes and resumptions keep their
+  setting.
 - New dense query-coefficient experiments always use
   `model.attention_coefficient_readout_scale: 1/sqrt(K)`, where K is
   `model.attention_coefficient_feature_count` (or degree + 1 when omitted).

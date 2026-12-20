@@ -112,6 +112,16 @@ def test_a_budget_change_keeps_the_partner_s_batch():
     assert derived["optim"]["total_steps"] == 37849  # 2.5 x 20 x 198,440,146 / (128 x 2,048)
 
 
+def test_gradient_event_capture_stays_off_unless_requested():
+    partner = recipe("r816ab0fbe119")
+    assert "gradient_event_capture" not in partner["train"]
+    assert "gradient_event_capture" not in derive(partner)[0]["train"]
+    assert derive(partner, gradient_event_capture=True)[0]["train"]["gradient_event_capture"] is True
+    partner["train"]["gradient_event_capture"] = True
+    assert derive(partner)[0]["train"]["gradient_event_capture"] is False
+    assert derive(partner, gradient_event_capture=True)[0]["train"]["gradient_event_capture"] is True
+
+
 def test_derived_values_carry_no_float_noise():
     derived, _ = derive(recipe("r816ab0fbe119"), peak_learning_rate=3e-4)
     assert derived["optim"]["min_learning_rate"] == 3e-5

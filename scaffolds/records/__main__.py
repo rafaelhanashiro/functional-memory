@@ -50,6 +50,11 @@ def main() -> None:
         help="explicitly keep the plain head RMSNorm arithmetic (model.attention_head_rms_prescale: none) for a "
              "fresh recipe with head RMSNorm output scaling, instead of its max-abs prescale",
     )
+    create.add_argument(
+        "--allow-gradient-event-capture", action="store_true",
+        help="explicitly keep gradient-event capture (train.gradient_event_capture: true) for a fresh run launched "
+             "for spike diagnostics; each capture is a full training state",
+    )
     receipts = commands.add_parser(
         "receipts", help="recompute runs' recipe receipts with this checkout and compare them with their records "
                          "(or, for runs that predate receipts, the scaffold's baseline)")
@@ -203,6 +208,12 @@ def main() -> None:
                     "new runs with head RMSNorm output scaling evaluate it with the max-abs prescale; this recipe "
                     "sets model.attention_head_rms_prescale: none. Use max_abs (or leave it unset), or "
                     "--allow-plain-head-rms only when the plain arithmetic was explicitly requested."
+                )
+            if recipe["train"]["gradient_event_capture"] and not args.allow_gradient_event_capture:
+                parser.error(
+                    "new runs leave gradient-event capture off, since each capture is a full training state; this "
+                    "recipe sets train.gradient_event_capture: true. Leave it off, or use "
+                    "--allow-gradient-event-capture only for a run launched for spike diagnostics."
                 )
             recipe["train"]["source_commit"] = "auto"
             study = args.study.parent if args.study.name == "sweep.yaml" else args.study

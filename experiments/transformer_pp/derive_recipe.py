@@ -21,7 +21,9 @@ recipe and recomputes only what the rules determine:
   peak;
 - initialization: a nonzero query-coefficient projection std keeps its multiple of
   1/sqrt(width), since recipes store it as an absolute value. Every other width- or
-  depth-dependent initialization is derived from the config in code.
+  depth-dependent initialization is derived from the config in code;
+- gradient-event capture: off, even when the partner captured, unless
+  ``--gradient-event-capture`` asks for it for a run launched for spike diagnostics.
 
 The budget defaults to the partner's own. Keys the scaffold no longer defines are dropped
 and reported; any other difference from the partner fails. Validation is evaluated in whole
@@ -59,7 +61,7 @@ DERIVED = {
     "data": ("batch_size",),
     "optim": ("total_steps", "warmup_steps", "learning_rate", "min_learning_rate",
               "coefficient_release_step", "coefficient_release_end_step"),
-    "train": ("eval_batches", *REFERENCE_CADENCE),
+    "train": ("eval_batches", "gradient_event_capture", *REFERENCE_CADENCE),
 }
 
 
@@ -163,7 +165,7 @@ def _defined(recipe: dict) -> tuple[dict, list[str]]:
 
 def derive(partner: dict, *, layers: int | None = None, width: int | None = None,
            intermediate_size: int | None = None, budget: float | None = None, batch: int | None = None,
-           peak_learning_rate: float | None = None) -> tuple[dict, list[str]]:
+           peak_learning_rate: float | None = None, gradient_event_capture: bool = False) -> tuple[dict, list[str]]:
     """Return the derived recipe and the partner keys the scaffold no longer defines."""
     recipe, dropped = _defined(copy.deepcopy(partner))
     model, data, optim, train = (recipe[section] for section in ("model", "data", "optim", "train"))
@@ -201,6 +203,8 @@ def derive(partner: dict, *, layers: int | None = None, width: int | None = None
         optim["learning_rate"] = peak_learning_rate
     optim["min_learning_rate"] = _short(MIN_LEARNING_RATE_FRACTION * optim["learning_rate"])
     train.update({key: derived[key] for key in ("eval_batches", *REFERENCE_CADENCE)})
+    if gradient_event_capture or train.get("gradient_event_capture"):
+        train["gradient_event_capture"] = gradient_event_capture  # captures are for spike-diagnostic runs only
     changed = _changes(_defined(copy.deepcopy(partner))[0], recipe)
     undeclared = [key for key in changed if key.split(".", 1)[1] not in DERIVED.get(key.split(".", 1)[0], ())]
     if undeclared:
@@ -228,11 +232,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--budget", type=float, help="multiple of 1x Chinchilla (default: the partner's)")
     parser.add_argument("--batch", type=int, help="override the shape rule's batch")
     parser.add_argument("--peak-learning-rate", type=float)
+    parser.add_argument("--gradient-event-capture", action="store_true",
+                        help="capture spike states, only for a run launched for spike diagnostics")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     partner = yaml.safe_load((RUNS / args.partner / "config.yaml").read_text())
     recipe, dropped = derive(partner, layers=args.layers, width=args.width, intermediate_size=args.intermediate_size,
-                             budget=args.budget, batch=args.batch, peak_learning_rate=args.peak_learning_rate)
+                             budget=args.budget, batch=args.batch, peak_learning_rate=args.peak_learning_rate,
+                             gradient_event_capture=args.gradient_event_capture)
     args.output.write_text(yaml.safe_dump(recipe, sort_keys=False))
     for key, (old, new) in _changes(_defined(partner)[0], recipe).items():
         print(f"{key}: {old} -> {new}")
