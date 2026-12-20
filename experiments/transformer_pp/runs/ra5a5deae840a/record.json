@@ -3,6 +3,7 @@
     "path": "experiments/transformer_pp/runs/ra5a5deae840a/config.yaml",
     "sha256": "a008afd7870580b9c675a3be5c327ce5be31630afde75d24ce45167e861a52cc"
   },
+  "frozen_execution_sha256": "39b2f4996549a2d4b45a37a4437bf5e5b2a5e34050c2da1c3c9848048783f6ec",
   "home_cluster": "kennel",
   "label": "sos-m8-exp-softplus-split4-lr-B-ab0.5-w0.25",
   "name": "sos-m8-exp-softplus-split4-lr-B-ab0.5-w0.25",
@@ -14,5 +15,31 @@
   },
   "record_schema_version": 1,
   "run_id": "ra5a5deae840a",
-  "status": "planned"
+  "source_commit": "547635907e0d6e37e3dbeef1f86d2ec95f71637e",
+  "status": "submitted",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=long",
+      "--time=24:00:00",
+      "--gres=gpu:1",
+      "--cpus-per-task=16",
+      "--mem=128G",
+      "--exclude=collie,dogo,doodle,samoyed,terrier,mastiff",
+      "--export=ALL,TRANSFORMER_STALL_MINUTES=60",
+      "--job-name=ra5a5deae840a",
+      "--output=experiments/transformer_pp/runs/ra5a5deae840a/training.log",
+      "--error=experiments/transformer_pp/runs/ra5a5deae840a/training.log",
+      "scaffolds/transformer/launchers/kennel.sbatch",
+      "experiments.transformer_pp.coefficient_substeps_acceptance",
+      "experiments/transformer_pp/runs/ra5a5deae840a/config.yaml",
+      "547635907e0d6e37e3dbeef1f86d2ec95f71637e",
+      "1",
+      "B200,B300"
+    ],
+    "partition": "long",
+    "slurm_job_id": "42053",
+    "submitted_utc": "2026-12-20T05:09:05.351493+00:00"
+  }
 }

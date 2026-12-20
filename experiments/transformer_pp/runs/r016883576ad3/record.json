@@ -1,10 +1,30 @@
 {
+  "attempts": [
+    {
+      "acceptance_directory": "/data/cl/u/rafah/home/.codex/worktrees/static-sos-split-lr/functional-memory/experiments/transformer_pp/runs/r016883576ad3/.runtime/acceptance/H100-1",
+      "allocation": "JobId=42051 JobName=r016883576ad3 UserId=rafah(29176) GroupId=rafah(29176) MCS_label=N/A Priority=20132 Nice=0 Account=rafah QOS=normal JobState=RUNNING Reason=None Dependency=(null) Requeue=1 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0 RunTime=00:00:07 TimeLimit=1-00:00:00 TimeMin=N/A SubmitTime=2026-12-20T00:09:05 EligibleTime=2026-12-20T00:09:05 AccrueTime=2026-12-20T00:09:05 StartTime=2026-12-20T00:09:06 EndTime=2026-12-21T00:09:06 Deadline=N/A PreemptEligibleTime=2026-12-20T00:09:06 PreemptTime=None SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-12-20T00:09:06 Scheduler=Backfill Partition=long AllocNode:Sid=kennel:2309792 ReqNodeList=(null) ExcNodeList=collie,dogo,doodle,samoyed,terrier NodeList=mastiff BatchHost=mastiff NumNodes=1 NumCPUs=16 NumTasks=1 CPUs/Task=16 ReqB:S:C:T=0:0:*:* ReqTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 AllocTRES=cpu=16,mem=128G,node=1,billing=16,gres/gpu=1 Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=* MinCPUsNode=16 MinMemoryNode=128G MinTmpDiskNode=0 Features=(null) DelayBoot=00:00:00 OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null) Command=/data/cl/u/rafah/home/.codex/worktrees/static-sos-split-lr/functional-memory/scaffolds/transformer/launchers/kennel.sbatch WorkDir=/data/cl/u/rafah/home/.codex/worktrees/static-sos-split-lr/functional-memory StdErr=/data/cl/u/rafah/home/.codex/worktrees/static-sos-split-lr/functional-memory/experiments/transformer_pp/runs/r016883576ad3/training.log StdIn=/dev/null StdOut=/data/cl/u/rafah/home/.codex/worktrees/static-sos-split-lr/functional-memory/experiments/transformer_pp/runs/r016883576ad3/training.log Power= MemPerTres=gpu:32000 TresPerNode=gres/gpu:1 TresPerTask=cpu:16",
+      "allocation_seconds": 86400,
+      "config_path": "experiments/transformer_pp/runs/r016883576ad3/config.yaml",
+      "config_sha256": "ecc271fbb3205854438bb3cdba08eced387211aff566bc48ab3519b3947ca52e",
+      "gpu_count": 1,
+      "gpu_type": "H100",
+      "home_cluster": "kennel",
+      "launch_commit": "547635907e0d6e37e3dbeef1f86d2ec95f71637e",
+      "slurm_job_id": "42051",
+      "slurm_partition": "long",
+      "slurm_restart_count": "0",
+      "started_utc": "2026-12-20T05:09:13.553890+00:00",
+      "stop_after_step": null
+    }
+  ],
   "config": {
     "path": "experiments/transformer_pp/runs/r016883576ad3/config.yaml",
     "sha256": "ecc271fbb3205854438bb3cdba08eced387211aff566bc48ab3519b3947ca52e"
   },
+  "frozen_execution_sha256": "39b2f4996549a2d4b45a37a4437bf5e5b2a5e34050c2da1c3c9848048783f6ec",
   "home_cluster": "kennel",
   "label": "static-m8-split4-lr-c0.25",
+  "log_path": "experiments/transformer_pp/runs/r016883576ad3/training.log",
   "name": "static-m8-split4-lr-c0.25",
   "receipt": {
     "arrays_count": 52,
@@ -14,5 +34,31 @@
   },
   "record_schema_version": 1,
   "run_id": "r016883576ad3",
-  "status": "planned"
+  "source_commit": "547635907e0d6e37e3dbeef1f86d2ec95f71637e",
+  "status": "acceptance",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=long",
+      "--time=24:00:00",
+      "--gres=gpu:1",
+      "--cpus-per-task=16",
+      "--mem=128G",
+      "--exclude=collie,dogo,doodle,samoyed,terrier",
+      "--export=ALL,TRANSFORMER_STALL_MINUTES=60",
+      "--job-name=r016883576ad3",
+      "--output=experiments/transformer_pp/runs/r016883576ad3/training.log",
+      "--error=experiments/transformer_pp/runs/r016883576ad3/training.log",
+      "scaffolds/transformer/launchers/kennel.sbatch",
+      "experiments.transformer_pp.coefficient_substeps_acceptance",
+      "experiments/transformer_pp/runs/r016883576ad3/config.yaml",
+      "547635907e0d6e37e3dbeef1f86d2ec95f71637e",
+      "1",
+      "B200,B300,H100"
+    ],
+    "partition": "long",
+    "slurm_job_id": "42051",
+    "submitted_utc": "2026-12-20T05:09:05.289356+00:00"
+  }
 }
