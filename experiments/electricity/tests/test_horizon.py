@@ -6,7 +6,7 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from experiments.electricity import forecast, prepare_horizon as plans
+from experiments.electricity import forecast, linear, prepare, prepare_horizon as plans
 from scaffolds.transformer.models.architectures.continuous import create_continuous_state
 
 
@@ -32,7 +32,9 @@ def model(variant, heads):
     return nnx.merge(state.graphdef, state.params)
 
 
-@pytest.mark.parametrize("family,full,heads", [("poly", "poly_coeff", 4), ("exp", "exp_temp", 1)])
+@pytest.mark.parametrize("family,full,heads", [
+    ("poly", "poly_coeff", 4), ("exp", "exp_temp", 1), ("softmax", "softmax_temp", 2),
+])
 def test_controlled_reads(family, full, heads):
     x = jnp.asarray(np.random.default_rng(3).normal(size=(2, 5, 9)), dtype=jnp.float32)
     base = model(family + "_base", heads)
@@ -58,6 +60,63 @@ def test_controlled_reads(family, full, heads):
     np.testing.assert_allclose(diff[..., 48:], 0, atol=1e-6)
     query.day_embedding[...] = jnp.zeros_like(query.day_embedding[...])
     np.testing.assert_allclose(base(x), query(x), atol=2e-6)
+
+
+def test_softmax_and_linear_controls():
+    for shape, heads, mode in itertools.product(linear.SHAPES, (1, 2, 4), ("direct", "residual")):
+        ref = plans.recipe("exp_base", heads, mode, 11, shape=shape)
+        for variant in plans.SOFTMAX_VARIANTS:
+            cfg = plans.recipe(variant, heads, mode, 11, shape=shape)
+            assert cfg.model.attention_normalization and cfg.model.attention_degree is None
+            assert cfg.model.attention_output_scaling == cfg.model.attention_exp_shift == "none"
+            assert cfg.data.dataset_config == dict(ref.data.dataset_config, horizon_variant=variant)
+            assert cfg.optim == ref.optim
+        fixed = linear.recipe("linear", heads, mode, 11, shape=shape)
+        cfg = plans.recipe("linear_query", heads, mode, 11, shape=shape)
+        assert cfg.model == fixed.model and cfg.optim == fixed.optim
+        assert cfg.data.dataset_config == dict(ref.data.dataset_config, linear_variant="linear",
+                                               horizon_variant="linear_query")
+
+    cfg = prepare.neural("exp", "all", 11, .001, constant_feature=True)
+    assert linear.fixed(cfg).model == linear.recipe("linear", 2, "direct", 11, shape=(4, 128)).model
+    assert "linear_variant" not in cfg.data.dataset_config
+
+
+def test_linear_day_query():
+    x = jnp.asarray(np.random.default_rng(3).normal(size=(2, 5, 9)), dtype=jnp.float32)
+    cfg = linear.recipe("linear", 2, "direct", 11, shape=(4, 128))
+    base = create_continuous_state(cfg, input_dim=9, output_dim=96)
+    network = nnx.merge(base.graphdef, base.params)
+    query = model("linear_query", 2)
+    initial = query(x)
+    assert jnp.max(jnp.abs(initial - network(x))) > 1e-5
+    np.testing.assert_allclose(initial[:, 2], query(x[:, :3], last_only=True), atol=2.e-5)
+    query.day_embedding[...] = jnp.zeros_like(query.day_embedding[...])
+    np.testing.assert_allclose(network(x), query(x), atol=2e-6)
+    with pytest.raises(ValueError, match="Invalid forecast conditioning"):
+        network.enable_horizon("poly_coeff", 4, .1, 11)
+    with pytest.raises(ValueError, match="Invalid forecast conditioning"):
+        network.enable_horizon("softmax_temp", 4, .1, 11)
+
+
+@pytest.mark.parametrize("variant", ["softmax_query", "softmax_temp", "linear_query"])
+def test_day_update(variant):
+    from dataclasses import replace
+
+    cfg = plans.recipe(variant, 2, "direct", 11)
+    cfg.model = replace(cfg.model, num_layers=1)
+    state = create_continuous_state(cfg, input_dim=9, output_dim=96)
+    update, _, _, _ = forecast.functions(state.graphdef, 8, "all", constant_feature=True)
+    x = jnp.asarray(np.random.default_rng(7).normal(size=(2, 432)), dtype=jnp.float32)
+    # Warmup starts at zero, so inspect the second optimizer step.
+    new = state
+    for _ in range(2):
+        new, stats = update(new, x[:, :336], x[:, 336:], jnp.ones(2))
+        assert np.isfinite(stats).all() and stats[1] > 0
+    before, after = (nnx.merge(s.graphdef, s.params) for s in (state, new))
+    assert jnp.max(jnp.abs(after.day_embedding[...] - before.day_embedding[...])) > 0
+    if variant == "softmax_temp":
+        assert jnp.max(jnp.abs(after.temperature_amplitude[...])) > 0
 
 
 def test_residual_replaces_offset():

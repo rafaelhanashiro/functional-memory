@@ -28,21 +28,24 @@ def environment(recipe):
                 matmul_precision="bf16_autocast_fp32_master", cuda=torch.version.cuda)
 
 
-def features(x):
-    pieces = x.reshape(len(x), -1, 8)
-    count = 8 * torch.arange(1, pieces.shape[1]+1, device=x.device, dtype=x.dtype)[None, :, None]
+def features(x, patch=8, *, constant_feature=True):
+    pieces = x.reshape(len(x), -1, patch)
+    count = patch * torch.arange(1, pieces.shape[1]+1, device=x.device, dtype=x.dtype)[None, :, None]
     mean = pieces.sum(-1, keepdim=True).cumsum(1) / count
     second = pieces.square().sum(-1, keepdim=True).cumsum(1) / count
     scale = ((second - mean.square()).clamp_min(0) + .01 * second + 1.e-6).sqrt()
-    return torch.cat(((pieces - mean) / scale, torch.ones_like(mean)), -1), mean, scale
+    tokens = (pieces - mean) / scale
+    if constant_feature:
+        tokens = torch.cat((tokens, torch.ones_like(mean)), -1)
+    return tokens, mean, scale
 
 
-def targets(x, y):
-    return torch.cat((x, y), dim=1)[:, 8:].unfold(1, 96, 8)
+def targets(x, y, patch=8):
+    return torch.cat((x, y), dim=1)[:, patch:].unfold(1, y.shape[1], patch)
 
 
 class Forecast(nn.Module):
-    def __init__(self, model, ridge):
+    def __init__(self, model, ridge, *, patch=8, constant_feature=True):
         super().__init__()
         from fla.models.gated_deltanet import GatedDeltaNetConfig, GatedDeltaNetModel
         labels = {"num_layers", "attention_mechanism", "qk_head_dim", "value_head_dim",
@@ -50,14 +53,16 @@ class Forecast(nn.Module):
         cfg = GatedDeltaNetConfig(**{k: v for k, v in model.items() if k not in labels})
         self.backbone = GatedDeltaNetModel(cfg)
         self.backbone.set_input_embeddings(None)
-        self.patch = nn.Linear(9, cfg.hidden_size)
+        self.patch_size = patch
+        self.constant_feature = constant_feature
+        self.patch = nn.Linear(patch + int(constant_feature), cfg.hidden_size)
         self.readout = nn.Linear(cfg.hidden_size, 96)
         self.backbone._init_weights(self.patch)
         self.backbone._init_weights(self.readout)
         self.register_buffer("ridge", None if ridge is None else torch.from_numpy(ridge), persistent=False)
 
     def forward(self, x, *, last=False):
-        tokens, offset, scale = features(x)
+        tokens, offset, scale = features(x, self.patch_size, constant_feature=self.constant_feature)
         if last:
             offset, scale = offset[:, -1], scale[:, -1]
         if self.ridge is not None:
@@ -112,7 +117,12 @@ class Engine:
         random.seed(seed)
         np.random.seed(seed)
         torch.manual_seed(seed)
-        self.model = Forecast(recipe["model"], ridge).cuda()
+        settings = recipe["data"]["dataset_config"]
+        self.objective = settings["objective"]
+        if self.objective not in ("all", "last", "random"):
+            raise ValueError(f"Unexpected native objective {self.objective}")
+        self.model = Forecast(recipe["model"], ridge, patch=settings["patch"],
+                              constant_feature=settings.get("constant_feature", False)).cuda()
         self.count = sum(p.numel() for p in self.model.parameters())
         if any(p.dtype != torch.float32 for p in self.model.parameters()):
             raise ValueError("Expected FP32 parameters")
@@ -127,8 +137,17 @@ class Engine:
                                  lr=o["learning_rate"], betas=(o["beta1"], o["beta2"]),
                                  eps=o["eps"], fused=True)
 
-    def loss(self, x, y, scale):
-        error = (self.model(x) - targets(x, y)) / scale[:, None, None]
+    def loss(self, x, y, scale, position=None):
+        last = self.objective == "last"
+        prediction = self.model(x, last=last)
+        truth = y if last else targets(x, y, self.model.patch_size)
+        if self.objective == "random":
+            if position is None or position.shape != (len(x),):
+                raise ValueError("Expected one sampled patch per example")
+            # The shared sampler draws the position from a separate stream.
+            index = torch.arange(len(x), device=x.device), position
+            prediction, truth = prediction[index], truth[index]
+        error = (prediction - truth).reshape(len(x), -1) / scale[:, None]
         return error.square().mean()
 
     def backward(self):
@@ -142,7 +161,7 @@ class Engine:
         # Replay the native kernels with static buffers. Keep optimizer state and
         # the changing learning rate outside the graph, including after reload.
         self.model.train()
-        self.inputs = tuple(torch.tensor(a, dtype=torch.float32, device="cuda") for a in batch)
+        self.inputs = tuple(torch.as_tensor(a, device="cuda") for a in batch)
         stream = torch.cuda.Stream()
         stream.wait_stream(torch.cuda.current_stream())
         with torch.cuda.stream(stream):
@@ -214,8 +233,8 @@ class Engine:
         # Check changing inputs after weights have changed. Keep grad enabled
         # here to exercise the same chunk forward that is captured for training.
         alternate = tuple(np.roll(a, 1, axis=0) for a in batch)
-        alternate[0][:, -8:] = 0
-        reference = self.loss(*(torch.tensor(a, dtype=torch.float32, device="cuda") for a in alternate)).detach()
+        alternate[0][:, -self.model.patch_size:] = 0
+        reference = self.loss(*(torch.as_tensor(a, device="cuda") for a in alternate)).detach()
         actual = self.update(alternate)[0]
         torch.testing.assert_close(actual, reference, atol=1e-6, rtol=1e-5)
         self.model.load_state_dict(initial)

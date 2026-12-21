@@ -582,3 +582,58 @@ gpu=(--partition=standard,long --nodelist=dogo --gres=gpu:h100:1 --mem=28G --tim
 sbatch --parsable "${gpu[@]}" --array=0-7%2 --export=ALL,OPENBLAS_CORETYPE=Haswell,FORECAST_B1=1,KENNEL_KEEP_CHECKPOINTS=1 experiments/electricity/kennel.sbatch "$commit" 3336
 sbatch --parsable "${gpu[@]}" --array=8-573%6 --export=ALL,OPENBLAS_CORETYPE=Haswell,FORECAST_B1=1,KENNEL_KEEP_CHECKPOINTS=0 experiments/electricity/kennel.sbatch "$commit" 3336
 ```
+
+## Matched Electricity comparisons on Kennel
+
+The [allocator](complete_grid.py) fills gaps against the frozen split-variance
+query controls used for B1. It adds 1,714 runs. There are 304 early forecasts
+each for native FLA GDN, fixed linear attention and the two SoS degrees, 144
+exponential customer-composition runs, 264 normalized softmax and 90 linear
+forecast-day runs. The earlier and day comparisons share six base settings.
+Numerical outcomes stay in their assigned cells.
+
+The models are normalized softmax, unnormalized exponential, fixed linear,
+native GDN, query polynomials and softplus-input SoS with exponential prefactor
+(both at degrees four and eight), and full B1. The first comparison uses 241
+customers, 336 hours, eight-hour patches with the constant coordinate,
+every-patch supervision, 10,000 updates, direct prediction and seeds 11, 23
+and 37. Peak learning rates are 0.001, 0.0001 and 0.0001 at the three scales.
+The Transformer has 2, 4 and 6 heads of width 64. The native GDN uses the same
+counts with its parameter-matched shapes and original FLA projection ratios.
+
+[Array priorities](grid_arrays.py) favor filling each comparison across models.
+After scaling, compare one, two and four heads at each size, then condition
+direct forecasts on the day, then evaluate ridge corrections. These panels
+use five paired seeds. A shared direct base run can contribute to two panels.
+The remaining customer, supervision, patch, rate and budget settings follow.
+Softmax conditions the final query alone or also its temperature. Fixed linear
+conditions its query alone. A positive temperature would cancel under the
+head RMSNorm apart from the numerical floor. Native GDN keeps its unmodified
+backbone with a shared state and 96 distinct outputs. It has no day-specific
+retrieval arm.
+
+Use a fresh worktree with the three locked environments. Set `controls` to the
+absolute path of the canonical split-variance Electricity study. Set `out` to
+a fresh launcher directory on home. Run the acceptance and checkpoint checks
+on each GPU type before production. The nine retained seed-11 weights are
+the five additional two-head softmax base settings and four additional
+standard six-head forecasts. All other successful runs retire their weights
+after verification.
+
+```bash
+py=scaffolds/transformer/.venv/bin/python
+"$py" -m experiments.electricity.complete_grid --controls "$controls" --dry-run
+"$py" -m experiments.electricity.complete_grid --controls "$controls" --allocate --plan "$out/plan.tsv"
+# Commit the new recipes, records, sources, membership and generated index.
+commit=$(git rev-parse HEAD)
+mkdir -p "$out/slurm"
+python3 -m experiments.electricity.grid_arrays "$out/plan.tsv" > "$out/arrays.csv"
+tail -n +2 "$out/arrays.csv" | while IFS='|' read -r panel native keep nice offset indices throttle count; do
+    nodes=(--exclude=akita,collie,dogo,doodle,mastiff)
+    if [[ "$native" == True ]]; then nodes=(--nodelist=samoyed); fi
+    sbatch --parsable --job-name="elg-$panel" --partition=standard,long --time=03:00:00 \
+      --gres=gpu:1 --mem=28G --nice="$nice" "${nodes[@]}" --array="$indices$throttle" \
+      --export="ALL,OPENBLAS_CORETYPE=Haswell,KENNEL_KEEP_CHECKPOINTS=$keep" \
+      --output="$out/slurm/slurm-%A-%a.out" experiments/electricity/kennel.sbatch "$commit" "$offset"
+done
+```

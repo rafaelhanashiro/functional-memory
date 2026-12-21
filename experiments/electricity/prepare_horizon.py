@@ -7,23 +7,30 @@ from scaffolds.transformer.configs import config_to_dict, validate_config
 
 VARIANTS = ("exp_base", "poly_base", "exp_query", "poly_query", "exp_temp", "poly_coeff")
 B1_VARIANTS = ("b1_base", "b1_query", "b1_coeff")
+SOFTMAX_VARIANTS = ("softmax_base", "softmax_query", "softmax_temp")
+SUPPORTED = VARIANTS + B1_VARIANTS + SOFTMAX_VARIANTS + ("linear_query",)
 SEEDS = (11, 23, 37, 53, 71)
 ORIGINAL = (4, 128)
 LARGER = ((8, 256), (12, 384))
 
 
 def recipe(variant, heads, mode, seed, *, shape=ORIGINAL):
-    if variant not in VARIANTS + B1_VARIANTS or heads not in (1, 2, 4) or mode not in ("direct", "residual"):
+    if variant not in SUPPORTED or heads not in (1, 2, 4) or mode not in ("direct", "residual"):
         raise ValueError("Unknown forecasting comparison")
-    mechanism = {"poly": "query", "exp": "exp", "b1": "b1"}[variant.split("_")[0]]
     if shape not in (ORIGINAL, *LARGER):
         raise ValueError("Unknown forecasting shape")
     depth, width = shape
-    # Preceding every-patch validation selected a shared peak rate for each shape.
-    rate = .001 if shape == ORIGINAL else .0001
-    cfg = prepare.neural(mechanism, "all", seed, rate, depth=depth, width=width, constant_feature=True)
-    dim = cfg.model.hidden_size // heads
-    cfg.model = replace(cfg.model, num_heads=heads, num_kv_heads=heads, qk_head_dim=dim, value_head_dim=dim)
+    if variant == "linear_query":
+        from experiments.electricity import linear
+
+        cfg = linear.recipe("linear", heads, mode, seed, shape=shape)
+    else:
+        # Preceding every-patch validation selected a shared peak rate for each shape.
+        rate = .001 if shape == ORIGINAL else .0001
+        mechanism = "query" if variant.startswith("poly_") else variant.split("_")[0]
+        cfg = prepare.neural(mechanism, "all", seed, rate, depth=depth, width=width, constant_feature=True)
+        dim = cfg.model.hidden_size // heads
+        cfg.model = replace(cfg.model, num_heads=heads, num_kv_heads=heads, qk_head_dim=dim, value_head_dim=dim)
     settings = cfg.data.dataset_config
     settings.update(horizon_variant=variant, forecast_mode=mode, forecast_days=4,
                     day_embedding_std=0.1, forecast_layer="last")

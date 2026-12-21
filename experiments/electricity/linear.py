@@ -11,6 +11,16 @@ SHAPES = (prepare_horizon.ORIGINAL, *prepare_horizon.LARGER)
 SEEDS = prepare_horizon.SEEDS
 
 
+def fixed(cfg):
+    """Use the exact linear score p(s) = s in an unnormalized forecast recipe."""
+    # The default degree-one Taylor polynomial would include a constant term.
+    model = replace(cfg.model, attention_degree=1, attention_exp_shift="none",
+                    attention_coefficients="fixed", attention_fixed_coefficients=(0., 1.),
+                    attention_coefficient_sharing="global", attention_coefficient_scale="none")
+    settings = dict(cfg.data.dataset_config, linear_variant="linear")
+    return replace(cfg, model=model, data=replace(cfg.data, dataset_config=settings))
+
+
 def recipe(variant, heads, mode, seed, *, shape):
     """Match the day-independent controls, including the training-only ridge fit."""
     if variant not in VARIANTS or heads not in (1, 2, 4) or mode not in ("direct", "residual"):
@@ -25,9 +35,7 @@ def recipe(variant, heads, mode, seed, *, shape):
     dim = width // heads
     cfg.model = replace(cfg.model, num_heads=heads, num_kv_heads=heads, qk_head_dim=dim, value_head_dim=dim)
     if variant == "linear":
-        # Explicitly fix p(s) = s. The default degree-one Taylor kernel is 1 + s.
-        cfg.model = replace(cfg.model, attention_coefficients="fixed", attention_fixed_coefficients=(0., 1.),
-                            attention_coefficient_sharing="global", attention_coefficient_scale="none")
+        cfg = fixed(cfg)
     settings = cfg.data.dataset_config
     settings.update(linear_variant=variant, forecast_mode=mode)
     if mode == "residual":
