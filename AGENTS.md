@@ -323,6 +323,14 @@ scaffolds/<capability>/      shared implementation, tests, and environment
   inherit `fused` when copying a legacy recipe. Fresh allocation of such a recipe with
   `fused` requires `--allow-triton-attention`. Historical recipes and resumptions keep
   their backend.
+- New full B1 runs with BF16, 2,048 prediction tokens and 64 channels each for
+  Q, K and V use the fused Triton kernel on H100 (SM90) by default. Generate the
+  recipe with `experiments/transformer_pp/b1_acceptance.py` or omit the backend
+  in a fresh `scaffolds.records create` draft. Keep
+  `attention_blocked_implementation: strips` for the CPU reference. Use explicit
+  `attention_backend: blocked` for other GPU architectures or the FP32 reference.
+  Degree-eight-only B1 and gated softmax use blocked strips. Resumptions preserve
+  their original backend.
 - New dot-product attention experiments whose attention trains on the blocked backend
   (RoPE or no positional encoding; PaTH, GDN and GLA keep their own code) use its causal
   strips (`model.attention_blocked_implementation: strips`: the scan's arithmetic over
