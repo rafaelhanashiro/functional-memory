@@ -22,10 +22,10 @@ The [continuous Transformer](../../scaffolds/transformer/models/architectures/co
 projects one scalar per position to width 128. Four causal blocks each have
 two heads with key and value widths 64, SwiGLU width 384, RoPE with base
 10,000, QK RMSNorm and a learned log score scale per head. A single affine
-readout on the final hidden state predicts the entire horizon. The four
+readout on the final hidden state predicts the entire horizon. The four original
 mechanisms are normalized softmax, unnormalized exponential, and unnormalized
 degree-four polynomials with learned static or tanh query-dependent coefficients.
-All unnormalized variants use per-head RMSNorm with max-abs prescaling.
+The original unnormalized variants use per-head RMSNorm with max-abs prescaling.
 The exponential also subtracts each row's largest score. We use the
 Transformer reference initialization, FP32 and blocked causal strips.
 
@@ -214,4 +214,43 @@ scaffolds/transformer/.venv/bin/python -m experiments.etth1.prepare --condition 
 scaffolds/transformer/.venv/bin/python -m experiments.etth1.prepare --condition 96 96 1 last --condition 336 336 1 last --seeds 41 53 67 79 83 97 101
 commit=$(git rev-parse HEAD)
 sbatch --parsable --array=269-612%4 --gres=gpu:1 --exclude=akita,collie,dogo,doodle,mastiff,terrier --output=slurm-%A-%a.out experiments/etth1/kennel.sbatch "$commit"
+```
+
+## Full B1 on Kennel
+
+Full B1 has a separate learned cutoff per layer and head, initialized to 6.
+It combines the eighth and first powers of the clipped score, dividing each
+by its causal L2 norm before applying the two signed coefficients. This model
+omits head output RMSNorm. Both training and holdout evaluation use the
+fused Triton kernel on H100 with FP32 inputs and IEEE dot products.
+
+[Allocate B1](b1.py) against all 152 query recipes in the
+[pinned selection](results/selection.yaml). The same seeds, training windows,
+patches, centering choices, learning rates and epoch budgets give 120 models
+at 336 → 96 and 32 at other context or horizon lengths. Retain the best
+checkpoints for the 30 models in the later ETTh1 and ETTh2 comparison.
+That evaluation reproduces each test MSE and MAE before scoring the two
+holdouts. It checks the original checkpoint hash and fused implementation.
+
+With the same locked CUDA 12 environment, both datasets and a fresh path
+outside the checkout, preview and allocate once.
+
+```bash
+plan_dir=$(mktemp -d)
+JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m experiments.etth1.b1 --dry-run
+JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m experiments.etth1.b1 --plan "$plan_dir/etth1.tsv"
+```
+
+Commit the code and recipes, qualify the fused implementation, then check
+the live queue and limits. The following commands use the first B1 allocation
+after 613 existing entries. Fresh allocations must use the indices in their
+own TSV. Only replay depends on training. It checks the 30 parents and
+their validation-best checkpoints before using them.
+
+```bash
+commit=$(git rev-parse HEAD)
+gpu=(--partition=standard,long --nodelist=dogo --gres=gpu:h100:1 --mem=28G --time=03:00:00 --output="$plan_dir/slurm-%A-%a.out")
+parents=$(sbatch --parsable "${gpu[@]}" --array=613-642%2 --export=ALL,OPENBLAS_CORETYPE=Haswell,FORECAST_B1=1,KENNEL_KEEP_CHECKPOINTS=1 experiments/etth1/kennel.sbatch "$commit")
+sbatch --parsable "${gpu[@]}" --array=643-764%2 --export=ALL,OPENBLAS_CORETYPE=Haswell,FORECAST_B1=1,KENNEL_KEEP_CHECKPOINTS=0 experiments/etth1/kennel.sbatch "$commit"
+sbatch --parsable "${gpu[@]}" --array=765 --dependency="afterok:${parents%%;*}" --export=ALL,OPENBLAS_CORETYPE=Haswell,FORECAST_B1=1,KENNEL_KEEP_CHECKPOINTS=0 experiments/etth1/kennel.sbatch "$commit"
 ```

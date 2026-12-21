@@ -1045,6 +1045,12 @@ New full B1 recipes default to [fused Triton](attention/backends/fused_b1.py) fo
 BF16 training with 2,048 prediction tokens and 64 channels each for Q, K and V.
 Both learned and fixed cutoffs are supported. Allocate an SM90 GPU (tested on H100).
 For the FP32 reference or other GPU architectures, set `model.attention_backend: blocked`.
+The full B1 forecasting recipes explicitly request the fused kernel on H100 in
+FP32, using IEEE dot products and matching query, key and value widths of
+32, 64, 96, 128, 192, 256 or 384. The backend masks partial tiles on chip
+and scales the score gap by the logical head width. Forecasting uses every
+patch, without a language-model target shift. See the [forecast
+checks](tests/test_fused_b1_forecast.py) for short and irregular lengths.
 The degree-eight and gated softmax controls use blocked strips.
 
 `scaffolds.records create` fills the backend when omitted and sets
@@ -1056,7 +1062,7 @@ The first traversal finds each causal maximum. The second computes both powers,
 their L2 norms and their products with V in tiles. Backpropagation recomputes scores
 and splits the maximum's gradient equally across tied keys. Neither pass saves the
 full attention matrix. The model records `attention_implementation: triton_b1` and
-`attention_b1_dot_precision: split`. The scores, coefficients, norms and outputs use
+`attention_b1_dot_precision: split` for BF16 training or `ieee` for FP32 forecasts. The scores, coefficients, norms and outputs use
 FP32. The kernel expands FP32 operands into three BF16 parts for tensor-core products
 with FP32 accumulation. This changes rounding relative to the blocked implementation.
 The standalone kernel also accepts `precision="ieee"` for comparisons. See the

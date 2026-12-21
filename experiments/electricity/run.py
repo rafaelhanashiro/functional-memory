@@ -247,6 +247,12 @@ def execute(run, commit, root):
                     openblas_coretype=os.getenv("OPENBLAS_CORETYPE"),
                     attention_backend=recipe.get("model", {}).get("attention_backend"),
                     **backend)
+    if recipe.get("model", {}).get("attention_b1", "none") != "none":
+        from scaffolds.transformer.configs import load_config
+        from scaffolds.transformer.training.forecast import forecast_runtime
+        if os.getenv("FORECAST_B1") != "1":
+            raise RuntimeError("B1 requires FORECAST_B1=1 in the Electricity launcher")
+        hardware.update(forecast_runtime(load_config(run / "config.yaml")))
     attempts = [*record.get("attempts", []), {**hardware, "launch_commit": commit, "started_utc": now()}]
     update_record(run, {"status": "running", "home_cluster": "kennel", "source_commit": commit,
                         "runtime": hardware, "attempts": attempts, "dataset": sources,

@@ -2014,12 +2014,14 @@ def validate_config(config: Config) -> None:
             and train.dtype != "bfloat16"):
         raise ValueError("Fused PaTH attention requires train.dtype=bfloat16")
     if config.model.attention_backend == "fused" and config.model.attention_b1 != "none":
-        from scaffolds.transformer.attention.backends.selection import validate_fused_b1_inputs
+        from scaffolds.transformer.attention.backends.selection import b1_forecast, validate_fused_b1_inputs
 
-        validate_fused_b1_inputs(train.dtype, data.sequence_length - 1)
+        forecast = b1_forecast(config)
+        validate_fused_b1_inputs(train.dtype, data.sequence_length - int(not forecast),
+                                 width=config.model.qk_head_dim, forecast=forecast)
     if config.model.attention_backend == "mosaic" and train.dtype != "bfloat16":
         raise ValueError("Mosaic attention requires train.dtype=bfloat16")
-    if config.model.attention_backend == "fused" and (
+    if config.model.attention_backend == "fused" and config.model.attention_b1 == "none" and (
             config.model.attention_degree is not None or not config.model.attention_normalization):
         if max(config.model.qk_head_dim, config.model.value_head_dim) > 128:
             raise ValueError("Fused attention supports Q/K and value head dimensions up to 128")

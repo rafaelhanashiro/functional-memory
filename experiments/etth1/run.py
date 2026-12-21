@@ -176,6 +176,18 @@ def execute(run, commit, dataset):
         "attention_backend": recipe.get("model", {}).get("attention_backend"),
         "matmul_precision": os.getenv("JAX_DEFAULT_MATMUL_PRECISION"),
     }
+    # Holdout recipes point to the trained models and have no model section of their own.
+    is_b1 = recipe.get("model", {}).get("attention_b1") == "full"
+    panel = recipe.get("parents", [])
+    if is_b1 or any(parent["mechanism"] == "b1" for parent in panel):
+        from scaffolds.transformer.training.forecast import forecast_runtime
+        if os.getenv("FORECAST_B1") != "1":
+            raise RuntimeError("B1 requires FORECAST_B1=1 in the ETTh1 launcher")
+        source = STUDY / "runs" / panel[0]["run_id"] / "config.yaml" if panel else config_path
+        model_config, _ = read_recipe(source)
+        runtime.update(forecast_runtime(model_config))
+        if runtime["attention_backend"] != "fused":
+            raise ValueError("ETTh1 B1 requires the fused backend")
     attempt = {**runtime, "launch_commit": commit, "started_utc": now()}
     attempts = [*record.get("attempts", []), attempt]
     update_record(run, {

@@ -6,15 +6,16 @@ from experiments.electricity import horizon_ridge, prepare
 from scaffolds.transformer.configs import config_to_dict, validate_config
 
 VARIANTS = ("exp_base", "poly_base", "exp_query", "poly_query", "exp_temp", "poly_coeff")
+B1_VARIANTS = ("b1_base", "b1_query", "b1_coeff")
 SEEDS = (11, 23, 37, 53, 71)
 ORIGINAL = (4, 128)
 LARGER = ((8, 256), (12, 384))
 
 
 def recipe(variant, heads, mode, seed, *, shape=ORIGINAL):
-    if variant not in VARIANTS or heads not in (1, 2, 4) or mode not in ("direct", "residual"):
+    if variant not in VARIANTS + B1_VARIANTS or heads not in (1, 2, 4) or mode not in ("direct", "residual"):
         raise ValueError("Unknown forecasting comparison")
-    mechanism = "query" if variant.startswith("poly") else "exp"
+    mechanism = {"poly": "query", "exp": "exp", "b1": "b1"}[variant.split("_")[0]]
     if shape not in (ORIGINAL, *LARGER):
         raise ValueError("Unknown forecasting shape")
     depth, width = shape

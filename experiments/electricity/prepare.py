@@ -38,7 +38,7 @@ def neural(variant, objective, seed, lr, *, depth=4, width=128, customers=241, d
         settings["customer_offset"] = customer_offset
     if constant_feature:
         settings["constant_feature"] = True
-    manifest = str(MANIFEST.relative_to(ROOT))
+    manifest = str(MANIFEST.resolve().relative_to(ROOT))
     positions = context // patch
     inputs = DataConfig(source="packed", dataset_name="ElectricityHourly", text_field="load",
                         train_manifest=manifest, eval_manifest=manifest, dataset_config=settings,
@@ -107,7 +107,7 @@ def main():
     cli.add_argument("--offsets", nargs="+", type=int, default=[0])
     cli.add_argument("--constant-feature", action="store_true")
     cli.add_argument("--objectives", nargs="+", choices=["last", "all", "random"], default=["last", "all"])
-    cli.add_argument("--methods", nargs="+", choices=METHODS, default=METHODS)
+    cli.add_argument("--methods", nargs="+", choices=(*METHODS, "b1"), default=METHODS)
     cli.add_argument("--degrees", nargs="+", type=int, default=[4])
     cli.add_argument("--steps", type=int, default=10000)
     cli.add_argument("--depth", type=int, default=4)

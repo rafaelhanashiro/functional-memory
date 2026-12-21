@@ -57,6 +57,8 @@ class ContinuousTransformer(nnx.Module):
         """Keep the original query-independent output slices even in the base controls."""
         poly = self.config.attention_degree is not None
         allowed = ("poly_base", "poly_query", "poly_coeff") if poly else ("exp_base", "exp_query", "exp_temp")
+        if self.config.attention_b1 == "full":
+            allowed = ("b1_base", "b1_query", "b1_coeff")
         if (variant not in allowed or days <= 0 or self.output_dim % days or self.config.dropout or
                 self.config.attention_normalization or self.config.attention_mechanism != "dot_product" or
                 (poly and self.config.attention_coefficient_conditioning != "query")):
@@ -83,13 +85,22 @@ class ContinuousTransformer(nnx.Module):
         temperature = None
         if self.horizon_variant == "exp_temp":
             temperature = self.temperature_kernel[...], self.temperature_amplitude[...]
-        def read(offset):
-            y = layer(x, attention_parameters=parameters, query_offset=offset,
-                      condition_coefficients=self.horizon_variant == "poly_coeff", temperature=temperature)
+        def read(offset, inputs=x):
+            y = layer(inputs, attention_parameters=parameters, query_offset=offset,
+                      condition_coefficients=self.horizon_variant.endswith("_coeff"), temperature=temperature)
             return self.final_norm(y[:, -1] if last_only else y)
 
         # [batch, (time), day, hidden]. No features pass between different forecast days.
-        states = jax.vmap(read, out_axes=-2)(offsets)
+        if self.horizon_variant.startswith("b1_"):
+            # Triton custom calls take an explicit batch axis. Keep the 4 days
+            # independent within it so no vmap rule or cross-day mask is needed.
+            batch, time, hidden = x.shape
+            inputs = jnp.broadcast_to(x, (days, *x.shape)).reshape(days * batch, time, hidden)
+            offset = jnp.repeat(offsets, batch, axis=0)[:, None, :]
+            z = read(offset, inputs)
+            states = jnp.moveaxis(z.reshape(days, batch, *z.shape[1:]), 0, -2)
+        else:
+            states = jax.vmap(read, out_axes=-2)(offsets)
         kernels = self.output_proj.kernel[...].reshape(self.config.hidden_size, days, -1)
         forecast = jnp.einsum("...dh,hdp->...dp", states, kernels)
         return forecast.reshape(*states.shape[:-2], self.output_dim) + self.output_proj.bias[...]

@@ -531,3 +531,54 @@ submit_electricity_sos 0-5
 # After checking acceptance and progress
 submit_electricity_sos 6-539%9
 ```
+
+## Fused full B1 on Kennel
+
+The [B1 allocator](b1.py) pairs the full model with every distinct split-variance
+query setting. It preserves the controls' seeds, batches, patches, supervision,
+customer subsets, learning rates, budgets and forecast targets. The learned
+cutoff starts at 6 in every layer and head. Both powers are part of one model,
+so varying the degree again would repeat a run. The two signed coefficients
+start at (1, 0), with no additional head output RMSNorm.
+
+The 310 early query settings and 270 forecast-day settings overlap at six
+identical direct forecasts. One model serves both comparisons at each overlap.
+This gives 574 runs, including 351 at 4 × 128, 111 at 8 × 256 and 112 at
+12 × 384. Earlier runs without the constant patch coordinate stay in the grid.
+Keep their numerical failures visible in results.
+
+The day comparison crosses all three sizes, one, two or four heads, direct
+or ridge-residual forecasts and five seeds. The base variant has a shared
+hidden state for all four readout slices. In the other variants a day embedding
+is added to the input of the final query projection. In `b1_coeff` both B1
+coefficient projections also read that sum. In `b1_query` their inputs stay
+unchanged. Keys, values and cutoff are independent of the requested day.
+The final layer batches the four days independently so the fused call retains
+the original causal time axis.
+
+To reproduce the allocation, point `controls` to the Electricity study with
+the 580 pinned controls in its index, sweep and run directories. The pinned
+inputs were registered on the split-variance branch at `6488045d17`.
+Run from a fresh worktree at the pre-allocation revision with this source,
+the locked CUDA 12 environment and a fresh plan directory.
+
+```bash
+plan_dir=$(mktemp -d)
+python_cmd=scaffolds/transformer/.venv/bin/python
+JAX_PLATFORMS=cpu "$python_cmd" -m experiments.electricity.b1 --controls "$controls" --dry-run
+JAX_PLATFORMS=cpu "$python_cmd" -m experiments.electricity.b1 --controls "$controls" --allocate --plan "$plan_dir/electricity.tsv"
+```
+
+Commit the paired recipes, run the H100 qualification and check live
+resources as described in the [cluster guide](../../CLUSTERS.md). These
+are the original array indices. For a new allocation, read the offset and
+retention groups from its plan. Only eight seed-11 reference settings keep
+their best weights. The other jobs retire their checkpoints after verified
+evaluation.
+
+```bash
+commit=$(git rev-parse HEAD)
+gpu=(--partition=standard,long --nodelist=dogo --gres=gpu:h100:1 --mem=28G --time=03:00:00 --output="$plan_dir/slurm-%A-%a.out")
+sbatch --parsable "${gpu[@]}" --array=0-7%2 --export=ALL,OPENBLAS_CORETYPE=Haswell,FORECAST_B1=1,KENNEL_KEEP_CHECKPOINTS=1 experiments/electricity/kennel.sbatch "$commit" 3336
+sbatch --parsable "${gpu[@]}" --array=8-573%6 --export=ALL,OPENBLAS_CORETYPE=Haswell,FORECAST_B1=1,KENNEL_KEEP_CHECKPOINTS=0 experiments/electricity/kennel.sbatch "$commit" 3336
+```

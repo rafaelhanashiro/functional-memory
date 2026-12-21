@@ -781,7 +781,8 @@ class MultiHeadAttention(nnx.Module):
         attention_query_input = x if query_offset is None else x + query_offset
         if condition_coefficients and (query_offset is None or
                                        self.attention_coefficient_input_source != "post_rmsnorm" or
-                                       self.attention_coefficient_conditioning != "query"):
+                                       (self.attention_coefficient_conditioning != "query" and
+                                        self.attention_b1 != "full")):
             raise ValueError("Day-dependent coefficients need a query offset and post-norm query conditioning")
         if query_log_scale is not None and (not self.qk_norm_head_scale or self.qk_norm_token_scale != "none"):
             raise ValueError("An external per-token log scale requires per-head QK scaling alone")
@@ -1188,8 +1189,10 @@ class MultiHeadAttention(nnx.Module):
             # before W_O. Telemetry still reads the unrounded FP32 output.
             bf16_grad = (self.backend == "fused" and self.dtype == jnp.bfloat16
                          and head_output_probe.get() is None and not return_diagnostics)
-            result = b1.attention(q, k, v, x, mode=self.attention_b1, cutoff=self.attention_b1_cutoff,
-                                  fused_precision=b1.FUSED_PRECISION if self.backend == "fused" else None,
+            coeff_input = attention_query_input if condition_coefficients else x
+            precision = b1.FORECAST_PRECISION if self.dtype == jnp.float32 else b1.FUSED_PRECISION
+            result = b1.attention(q, k, v, coeff_input, mode=self.attention_b1, cutoff=self.attention_b1_cutoff,
+                                  fused_precision=precision if self.backend == "fused" else None,
                                   bf16_cotangent=bf16_grad,
                                   return_diagnostics=return_diagnostics, **parameters)
         else:
