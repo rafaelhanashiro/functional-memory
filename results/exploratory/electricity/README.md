@@ -17,6 +17,54 @@ At 6.9M and 23M parameters, increasing the degree from four to eight
 helped most with final-patch supervision. With every-patch training
 there was no consistent gain at either size. See the [degree comparison](#does-degree-eight-help-at-69m-and-23m).
 
+**New Electricity runs use [split-specific variance](#split-variance-pilot).**
+The other comparisons on this page use the original calibration protocol.
+Their scores are on a different scale.
+
+## Split-variance pilot
+
+Opened 2026-12-21 · [Five runs](selection_split_variance.yaml) · [Full scores](split_variance.csv) · [Protocol](../../../experiments/electricity/README.md#default-for-new-electricity-runs)
+
+Can we weight each customer by their own fluctuations throughout training,
+validation and testing, with the same scoring rule for direct forecasts and
+ridge corrections? All five jobs completed. All four neural runs passed
+checkpoint replay and selected update 1,000 over update 500 on validation.
+
+Training divides squared errors by each customer's variance over the full
+training period. Validation and test each use the variance of the exact
+targets scored for that customer. Neither denominator is an input to the
+forecaster. Test sMSE averages the resulting ratios over customers, so it
+equals the mean of their individual $1-R^2$ values. Lower is better.
+Each forecast uses 336 hours to predict 96 hours, with 90 test forecasts
+per customer. T183 had zero demand throughout the test period. Its
+standardized score is undefined, so the [CSV](split_variance.csv) reports
+its raw MSE separately.
+
+| Forecast | Unseen customers (40) | Seen customers (240) |
+| --- | ---: | ---: |
+| Repeat last week | 0.22506 | 0.24270 |
+| Ridge | 0.14636 | 0.16275 |
+| Exponential, direct | 0.15767 | 0.17792 |
+| Degree-4 SoS, direct | 0.15467 | 0.17347 |
+| Ridge + degree-8 SoS with day conditioning | 0.14727 | 0.16205 |
+| Ridge + native FLA Gated DeltaNet | 0.14364 | 0.15867 |
+
+Gated DeltaNet correcting ridge had the lowest observed error for both
+groups. Standalone ridge selected a penalty of 0.001 on validation. The two
+correction models used identical ridge weights with a fixed penalty of
+0.0001. The neural runs used the smallest shape, two heads and seed 11 for
+1,000 updates of 64 randomly sampled windows. This pilot checks the training
+and scoring pipeline. A reliable ranking needs replicated runs at the full
+budget with matched forecast modes and conditioning. The customer groups
+also differ, so their scores cannot isolate the effect of seeing a customer
+during training.
+
+Regenerate the table from the repository root.
+
+```bash
+OPENBLAS_NUM_THREADS=1 scaffolds/transformer/.venv/bin/python -m results.exploratory.electricity.split_variance
+```
+
 ## Main comparison
 
 One model per run learns from 241 customers without customer IDs. All
