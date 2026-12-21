@@ -42,7 +42,9 @@ def _check(mode, cutoff, learned, *, time=2048):
     rng = np.random.default_rng(123)
     width, heads, hidden = 64, 2, 896
     channels = 2 if mode == "full" else 1
-    shape = (1, time, heads, width)
+    # H100 XLA fails layout normalization for the singleton batch, two-head
+    # backward at T=2048. Exercise nontrivial batch and head axes together.
+    shape = (2, time, heads, width)
     # Exact dyadic scores prevent rounding-dependent ties at the maximum or cutoff.
     q, k = (np.rint(32 * rng.standard_normal(shape)).clip(-96, 96) / 32 for _ in range(2))
     q[:, :, 1] *= 2
