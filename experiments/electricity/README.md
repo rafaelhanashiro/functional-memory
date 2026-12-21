@@ -582,3 +582,29 @@ gpu=(--partition=standard,long --nodelist=dogo --gres=gpu:h100:1 --mem=28G --tim
 sbatch --parsable "${gpu[@]}" --array=0-7%2 --export=ALL,OPENBLAS_CORETYPE=Haswell,FORECAST_B1=1,KENNEL_KEEP_CHECKPOINTS=1 experiments/electricity/kennel.sbatch "$commit" 3336
 sbatch --parsable "${gpu[@]}" --array=8-573%6 --export=ALL,OPENBLAS_CORETYPE=Haswell,FORECAST_B1=1,KENNEL_KEEP_CHECKPOINTS=0 experiments/electricity/kennel.sbatch "$commit" 3336
 ```
+
+### 23M B1 constant coordinate
+
+Does removing the constant patch coordinate affect the early gradients or
+forecast accuracy of fused full B1 at 12 layers and width 384? Pair seeds
+11, 23 and 37 with the six-head direct controls `r13c1cf18e456`,
+`rfe5549821913` and `rc79be3891db9`, respectively. Keep the split-variance
+protocol and supervise all 42 patches. Compare the largest pre-clipping
+gradient norm over the first 500 updates and the unseen-customer test MSE
+at the validation minimum. Report any numerical failure with its stopping step.
+
+To reproduce the allocation from the 3,910-member study, use the locked CUDA
+environment. Leave `--constant-feature` off. Commit the three generated recipes
+and index before submitting on Kennel. Use a fresh directory for Slurm output.
+
+```bash
+JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare \
+  --methods b1 --objectives all --depth 12 --width 384 --seeds 11 23 37 --rates 0.0001
+# After committing the recipes
+commit=$(git rev-parse HEAD)
+logs=$(mktemp -d "$HOME/b1-coordinate.XXXXXXXX")
+sbatch --parsable --job-name=el-b1-23-off --partition=standard,long --nodelist=dogo \
+  --gres=gpu:h100:1 --mem=28G --time=03:00:00 --array=0-2 --output="$logs/slurm-%A-%a.out" \
+  --export=ALL,OPENBLAS_CORETYPE=Haswell,FORECAST_B1=1,KENNEL_KEEP_CHECKPOINTS=0 \
+  experiments/electricity/kennel.sbatch "$commit" 3910
+```
