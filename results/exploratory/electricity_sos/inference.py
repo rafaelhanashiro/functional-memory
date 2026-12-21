@@ -75,10 +75,9 @@ def aggregate(data, weights):
         "coeff_vs_query": [(f"sos{d}_coeff", f"sos{d}_query") for d in degrees],
         "coeff_vs_base": [(f"sos{d}_coeff", f"sos{d}_base") for d in degrees],
     }
-    for scale, mode, name in product((*SCALES, "all"), (*MODES, "all"), groups):
+    for scale, mode, name in product((*SCALES, "all"), MODES, groups):
         scales = SCALES if scale == "all" else (scale,)
-        modes = MODES if mode == "all" else (mode,)
-        cells = list(product(scales, modes, groups[name]))
+        cells = list(product(scales, (mode,), groups[name]))
         left = np.mean([data[s, m, a] for s, m, (a, _) in cells], axis=0)
         right = np.mean([data[s, m, b] for s, m, (_, b) in cells], axis=0)
         yield dict(scale=scale, forecast_mode=mode, contrast=name, comparisons=len(cells),

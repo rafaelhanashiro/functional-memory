@@ -37,7 +37,7 @@ def scores(run_id, model, panels, step=None, validation=None):
 def rows():
     selection = yaml.safe_load((HERE / "selection_split_variance.yaml").read_bytes())
     entries = selection["runs"]
-    roles = {"baselines", "exp_direct", "sos4_direct", "sos8_day_coeff_residual", "native_gdn_residual"}
+    roles = {"baselines", "exp_direct", "sos4_direct"}
     if (selection["analysis"] != PLAN or len(entries) != len(roles)
             or len({e["run_id"] for e in entries}) != len(roles) or {e["role"] for e in entries} != roles
             or any(e["study"] != "electricity" for e in entries)):

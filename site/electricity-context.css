@@ -13,6 +13,7 @@
   justify-content: space-between;
 }
 .context-controls { flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
+.table-selector { --every: #315bc0; font-size: 0.9rem; }
 .context-controls [role="radiogroup"] { gap: 3px; }
 #context-label { margin-right: 6px; font-weight: 600; }
 .context-controls label { position: relative; cursor: pointer; text-align: center; white-space: nowrap; }
@@ -91,5 +92,6 @@
 }
 @media (max-width: 360px) {
   .context-controls [role="radiogroup"] { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .table-selector [role="radiogroup"] { grid-template-columns: repeat(2, 1fr); }
   #context-label { grid-column: 1 / -1; }
 }

@@ -12,7 +12,7 @@ import numpy as np
 import torch
 from torch import nn
 
-from experiments.electricity import data, horizon_ridge
+from experiments.electricity import data
 from scaffolds.transformer.training.metrics import _write_text_atomic, write_json_atomic
 
 
@@ -42,7 +42,7 @@ def targets(x, y):
 
 
 class Forecast(nn.Module):
-    def __init__(self, model, ridge):
+    def __init__(self, model):
         super().__init__()
         from fla.models.gated_deltanet import GatedDeltaNetConfig, GatedDeltaNetModel
         labels = {"num_layers", "attention_mechanism", "qk_head_dim", "value_head_dim",
@@ -54,16 +54,12 @@ class Forecast(nn.Module):
         self.readout = nn.Linear(cfg.hidden_size, 96)
         self.backbone._init_weights(self.patch)
         self.backbone._init_weights(self.readout)
-        self.register_buffer("ridge", None if ridge is None else torch.from_numpy(ridge), persistent=False)
+
 
     def forward(self, x, *, last=False):
         tokens, offset, scale = features(x)
         if last:
             offset, scale = offset[:, -1], scale[:, -1]
-        if self.ridge is not None:
-            hours, positions = x.shape[1], tokens.shape[1]
-            offset = (x @ self.ridge[positions-1, :hours] if last else
-                      torch.einsum("bt,pth->bph", x, self.ridge[:positions, :hours]))
         with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
             hidden = self.backbone(inputs_embeds=self.patch(tokens), use_cache=False,
                                    return_dict=True).last_hidden_state
@@ -107,12 +103,12 @@ def optimizer_parameter_groups(model, weight_decay: float) -> list[dict]:
 
 
 class Engine:
-    def __init__(self, recipe, ridge):
+    def __init__(self, recipe):
         seed = recipe["train"]["seed"]
         random.seed(seed)
         np.random.seed(seed)
         torch.manual_seed(seed)
-        self.model = Forecast(recipe["model"], ridge).cuda()
+        self.model = Forecast(recipe["model"]).cuda()
         self.count = sum(p.numel() for p in self.model.parameters())
         if any(p.dtype != torch.float32 for p in self.model.parameters()):
             raise ValueError("Expected FP32 parameters")

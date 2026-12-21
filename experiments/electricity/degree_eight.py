@@ -16,8 +16,8 @@ from scaffolds.transformer.configs import config_to_dict, load_config, validate_
 SELECTION = prepare.ROOT / "results/exploratory/electricity_degree_eight/selection.yaml"
 SCALES = {(4, 128): "0.87M", (8, 256): "6.9M", (12, 384): "23M"}
 # Fixed source membership lets a dry run reproduce the plan after allocation.
-SOURCE_COUNT = 2053
-SOURCE_HASH = "4a1afc16fddb1de14853b87ae5a4774f3e16dca8d553a78d4bfee39581e632dd"
+SOURCE_COUNT = 1558
+SOURCE_HASH = "310a4a4d5f1fe94de6d2a4e3b63bb7dabb735e575bd5f1015809737ac38921a6"
 
 
 def coordinate(recipe):
@@ -60,10 +60,10 @@ class Target:
         c = fields(self.recipe)
         if self.group == "original":
             return (1, self.recipe["train"]["wandb_run_name"])
-        # Interleave shapes and mechanisms for early coverage, starting with one-head residuals.
+        # Interleave shapes and mechanisms for early coverage.
         families = (("poly_coeff", "query", "static", "poly_query") if c["layers"] == 8
                     else ("poly_query", "static", "query", "poly_coeff"))
-        return (0, c["seed"], c["heads"], c["forecast_mode"] == "direct", families.index(c["family"]), c["layers"])
+        return (0, c["seed"], c["heads"], families.index(c["family"]), c["layers"])
 
     def name(self):
         if self.group == "original":
@@ -123,11 +123,11 @@ def plan(study):
         targets.append(target)
 
     counts = Counter((t.group, bool(t.existing)) for t in targets)
-    expected = {("modern", False): 354, ("modern", True): 6, ("original", False): 384, ("original", True): 80}
-    if counts != expected or sum(len(t.controls) for t in targets) != 1040:
+    expected = {("modern", False): 174, ("modern", True): 6, ("original", False): 384, ("original", True): 80}
+    if counts != expected or sum(len(t.controls) for t in targets) != 770:
         raise ValueError(f"Unexpected degree-eight coverage: {counts}")
     names = {t.name() for t in targets if not t.existing}
-    if len(names) != 738 or names.intersection(r["label"] for r in study["runs"][:SOURCE_COUNT]):
+    if len(names) != 558 or names.intersection(r["label"] for r in study["runs"][:SOURCE_COUNT]):
         raise ValueError("Overlapping degree-eight run names")
     return sorted(targets, key=Target.order)
 

@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 SELECTION = HERE / "selection.yaml"
 STUDY = paired.STUDY
 DEGREES = (4, 8)
-MODES = ("direct", "residual")
+MODES = ("direct",)
 # Name the last-layer input that sees the forecast day, separately from query conditioning.
 DAYS = {"query": "base", "poly_query": "query", "poly_coeff": "coeff"}
 EXP = {"base": "exp_base", "query": "exp_query", "coeff": "exp_temp"}
@@ -56,9 +56,9 @@ def controls():
 def select():
     if SELECTION.exists():
         raise FileExistsError("Existing selection. Use scaffolds.records refresh to update pins.")
-    ids = paired.load(STUDY / "sweep.yaml")["run_ids"][2791:3331]
-    if len(ids) != 540:
-        raise ValueError("Expected 540 allocated SoS runs")
+    ids = paired.load(STUDY / "sweep.yaml")["run_ids"][2116:2386]
+    if len(ids) != 270:
+        raise ValueError("Expected 270 allocated SoS runs")
     entries = list(controls())
     for rid in ids:
         cfg = paired.load(STUDY / "runs" / rid / "config.yaml")
@@ -67,7 +67,7 @@ def select():
     selection = dict(study="experiments/electricity", analysis=PLAN, runs=entries)
     with SELECTION.open("x") as stream:
         yaml.safe_dump(selection, stream, sort_keys=False)
-    print(f"Pinned 540 SoS forecasts and {len(entries) - 540} controls in {SELECTION}")
+    print(f"Pinned 270 SoS forecasts and {len(entries) - 270} controls in {SELECTION}")
 
 
 def check(entries):

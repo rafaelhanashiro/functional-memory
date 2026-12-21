@@ -42,7 +42,7 @@ for (const group of document.querySelectorAll(".setting-tabs")) {
 
   function selectFromHash() {
     const id = location.hash.slice(1);
-    const tab = tabs.find((button) => button.dataset.tab === id || button.dataset.alias === id);
+    const tab = tabs.find((button) => button.dataset.tab === id || button.dataset.alias?.split(/\s+/).includes(id));
     select((tab ?? tabs[0])?.dataset.tab, false);
   }
   window.addEventListener("hashchange", selectFromHash);

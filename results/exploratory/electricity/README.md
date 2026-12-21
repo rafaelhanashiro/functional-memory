@@ -23,11 +23,10 @@ Their scores are on a different scale.
 
 ## Split-variance pilot
 
-Opened 2026-12-21 · [Five runs](selection_split_variance.yaml) · [Full scores](split_variance.csv) · [Protocol](../../../experiments/electricity/README.md#default-for-new-electricity-runs)
+Opened 2026-12-21 · [Three runs](selection_split_variance.yaml) · [Full scores](split_variance.csv) · [Protocol](../../../experiments/electricity/README.md#default-for-new-electricity-runs)
 
 Can we weight each customer by their own fluctuations throughout training,
-validation and testing, with the same scoring rule for direct forecasts and
-ridge corrections? All five jobs completed. All four neural runs passed
+validation and testing? All three jobs completed. Both neural runs passed
 checkpoint replay and selected update 1,000 over update 500 on validation.
 
 Training divides squared errors by each customer's variance over the full
@@ -46,16 +45,12 @@ its raw MSE separately.
 | Ridge | 0.14636 | 0.16275 |
 | Exponential, direct | 0.15767 | 0.17792 |
 | Degree-4 SoS, direct | 0.15467 | 0.17347 |
-| Ridge + degree-8 SoS with day conditioning | 0.14727 | 0.16205 |
-| Ridge + native FLA Gated DeltaNet | 0.14364 | 0.15867 |
 
-Gated DeltaNet correcting ridge had the lowest observed error for both
-groups. Standalone ridge selected a penalty of 0.001 on validation. The two
-correction models used identical ridge weights with a fixed penalty of
-0.0001. The neural runs used the smallest shape, two heads and seed 11 for
+Ridge had the lowest observed error in both groups. Validation selected a
+penalty of 0.001. The neural runs used the smallest shape, two heads and seed 11 for
 1,000 updates of 64 randomly sampled windows. This pilot checks the training
 and scoring pipeline. A reliable ranking needs replicated runs at the full
-budget with matched forecast modes and conditioning. The customer groups
+budget. The customer groups
 also differ, so their scores cannot isolate the effect of seeing a customer
 during training.
 

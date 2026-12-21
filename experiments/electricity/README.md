@@ -7,11 +7,18 @@ and [run index](runs.csv) identify the executions on Kennel.
 
 ## Default for new Electricity runs
 
+Use direct neural forecasts for new comparisons. Keep standalone ridge as
+a validation-tuned baseline at each context length. The Horizon grids
+contain 90 small and 180 larger runs, the linear and Gated DeltaNet grid
+contains 225, and the SoS grid contains 270. The three pilot runs comprise
+the classical baselines and two direct neural models. Capture the current
+membership offset before appending new runs.
+
 The `split_variance` protocol gives each customer equal weight and measures
 error relative to that customer's own fluctuations. It applies to the JAX
-models, native FLA Gated DeltaNet, direct ridge, ridge corrections and
+models, native FLA Gated DeltaNet, standalone ridge and
 seasonal controls. The [pilot](../../results/exploratory/electricity/README.md#split-variance-pilot)
-checks the complete path. The model receives history only. The denominators
+checks scoring for exponential attention, degree-four SoS and the baselines. The model receives history only. The denominators
 scale errors and never enter features.
 
 * Sample a training customer and a valid window start uniformly with replacement
@@ -43,29 +50,28 @@ scale errors and never enter features.
 Fresh neural recipes specify `data.dataset_config.protocol`. Classical
 recipes specify `protocol` at the top level. Absence of this field preserves
 the original `calibration_rms` behavior. The original comparison sections
-below document that protocol and its historical array offsets. Replay their
+below document that protocol. The array ranges use the direct grid. Replay
 original recipes at their recorded source commits. Keep results from the two
 protocols separate, including for models with the same architecture.
 
-### Pilot on Kennel
+### Original pilot on Kennel
 
-The five pilot jobs use membership offset 3331. The four neural models
+The pilot starts at index 2386 in the recorded study. The two neural models
 use the smallest shape, two heads, seed 11 and 1,000 updates with 50 warmup
-steps. Test after restoring the best of steps 500 and 1,000. Both residual
-models use the same training-weighted ridge fit with fixed penalty 0.0001.
-Standalone ridge selects its penalty on validation. Use the locked JAX
-and native FLA environments in the new worktree. To prepare a fresh
-execution, choose distinct labels and use the new membership offset.
+steps. Test after restoring the best of steps 500 and 1,000. Standalone
+ridge selects its penalty on validation. For a fresh allocation use a new
+membership offset and distinct run labels.
 
 ```bash
 py=scaffolds/transformer/.venv/bin/python
 export JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+offset=$("$py" -c 'import yaml; print(len(yaml.safe_load(open("experiments/electricity/sweep.yaml"))["run_ids"]))')
 "$py" -m experiments.electricity.split_pilot
 "$py" -m experiments.electricity.split_pilot --allocate
 ```
 
 Commit the allocated inputs. Check the current [limits](../../CLUSTERS.md)
-before submitting. The pilot used the following commands.
+before submitting the three runs.
 
 ```bash
 commit=$(git rev-parse HEAD)
@@ -74,10 +80,10 @@ submit_smse_pilot() {
   sbatch --parsable --nodelist=samoyed --time=00:45:00 --mem=24G \
     --output="$outdir/slurm-%A-%a.out" \
     --export=ALL,OPENBLAS_CORETYPE=Haswell,KENNEL_KEEP_CHECKPOINTS=0 \
-    "$@" experiments/electricity/kennel.sbatch "$commit" 3331
+    "$@" experiments/electricity/kennel.sbatch "$commit" "$offset"
 }
 submit_smse_pilot --array=0 --partition=standard --job-name=smse-classical
-submit_smse_pilot --array=1-4 --partition=standard,long --gres=gpu:1 --job-name=smse-pilot
+submit_smse_pilot --array=1-2 --partition=standard,long --gres=gpu:1 --job-name=smse-pilot
 ```
 
 ## Original comparison with RMS calibration
@@ -283,7 +289,7 @@ constant input coordinate and every-patch training. Keep four layers,
 width 128 and 10,000 updates. Fix the peak rate at 0.001, which validation
 selected for both families at this shape with the constant coordinate.
 Cross the six variants with 1, 2 and 4 heads (128, 64 and 32 channels per
-head), direct and residual prediction, and seeds 11, 23, 37, 53 and 71.
+head) and seeds 11, 23, 37, 53 and 71.
 
 Every model uses the same 96 output columns, grouped into four consecutive
 24-hour forecasts. All polynomial variants are unnormalized degree four
@@ -299,25 +305,17 @@ zero and independent Gaussian w entries of variance 1/128. The day enters
 neither earlier blocks nor the targets. Matched updates and inputs do
 not equalize FLOPs between one and four reads of the final block.
 
-Direct predictions restore the causal prefix mean. Residual predictions
-replace that mean with a frozen ridge forecast, retaining the identical
-scale on the network output. Fit ridge from 640,000 training windows
-(seed 11, block 0), with the penalty 0.0001 selected in the preceding
-336-hour baseline. For each prefix length use the corresponding trailing
-hours of each fit window, centered at their own mean, and the same target.
-At inference each position receives its own prefix alone. The ridge fit
-is shared by specification across seeds. Each residual run records the
-weight hash. Compare all variants on the held-out forecasts and each
-24-hour subset of the 96 leads at the validation-best checkpoint.
+The readout restores the causal prefix mean. Compare all variants at
+the validation-best checkpoint on all 96 leads and each 24-hour subset.
 
 Allocate the fresh grid once. Commit the recipes before submission.
 The array uses zero-based indices with an explicit membership offset to
-fit the scheduler's maximum task index. On the launch revision the first
+fit the scheduler's maximum task index. In the study the first
 new run is at index 1001. Check current limits and exclusions before use.
 
 ```bash
 scaffolds/transformer/.venv/bin/python -m experiments.electricity.prepare_horizon
-sbatch --parsable --array=0-179%4 --partition=standard,long --gres=gpu:1 --exclude=collie,dogo,doodle,mastiff --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)" 1001
+sbatch --parsable --array=0-89%4 --partition=standard,long --gres=gpu:1 --exclude=collie,dogo,doodle,mastiff --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)" 1001
 ```
 
 ## Degree eight at the two larger sizes
@@ -332,9 +330,8 @@ every-patch training on the seven confirmation seeds at 0.0001 (14 runs).
 These seeds use the same customers and test period.
 
 Record the membership offset before adding the 62 runs. Slurm indices
-0–61 address this block in preparation order. The launch commit
-`f76fd1fc1` used offset 1001. When running the commands in this README
-in order from an empty study, the offset is 1181.
+0–61 address this block in preparation order. The first of these runs
+has index 1091 in the study.
 
 ```bash
 offset=$(scaffolds/transformer/.venv/bin/python -c 'import yaml; print(len(yaml.safe_load(open("experiments/electricity/sweep.yaml"))["run_ids"]))')
@@ -348,8 +345,8 @@ sbatch --parsable --array=0-61%4 --gres=gpu:1 --exclude=collie,dogo,doodle,masti
 ## Forecast-day conditioning at the two larger sizes
 
 Repeat the six forecast-day variants at eight layers of width 256 and
-twelve layers of width 384. Each shape has 180 fresh runs with one, two
-or four attention heads, direct or residual forecasting, and the same
+twelve layers of width 384. Each shape has 90 runs with one, two
+or four attention heads and the same
 five paired seeds. The per-head Q/K and value widths are 256, 128 and
 64 for the first shape and 384, 192 and 96 for the second. The earlier
 twelve-layer model had six heads. Keep the polynomial degree at four.
@@ -359,15 +356,13 @@ to the inverse of the hidden width.
 Use the same data, 42 patches, 96 leads, 64 windows per update and
 10,000 updates as in the four-layer comparison. Fix the peak rate
 at 0.0001, selected in the preceding every-patch comparison with a
-constant input at both larger sizes. The CPU ridge fit uses one
-OpenBLAS thread with Haswell dispatch on both host types to keep its
-arithmetic consistent. Each residual run records the fitted weight hash.
+constant input at both larger sizes.
 The [forecast-day report](../../results/exploratory/electricity_horizon/README.md)
 compares each shape separately. The new selection contains only fresh
 executions, including six eight-layer direct controls at settings used
 previously. The previous controls lack the per-customer daily metrics.
 
-The new runs start at membership index 1243 on the launch revision.
+The larger grids start at membership index 1153.
 Record the current offset before allocating a fresh comparison. The
 allocator interleaves shapes with both fully conditioned variants first.
 Commit the inputs and selection and check live scheduler limits before
@@ -378,7 +373,7 @@ py=scaffolds/transformer/.venv/bin/python
 offset=$("$py" -c 'import yaml; print(len(yaml.safe_load(open("experiments/electricity/sweep.yaml"))["run_ids"]))')
 "$py" -m experiments.electricity.prepare_horizon --scaled
 # Once the frozen inputs are committed
-sbatch --parsable --job-name=electricity-horizon --array=0-359%6 --partition=standard,long --gres=gpu:1 --exclude=collie,dogo,doodle,mastiff,terrier --export=ALL,OPENBLAS_CORETYPE=Haswell --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)" "$offset"
+sbatch --parsable --job-name=electricity-horizon --array=0-179%6 --partition=standard,long --gres=gpu:1 --exclude=collie,dogo,doodle,mastiff,terrier --export=ALL,OPENBLAS_CORETYPE=Haswell --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$(git rev-parse HEAD)" "$offset"
 ```
 
 ## Linear attention and native Gated DeltaNet
@@ -387,9 +382,9 @@ The [linear attention comparison](../../results/exploratory/electricity_linear/R
 asks whether a learned intercept, query dependence, or curvature improves
 on the score itself. It also compares with the reference Gated DeltaNet
 (GDN) backbone from Flash Linear Attention (FLA). The comparison pairs
-all 180 day-independent exponential and degree-four controls above with
-450 fresh runs. These cross five new architectures, three sizes, one,
-two or four heads, direct or ridge-residual forecasting, and seeds 11,
+all 90 day-independent exponential and degree-four controls above with
+225 fresh runs. These cross five new architectures, three sizes, one,
+two or four heads and seeds 11,
 23, 37, 53 and 71. All use the same customer split, sampled windows,
 prefix features, supervision at all 42 patches, validation and test panels.
 The four new dot-product models use the same Transformer++ scaffold as
@@ -429,7 +424,7 @@ execution against eager execution. The common JAX receipt tool records
 its expected config rejection for PyTorch recipes. Native execution
 checks the dedicated lock and installed FLA source revision directly.
 
-Kennel membership starts at 1603 for this launch. For a fresh allocation
+Kennel membership starts at 1333 for this launch. For a fresh allocation
 capture the offset before running the allocator. Use the existing Kennel
 CUDA environments and sync the separate FLA lock in the same worktree.
 The ID file is temporary. The selection records the actual runs.
@@ -445,14 +440,14 @@ ids=$(mktemp)
 "$py" -m results.exploratory.electricity_linear.report --select "$ids"
 # Once inputs and selection are committed and live limits checked
 commit=$(git rev-parse HEAD)
-sbatch --parsable --job-name=elec-gdn --array=360-449%3 --partition=standard,long --gres=gpu:1 --exclude=akita,collie,dogo,doodle,shiba,terrier --time=02:00:00 --mem=28G --export=ALL,OPENBLAS_CORETYPE=Haswell --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$commit" "$offset"
-sbatch --parsable --job-name=elec-linear --array=0-359%6 --partition=standard,long --gres=gpu:1 --exclude=collie,dogo,mastiff,samoyed --export=ALL,OPENBLAS_CORETYPE=Haswell --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$commit" "$offset"
+sbatch --parsable --job-name=elec-gdn --array=180-224%3 --partition=standard,long --gres=gpu:1 --exclude=akita,collie,dogo,doodle,shiba,terrier --time=02:00:00 --mem=28G --export=ALL,OPENBLAS_CORETYPE=Haswell --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$commit" "$offset"
+sbatch --parsable --job-name=elec-linear --array=0-179%6 --partition=standard,long --gres=gpu:1 --exclude=collie,dogo,mastiff,samoyed --export=ALL,OPENBLAS_CORETYPE=Haswell --output=slurm-%A-%a.out experiments/electricity/kennel.sbatch "$commit" "$offset"
 ```
 
 ## Complete the degree-eight comparisons
 
 The [degree-eight comparison](../../results/exploratory/electricity_degree_eight/README.md)
-pairs every learned polynomial from the first 2,053 Electricity runs with
+pairs every learned polynomial from the first 1,558 Electricity runs with
 the same setting at degree eight. The allocator verifies that source list,
 loads the recipes with their historical defaults and checks their hashes.
 It keeps the data, batching, objective, attention parameterization, model
@@ -461,7 +456,7 @@ or inactive naming fields share a target. In particular, the base horizon
 variant has no day input, so the same target serves the query-dependent
 degree-one, two and four models. The fixed score remains a linear control.
 
-The 738 new runs start at membership index 2,053. The first 354 cover
+The 558 new runs start at membership index 1,558. The first 174 cover
 the head-count and forecast-day experiments, alternating sizes. The
 remaining 384 cover the earlier ablations. Each job runs on one GPU.
 Use a fresh checkout of the source study with no degree-eight completion
@@ -479,13 +474,13 @@ JAX_PLATFORMS=cpu "$py" -m pytest -q experiments/electricity/tests
 commit=$(git rev-parse HEAD)
 python3 scaffolds/launch/frozen.py check --launch-commit "$commit" --experiment electricity --scaffold transformer
 outdir=$(mktemp -d "$HOME/electricity-degree-eight-XXXXXXXX")
-sbatch --parsable --job-name=elec-degree8 --array=0-737%9 --partition=standard,long --gres=gpu:1 --exclude=collie,dogo,doodle,mastiff --time=02:00:00 --mem=24G --export=ALL,OPENBLAS_CORETYPE=Haswell --output="$outdir/slurm-%A-%a.out" experiments/electricity/kennel.sbatch "$commit" "$offset"
+sbatch --parsable --job-name=elec-degree8 --array=0-557%9 --partition=standard,long --gres=gpu:1 --exclude=collie,dogo,doodle,mastiff --time=02:00:00 --mem=24G --export=ALL,OPENBLAS_CORETYPE=Haswell --output="$outdir/slurm-%A-%a.out" experiments/electricity/kennel.sbatch "$commit" "$offset"
 ```
 
 ## Query-dependent sums of squares on softplus scores
 
 Does the Transformer++ weight with an exponential prefactor improve direct
-forecasts or corrections to ridge? See the [comparison and controls](../../results/exploratory/electricity_sos/README.md).
+forecasts? See the [comparison and controls](../../results/exploratory/electricity_sos/README.md).
 Each setting matches a query-dependent polynomial control from the
 forecast-day and degree-eight comparisons. Use the exponential of the raw
 score times a degree-four or degree-eight sum of squares in the softplus
@@ -493,12 +488,12 @@ of the score. The factors use the [Transformer++ Taylor initialization](../trans
 and per-head tanh conditioning without factorial scaling. Every variant
 uses unnormalized attention with per-head RMSNorm.
 
-Cross both degrees with the same three forecast-day inputs, direct or
-ridge-residual prediction, three model shapes, one, two or four heads
+Cross both degrees with the same three forecast-day inputs,
+three model shapes, one, two or four heads
 and seeds 11, 23, 37, 53 and 71. Each job trains on one GPU for 10,000
 updates. The peak learning rate stays at 0.001 for four layers and 0.0001
-for eight and twelve layers. The 540 Kennel runs begin at membership
-index 2,791. The allocator guards against adding the same grid twice.
+for eight and twelve layers. The 270 Kennel runs begin at membership
+index 2,116. The allocator guards against adding the same grid twice.
 
 From the isolated checkout at the end of the degree-eight comparison,
 prepare and verify the inputs. The dry run also works after allocation.
@@ -513,8 +508,8 @@ export JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 ```
 
 Commit the inputs and selection. Check live Kennel limits and GPU health
-before each submission. The first six tasks exercise both degrees, both
-forecast modes and all three shapes. Check their full-batch pilots,
+before each submission. The first six tasks exercise both degrees and all
+three shapes. Check their full-batch pilots,
 checkpoint replay and training progress before submitting the remainder.
 
 ```bash
@@ -525,9 +520,9 @@ submit_electricity_sos() {
   sbatch --parsable --job-name=elec-sos --array="$1" --partition=standard,long --gres=gpu:1 \
     --exclude=collie,dogo,doodle,mastiff --time=02:00:00 --mem=24G \
     --export=ALL,OPENBLAS_CORETYPE=Haswell --output="$outdir/slurm-%A-%a.out" \
-    experiments/electricity/kennel.sbatch "$commit" 2791
+    experiments/electricity/kennel.sbatch "$commit" 2116
 }
 submit_electricity_sos 0-5
 # After checking acceptance and progress
-submit_electricity_sos 6-539%9
+submit_electricity_sos 6-269%9
 ```

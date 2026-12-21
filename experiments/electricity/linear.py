@@ -3,7 +3,7 @@ import argparse
 from dataclasses import replace
 from itertools import product
 
-from experiments.electricity import horizon_ridge, native_recipe, prepare, prepare_horizon
+from experiments.electricity import native_recipe, prepare, prepare_horizon
 from scaffolds.transformer.configs import config_to_dict, validate_config
 
 VARIANTS = ("linear", "affine", "query1", "query2")
@@ -11,9 +11,9 @@ SHAPES = (prepare_horizon.ORIGINAL, *prepare_horizon.LARGER)
 SEEDS = prepare_horizon.SEEDS
 
 
-def recipe(variant, heads, mode, seed, *, shape):
-    """Match the day-independent controls, including the training-only ridge fit."""
-    if variant not in VARIANTS or heads not in (1, 2, 4) or mode not in ("direct", "residual"):
+def recipe(variant, heads, seed, *, shape):
+    """Match the day-independent controls."""
+    if variant not in VARIANTS or heads not in (1, 2, 4):
         raise ValueError("Unknown linear forecasting comparison")
     if shape not in SHAPES:
         raise ValueError("Unknown forecasting shape")
@@ -29,22 +29,20 @@ def recipe(variant, heads, mode, seed, *, shape):
         cfg.model = replace(cfg.model, attention_coefficients="fixed", attention_fixed_coefficients=(0., 1.),
                             attention_coefficient_sharing="global", attention_coefficient_scale="none")
     settings = cfg.data.dataset_config
-    settings.update(linear_variant=variant, forecast_mode=mode)
-    if mode == "residual":
-        settings["ridge"] = horizon_ridge.RECIPE.copy()
-    cfg.train.wandb_run_name = f"electricity-linear-l{depth}d{width}-{variant}-{mode}-h{heads}-s{seed}-split-variance"
+    settings.update(linear_variant=variant, forecast_mode="direct")
+    cfg.train.wandb_run_name = f"electricity-linear-l{depth}d{width}-{variant}-direct-h{heads}-s{seed}-split-variance"
     validate_config(cfg)
     return cfg
 
 
 def grid():
     """Each consecutive triple compares the three scales for one setting."""
-    axes = SEEDS, (1, 4, 2), ("residual", "direct")
-    for seed, heads, mode, variant, shape in product(*axes, VARIANTS, SHAPES):
-        cfg = recipe(variant, heads, mode, seed, shape=shape)
+    axes = SEEDS, (1, 4, 2)
+    for seed, heads, variant, shape in product(*axes, VARIANTS, SHAPES):
+        cfg = recipe(variant, heads, seed, shape=shape)
         yield cfg.train.wandb_run_name, config_to_dict(cfg)
-    for seed, heads, mode, shape in product(*axes, SHAPES):
-        cfg = native_recipe.gdn_recipe(heads, mode, seed, shape=shape)
+    for seed, heads, shape in product(*axes, SHAPES):
+        cfg = native_recipe.gdn_recipe(heads, seed, shape=shape)
         yield cfg["train"]["wandb_run_name"], cfg
 
 

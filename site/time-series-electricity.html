@@ -36,15 +36,17 @@
       <button type="button" class="setting-tab" role="tab" id="tab-data" aria-controls="panel-data" aria-selected="true" data-tab="data">Data</button>
       <button type="button" class="setting-tab" role="tab" id="tab-training" aria-controls="panel-training" aria-selected="false" data-tab="training" data-alias="setup">Training</button>
       <button type="button" class="setting-tab" role="tab" id="tab-models" aria-controls="panel-models" aria-selected="false" data-tab="models">Models</button>
-      <button type="button" class="setting-tab" role="tab" id="tab-scaling" aria-controls="panel-scaling" aria-selected="false" data-tab="scaling" data-alias="electricity">Scaling</button>
+      <button type="button" class="setting-tab" role="tab" id="tab-results" aria-controls="panel-results" aria-selected="false" data-tab="results" data-alias="scaling electricity comparison gdn">Results</button>
       <button type="button" class="setting-tab" role="tab" id="tab-horizon" aria-controls="panel-horizon" aria-selected="false" data-tab="horizon">Horizon</button>
-      <button type="button" class="setting-tab" role="tab" id="tab-comparison" aria-controls="panel-comparison" aria-selected="false" data-tab="comparison" data-alias="gdn">Model comparison</button>
-      <button type="button" class="setting-tab" role="tab" id="tab-residual" aria-controls="panel-residual" aria-selected="false" data-tab="residual" data-alias="residuals">Residual prediction</button>
     </div>
     <div class="tab-panel" role="tabpanel" id="panel-data" aria-labelledby="tab-data" data-panel="data">
       <section class="result">
         <h2 data-title="data">Monash Electricity Hourly</h2>
-        <div class="text-block" data-text="data"></div>
+        <div class="text-block" data-text="split-data"></div>
+        <details class="collapsible-section">
+          <summary>Earlier data split with 28 days of calibration</summary>
+          <div class="collapsible-body text-block" data-text="data"></div>
+        </details>
       </section>
     </div>
     <div class="tab-panel" role="tabpanel" id="panel-training" aria-labelledby="tab-training" data-panel="training" hidden>
@@ -71,9 +73,13 @@
             </div>
           </div>
         </details>
-        <div class="text-block note" data-text="objective"></div>
+        <div class="text-block note" data-text="split-objective"></div>
         <details class="collapsible-section">
-          <summary data-title="supervision">Final patch vs. every patch by context length</summary>
+          <summary>Earlier protocol · training loss and historical variance</summary>
+          <div class="collapsible-body text-block" data-text="objective"></div>
+        </details>
+        <details class="collapsible-section">
+          <summary data-title="supervision">Earlier results · final patch vs. every patch by context length</summary>
           <div class="collapsible-body">
             <div class="text-block intro" data-text="supervision"></div>
             <div class="text-block" data-text="context"></div>
@@ -110,27 +116,50 @@
         <div class="text-block" data-text="attention"></div>
       </section>
       <section class="result">
-        <h2 data-title="conditioning-models">Horizon conditioning</h2>
-        <div class="text-block" data-text="conditioning-models"></div>
-      </section>
-      <section class="result">
         <h2 data-title="ridge">Ridge baseline</h2>
-        <div class="text-block" data-text="ridge"></div>
+        <div class="text-block" data-text="split-ridge"></div>
       </section>
     </div>
-    <div class="tab-panel" role="tabpanel" id="panel-scaling" aria-labelledby="tab-scaling" data-panel="scaling" hidden>
+    <div class="tab-panel" role="tabpanel" id="panel-results" aria-labelledby="tab-results" data-panel="results" hidden>
+      <div id="comparison" data-source="data/time-series.json" data-key="gdn"></div>
+      <details class="collapsible-section">
+        <summary data-title="dimensions">Model sizes and head dimensions</summary>
+        <div class="collapsible-body text-block" data-text="dimensions"></div>
+      </details>
+      <details class="collapsible-section">
+        <summary data-title="gdn-models">Matched runs</summary>
+        <div class="collapsible-body text-block" data-text="gdn-models"></div>
+      </details>
+      <details class="collapsible-section">
+        <summary data-title="gdn-size-23m">23M · paired differences and head counts</summary>
+        <div class="collapsible-body" data-source="data/time-series.json" data-key="gdn-23m"></div>
+      </details>
+      <details class="collapsible-section">
+        <summary data-title="gdn-size-6m9">6.9M · paired differences and head counts</summary>
+        <div class="collapsible-body" data-source="data/time-series.json" data-key="gdn-6m9"></div>
+      </details>
+      <details class="collapsible-section">
+        <summary data-title="gdn-size-870k">0.87M · paired differences and head counts</summary>
+        <div class="collapsible-body" data-source="data/time-series.json" data-key="gdn-870k"></div>
+      </details>
       <div data-source="data/time-series.json" data-key="scaling"></div>
-      <section class="result">
-        <h2 data-title="degree">Polynomial degree</h2>
-        <div class="text-block intro" data-text="degree"></div>
-        <a class="figure" href="figures/time-series/degree.png"><img src="figures/time-series/degree.png" alt="Paired changes in Electricity test MSE from degree four to degree eight at 6.9M and 23M parameters" loading="lazy"></a>
-        <div class="text-block note" data-text="degree-notes"></div>
-      </section>
+      <details class="collapsible-section">
+        <summary data-title="degree">Polynomial degree · 4 vs. 8</summary>
+        <div class="collapsible-body">
+          <div class="text-block intro" data-text="degree"></div>
+          <a class="figure" href="figures/time-series/degree.png"><img src="figures/time-series/degree.png" alt="Paired changes in Electricity test sMSE from degree four to degree eight at 6.9M and 23M parameters" loading="lazy"></a>
+          <div class="text-block note" data-text="degree-notes"></div>
+        </div>
+      </details>
     </div>
     <div class="tab-panel" role="tabpanel" id="panel-horizon" aria-labelledby="tab-horizon" data-panel="horizon" hidden>
+      <section class="result">
+        <h2 data-title="conditioning-models">Forecast-day conditioning</h2>
+        <div class="text-block" data-text="conditioning-models"></div>
+      </section>
       <div data-source="data/time-series.json" data-key="horizon-overview"></div>
       <section class="result">
-        <h2 data-title="horizon-details">All six attention variants</h2>
+        <h2 data-title="horizon-details">All 15 attention variants</h2>
         <div class="text-block intro" data-text="horizon-details"></div>
         <details class="collapsible-section">
           <summary data-title="size-23m">23M · 12 layers, width 384</summary>
@@ -145,76 +174,15 @@
           <div class="collapsible-body" data-source="data/time-series.json" data-key="horizon"></div>
         </details>
       </section>
-    </div>
-    <div class="tab-panel" role="tabpanel" id="panel-comparison" aria-labelledby="tab-comparison" data-panel="comparison" hidden>
-      <div data-source="data/time-series.json" data-key="gdn"></div>
       <details class="collapsible-section">
-        <summary data-title="gdn-models">Matched runs</summary>
-        <div class="collapsible-body text-block" data-text="gdn-models"></div>
-      </details>
-      <section class="result">
-        <h2 data-title="gdn-details">Paired comparisons and results by head count</h2>
-        <details class="collapsible-section" open>
-          <summary data-title="gdn-size-23m">23M parameters</summary>
-          <div class="collapsible-body" data-source="data/time-series.json" data-key="gdn-23m"></div>
-        </details>
-        <details class="collapsible-section">
-          <summary data-title="gdn-size-6m9">6.9M parameters</summary>
-          <div class="collapsible-body" data-source="data/time-series.json" data-key="gdn-6m9"></div>
-        </details>
-        <details class="collapsible-section">
-          <summary data-title="gdn-size-870k">0.87M parameters</summary>
-          <div class="collapsible-body" data-source="data/time-series.json" data-key="gdn-870k"></div>
-        </details>
-      </section>
-    </div>
-    <div class="tab-panel" role="tabpanel" id="panel-residual" aria-labelledby="tab-residual" data-panel="residual" hidden>
-      <section class="result">
-        <h2 data-title="forecasts">Learning a correction to ridge</h2>
-        <div class="text-block" data-text="forecasts"></div>
-      </section>
-      <div data-source="data/time-series.json" data-key="residual-gdn"></div>
-      <details class="collapsible-section">
-        <summary data-title="residual-gdn-size-23m">23M · paired differences and head counts</summary>
-        <div class="collapsible-body" data-source="data/time-series.json" data-key="residual-gdn-23m"></div>
-      </details>
-      <details class="collapsible-section">
-        <summary data-title="residual-gdn-size-6m9">6.9M · paired differences and head counts</summary>
-        <div class="collapsible-body" data-source="data/time-series.json" data-key="residual-gdn-6m9"></div>
-      </details>
-      <details class="collapsible-section">
-        <summary data-title="residual-gdn-size-870k">0.87M · paired differences and head counts</summary>
-        <div class="collapsible-body" data-source="data/time-series.json" data-key="residual-gdn-870k"></div>
-      </details>
-      <div data-source="data/time-series.json" data-key="residual-effect"></div>
-      <div data-source="data/time-series.json" data-key="residual-horizon-overview"></div>
-      <details class="collapsible-section">
-        <summary data-title="residual-size-23m">23M · attention variants and daily errors</summary>
-        <div class="collapsible-body" data-source="data/time-series.json" data-key="residual-horizon-23m"></div>
-      </details>
-      <details class="collapsible-section">
-        <summary data-title="residual-size-6m9">6.9M · attention variants and daily errors</summary>
-        <div class="collapsible-body" data-source="data/time-series.json" data-key="residual-horizon-6m9"></div>
-      </details>
-      <details class="collapsible-section">
-        <summary data-title="residual-size-870k">0.87M · attention variants and daily errors</summary>
-        <div class="collapsible-body" data-source="data/time-series.json" data-key="residual-horizon"></div>
-      </details>
-      <details class="collapsible-section">
-        <summary data-title="conditioning-intervals">Paired intervals for direct and residual forecasts</summary>
+        <summary data-title="conditioning-intervals">Poly 4 vs. exp · paired intervals</summary>
         <div class="collapsible-body">
-          <section class="result">
-            <h2 data-title="conditioning-scaled">6.9M and 23M</h2>
-            <div class="text-block intro" data-text="conditioning-scaled"></div>
-            <a class="figure" href="figures/time-series/conditioning_scaled.png"><img src="figures/time-series/conditioning_scaled.png" alt="At 6.9M and 23M, all six residual intervals comparing Poly with exp include zero." loading="lazy"></a>
-            <div class="text-block note" data-text="conditioning-scaled-notes"></div>
-          </section>
-          <section class="result">
-            <h2 data-title="conditioning">0.87M</h2>
-            <div class="text-block intro" data-text="conditioning"></div>
-            <a class="figure" href="figures/time-series/conditioning.png"><img src="figures/time-series/conditioning.png" alt="At 0.87M, Poly beat exp with two heads and ridge correction. With four heads and direct forecasts, exp won." loading="lazy"></a>
-            <div class="text-block note" data-text="conditioning-notes"></div>
-          </section>
+          <div class="text-block intro" data-text="conditioning-scaled"></div>
+          <h3 data-title="conditioning-scaled">6.9M and 23M</h3>
+          <a class="figure" href="figures/time-series/conditioning_scaled.png"><img src="figures/time-series/conditioning_scaled.png" alt="Paired direct forecast comparisons by head count at 6.9M and 23M parameters" loading="lazy"></a>
+          <h3 data-title="conditioning">0.87M</h3>
+          <a class="figure" href="figures/time-series/conditioning.png"><img src="figures/time-series/conditioning.png" alt="Paired direct forecast comparisons by head count at 0.87M parameters" loading="lazy"></a>
+          <div class="text-block note" data-text="conditioning"></div>
         </div>
       </details>
     </div>

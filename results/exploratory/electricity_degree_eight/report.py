@@ -62,11 +62,11 @@ def baselines():
 
 def comparisons(entries, controls):
     targets = {e["run_id"]: e for e in entries if e["role"] in ("new", "reused")}
-    expected = set(product(SCALES.values(), ("direct", "residual"), HEADS, SEEDS))
+    expected = set(product(SCALES.values(), ("direct",), HEADS, SEEDS))
     modern = [e for e in targets.values() if e["group"] == "modern"]
-    if (Counter(e["role"] for e in entries) != {"control": 1040, "new": 738, "reused": 86}
-            or len(modern) != 360 or {(e["family"], key(e)) for e in modern} != set(product(DEGREES, expected))
-            or len(controls) != 450 or any(e["degree"] != 8 or e["target_id"] != i for i, e in targets.items())):
+    if (Counter(e["role"] for e in entries) != {"control": 770, "new": 558, "reused": 86}
+            or len(modern) != 180 or {(e["family"], key(e)) for e in modern} != set(product(DEGREES, expected))
+            or len(controls) != 225 or any(e["degree"] != 8 or e["target_id"] != i for i, e in targets.items())):
         raise ValueError("Unexpected Electricity grid")
 
     # Check all scientific settings, including defaults omitted by older recipes.

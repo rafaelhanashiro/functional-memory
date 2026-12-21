@@ -9,12 +9,15 @@ $$
 \end{aligned}
 $$
 
-We train for 10,000 updates of 64 windows each, validate every 500 updates and keep the checkpoint with the lowest validation sMSE.
+We train for 10,000 updates, each with 64 windows sampled at random with replacement. Every 500 updates, we measure standardized mean squared error (sMSE) on the validation set and keep the checkpoint with the lowest score.
 
-**Evaluation.** We score only $\hat y_N$ on 90 disjoint forecasts for each of 40 unseen customers. We divide each customer's error by their historical demand variance $\sigma_c^2$.
+**Standardized mean squared error (sMSE).** For each of the 40 unseen test customers $c\in\mathcal C$, we score the final patch's forecast $\hat y_N$ on the same 90 test windows $t\in\mathcal T$. We divide each customer's MSE by their historical demand variance $\sigma_c^2$, then average across customers.
 
 $$
-\mathrm{sMSE}=\frac{1}{40\cdot90}
-\sum_{(c,t)\in\mathrm{test}}
-\frac{\ell_N(c,t)}{\sigma_c^2}
+\begin{aligned}
+\mathrm{MSE}_c &= \frac{1}{90}\sum_{t\in\mathcal T}\ell_N(c,t) \\
+\sigma_c^2 &= \operatorname{Var}_{1\le j\le 15{,}360}(X_{c,j}) \\
+\mathrm{sMSE}_{\mathrm{test}} &= \frac{1}{40}\sum_{c\in\mathcal C}
+\underbrace{\frac{\mathrm{MSE}_c}{\sigma_c^2}}_{\mathrm{sMSE}_c}
+\end{aligned}
 $$

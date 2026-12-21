@@ -1,1 +1,1 @@
-At every size, **Poly** had lower mean error with one head and **exp** with two or four heads. At 23M with two heads, exp won on all five seeds and 37 of 40 customers.
+Averaging over head counts, **exp temp.** beat all four coefficient variants at every size. With one head, **Poly 4** beat exp at all three sizes.

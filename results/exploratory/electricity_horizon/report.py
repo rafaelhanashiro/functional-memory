@@ -19,7 +19,7 @@ SCALED_SELECTION = HERE / "selection_scaled.yaml"
 SCALED_SHAPES = [(8, 256), (12, 384)]
 SEEDS = [11, 23, 37, 53, 71]
 HEADS = [1, 2, 4]
-MODES = ["direct", "residual"]
+MODES = ["direct"]
 VARIANTS = ["exp_base", "poly_base", "exp_query", "poly_query", "exp_temp", "poly_coeff"]
 CELLS = list(product(MODES, HEADS, VARIANTS))
 PLAN = dict(panel="unseen_336", metric="mse", checkpoint="minimum val_mse, earliest tie",
@@ -44,7 +44,7 @@ def recipe(run, scaled=False):
                   forecast_days=4, day_embedding_std=0.1, forecast_layer="last")
     if (not common.items() <= settings.items() or model["initialization"] != "transformer_reference"
             or cfg["optim"]["total_steps"] != 10000 or cfg["data"]["shuffle_seed"] != seed
-            or (settings["forecast_mode"] == "residual") != ("ridge" in settings)
+            or settings["forecast_mode"] != "direct" or "ridge" in settings
             or shape not in (SCALED_SHAPES if scaled else [(4, 128)])
             or model["num_kv_heads"] != heads or heads * model["qk_head_dim"] != shape[1]
             or heads * model["value_head_dim"] != shape[1] or model["attention_normalization"]
@@ -66,7 +66,7 @@ def check_grid(entries):
     if (len(entries) != len(expected) or len({e["run_id"] for e in entries}) != len(entries)
             or {(*cell(e), e["seed"]) for e in entries} != expected
             or {e["study"] for e in entries} != {"electricity"} or len({e["rate"] for e in entries}) != 1):
-        raise ValueError("Expected the complete matched grid of 180 distinct Electricity runs")
+        raise ValueError("Expected the complete matched grid of 90 distinct Electricity runs")
 
 
 def grids(entries, scaled):
@@ -155,8 +155,6 @@ def contrasts():
                          ["poly_coeff", "poly_query"], ["exp_temp", "exp_query"],
                          ["poly_coeff", "poly_query", "exp_temp", "exp_query"]):
             yield [(mode, h, v) for v in variants]
-    for h, v in product(HEADS, VARIANTS):
-        yield [("residual", h, v), ("direct", h, v)]
     for mode in MODES:
         yield [(mode, h, v) for h in (1, 4) for v in PLAN["primary"]]
 
@@ -195,13 +193,12 @@ def pooled(cells):
     """Descriptive follow-up. Keep the same five seeds and 40 customers across all settings."""
     weights = bootstrap_weights()
 
-    def average(mode=None, variant=None):
+    def average(variant):
         if len(cells) != len(CELLS):
             return np.nan
-        return np.mean([value for (m, _, v), value in cells.items()
-                        if (mode is None or mode == m) and (variant is None or variant == v)], axis=0)
+        return np.mean([value for (_, _, v), value in cells.items() if variant == v], axis=0)
 
-    pairs = [("residual", "direct", average("residual"), average("direct"))]
+    pairs = []
     by_variant = {v: average(variant=v) for v in VARIANTS}
     for a, b in [("poly_coeff", "exp_temp"), ("poly_coeff", "poly_query"),
                  ("exp_temp", "exp_query"), ("poly_query", "poly_base"), ("exp_query", "exp_base")]:
@@ -226,7 +223,7 @@ def pooled(cells):
 def plot(comparisons):
     """Compare the two conditioned arms and isolate the day input to polynomial coefficients."""
     from matplotlib.figure import Figure
-    fig = Figure(figsize=(10.4, 4.45), facecolor="white")
+    fig = Figure(figsize=(10.4, 3.85), facecolor="white")
     axes = fig.subplots(1, 2)
     fig.subplots_adjust(left=.174, right=.97, top=.77, bottom=.22, wspace=.20)
     dark = "#172D43"
@@ -236,14 +233,13 @@ def plot(comparisons):
                                 ("Against exp with day-dependent temperature", "Against polynomial with day in query only")):
         ax.set_title(title, fontsize=10.3, loc="left", color=dark, pad=10, fontweight="bold")
         ax.axvline(0, color="#657687", lw=1.1)
-        ax.axhline(2.5, color="#D4DEE4", lw=1)
         ax.set_xlim(-5, 10)
-        ax.set_ylim(-.55, 5.55)
+        ax.set_ylim(-.55, 2.55)
         ax.set_xticks([-4, -2, 0, 2, 4, 6, 8, 10])
         ax.xaxis.grid(True, color="#DDE6EC", lw=.65)
         ax.set_axisbelow(True)
         labels = []
-        for y, (mode, count) in zip(range(5, -1, -1), product(MODES, HEADS)):
+        for y, (mode, count) in zip(range(len(HEADS) - 1, -1, -1), product(MODES, HEADS)):
             prefix = f"{mode}/{count}/"
             row, = [r for r in comparisons if r["A"] == prefix + "poly_coeff" and r["B"] == prefix + other
                     and "C" not in r and r.get("lead", "overall") == "overall"]
@@ -255,7 +251,7 @@ def plot(comparisons):
             color = "#007A75" if right < 0 else "#BB4C24" if left > 0 else "#657687"
             ax.errorbar(x, y, xerr=[[x - left], [right - x]], fmt="o", color=color,
                         elinewidth=2, capsize=3, markersize=6)
-        ax.set_yticks(range(5, -1, -1), labels if ax is axes[0] else [])
+        ax.set_yticks(range(len(HEADS) - 1, -1, -1), labels if ax is axes[0] else [])
         ax.tick_params(length=0, labelsize=9.5, colors=dark, pad=5)
         ax.spines[:].set_visible(False)
     fig.text(.03, .084, "Change in standardized MSE × 1,000     ·     Left of zero favors day-dependent polynomial coefficients.",
@@ -269,39 +265,12 @@ def plot(comparisons):
         fig.savefig(HERE / f"conditioning.{ext}", dpi=150, metadata=metadata)
 
 
-def scaled_followup(results):
-    """Exploratory tests of the two-head residual gap across days and model sizes."""
-    weights = bootstrap_weights()
-    deltas = {}
-    rows = []
-
-    def contrast(name, delta):
-        if delta is None:
-            rows.append(dict(contrast=name, status="incomplete"))
-            return
-        lo, hi = np.quantile(weights @ delta.reshape(-1), [.025, .975])
-        rows.append(dict(contrast=name, status="complete", delta_mse=delta.mean(), lo=lo, hi=hi))
-
-    for suffix, (cells, _) in results.items():
-        keys = [("residual", 2, variant) for variant in PLAN["primary"]]
-        name = suffix.lstrip("_")
-        if all(key in cells for key in keys):
-            delta = cells[keys[0]] - cells[keys[1]]
-            deltas[name] = delta[:, :, 0]
-            contrast(name + "_day4_minus_day1", delta[:, :, 4] - delta[:, :, 1])
-        else:
-            contrast(name + "_day4_minus_day1", None)
-    contrast("l12_d384_minus_l8_d256_overall",
-             deltas["l12_d384"] - deltas["l8_d256"] if len(deltas) == 2 else None)
-    write("two_head_residual_interactions.csv", rows)
-
-
 def plot_scaled(results):
     """Use one horizontal scale for the primary contrast and the within-family control."""
     from matplotlib.figure import Figure
     from matplotlib.lines import Line2D
 
-    fig = Figure(figsize=(10.5, 5.5), facecolor="white")
+    fig = Figure(figsize=(10.5, 4.2), facecolor="white")
     axes = fig.subplots(1, 2)
     fig.subplots_adjust(left=.18, right=.975, top=.785, bottom=.185, wspace=.12)
     dark, muted = "#172D43", "#52667A"
@@ -317,14 +286,13 @@ def plot_scaled(results):
                                 ("Against Exp with day-dependent temperature", "Against Poly with day in the query only")):
         ax.set_title(title, fontsize=10.5, color=dark, pad=10, fontweight="bold")
         ax.set_xlim(-4.4, 4.4)
-        ax.set_ylim(-.52, 5.52)
+        ax.set_ylim(-.52, 2.52)
         ax.set_xticks([-4, -2, 0, 2, 4])
         ax.set_axisbelow(True)
         ax.xaxis.grid(True, color="#DDE6EC", lw=.7)
-        ax.axhspan(-.52, 2.5, color="#F3F6FA", zorder=-2)
         ax.axvline(0, color="#62788A", lw=1)
         labels = []
-        for y, (mode, count) in zip(range(5, -1, -1), product(MODES, HEADS)):
+        for y, (mode, count) in zip(range(len(HEADS) - 1, -1, -1), product(MODES, HEADS)):
             prefix = f"{mode}/{count}/"
             labels.append(f"{mode.title()}    {count} head" + ("s" if count > 1 else ""))
             for suffix, _, color, marker, offset in styles:
@@ -337,12 +305,12 @@ def plot_scaled(results):
                 x, left, right = [1000 * row[k] for k in ("delta_mse", "lo", "hi")]
                 ax.errorbar(x, y + offset, xerr=[[x - left], [right - x]], fmt=marker, color=color,
                             elinewidth=1.55, capsize=2.6, markersize=5.4)
-        ax.set_yticks(range(5, -1, -1), labels if ax is axes[0] else [])
+        ax.set_yticks(range(len(HEADS) - 1, -1, -1), labels if ax is axes[0] else [])
         ax.tick_params(length=0, labelsize=9.5, colors=dark, pad=6)
         ax.spines[:].set_visible(False)
     fig.text(.028, .071, "Change in standardized test MSE × 1,000     ·     Left of zero favors day-dependent polynomial coefficients.",
              fontsize=10, color=dark)
-    fig.text(.028, .026, "Bars show paired 95% bootstrap intervals over five seeds and 40 unseen customers. Shading marks ridge residual forecasts.",
+    fig.text(.028, .026, "Bars show paired 95% bootstrap intervals over five seeds and 40 unseen customers.",
              fontsize=9, color=muted)
     for ext in ("pdf", "png"):
         metadata = {"Creator": "Electricity forecasting study"}
@@ -400,7 +368,6 @@ def main():
             raise ValueError(f"Recipe disagrees with {e['run_id']}")
     results = {suffix: tables(group, outcomes, suffix) for suffix, group in groups.items()}
     if args.scaled:
-        scaled_followup(results)
         plot_scaled(results)
 
 

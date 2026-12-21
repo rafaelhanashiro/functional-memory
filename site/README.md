@@ -73,12 +73,15 @@ first two from cells the generators format. A cell or page text can carry an inl
 shows on hover, focus or tap.
 
 The Time series tab (`time-series.html`) links to two studies. The Electricity page
-(`time-series-electricity.html`) defines the models in `#models` and covers
-[training and scaling](../results/exploratory/electricity/README.md),
-[forecast-day conditioning](../results/exploratory/electricity_horizon/README.md) (`#horizon`)
-and [Gated DeltaNet and low-degree attention](../results/exploratory/electricity_linear/README.md)
-(`#comparison`, also accessible via `#gdn`). These tabs use direct prediction.
-The `#residual` tab collects both studies' ridge corrections and matched direct forecasts.
+(`time-series-electricity.html`) defines the models in `#models`. The `#results` tab compares
+[ten models across head counts](../results/exploratory/electricity_linear/README.md), including
+[Poly 8](../results/exploratory/electricity_degree_eight/README.md) and
+[SoS 4 and 8](../results/exploratory/electricity_sos/README.md), then shows the separate
+[fixed head width experiment](../results/exploratory/electricity/README.md).
+The old `#scaling`, `#comparison` and `#gdn` links also open Results.
+The `#horizon` tab defines [forecast-day conditioning](../results/exploratory/electricity_horizon/README.md)
+and compares all 15 variants.
+These tabs compare direct forecasts. Ridge remains a standalone baseline.
 The [preliminary ETTh1 study](../experiments/etth1/results/README.md)
 has its own page (`time-series-etth1.html`). When a refresh is requested, run
 `python3 site/data/time_series.py` to build `data/time-series.json` from the report CSVs
@@ -114,7 +117,8 @@ an active run's checkbox closes it out after asking, and its arrow sends it back
 the group of the same name on the other side. Every change saves both lists through `serve.py`
 (`/api/queue`), which refuses a save made against an older revision. The file is the user's: never
 write, reset, or regenerate it, and commit it only when asked.
-A blue box under both lists holds another of the user's texts (`text/queue/running.md`), hidden
+A teal box under both lists tracks the six B1 attention runs (`text/queue/b1.md`).
+A blue box below it holds another of the user's texts (`text/queue/running.md`), hidden
 while empty, a violet box under it does the same for ORCD's runs (`text/queue/running-orcd.md`),
 and an orange box under that does the same for Gemini's runs (`text/queue/running-gemini.md`).
 A cyan box under Gemini's tracks the temperature-sweep experiments (`text/queue/temperature-sweep.md`),

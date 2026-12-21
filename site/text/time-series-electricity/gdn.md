@@ -1,3 +1,3 @@
-**GDN** had the lowest mean test sMSE at 0.87M and **exp** at 6.9M and 23M. Only exp at 23M beat the [ridge baseline](#models) of 0.11822 after averaging over head counts.
+Each score averages test sMSE over 1, 2 and 4 heads and five paired seeds. [Ridge](#models) scores **0.11822**.
 
-Each score averages 15 runs (1, 2 and 4 heads × five paired seeds). **Bold** marks the lowest error per column.
+**GDN** had the lowest mean at 0.87M, **SoS 4** at 6.9M and **exp** at 23M. At 6.9M, the paired 95% interval for SoS 4 − exp includes zero.

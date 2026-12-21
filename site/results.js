@@ -25,7 +25,29 @@ function render(sections, host) {
       if (spec.caption) item.append(html("p", "table-caption", spec.caption));
       return item;
     });
-    if (part.layout === "pair") {
+    if (part.selector) {
+      const controls = html("div", "context-controls table-selector");
+      const group = html("div");
+      group.setAttribute("role", "radiogroup");
+      group.setAttribute("aria-label", part.selector);
+      tables.forEach((item, i) => {
+        const label = html("label");
+        const radio = html("input");
+        radio.type = "radio";
+        radio.name = part.key;
+        radio.value = part.tables[i].choice;
+        radio.checked = i === 0;
+        item.hidden = !radio.checked;
+        item.querySelector("table").setAttribute("aria-label", radio.value);
+        radio.addEventListener("change", () => {
+          for (const panel of tables) panel.hidden = panel !== item;
+        });
+        label.append(radio, html("span", "", radio.value));
+        group.append(label);
+      });
+      controls.append(group);
+      node.append(controls, ...tables);
+    } else if (part.layout === "pair") {
       const pair = html("div", "table-pair");
       pair.append(...tables);
       node.append(pair);

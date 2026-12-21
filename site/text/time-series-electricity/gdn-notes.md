@@ -1,1 +1,1 @@
-Adding the quadratic term ([Poly 2 vs. Poly 1](#models)) reduced forecast error at all three sizes.
+At 23M, **exp**, **Poly 8** and **SoS 4** beat ridge on mean error. Increasing the degree from 4 to 8 lowered mean error for Poly and raised it for SoS at all three sizes.

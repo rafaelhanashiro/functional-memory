@@ -6,6 +6,7 @@ import csv
 import json
 import shutil
 from pathlib import Path
+from statistics import fmean
 
 from cells import bold_lowest, number, text
 
@@ -14,6 +15,8 @@ EXPLORATORY = SITE.parent / "results/exploratory"
 POWER = EXPLORATORY / "electricity"
 HORIZON = EXPLORATORY / "electricity_horizon"
 LINEAR = EXPLORATORY / "electricity_linear"
+DEGREE = EXPLORATORY / "electricity_degree_eight"
+SOS = EXPLORATORY / "electricity_sos"
 ETTH1 = SITE.parent / "experiments/etth1/results"
 METHODS = {"softmax": "Softmax", "exp": "exp",
            "static": "Static polynomial", "query": "Query polynomial"}
@@ -66,9 +69,9 @@ def electricity():
         cells = [number(score(method, role, layers, seeds), 5) for method in METHODS]
         bold_lowest(cells)
         scaling.append([text(size), text(seeds if seeds == "3" else "7 new"), *cells])
-    sizes = section("scaling", "Model size with every-patch training",
-                    ["Parameters", "Seeds", "Softmax", METHODS["exp"], "Static poly", "Query poly"], scaling,
-                    "Bold marks the lowest MSE in each row. The last row repeats the 23M comparison with seven new seeds.")
+    sizes = section("scaling", "Models at fixed head width",
+                    ["Size", "Seeds", "Softmax", METHODS["exp"], "Static poly", "Query poly"], scaling,
+                    "Bold marks the lowest sMSE in each row. The last row repeats the 23M comparison with seven new seeds.")
     return dict(supervision=primary, scaling=[sizes])
 
 
@@ -78,153 +81,182 @@ HORIZON_SIZES = (
     ("6.9M", "_l8_d256", "-6m9", "Eight layers, width 256"),
     ("23M", "_l12_d384", "-23m", "Twelve layers, width 384"),
 )
-# Unprefixed keys retain the original links and editable text for the main results.
-FORECASTS = {"direct": "", "residual": "residual-"}
 HEADS = ("1", "2", "4")
-VARIANTS = {"exp_base": "exp base", "poly_base": "Poly base", "exp_query": "exp query",
-            "poly_query": "Poly query", "exp_temp": "exp temp.", "poly_coeff": "Poly coeff."}
+FAMILIES = {"poly4": "Poly 4", "poly8": "Poly 8", "sos4": "SoS 4", "sos8": "SoS 8"}
+VARIANTS = {
+    "exp_base": "exp base", "exp_query": "exp query", "exp_temp": "exp temp.",
+    **{f"{family}_{kind}": f"{name} {label}" for family, name in FAMILIES.items()
+       for kind, label in (("base", "base"), ("query", "query"), ("coeff", "coeff."))},
+}
+MODELS = {"exp_base": "exp", "linear": "Linear", "affine": "Static 1",
+          "query1": "Poly 1", "query2": "Poly 2",
+          **{f"{family}_base": name for family, name in FAMILIES.items()}, "gdn": "GDN"}
 DAY_HEAD = ["Day 1", "Day 2", "Day 3", "Day 4", "All 96 h"]
+HEAD_LABELS = ["1 head", "2 heads", "4 heads"]
+SIZES = [size for size, *_ in HORIZON_SIZES]
 
 
-def horizon():
+def matched_scores():
+    """Index the same five runs wherever a model appears, including reused controls."""
+    scores, ids = {}, {}
+
+    def add(key, run_ids, mse, days):
+        runs = frozenset(run_ids.split())
+        values = tuple(float(x) for x in [*days, mse])
+        if len(runs) != 5 or len(run_ids.split()) != 5 or (
+                key in scores and (ids[key] != runs or scores[key] != values)):
+            raise ValueError(f"Inconsistent runs or scores for {key}")
+        scores[key], ids[key] = values, runs
+
+    # Each pair supplies the full set of daily scores for both sides, including Poly 8.
+    for row in read(SOS / "heads.csv"):
+        if row["forecast_mode"] != "direct":
+            continue
+        if (row["status"], row["failures"], row["pairs"], row["seeds"]) != ("complete", "", "5", "11 23 37 53 71"):
+            raise ValueError(f"Incomplete SoS comparison for {row['model']}")
+        for side, mse, prefix in (("model", "mse", "mse"), ("control", "mse_control", "control")):
+            key = row["scale"], row["heads"], row[side]
+            add(key, row[side + "_ids"], row[mse], [row[f"{prefix}_day{day}"] for day in range(1, 5)])
+
+    linear = read(LINEAR / "summary.csv")
+    for size, suffix, *_ in HORIZON_SIZES:
+        horizon = read(HORIZON / f"summary{suffix}.csv")
+        for head in HEADS:
+            for model in set(MODELS) | set(VARIANTS):
+                key = size, head, model
+                if model not in ("linear", "affine", "query1", "query2") and key not in scores:
+                    raise ValueError(f"Missing SoS study result for {key}")
+                if model.startswith(("sos", "poly8")):
+                    continue
+                original = model.replace("poly4_", "poly_")
+                fields = dict(mode="direct", heads=head, variant=original, complete="5", failed_ids="")
+                controls = []
+                if model in VARIANTS:
+                    controls.append(one(horizon, **fields))
+                if model in MODELS:
+                    controls.append(one(linear, scale=size, **fields))
+                for row in controls:
+                    add(key, row["run_ids"], row["mse"], [row[f"day{day}"] for day in range(1, 5)])
+    if len(set().union(*ids.values())) != 5 * len(ids):
+        raise ValueError("A run appears in multiple Electricity settings")
+    return scores, ids
+
+
+def selectable(key, title, selector, header, choices, caption):
+    return dict(key=key, title=title, selector=selector,
+                tables=[dict(choice=name, head=header, rows=rows, caption=caption) for name, rows in choices])
+
+
+def horizon(scores):
     result = {}
-    by_setting = {mode: [[text(h)] for h in HEADS] for mode in FORECASTS}
-    pooled = {mode: [text("All heads")] for mode in FORECASTS}
-    coefficients = [[text(h)] for h in HEADS]
-    by_day = [[text(label)] for label in DAY_HEAD]
-    correction = []
-    run_ids = set()
-    for size, suffix, key, shape in HORIZON_SIZES:
-        data = read(HORIZON / f"summary{suffix}.csv")
-        average = one(read(HORIZON / f"pooled{suffix}.csv"), A="residual", B="direct",
-                      status="complete", lead="overall")
-        direct, residual = float(average["mean_B"]), float(average["mean_A"])
-        correction.append([text(size), number(direct, 6), number(residual, 6), change(residual, direct)])
-        for mode, prefix in FORECASTS.items():
-            scores = [[text(label)] for label in VARIANTS.values()]
-            days = [[text(label)] for label in DAY_HEAD]
-            exp_total = poly_total = 0.
-            for i, heads in enumerate(HEADS):
-                rows = [one(data, mode=mode, heads=heads, variant=v, complete="5", failed_ids="") for v in VARIANTS]
-                for row in rows:
-                    ids = set(row["run_ids"].split())
-                    if len(ids) != 5 or ids & run_ids:
-                        raise ValueError(f"Expected five distinct paired runs for {size} {mode} {heads} {row['variant']}")
-                    run_ids.update(ids)
-                cells = [number(float(row["mse"]), 6 if suffix else 5) for row in rows]
-                bold_lowest(cells)
-                for row, cell in zip(scores, cells):
-                    row.append(cell)
-                exp, poly = one(rows, variant="exp_temp"), one(rows, variant="poly_coeff")
-                exp_total += float(exp["mse"])
-                poly_total += float(poly["mse"])
-                changes = [change(float(poly[k]), float(exp[k])) for k in ("day1", "day2", "day3", "day4", "mse")]
-                for row, delta in zip(days, changes):
-                    row.append(delta)
-                by_setting[mode][i].append(changes[-1])
-                if mode == "direct":
-                    query = one(rows, variant="poly_query")
-                    coefficients[i].append(change(float(poly["mse"]), float(query["mse"])))
-                if mode == "residual" and heads == "2":
-                    for day, delta in zip(by_day, changes):
-                        day.append(delta)
-            # Equal head counts in both arms let the ratio of sums give the ratio of means.
-            pooled[mode].append(change(poly_total, exp_total))
-            result[prefix + "horizon" + key] = [
-                section(prefix + "variants" + key, "Test error by attention variant",
-                        ["Variant", "1 head", "2 heads", "4 heads"],
-                        scores, f"{shape}. Mean test sMSE over five paired seeds. Bold marks the lowest error per column."),
-                section(prefix + "days" + key, "Poly coefficients vs. exp temperature",
-                        ["Horizon", "1 head", "2 heads", "4 heads"], days,
-                        "Change in test sMSE relative to exp. Negative values favor Poly."),
-            ]
 
-    sizes = [size for size, *_ in HORIZON_SIZES]
-    for mode, prefix in FORECASTS.items():
-        result[prefix + "horizon-overview"] = [
-            section(prefix + "horizon-sizes", "Forecast-day conditioning",
-                    ["Heads", *sizes], [*by_setting[mode], {"cells": pooled[mode], "className": "divider"}],
-                    "Change in test sMSE for Poly coefficients relative to exp temperature. Negative values favor Poly. "
-                    "The last row compares mean errors across head counts."),
+    def mean(size, model, heads=HEADS):
+        return fmean(scores[size, h, model][-1] for h in heads)
+
+    def comparison(reference):
+        for label, heads in [("All heads", HEADS), *zip(HEAD_LABELS, [(h,) for h in HEADS])]:
+            rows = []
+            for family, name in FAMILIES.items():
+                control = "exp_temp" if reference == "exp" else family + "_query"
+                rows.append([text(name), *[change(mean(size, family + "_coeff", heads),
+                                                 mean(size, control, heads)) for size in SIZES]])
+            yield label, rows
+
+    def daily(size):
+        for family, name in FAMILIES.items():
+            rows = []
+            for day, label in enumerate(DAY_HEAD):
+                cells = [change(scores[size, head, family + "_coeff"][day],
+                                scores[size, head, "exp_temp"][day]) for head in HEADS]
+                rows.append([text(label), *cells])
+            yield name, rows
+
+    result["horizon-overview"] = [
+        selectable("horizon-sizes", "Day-dependent coefficients vs. exp temperature", "Head count",
+                   ["Model", *SIZES], comparison("exp"),
+                   "Change in test sMSE for day-dependent coefficients relative to exp with day-dependent temperature. "
+                   "Negative values favor the model in the row.")
+    ]
+    for size, _, key, shape in HORIZON_SIZES:
+        rows = [[text(label)] for label in VARIANTS.values()]
+        for head in HEADS:
+            cells = [number(scores[size, head, model][-1], 6) for model in VARIANTS]
+            bold_lowest(cells)
+            for row, cell in zip(rows, cells):
+                row.append(cell)
+        for i in range(3, len(rows), 3):
+            rows[i] = dict(cells=rows[i], className="divider")
+        result["horizon" + key] = [
+            section("variants" + key, "Test error by attention variant",
+                    ["Variant", *HEAD_LABELS], rows,
+                    f"{shape}. Mean test sMSE over five paired seeds. Bold marks the lowest error per column."),
+            selectable("days" + key, "Error by forecast day", "Model",
+                       ["Horizon", *HEAD_LABELS], daily(size),
+                       "Change in test sMSE for day-dependent coefficients relative to exp with day-dependent temperature."),
         ]
     result["horizon-overview"].append(
-        section("coefficient-effect", "What does the day input to the coefficients add?",
-                ["Heads", *sizes], coefficients,
-                "Change in test sMSE relative to Poly with the day in the query alone. Negative values favor adding the day to the coefficients."))
-    result["residual-horizon-overview"].append(
-        section("horizon-days", "Two heads by forecast day", ["Horizon", *sizes], by_day,
-                "Each day covers 24 hours. Negative values favor Poly over exp."))
-    result["residual-effect"] = [
-        section("residual-effect", "Effect of ridge correction on the Horizon models",
-                ["Size", "Direct", "Residual", "Change"], correction,
-                "Mean test sMSE over six variants, three head counts and five seeds. Change is relative to direct prediction.")
-    ]
+        selectable("coefficient-effect", "What does the day input to the coefficients add?", "Head count",
+                   ["Model", *SIZES], comparison("query"),
+                   "Change in test sMSE relative to the same model with the day in the query alone. "
+                   "Negative values favor adding the day to the coefficients."))
     return result
 
 
-MODELS = {"exp_base": "exp", "linear": "Linear", "affine": "Static 1",
-          "query1": "Poly 1", "query2": "Poly 2", "poly_base": "Poly 4", "gdn": "GDN"}
-
-
-def forecast_table(mode, columns, scores):
-    rows = [[text(name), *[number(scores[mode, col, model], 5) for col in columns]]
+def forecast_table(columns, get_score):
+    rows = [[text(name), *[number(get_score(col, model), 5) for col in columns]]
             for model, name in MODELS.items()]
     for col in range(1, len(columns) + 1):
         bold_lowest([row[col] for row in rows])
     return dict(head=["Model", *columns], rows=rows)
 
 
-def differences(key, size, mode, pooled):
-    rows = []
-    for a, b in (("gdn", "exp_base"), ("poly_base", "exp_base"),
-                 ("gdn", "poly_base"), ("query2", "query1")):
-        row = [text(" − ".join(MODELS[v].replace(" ", "\u00a0") for v in (a, b)))]
-        match = one(pooled, scale=size, heads="all", mode=mode, A=a, B=b,
-                    status="complete", lead="overall")
-        delta, lo, hi = [float(match[k]) for k in ("delta_mse", "lo", "hi")]
-        row.append(text(f"{delta:+.5f}".replace("-", "−")))
-        row.append(text(f"[{lo:.5f}, {hi:.5f}]".replace("-", "−")))
-        rows.append(row)
-    return section(key, "Paired differences", ["Models", "Δ sMSE", "95% interval"], rows,
-                   "First model minus second, averaged over head counts. Paired bootstrap intervals resample seeds and customers.")
+def comparisons(scores, ids):
+    linear = read(LINEAR / "pooled.csv")
+    sos = read(SOS / "pooled.csv")
+    degree = read(DEGREE / "baselines.csv")
+    result = {}
 
+    def pooled(size, model):
+        return fmean(scores[size, h, model][-1] for h in HEADS)
 
-def gdn():
-    data = read(LINEAR / "summary.csv")
-    pooled = read(LINEAR / "pooled.csv")
-    overview, result, run_ids = {}, {}, set()
-    for size, suffix, key, _ in HORIZON_SIZES:
-        controls = read(HORIZON / f"summary{suffix}.csv")
-        scores = {}
-        for model in MODELS:
-            # The residual-minus-direct comparison contains both means over heads.
-            pair = one(pooled, scale=size, heads="all", mode="residual-direct",
-                       A=f"residual/{model}", B=f"direct/{model}", status="complete", lead="overall")
-            for mode in FORECASTS:
-                overview[mode, size, model] = float(pair["mean_A" if mode == "residual" else "mean_B"])
-                for heads in HEADS:
-                    fields = dict(mode=mode, heads=heads, variant=model, complete="5", failed_ids="")
-                    row = one(data, scale=size, **fields)
-                    ids = row["run_ids"].split()
-                    if len(ids) != 5 or len(set(ids)) != 5 or run_ids.intersection(ids):
-                        raise ValueError(f"Expected five distinct runs for {size} {mode} {heads} {model}")
-                    run_ids.update(ids)
-                    if model in ("exp_base", "poly_base") and ids != one(controls, **fields)["run_ids"].split():
-                        raise ValueError(f"Unmatched Horizon controls for {size} {mode} {heads} {model}")
-                    scores[mode, heads, model] = float(row["mse"])
-        for mode, prefix in FORECASTS.items():
-            detail = prefix + "gdn" + (key or "-870k")
-            result[detail] = [
-                differences(detail + "-diff", size, mode, pooled),
-                dict(key=detail + "-heads", title="Test sMSE by head count",
-                     tables=[forecast_table(mode, HEADS, scores)]),
-            ]
-    sizes = [size for size, *_ in HORIZON_SIZES]
-    direct = forecast_table("direct", sizes, overview)
-    result["gdn"] = [dict(key="gdn", title="Gated DeltaNet, polynomial attention and exp", tables=[direct])]
-    result["residual-gdn"] = [dict(key="residual-gdn", title="Model comparison", layout="pair",
-                                   tables=[dict(forecast_table("residual", sizes, overview), title="Ridge residual"),
-                                           dict(direct, title="Direct reference")])]
+    def differences(key, size):
+        rows = []
+        for a, b in (("gdn", "exp_base"), ("poly4_base", "exp_base"), ("poly8_base", "exp_base"),
+                     ("sos4_base", "exp_base"), ("sos8_base", "exp_base"),
+                     ("gdn", "poly4_base"), ("query2", "query1")):
+            if a.startswith(("sos", "poly8")):
+                fields = dict(scale=size, heads="all", forecast_mode="direct", control=b,
+                              status="complete", pairs="15", failures="")
+                if a == "poly8_base":
+                    match = one(degree, family="query", **fields)
+                    left = "degree8_ids"
+                else:
+                    match = one(sos, model=a, **fields)
+                    left = "model_ids"
+                for model, field in ((a, left), (b, "control_ids")):
+                    runs = set().union(*(ids[size, h, model] for h in HEADS))
+                    if runs != set(match[field].split()):
+                        raise ValueError(f"Unmatched {model} runs at {size}")
+            else:
+                match = one(linear, scale=size, heads="all", mode="direct", A=a.replace("poly4_", "poly_"),
+                            B=b.replace("poly4_", "poly_"), status="complete", lead="overall")
+            delta, lo, hi = [float(match[k]) for k in ("delta_mse", "lo", "hi")]
+            if abs(delta - (pooled(size, a) - pooled(size, b))) > 1e-9:
+                raise ValueError(f"Wrong paired difference for {size} {a} vs. {b}")
+            rows.append([text(" − ".join(MODELS[v].replace(" ", "\u00a0") for v in (a, b))),
+                         text(f"{delta:+.5f}".replace("-", "−")), text(f"[{lo:.5f}, {hi:.5f}]".replace("-", "−"))])
+        return section(key, "Paired differences", ["Models", "Δ sMSE", "95% interval"], rows,
+                       "First model minus second, averaged over head counts. Individual bootstrap intervals resample seeds and customers.")
+
+    for size, _, key, _ in HORIZON_SIZES:
+        detail = "gdn" + (key or "-870k")
+        result[detail] = [
+            differences(detail + "-diff", size),
+            dict(key=detail + "-heads", title="Test sMSE by head count",
+                 tables=[forecast_table(HEADS, lambda h, model: scores[size, h, model][-1])]),
+        ]
+    direct = forecast_table(SIZES, pooled)
+    result["gdn"] = [dict(key="gdn", title="Models across head counts", tables=[direct])]
     return result
 
 
@@ -248,8 +280,9 @@ def etth1():
 
 if __name__ == "__main__":
     data = electricity()
-    data.update(horizon(), etth1=etth1())
-    data.update(gdn())
+    scores, ids = matched_scores()
+    data.update(horizon(scores), etth1=etth1())
+    data.update(comparisons(scores, ids))
     (SITE / "data/time-series.json").write_text(
         json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
     figures = SITE / "figures/time-series"
