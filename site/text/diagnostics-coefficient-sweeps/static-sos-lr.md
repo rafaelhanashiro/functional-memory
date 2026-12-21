@@ -1,0 +1,1 @@
+For these models, we tuned only Split. Standard is the one-update control and Original is untuned Split. Static has no projection $W$, so B and C coincide. SoS uses softplus inputs and an exponential prefactor.
