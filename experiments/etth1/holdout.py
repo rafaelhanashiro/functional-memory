@@ -25,13 +25,13 @@ def checksum(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def panel_recipe(parents, reference, variants=VARIANTS):
+def allocate(parents, reference):
     """Freeze parent membership before the additional training runs begin."""
     study = load_study(STUDY)
     members = set(study["run_ids"])
     if not set([*parents, reference]) <= members:
         raise ValueError("Unknown study member")
-    required = set(itertools.product(MODES, variants, SEEDS))
+    required = set(itertools.product(MODES, VARIANTS, SEEDS))
     panel = []
     for run_id in parents:
         path = STUDY / "runs" / run_id / "config.yaml"
@@ -63,12 +63,6 @@ def panel_recipe(parents, reference, variants=VARIANTS):
         "reference": {"run_id": reference, "config_sha256": checksum(control)},
         "parents": panel,
     }
-    return recipe
-
-
-def allocate(parents, reference):
-    recipe = panel_recipe(parents, reference)
-    study = load_study(STUDY)
     label = "etth1-336x96-temporal-holdout"
     run = create_run(STUDY, recipe, label)
     update_record(run, {"home_cluster": study["home_cluster"], "dataset": study["dataset"],
@@ -134,14 +128,6 @@ def evaluate(recipe, series, dataset, path):
         run, record, benchmark = completed(entry)
         config, settings = read_recipe(run / "config.yaml")
         mode = settings["centering"]
-        if forecast.mechanism(config.model) != entry["mechanism"]:
-            raise ValueError(f"Parent mechanism differs in {run}")
-        if entry["mechanism"] == "b1":
-            from scaffolds.transformer.training.forecast import forecast_runtime
-            resolved = forecast_runtime(config)
-            if (resolved["attention_backend"] != "fused"
-                    or any(record["runtime"].get(k) != v for k, v in resolved.items())):
-                raise ValueError(f"B1 replay must match the fused training backend in {run}")
         key = (entry["mechanism"], mode)
         if key not in predictors:
             state = create_continuous_state(config, input_dim=1, output_dim=WINDOW["horizon"])

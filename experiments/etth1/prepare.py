@@ -36,7 +36,7 @@ def neural_config(
     variant: str, seed: int, context: int, horizon: int, patch_len: int, centering: str,
     learning_rate: float = 1e-3, epochs: int = 50,
 ) -> Config:
-    if variant not in (*VARIANTS, "b1") or centering not in ("none", "last", "residual"):
+    if variant not in VARIANTS or centering not in ("none", "last", "residual"):
         raise ValueError(f"Unknown attention or centering: {variant}, {centering}")
     if min(context, horizon, patch_len, epochs) <= 0 or context % patch_len:
         raise ValueError("Positive lengths and epochs required, with complete input patches")
@@ -47,7 +47,7 @@ def neural_config(
     steps_per_epoch = math.ceil(train_examples / BATCH_SIZE)
     steps = epochs * steps_per_epoch
     positions = context // patch_len
-    manifest = str(MANIFEST.resolve().relative_to(ROOT))
+    manifest = str(MANIFEST.relative_to(ROOT))
     data = DataConfig(
         source="packed", dataset_name="ETTh1", text_field=SOURCE["target"],
         train_manifest=manifest, eval_manifest=manifest,
