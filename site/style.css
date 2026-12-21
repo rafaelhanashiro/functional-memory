@@ -1008,6 +1008,13 @@ header { position: relative; }
 /* A box under both lists for another of the user's texts (text/queue/running.md), hidden while empty. */
 .queue-box { grid-column: 1 / -1; padding: 14px 18px; border: 1px solid #bfdbfe; border-radius: 14px; background: #eff6ff; }
 .queue-box:has(> .text-block:empty) { display: none; }
+.queue-box-b1 { border-color: #99d5cd; background: #f0fdfa; min-width: 0; }
+.queue-box-b1 .writeup-view { overflow-x: auto; }
+.queue-box-b1 table {
+  display: block; width: fit-content; max-width: 100%; overflow-x: auto;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.queue-box-b1 tbody tr:has(strong) { background: #ccfbf1; }
 /* The same box for ORCD's runs (text/queue/running-orcd.md), in violet. */
 .queue-box-orcd { border-color: #ddd6fe; background: #f5f3ff; }
 /* The same box for Gemini's runs (text/queue/running-gemini.md), in orange. */

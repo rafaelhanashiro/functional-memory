@@ -117,7 +117,8 @@ an active run's checkbox closes it out after asking, and its arrow sends it back
 the group of the same name on the other side. Every change saves both lists through `serve.py`
 (`/api/queue`), which refuses a save made against an older revision. The file is the user's: never
 write, reset, or regenerate it, and commit it only when asked.
-A blue box under both lists holds another of the user's texts (`text/queue/running.md`), hidden
+A teal box under both lists tracks the six B1 attention runs (`text/queue/b1.md`).
+A blue box below it holds another of the user's texts (`text/queue/running.md`), hidden
 while empty, a violet box under it does the same for ORCD's runs (`text/queue/running-orcd.md`),
 and an orange box under that does the same for Gemini's runs (`text/queue/running-gemini.md`).
 A cyan box under Gemini's tracks the temperature-sweep experiments (`text/queue/temperature-sweep.md`),
