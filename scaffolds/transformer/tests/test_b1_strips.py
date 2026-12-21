@@ -49,7 +49,7 @@ def _check(mode, cutoff, learned, *, time=2048):
     q, k = (np.rint(32 * rng.standard_normal(shape)).clip(-96, 96) / 32 for _ in range(2))
     q[:, :, 1] *= 2
     operands = [jnp.asarray(t, jnp.bfloat16) for t in
-                (q, k, rng.standard_normal(shape), rng.standard_normal((1, time, hidden)))]
+                (q, k, rng.standard_normal(shape), rng.standard_normal((shape[0], time, hidden)))]
     operands += [jnp.asarray(rng.standard_normal((heads, hidden, channels)), jnp.float32),
                  jnp.asarray(rng.standard_normal((heads, channels)), jnp.float32)]
     if learned:
