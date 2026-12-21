@@ -5,6 +5,15 @@ customers it never saw in training? The [exploratory report](../../results/explo
 covers this comparison and transfer to oil temperature. [Study membership](sweep.yaml)
 and [run index](runs.csv) identify the executions on Kennel.
 
+**Active on Kennel** · [Full comparison and launch settings](#full-electricity-comparison)
+
+This branch contains the complete set of split-variance recipes. The checked-in
+records show the state at allocation. Live training logs, checkpoints and job
+status belong to Kennel. When inspecting from another cluster, use the recipes
+here and leave the active jobs on Kennel. The five-run pilot uses the new
+metric. The earlier full results use the calibration protocol until the new
+comparisons have been verified.
+
 ## Default for new Electricity runs
 
 The `split_variance` protocol gives each customer equal weight and measures
@@ -47,7 +56,73 @@ below document that protocol and its historical array offsets. Replay their
 original recipes at their recorded source commits. Keep results from the two
 protocols separate, including for models with the same architecture.
 
-### Pilot on Kennel
+## Full Electricity comparison
+
+The split-variance comparison has 3,331 independent runs. One classical
+job fits and evaluates seasonal and ridge forecasts. The other jobs train
+3,240 JAX models and 90 native FLA Gated DeltaNets. Of these, 3,312 train
+for 10,000 updates and 18 train for 40,000. All 945 residual runs fit
+ridge on training data with the same fixed penalty of 0.0001.
+The standalone ridge forecast selects its penalty on validation.
+The five short pilot runs serve as a separate check of the implementation.
+
+The frozen launch is `6488045d17ffeec257d2476c3c3334d28e5aa0fe`.
+In its study membership, entries 3336 through 6666 are the full comparison.
+Use these offsets only with that commit. A new execution needs fresh IDs
+and the corresponding new offsets. Each task indexes the study using the
+sum of its offset and the array task ID. The tables under
+[exploratory results](../../results/exploratory/README.md) use explicit
+selections.
+
+The first four arrays check startup on the classical baselines, native
+Gated DeltaNet, both SoS degrees at all three scales, and the initial
+last-patch comparison. These nine tasks belong to the full comparison.
+Each neural task checks checkpoint replay, saves its current and best
+states on shared scratch during training, and restores the earliest
+minimum validation sMSE for testing. Retention is set to 1 only for the
+52 seed-11 reference settings, including the standard query models.
+Every completed run records its validation-best scores and terminal
+measurements. Numerical failures keep their diagnostics.
+
+Use a clean worktree on Kennel with the locked JAX CUDA 12, CUDA 13 and
+native FLA environments. Check live limits and space as described in
+[the cluster guide](../../CLUSTERS.md). The launch plan uses the following
+settings.
+
+```bash
+commit=6488045d17ffeec257d2476c3c3334d28e5aa0fe
+outdir=$(mktemp -d "$HOME/electricity-XXXXXXXX")
+submit_electricity_array() {
+  local name=$1 offset=$2 tasks=$3 keep=$4
+  local resources=(--gres=gpu:1 --partition=standard,long --exclude=akita,collie,dogo,mastiff)
+  case "$name" in
+    base) resources=(--partition=standard --nodelist=samoyed) ;;
+    gdn*) resources=(--gres=gpu:1 --partition=standard,long --nodelist=samoyed) ;;
+  esac
+  sbatch --parsable --job-name="elv-$name" --array="$tasks" "${resources[@]}" \
+    --time=03:00:00 --mem=28G --output="$outdir/slurm-%A-%a.out" \
+    --export="ALL,OPENBLAS_CORETYPE=Haswell,KENNEL_KEEP_CHECKPOINTS=$keep" \
+    experiments/electricity/kennel.sbatch "$commit" "$offset"
+}
+
+submit_electricity_array base 3336 0 0
+submit_electricity_array gdn-check 5299 12 1
+submit_electricity_array sos-check 6127 0-5 0
+submit_electricity_array early-check 3336 1 0
+# Check acceptance, training progress and live cluster capacity before continuing.
+submit_electricity_array gdn-ref 5299 13-17%1 1
+submit_electricity_array gdn 5299 0-11,18-89%2 0
+submit_electricity_array early-ref 3337 844-847,868-871,916-919%1 1
+submit_electricity_array early 3337 1-843,848-867,872-915,920-999%4 0
+submit_electricity_array compare-ref 4337 24-25,30-31,182-183,206-207,294-297,306-309%1 1
+submit_electricity_array compare 4337 0-23,26-29,32-181,184-205,208-293,298-305,310-961%6 0
+submit_electricity_array degree8-ref 5389 28,30,32,40,42,44%1 1
+submit_electricity_array degree8 5389 0-27,29,31,33-39,41,43,45-737%4 0
+submit_electricity_array sos-ref 6127 74,77,80,83,85,88,91,94,96,99,102,105%1 1
+submit_electricity_array sos 6127 6-73,75-76,78-79,81-82,84,86-87,89-90,92-93,95,97-98,100-101,103-104,106-539%4 0
+```
+
+## Pilot on Kennel
 
 The five pilot jobs use membership offset 3331. The four neural models
 use the smallest shape, two heads, seed 11 and 1,000 updates with 50 warmup
