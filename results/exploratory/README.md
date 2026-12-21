@@ -6,6 +6,7 @@ either promoted into its own canonical result collection or deleted with its run
 
 | Topic | Question | Opened |
 | --- | --- | --- |
+| [electricity_sos](electricity_sos/README.md) | Does an exponential weight times a query-dependent sum of squares on softplus scores improve direct or ridge-residual forecasts? | 2026-12-20 |
 | [electricity_degree_eight](electricity_degree_eight/README.md) | Does degree eight improve direct or ridge-residual forecasts across sizes, forecast days and the earlier Electricity ablations? | 2026-12-17 |
 | [electricity_linear](electricity_linear/README.md) | How do simple polynomial scores and native FLA Gated DeltaNet compare with exponential and degree-four attention at three scales? | 2026-12-17 |
 | [electricity_horizon](electricity_horizon/README.md) | Can polynomial coefficients use the forecast day more effectively than exponential temperature? | 2026-12-14 |
