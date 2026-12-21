@@ -608,7 +608,7 @@ def _index_row(study: Path, record: Mapping[str, Any]) -> dict[str, Any]:
             return None
         return (sum(value * value for value in values) / len(values)) ** 0.5
 
-    return {
+    row = {
         "run_id": record["run_id"], "label": record.get("label", record.get("name")),
         "status": _first(record.get("status"), completion.get("status"), metadata.get("status")),
         "home_cluster": record.get("home_cluster"),
@@ -718,6 +718,25 @@ def _index_row(study: Path, record: Mapping[str, Any]) -> dict[str, Any]:
         "record": f"runs/{record['run_id']}/record.json",
         "metrics": f"runs/{record['run_id']}/metrics.jsonl" if metrics_path.exists() else "",
     }
+    # B1 projects its own coefficients. The generic Taylor fields are inert (degree
+    # null, fixed coefficients), even before the first training metadata exists.
+    variant = model.get("attention_b1", "none")
+    if variant != "none":
+        gated = variant == "gated_softmax"
+        row.update(
+            attention_family="gated_softmax" if gated else "b1",
+            attention_kernel="gated_softmax" if gated else f"b1_{variant}",
+            attention_degree=None if gated else 8,
+            attention_b1_cutoff=model.get("attention_b1_cutoff"),
+            attention_b1_learn_cutoff=None if gated else model.get("attention_b1_learn_cutoff"),
+            coefficient_mode="learned", coefficient_conditioning="query", coefficient_sharing="per_head",
+            coefficient_activation="softplus" if gated else "identity",
+            coefficient_readout="affine", coefficient_readout_scale=None,
+            coefficient_kernel_weight_decay=True, coefficient_parameterization="direct",
+            coefficient_initialization="unit_gate" if gated else "degree8_only",
+            coefficient_orders=None if gated else "[8,1]" if variant == "full" else "[8]",
+        )
+    return row
 
 
 # Record subtrees that describe past executions rather than where retained files
@@ -830,10 +849,13 @@ def regenerate_index(study: str | Path) -> Path:
     with _locked(study):
         manifest = load_study(study)
         output = io.StringIO(newline="")
-        writer = csv.DictWriter(output, fieldnames=INDEX_COLUMNS, lineterminator="\n")
+        rows = [_index_row(study, record) for record in sorted(manifest["runs"], key=lambda item: item["run_id"])]
+        columns = INDEX_COLUMNS
+        if any("attention_b1_cutoff" in row for row in rows):
+            columns += ("attention_b1_cutoff", "attention_b1_learn_cutoff")
+        writer = csv.DictWriter(output, fieldnames=columns, lineterminator="\n")
         writer.writeheader()
-        for record in sorted(manifest["runs"], key=lambda item: item["run_id"]):
-            writer.writerow(_index_row(study, record))
+        writer.writerows(rows)
         _atomic_write(study / "runs.csv", output.getvalue())
     return study / "runs.csv"
 

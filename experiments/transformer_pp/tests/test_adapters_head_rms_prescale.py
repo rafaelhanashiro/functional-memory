@@ -108,7 +108,16 @@ def with_prescale(config, prescale):
 def test_every_adapter_has_a_case():
     """A new adapter joins this module, so its comparison is held to the shared rule too."""
     adapters = {path.stem for path in STUDY.glob("*_acceptance.py")}
-    assert adapters == set(RUNS) | set(CONSTRUCTED) | set(PRESCALED_ONLY) | set(EXACT_RERUNS)
+    assert adapters == set(RUNS) | set(CONSTRUCTED) | set(PRESCALED_ONLY) | set(EXACT_RERUNS) | {"b1_acceptance"}
+
+
+def test_b1_uses_no_head_rms_norm():
+    adapter = adapter_module("b1_acceptance")
+    for cell in adapter.CELLS:
+        config = adapter.recipe(*cell)
+        assert config.model.attention_output_scaling == config.model.attention_head_rms_prescale == "none"
+        with pytest.raises(ValueError):
+            adapter.check_recipe(with_prescale(config, "max_abs"))
 
 
 @pytest.mark.parametrize("name, run", tuple((name, run) for name, runs in PRESCALED_ONLY.items() for run in runs))

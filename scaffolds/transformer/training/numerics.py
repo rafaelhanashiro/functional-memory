@@ -51,7 +51,7 @@ def is_signed_kernel(model) -> bool:
     return (is_odd_taylor(model) or has_fixed_polynomial(model) or model.quadratic_mode == "unrestricted"
             or (has_learned_polynomial(model)
                 and (not has_sum_of_squares_kernel(model) or not model.attention_normalization))
-            or has_score_mlp(model))
+            or has_score_mlp(model) or getattr(model, "attention_b1", "none") in ("degree8", "full"))
 
 
 def requires_update_checks(model) -> bool:

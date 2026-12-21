@@ -108,6 +108,26 @@ def coefficient_coordinates(config) -> tuple[int, ...] | None:
     return tuple(index for index in range(degree + 1) if index not in omitted)
 
 
+def _b1_specs(config) -> tuple[AttentionParameterSpec, ...]:
+    """Per-head readouts start at (1, 0), 1, or softplus(b) = 1 for the control."""
+    if config.attention_b1 == "gated_softmax":
+        bias = (math.log(math.expm1(1.0)),)
+    else:
+        bias = (1.0, 0.0) if config.attention_b1 == "full" else (1.0,)
+    size = config.hidden_size * len(bias)
+    specs = (
+        AttentionParameterSpec("b1_kernel", "b1_kernel", (0.0,) * size, "per_head", weight_decay=True,
+                               initial_shape=(config.hidden_size, len(bias))),
+        AttentionParameterSpec("b1_bias", "b1_bias", bias, "per_head"),
+    )
+    if config.attention_b1_learn_cutoff:
+        # Invert softplus(b) + epsilon, including epsilon so both R=6 variants agree.
+        r = config.attention_b1_cutoff - 1e-6
+        inverse = r + math.log(-math.expm1(-r))
+        specs += (AttentionParameterSpec("b1_cutoff_bias", "b1_cutoff_bias", (inverse,), "per_head"),)
+    return specs
+
+
 def attention_parameter_specs(config) -> tuple[AttentionParameterSpec, ...]:
     """Ask the configured mechanism, then the score option, which trainable arrays they need."""
     if (getattr(config, "attention_coefficients", "fixed") == "learned"
@@ -209,6 +229,8 @@ def attention_parameter_specs(config) -> tuple[AttentionParameterSpec, ...]:
         from scaffolds.transformer.attention.learned_quadratic import parameter_specs
 
         specs = parameter_specs(mode=config.quadratic_mode, sharing=config.quadratic_sharing)
+    if getattr(config, "attention_b1", "none") != "none":
+        specs += _b1_specs(config)
     if getattr(config, "attention_score_mlp_width", None) is not None:
         from scaffolds.transformer.attention.score_mlp import parameter_specs as score_mlp_specs
 

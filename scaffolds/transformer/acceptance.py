@@ -82,6 +82,7 @@ SIGMOID_GATE_TESTS = "scaffolds/transformer/tests/test_sigmoid_forget_gate.py"
 SCORE_MLP_TESTS = "scaffolds/transformer/tests/test_score_mlp_attention.py"
 SCORE_MLP_FUSED_TESTS = "scaffolds/transformer/tests/test_score_mlp_fused.py"
 # A softmax control turns the score MLP off: its settings return to their defaults.
+B1_OFF = {"attention_b1": "none", "attention_b1_cutoff": None, "attention_b1_learn_cutoff": False}
 SCORE_MLP_OFF = {"attention_score_mlp_architecture": "dynamic_readout", "attention_score_mlp_width": None, "attention_score_mlp_form": "kernel",
                  "attention_score_mlp_activation": "silu", "attention_score_mlp_amplitude_initial": None,
                  "attention_score_mlp_slope_initial": None, "attention_score_mlp_offset_initial": None,
@@ -1031,7 +1032,7 @@ def matches_softmax_initialization(config) -> dict:
                                            attention_denominator_constant="fixed",
                                            attention_kernel_basis="polynomial", attention_spline_knots=None,
                                            attention_spline_initial_intercept=None, attention_spline_initial_slope=None,
-                                           attention_spline_initial_power_coefficients=None, **SCORE_MLP_OFF))
+                                           attention_spline_initial_power_coefficients=None, **SCORE_MLP_OFF, **B1_OFF))
     expected = initialization_facts(control)
     if actual != expected:
         raise RuntimeError(f"Initialization differs from the exact-softmax counterpart: {actual} != {expected}")
@@ -1099,7 +1100,7 @@ def matches_softmax_backbone_initialization(config) -> dict:
         qk_norm_token_scale="none", qk_norm_token_scale_kernel_weight_decay=False,
         attention_kernel_basis="polynomial", attention_spline_knots=None,
         attention_spline_initial_intercept=None, attention_spline_initial_slope=None,
-        attention_spline_initial_power_coefficients=None, **SCORE_MLP_OFF))
+        attention_spline_initial_power_coefficients=None, **SCORE_MLP_OFF, **B1_OFF))
     actual, expected = flat_parameters(replace(config, model=replace(config.model))), flat_parameters(control)
     added = {(spec.name,) for spec in specs}
     if set(actual) - set(expected) != added or set(expected) - set(actual):

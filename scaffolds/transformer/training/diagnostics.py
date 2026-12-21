@@ -867,7 +867,44 @@ def attention_identity(config) -> dict:
                 "small for that keeps its plain evaluation): the same function, with an FP32 gradient that is "
                 "exact to rounding wherever FP32 holds the gradient itself (its elements are of size cotangent / "
                 "output RMS, and FP32's normal range ends at 1.2e-38)"))
+    if getattr(config.model, "attention_b1", "none") != "none":
+        identity.update(_b1_identity(config.model))
     return identity
+
+
+def _b1_identity(model) -> dict:
+    """The two signed power mixtures and their positive gated-softmax control."""
+    from scaffolds.transformer.attention.b1 import EPSILON
+
+    variant = model.attention_b1
+    gated = variant == "gated_softmax"
+    bands = 2 if variant == "full" else 1
+    learned = model.attention_b1_learn_cutoff
+    if gated:
+        formula = "softplus(a_1) causal_softmax(s) V, gate initially 1"
+    else:
+        terms = "a_1 L(u^8) + a_2 L(u)" if bands == 2 else "a_1 L(u^8)"
+        cutoff = f"softplus(b_R) + {EPSILON:g}, initially " if learned else "fixed at "
+        formula = (
+            f"({terms}) V, u = relu(1 + (s - causal_max(s))/R), L(z) = z/sqrt(sum_causal(z^2) + {EPSILON:g}), "
+            f"R = {cutoff}{model.attention_b1_cutoff:g}, only a_1 initially nonzero at 1")
+    return {
+        "attention_b1": variant,
+        "attention_b1_cutoff": model.attention_b1_cutoff,
+        "attention_b1_learn_cutoff": learned,
+        "attention_degree": None if gated else 8,
+        "attention_kernel": "gated_softmax" if gated else f"b1_{variant}",
+        "attention_formula": formula + ". s = Q K^T / sqrt(d_k), a_m = b_m + x W_m / sqrt(d), "
+                             "x the pre-attention RMSNorm activation, W initially zero",
+        "attention_output_normalization": "positive_row_sum" if gated else False,
+        "attention_coefficient_conditioning": "query",
+        "attention_coefficient_activation": "softplus" if gated else "identity",
+        "attention_coefficient_kernel_weight_decay": True,
+        "attention_coefficient_sharing": "per_head",
+        "attention_coefficient_count": model.num_layers * model.num_heads * ((model.hidden_size + 1) * bands
+                                                                            + int(learned)),
+        "attention_weight_precision": "float32",
+    }
 
 
 # Named by their arrays: the coefficient generator's formula already uses b, a and W, and v_i is a value vector.
@@ -1434,6 +1471,35 @@ def query_coefficient_report(params, raw_layers, *, amplitude_scale="none", coef
         }
         report["finite"] = bool(report["finite"] and np.isfinite(key_amplitude).all() and np.isfinite(key_kernel).all()
                                 and all(np.isfinite(values).all() for values in key_summaries.values()))
+    return report
+
+
+def b1_report(params, raw_layers, model) -> dict:
+    """Per-head scalar gate or signed affine coefficients and retrieval support."""
+    def stack(name):
+        return np.stack([layer["b1_" + name] for layer in raw_layers])
+
+    summary = {key: stack("coefficient_" + key) for key in ("mean", "std", "min", "max")}
+    kernel = np.asarray(jax.device_get(params["b1_kernel"][...]), dtype=np.float64)
+    arrays = {
+        "kernel_l2": np.linalg.norm(kernel, axis=-2),
+        "bias": np.asarray(jax.device_get(params["b1_bias"][...])),
+        "output_rms": stack("output_rms"),
+    }
+    names = {"degree8": ["a1"], "full": ["a1", "a2"], "gated_softmax": ["gate"]}
+    report = {
+        "kind": model.attention_b1,
+        "sample": "fixed_diagnostic_sample",
+        "axes": ["layer", "head", "coefficient"],
+        "effective_coefficient_names": names[model.attention_b1],
+        "effective_summary": {key: _float32_serializable(values) for key, values in summary.items()},
+    }
+    if model.attention_b1 != "gated_softmax":
+        arrays.update({key: stack(key) for key in ("cutoff", "active_fraction", "singleton_fraction")})
+        report["support"] = ("active_fraction counts causal pairs with u > 0, singleton_fraction counts "
+                             "queries with one such key, each as a fraction of its total per layer and head")
+    report.update({key: _float32_serializable(values) for key, values in arrays.items()})
+    report["finite"] = all(np.isfinite(values).all() for values in (*arrays.values(), *summary.values()))
     return report
 
 
@@ -2056,7 +2122,8 @@ def attention_diagnostics(state, config, sample, provenance) -> dict:
         for name, value in raw.items():
             if name.startswith(("query_coefficient_", "query_exp_gate_", "key_factor_", "forget_gate_", "token_scale_",
                                 "coefficient_gate_", "coefficient_input_", "coefficient_projection_",
-                                "coefficient_tanh_", "spline_", "score_bias_", "score_transform_", "score_mlp_")):
+                                "coefficient_tanh_", "spline_", "score_bias_", "score_transform_", "score_mlp_",
+                                "b1_")):
                 continue  # Per-head/order arrays are summarized in the coefficient report.
             number = float(value)
             layer[name] = int(number) if name.endswith("_count") and math.isfinite(number) else json_number(number)
@@ -2146,6 +2213,10 @@ def attention_diagnostics(state, config, sample, provenance) -> dict:
                 issues.append("Nonfinite score-bias parameters")
         if getattr(config.model, "attention_score_transform", "identity") != "identity":
             coefficient_report["score_transform"] = score_transform_report(raw_layers, config)
+    elif getattr(config.model, "attention_b1", "none") != "none":
+        coefficient_report = b1_report(params, raw_layers, config.model)
+        if not coefficient_report["finite"]:
+            issues.append("Nonfinite B1 projections, coefficients or per-head measurements")
     elif has_score_mlp(config.model):
         coefficient_report = score_mlp_report(params, raw_layers, config.model)
         if not coefficient_report["finite"]:
@@ -2271,6 +2342,8 @@ def attention_diagnostics(state, config, sample, provenance) -> dict:
         report["kernel_values"] = ("unshifted_query_spline" if config.model.attention_coefficient_conditioning == "query"
                                    else "unshifted_spline")
         report["spline_score_coverage"] = spline_coverage_report(raw_layers, config)
+    if getattr(config.model, "attention_b1", "none") in ("degree8", "full"):
+        report["kernel_values"] = "b1_signed_weights"
     if has_score_mlp(config.model):
         report["kernel_values"] = ("unshifted_score_mlp" if config.model.attention_score_mlp_form == "kernel"
                                    else "unshifted_exp_times_one_plus_score_mlp")
