@@ -51,3 +51,26 @@ def test_ridge_fit_excludes_unseen_data(monkeypatch):
     assert metadata["examples"] == 1024
     assert metadata["weights_sha256"] == hashlib.sha256(weights.tobytes()).hexdigest()
     assert np.isfinite(weights).all()
+
+
+@pytest.mark.parametrize("protocol, scale", [(data.SPLIT_VARIANCE, "train_sd"), (data.LEGACY, "calibration_rms")])
+def test_direct_and_residual_ridge_use_same_protocol(monkeypatch, protocol, scale):
+    """Compare the full-context maps for the same penalty and one batch."""
+    x = np.random.default_rng(12).random((321, data.VAL_END), dtype=np.float32)
+    batches = data.Sampler.batches
+
+    def one_batch(self, seed, block, steps, size):
+        return batches(self, seed, block, 1, size)
+
+    monkeypatch.setattr(data.Sampler, "batches", one_batch)
+    monkeypatch.setitem(ridge.RECIPE, "batches", 1)
+    monkeypatch.setattr(data, "RIDGE", (ridge.RECIPE["alpha"],))
+    direct, fit = baselines.fit_ridge(x, ridge.CONTEXT, protocol=protocol)
+    weights, metadata = ridge.fit(x, protocol=protocol)
+    assert fit["examples"] == metadata["examples"] == 1024
+    assert metadata["scale"] == scale
+    assert metadata["alpha"] == fit["selected_alpha"] == 1e-4
+    validation = data.panel(x, "validation", ridge.CONTEXT, protocol=protocol)
+    pred = baselines.predict_ridge(validation.history, direct)
+    np.testing.assert_allclose(validation.history[:8] @ weights[-1], pred[:8], rtol=1.e-5, atol=1.e-5)
+    assert validation.scores(pred)["mse"] == pytest.approx(fit["validation_mse"]["0.0001"])

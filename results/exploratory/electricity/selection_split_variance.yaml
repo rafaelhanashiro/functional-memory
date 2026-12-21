@@ -1,0 +1,95 @@
+study: experiments/electricity
+analysis:
+  protocol: split_variance
+  metric: mse
+  context: 336
+  seed: 11
+  steps: 1000
+  selection: minimum val_mse, earliest tie
+runs:
+- study: electricity
+  run_id: re92e38a09af2
+  role: baselines
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re92e38a09af2/config.yaml
+      sha256: b5f5ab631af0e5876ab41ad36b0487bf6589378a17bc1a49985ba7c27412b7c0
+    completion.json:
+      path: experiments/electricity/runs/re92e38a09af2/completion.json
+      sha256: ef226f6d594e0c5bd340544c0d43955d1ffc3f881c724f9050aa61eedb2c9810
+- study: electricity
+  run_id: r4304f861a5ff
+  role: exp_direct
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4304f861a5ff/config.yaml
+      sha256: b881c98118f9406cd94b0adfae729a8d1dbfaf3e91e2e8494f336630e2d9e0c5
+    metrics.jsonl:
+      path: experiments/electricity/runs/r4304f861a5ff/metrics.jsonl
+      sha256: 2f5a6bffa050f6e7bf18bef3786381876c63b97aa9fbc14337468994943a6441
+    completion.json:
+      path: experiments/electricity/runs/r4304f861a5ff/completion.json
+      sha256: 0795eef92bb0567dcb2d4965e0612956ff2e5e079207f37786c8328fe39fce4d
+    metadata.json:
+      path: experiments/electricity/runs/r4304f861a5ff/metadata.json
+      sha256: 1f255a32c91387e05b6c73a6b15a14a3be9132e86b42543b7f0251d5bd149129
+    best_validation.json:
+      path: experiments/electricity/runs/r4304f861a5ff/best_validation.json
+      sha256: a38a2c59da05da53dfc94604de897a994ada1f431a53959495ee177a1e2ce3c1
+- study: electricity
+  run_id: r23c3c6242f7c
+  role: sos4_direct
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r23c3c6242f7c/config.yaml
+      sha256: c7819e6eaf6184f5ae423379f35d195e6c448362bef7634aff5c627dcd4524ff
+    metrics.jsonl:
+      path: experiments/electricity/runs/r23c3c6242f7c/metrics.jsonl
+      sha256: 6c963791d844eb0b9ec5633ac1e142f174885cf08e392e4022b9b285f5328541
+    completion.json:
+      path: experiments/electricity/runs/r23c3c6242f7c/completion.json
+      sha256: dfcfc28e8ed9c6bd50d2ad01d9c634ac908bb37c6f57ae6740367a0226065afa
+    metadata.json:
+      path: experiments/electricity/runs/r23c3c6242f7c/metadata.json
+      sha256: 72196604ad61f85a8985d85ac0302537abc04202bab3a14314d1d5f19dbba321
+    best_validation.json:
+      path: experiments/electricity/runs/r23c3c6242f7c/best_validation.json
+      sha256: 83de8c3c58497907bee35c0aa2d9b5607bd8a9c63dbd01c6028d87230c1e4935
+- study: electricity
+  run_id: r3e96c49fa240
+  role: sos8_day_coeff_residual
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3e96c49fa240/config.yaml
+      sha256: 62d8a65b7a9f85e89b8fb3b6a9907015b59c2de86447f12a0d9e2de16f7fe227
+    metrics.jsonl:
+      path: experiments/electricity/runs/r3e96c49fa240/metrics.jsonl
+      sha256: 48124de71e24ddda4d0a5bec5364f2e6e4bd4bd60e219f15666758c37dc49f6a
+    completion.json:
+      path: experiments/electricity/runs/r3e96c49fa240/completion.json
+      sha256: cb45c0c50b3e994103c58410f7586d43a9223b78f4c403d4337ba4c9a81ac564
+    metadata.json:
+      path: experiments/electricity/runs/r3e96c49fa240/metadata.json
+      sha256: 058c22a9a648f2e30eb56fdeb09a80e9582a8dff3f2e8001828d663e6292fb27
+    best_validation.json:
+      path: experiments/electricity/runs/r3e96c49fa240/best_validation.json
+      sha256: c829546a9f42d0c3b95cc216dc2068956db1c7f2ad6e22bf969ff9c3c29272c9
+- study: electricity
+  run_id: r5b8116d01e5b
+  role: native_gdn_residual
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5b8116d01e5b/config.yaml
+      sha256: 57bc0e4548cf6d5ef14279ac0c6d7d6ccbe284b80377a5d28a1928b0941122dd
+    metrics.jsonl:
+      path: experiments/electricity/runs/r5b8116d01e5b/metrics.jsonl
+      sha256: b7a6e1c6ae884a937f8b51177c6a1a3c65403e8df5931edef8f9fc1750def842
+    completion.json:
+      path: experiments/electricity/runs/r5b8116d01e5b/completion.json
+      sha256: 63ceac6421d8a05f8990672208061cc39e485f57f79057935932e9af9b8ab033
+    metadata.json:
+      path: experiments/electricity/runs/r5b8116d01e5b/metadata.json
+      sha256: b57dd375fbbba0a5d4cf1b39630c5ddcd53c8e4cbd3b859dd21bf5b365ebd553
+    best_validation.json:
+      path: experiments/electricity/runs/r5b8116d01e5b/best_validation.json
+      sha256: de34ef207b7b299a53e710b938cf1b5d9ac1c0798ff6f196b7380116d6afeaeb

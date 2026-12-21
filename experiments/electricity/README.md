@@ -5,7 +5,82 @@ customers it never saw in training? The [exploratory report](../../results/explo
 covers this comparison and transfer to oil temperature. [Study membership](sweep.yaml)
 and [run index](runs.csv) identify the executions on Kennel.
 
-## Locked comparison
+## Default for new Electricity runs
+
+The `split_variance` protocol gives each customer equal weight and measures
+error relative to that customer's own fluctuations. It applies to the JAX
+models, native FLA Gated DeltaNet, direct ridge, ridge corrections and
+seasonal controls. The [pilot](../../results/exploratory/electricity/README.md#split-variance-pilot)
+checks the complete path. The model receives history only. The denominators
+scale errors and never enter features.
+
+* Sample a training customer and a valid window start uniformly with replacement
+  for each of the 64 examples per update. Windows can start at hour zero.
+  Divide each squared error by that customer's population variance over
+  all 15,360 training hours. This is an offline loss weight. It can use readings
+  later than an individual training window, but uses no validation or test hours.
+  The default every-patch experiments retain supervision at all 42 positions.
+* Validation uses the 40 validation customers in hours [15360, 17544).
+  Test uses hours [17544, 26304), reporting the 40 unseen customers and
+  training customers separately. A forecast covers 96 hours. The origins
+  advance 97 hours, giving 22 validation and 90 test windows per customer.
+  Use the earliest minimum validation sMSE to select a checkpoint.
+* For each customer, pool the squared errors and the target readings across
+  the scored windows and leads. Divide that customer's MSE by the population
+  variance of those same targets, then average the ratios over customers.
+  This equals the mean of one minus each customer's R². A gap between
+  forecasts affects neither sum. The 96, 192 and 336 hour histories share
+  targets. Transfer panels count each scored forecast and lead, including
+  repeated timestamps. Standardized MAE uses the corresponding standard
+  deviation. MASE keeps its historical seasonal reference.
+* A zero training variance fails before training. A constant evaluation
+  target has undefined standardized error. Report its ID and raw MSE under
+  `zero_variance_raw_mse`, exclude it from standardized aggregates, and
+  record the eligible customer and window counts. An entirely undefined
+  panel fails. The 2014 test includes all 40 unseen customers and 240 of
+  241 known customers. T183 has constant demand in 2014.
+
+Fresh neural recipes specify `data.dataset_config.protocol`. Classical
+recipes specify `protocol` at the top level. Absence of this field preserves
+the original `calibration_rms` behavior. The original comparison sections
+below document that protocol and its historical array offsets. Replay their
+original recipes at their recorded source commits. Keep results from the two
+protocols separate, including for models with the same architecture.
+
+### Pilot on Kennel
+
+The five pilot jobs use membership offset 3331. The four neural models
+use the smallest shape, two heads, seed 11 and 1,000 updates with 50 warmup
+steps. Test after restoring the best of steps 500 and 1,000. Both residual
+models use the same training-weighted ridge fit with fixed penalty 0.0001.
+Standalone ridge selects its penalty on validation. Use the locked JAX
+and native FLA environments in the new worktree. To prepare a fresh
+execution, choose distinct labels and use the new membership offset.
+
+```bash
+py=scaffolds/transformer/.venv/bin/python
+export JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+"$py" -m experiments.electricity.split_pilot
+"$py" -m experiments.electricity.split_pilot --allocate
+```
+
+Commit the allocated inputs. Check the current [limits](../../CLUSTERS.md)
+before submitting. The pilot used the following commands.
+
+```bash
+commit=$(git rev-parse HEAD)
+outdir=$(mktemp -d "$HOME/electricity-smse-XXXXXXXX")
+submit_smse_pilot() {
+  sbatch --parsable --nodelist=samoyed --time=00:45:00 --mem=24G \
+    --output="$outdir/slurm-%A-%a.out" \
+    --export=ALL,OPENBLAS_CORETYPE=Haswell,KENNEL_KEEP_CHECKPOINTS=0 \
+    "$@" experiments/electricity/kennel.sbatch "$commit" 3331
+}
+submit_smse_pilot --array=0 --partition=standard --job-name=smse-classical
+submit_smse_pilot --array=1-4 --partition=standard,long --gres=gpu:1 --job-name=smse-pilot
+```
+
+## Original comparison with RMS calibration
 
 The [Monash Electricity Hourly archive](../../scaffolds/transformer/data/corpora/electricity/README.md)
 has 321 customers, each observed for 26,304 hours. The recorded permutation

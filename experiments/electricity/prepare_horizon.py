@@ -29,7 +29,7 @@ def recipe(variant, heads, mode, seed, *, shape=ORIGINAL):
     if mode == "residual":
         settings["ridge"] = horizon_ridge.RECIPE.copy()
     label = "" if shape == ORIGINAL else f"l{depth}d{width}-"
-    cfg.train.wandb_run_name = f"electricity-horizon-{label}{variant}-{mode}-h{heads}-s{seed}"
+    cfg.train.wandb_run_name = f"electricity-horizon-{label}{variant}-{mode}-h{heads}-s{seed}-split-variance"
     validate_config(cfg)
     return cfg
 

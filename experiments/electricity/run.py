@@ -80,8 +80,10 @@ def train(run, root, series, config, hardware, native_recipe=None):
     patch, objective = settings["patch"], settings["objective"]
     offset = settings.get("customer_offset", 0)
     ids = data.training_ids(settings["customers"], offset)
-    sample = data.Sampler(series, ids, settings["context"])
-    validation = data.panel(series, "validation", settings["selection_context"])
+    # Recipes predating the protocol field retain their original loss and metric.
+    protocol = settings.get("protocol", data.LEGACY)
+    sample = data.Sampler(series, ids, settings["context"], protocol=protocol)
+    validation = data.panel(series, "validation", settings["selection_context"], protocol=protocol)
     seed, batch = config.train.seed, config.data.batch_size
     interval = config.train.eval_every
     blocks, remainder = divmod(config.optim.total_steps, interval)
@@ -90,9 +92,9 @@ def train(run, root, series, config, hardware, native_recipe=None):
     ridge_weights = ridge_fit = None
     if settings.get("forecast_mode") == "residual":
         from experiments.electricity import horizon_ridge
-        if settings["ridge"] != horizon_ridge.RECIPE:
+        if settings["ridge"] != horizon_ridge.recipe(protocol):
             raise ValueError("Frozen ridge specification differs from implementation")
-        ridge_weights, ridge_fit = horizon_ridge.fit(series)
+        ridge_weights, ridge_fit = horizon_ridge.fit(series, protocol=protocol)
     if native_recipe is not None:
         from experiments.electricity import native
         engine = native.Engine(native_recipe, ridge_weights)
@@ -160,7 +162,8 @@ def train(run, root, series, config, hardware, native_recipe=None):
                           {**best, "selection_rule": "minimum val_mse, earliest tie"})
         def prediction(x, context):
             return engine.predict(x)
-        scores = data.evaluate(series, root, prediction, n_train=settings["customers"], customer_offset=offset)
+        scores = data.evaluate(series, root, prediction, n_train=settings["customers"],
+                               customer_offset=offset, protocol=protocol)
         primary = scores["unseen_336"]
         if mirror:
             try:
@@ -255,7 +258,7 @@ def execute(run, commit, root):
             return
         series = data.read(root)
         if baseline:
-            summary = baselines.evaluate(series, root)
+            summary = baselines.evaluate(series, root, protocol=recipe.get("protocol", data.LEGACY))
         else:
             if is_native:
                 config = SimpleNamespace(**{k: SimpleNamespace(**recipe[k]) for k in ("data", "model", "optim", "train")})

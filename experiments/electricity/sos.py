@@ -3,15 +3,12 @@ import argparse
 from dataclasses import replace
 from itertools import product
 
-import yaml
-
 from experiments.electricity import prepare, prepare_horizon
 from scaffolds.transformer.configs import config_to_dict, validate_config
 
 SHAPES = (prepare_horizon.ORIGINAL, *prepare_horizon.LARGER)
 VARIANTS = ("poly_coeff", "poly_query", "poly_base")
 DEGREES = (8, 4)
-OFFSET = 2791
 
 
 def recipe(degree, variant, heads, mode, seed, *, shape=prepare_horizon.ORIGINAL):
@@ -26,7 +23,7 @@ def recipe(degree, variant, heads, mode, seed, *, shape=prepare_horizon.ORIGINAL
                         attention_coefficient_parameterization="sum_of_squares",
                         attention_coefficient_scale="none", attention_coefficient_amplitude_scale="none")
     depth, width = shape
-    cfg.train.wandb_run_name = f"electricity-sos{degree}-l{depth}d{width}-{variant}-{mode}-h{heads}-s{seed}"
+    cfg.train.wandb_run_name = f"electricity-sos{degree}-l{depth}d{width}-{variant}-{mode}-h{heads}-s{seed}-split-variance"
     validate_config(cfg)
     return cfg
 
@@ -47,9 +44,6 @@ def main():
     flags.add_argument("--dry-run", action="store_true")
     flags.add_argument("--allocate", action="store_true")
     args = parser.parse_args()
-    study = yaml.safe_load((prepare.STUDY / "sweep.yaml").read_bytes())
-    if not args.dry_run and len(study["run_ids"]) != OFFSET:
-        raise ValueError("Allocate once on the Electricity study through the degree-eight comparison")
     planned = list(grid())
     if len(planned) != 540:
         raise ValueError("Expected 540 paired forecasts")

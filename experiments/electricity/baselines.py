@@ -10,9 +10,9 @@ def design(history):
     return inputs - mean, mean
 
 
-def fit_ridge(series, context):
+def fit_ridge(series, context, *, protocol=data.SPLIT_VARIANCE):
     """Same sampling distribution as the neural comparison, with 640,000 draws."""
-    sample = data.Sampler(series, data.TRAIN_IDS, context)
+    sample = data.Sampler(series, data.TRAIN_IDS, context, protocol=protocol)
     xx = np.zeros((context, context))
     xy = np.zeros((context, data.HORIZON))
     total = 0
@@ -25,7 +25,7 @@ def fit_ridge(series, context):
     d, v = np.linalg.eigh(xx / total)
     rhs = v.T @ (xy / total)
     cutoff = np.finfo(np.float64).eps * context * d[-1]
-    validation = data.panel(series, "validation", context)
+    validation = data.panel(series, "validation", context, protocol=protocol)
     features, mean = design(validation.history)
     errors, candidates = {}, []
     for alpha in data.RIDGE:
@@ -43,10 +43,10 @@ def predict_ridge(x, coef):
     return mean + inputs @ coef
 
 
-def evaluate(series, root):
+def evaluate(series, root, *, protocol=data.SPLIT_VARIANCE):
     results, fits = {}, {}
     for context in data.CONTEXTS:
-        weights, fit = fit_ridge(series, context)
+        weights, fit = fit_ridge(series, context, protocol=protocol)
         fits[str(context)] = fit
         print(f"Fitted ridge at {context} h with penalty {fit['selected_alpha']}", flush=True)
         methods = {"ridge": lambda x, _: predict_ridge(x, weights)}
@@ -55,6 +55,9 @@ def evaluate(series, root):
                 methods[f"repeat{period}"] = (
                     lambda x, _, lag=period: x[:, -lag + np.arange(data.HORIZON) % lag])
         for method, function in methods.items():
-            values = data.evaluate(series, root, function, [context])
+            values = data.evaluate(series, root, function, [context], protocol=protocol)
             results.setdefault(method, {}).update(values)
-    return {"baselines": results, "fits": fits}
+    summary = {"baselines": results, "fits": fits}
+    if protocol != data.LEGACY:
+        summary["protocol"] = protocol
+    return summary

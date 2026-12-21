@@ -333,7 +333,6 @@ dataset:
   - T2
   - T102
   split_ends_exclusive:
-    calibration: 672
     train: 15360
     val: 17544
     test: 26304
@@ -344,8 +343,17 @@ dataset:
   - 192
   - 336
   horizon: 96
-  loss_scale: customer RMS on first 672 h
-  metric_scale: customer population SD before training cutoff
+  protocols:
+    split_variance:
+      training_start: 0
+      loss_scale: customer population SD on training split
+      metric_scale: customer population SD on scored targets of each split
+      zero_variance: exclude undefined standardized scores and report raw MSE
+    calibration_rms:
+      training_start: 672
+      loss_scale: customer RMS on first 672 h
+      metric_scale: customer population SD before training cutoff
+  protocol_if_unspecified: calibration_rms
   data_files:
     electricity:
       file: electricity_hourly_dataset.zip
@@ -3692,3 +3700,8 @@ run_ids:
 - r7999e5ecf145
 - r63627023b88f
 - rd47581f87022
+- re92e38a09af2
+- r4304f861a5ff
+- r23c3c6242f7c
+- r3e96c49fa240
+- r5b8116d01e5b
