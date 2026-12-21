@@ -8,6 +8,7 @@ such settings at their historical values on both sides; every other difference f
 """
 from dataclasses import replace
 import importlib
+import json
 from pathlib import Path
 
 import pytest
@@ -95,7 +96,18 @@ def adapter_module(name):
 
 def recipe(name, run):
     if run is not None:
-        return load_config(STUDY / "runs" / run / "config.yaml")
+        root = STUDY / "runs" / run
+        config = load_config(root / "config.yaml")
+        if name == "pure_tanh_dk64_acceptance":
+            # These recipes record paths on another cluster. Verify the recorded
+            # hashes, then use the pinned partner's paths in the prescale test.
+            adapter = adapter_module(name)
+            identity = json.loads((root / "data_identity.json").read_text())
+            partner = adapter.partner_config()
+            for field, digest in adapter.MANIFEST_SHA256.items():
+                assert identity[field + "_sha256"] == digest
+                setattr(config.data, field, getattr(partner.data, field))
+        return config
     config = adapter_module(name).control_config()
     config.model.attention_coefficient_gate = "sigmoid"
     return config
