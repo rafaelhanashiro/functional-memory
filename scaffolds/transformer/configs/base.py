@@ -373,8 +373,11 @@ class ModelConfig:
             raise ValueError("model.attention_b1_cutoff must be finite and greater than 1e-6")
         if mode == "none":
             return
-        if (self.attention_mechanism != "dot_product" or self.attention_backend != "blocked"
-                or self.attention_blocked_implementation != "strips" or self.positional_encoding == "path"
+        from scaffolds.transformer.attention.backends.selection import validate_b1_backend
+
+        validate_b1_backend(mode, self.attention_backend, self.attention_blocked_implementation,
+                            self.qk_head_dim, self.value_head_dim)
+        if (self.attention_mechanism != "dot_product" or self.positional_encoding == "path"
                 or self.dropout != 0 or self.attention_normalization != (mode == "gated_softmax")
                 or self.attention_output_scaling != "none" or self.attention_degree is not None
                 or self.attention_coefficients != "fixed" or self.quadratic_mode != "fixed"
@@ -383,7 +386,7 @@ class ModelConfig:
                 or self.attention_score_bias != "none" or self.attention_forget_gate
                 or self.attention_negative_score_branch != "none" or self.attention_exp_shift != "none"
                 or self.attention_polynomial_shift != "none"):
-            raise ValueError("B1 requires plain dot products on blocked strips without dropout, output scaling or other "
+            raise ValueError("B1 requires plain dot products without dropout, output scaling or other "
                              "score kernels. Only gated_softmax uses attention_normalization.")
 
     def mosaic_supported(self) -> bool:
@@ -2010,6 +2013,10 @@ def validate_config(config: Config) -> None:
     if (config.model.positional_encoding == "path" and config.model.attention_backend == "fused"
             and train.dtype != "bfloat16"):
         raise ValueError("Fused PaTH attention requires train.dtype=bfloat16")
+    if config.model.attention_backend == "fused" and config.model.attention_b1 != "none":
+        from scaffolds.transformer.attention.backends.selection import validate_fused_b1_inputs
+
+        validate_fused_b1_inputs(train.dtype, data.sequence_length - 1)
     if config.model.attention_backend == "mosaic" and train.dtype != "bfloat16":
         raise ValueError("Mosaic attention requires train.dtype=bfloat16")
     if config.model.attention_backend == "fused" and (

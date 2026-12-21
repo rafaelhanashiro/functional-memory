@@ -186,13 +186,15 @@ class MultiHeadAttention(nnx.Module):
         self.attention_blocked_implementation = attention_blocked_implementation
         if attention_b1 != "none":
             from scaffolds.transformer.attention.b1 import MODES
+            from scaffolds.transformer.attention.backends.selection import validate_b1_backend
 
-            if (attention_b1 not in MODES or backend != "blocked" or attention_blocked_implementation != "strips"
+            validate_b1_backend(attention_b1, backend, attention_blocked_implementation, qk_head_dim, value_head_dim)
+            if (attention_b1 not in MODES
                     or attention_normalization != (attention_b1 == "gated_softmax") or dropout != 0
                     or num_heads != num_kv_heads or attention_degree is not None or quadratic_mode != "fixed"
                     or attention_output_scaling != "none" or attention_forget_gate or score_mlp_width is not None
                     or attention_score_transform != "identity" or attention_score_prefactor != "none"):
-                raise ValueError("B1 requires plain dot products on blocked strips without dropout or output scaling")
+                raise ValueError("B1 requires plain dot products without dropout or output scaling")
         self.attention_b1 = attention_b1
         self.attention_b1_cutoff = attention_b1_cutoff
         self.attention_b1_learn_cutoff = attention_b1_learn_cutoff
@@ -1182,7 +1184,13 @@ class MultiHeadAttention(nnx.Module):
                 expected.add("b1_cutoff_bias")
             if parameters.keys() != expected:
                 raise ValueError(f"B1 requires exactly these model-owned parameters: {sorted(expected)}")
+            # Without a probe the only differentiable consumer is the BF16 cast
+            # before W_O. Telemetry still reads the unrounded FP32 output.
+            bf16_grad = (self.backend == "fused" and self.dtype == jnp.bfloat16
+                         and head_output_probe.get() is None and not return_diagnostics)
             result = b1.attention(q, k, v, x, mode=self.attention_b1, cutoff=self.attention_b1_cutoff,
+                                  fused_precision=b1.FUSED_PRECISION if self.backend == "fused" else None,
+                                  bf16_cotangent=bf16_grad,
                                   return_diagnostics=return_diagnostics, **parameters)
         else:
             result = attention_core(

@@ -202,6 +202,15 @@ def test_paths(spec: AcceptanceSpec, config: dict, *, resolved_backend: str, cpu
         # requeue restoration; its data-parallel case runs in the two-device stage.
         paths.append(GRADIENT_EVENT_TESTS)
     model = config["model"]
+    if resolved_backend == "fused" and model.get("attention_b1", "none") == "full":
+        # B1 owns its Triton entry point and shares no kernels with the unnormalized exponential.
+        if not cpu:
+            return tuple(dict.fromkeys((*paths, "scaffolds/transformer/tests/test_fused_b1.py")))
+        paths.extend(("scaffolds/transformer/tests/test_fused_b1.py",
+                      "scaffolds/transformer/tests/test_b1_dispatch.py",
+                      "scaffolds/transformer/tests/test_b1_attention.py",
+                      "scaffolds/transformer/tests/test_b1_model.py",
+                      "scaffolds/transformer/tests/test_b1_diagnostics.py"))
     if model.get("attention_coefficient_exp_gate", False):
         paths.extend(("scaffolds/transformer/tests/test_even_gate_exp_attention.py",
                       "scaffolds/transformer/tests/test_even_gate_exp_head.py"))
@@ -528,6 +537,8 @@ def _runtime_test_paths(config, resolved_backend: str) -> tuple[str, ...]:
 def attention_test_paths(config: dict, resolved_backend: str, cpu: bool) -> tuple[str, ...]:
     """Qualify the recipe's mechanism without depending on study names or past sweeps."""
     model = config["model"]
+    if resolved_backend == "fused" and model.get("attention_b1", "none") == "full" and not cpu:
+        return ("scaffolds/transformer/tests/test_fused_b1.py",)
     if model.get("attention_coefficient_exp_gate", False) and not cpu:
         # The hybrid uses its own fused kernel; the generic polynomial kernel is outside this execution path.
         return tuple(f"scaffolds/transformer/tests/test_head_rms_prescale.py::{name}" for name in HEAD_RMS_GPU_TESTS)
@@ -651,6 +662,7 @@ def attention_spec(config, *, entry_module: str) -> AcceptanceSpec:
     validate_config(config)
     runtime_env = {}
     if (config.model.attention_mechanism in ("gla", "gated_deltanet")
+            or (config.model.attention_b1 == "full" and config.model.attention_backend == "fused")
             or (config.model.positional_encoding == "path" and config.model.attention_backend in ("auto", "fused"))):
         # The custom-call bridge executes outside XLA command buffers.
         flags = os.environ.get("XLA_FLAGS", "").split()

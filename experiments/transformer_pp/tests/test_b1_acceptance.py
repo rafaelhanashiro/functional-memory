@@ -25,10 +25,23 @@ def test_reference_schedule_and_device_checks(cell):
     assert (optim.total_steps, optim.warmup_steps) == (7570, 455)
     assert (optim.learning_rate, optim.min_learning_rate) == (rate * 0.001, rate * 0.0001)
     spec = adapter.experiment_spec(config, entry_module=adapter.__name__)
-    assert spec.required_backend == "blocked"
-    for cpu, required in ((True, adapter.CPU_TESTS), (False, adapter.GPU_TESTS)):
-        paths = acceptance.test_paths(spec, config_to_dict(config), resolved_backend="blocked", cpu=cpu)
+    expected = "fused" if mode == "full" else "blocked"
+    assert spec.required_backend == model.attention_backend == expected
+    tests = ("scaffolds/transformer/tests/test_fused_b1.py",) if mode == "full" else adapter.GPU_TESTS
+    for cpu, required in ((True, adapter.CPU_TESTS), (False, tests)):
+        paths = acceptance.test_paths(spec, config_to_dict(config), resolved_backend=expected, cpu=cpu)
         assert set(required) <= set(paths)
+
+
+@pytest.mark.parametrize("cell", [cell for cell in adapter.CELLS if cell[0] == "full"])
+def test_full_b1_preserves_explicit_blocked_reference(cell):
+    config = adapter.recipe(*cell, backend="blocked")
+    spec = adapter.experiment_spec(config, entry_module=adapter.__name__)
+    assert spec.required_backend == "blocked"
+    assert replace(config.model, attention_backend="fused") == adapter.recipe(*cell).model
+    paths = acceptance.test_paths(spec, config_to_dict(config), resolved_backend="blocked", cpu=False)
+    assert "scaffolds/transformer/tests/test_fused_b1.py" not in paths
+    assert set(adapter.GPU_TESTS) <= set(paths)
 
 
 def test_only_the_six_requested_combinations_qualify():

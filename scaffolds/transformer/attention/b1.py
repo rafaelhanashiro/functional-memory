@@ -3,7 +3,8 @@
 For u = relu(1 + (s - max(s))/R), B1 mixes u**8 and u with signed affine
 coefficients of the current token. Each power is divided by its own L2 norm
 over the visible keys. The controls drop the linear band or apply a positive
-scalar gate to ordinary softmax. All three use the same FP32 causal strips.
+scalar gate to ordinary softmax. All three default to FP32 causal strips.
+Full B1 can also use the fused GPU kernel.
 """
 
 from functools import partial
@@ -15,6 +16,7 @@ import jax.numpy as jnp
 from scaffolds.transformer.attention.backends.reference import QUERY_BLOCK_SIZE, STRIP_SIZE, _exact_upcast
 
 EPSILON = 1e-6
+FUSED_PRECISION = "split"
 MODES = ("degree8", "full", "gated_softmax")
 
 
@@ -111,17 +113,19 @@ def _diagnostics(q, k, coefficients, radius, output, mode):
 
 
 def attention(q, k, v, x, *, mode, cutoff, b1_kernel, b1_bias, b1_cutoff_bias=None,
-              return_diagnostics=False, strip_size=STRIP_SIZE):
+              return_diagnostics=False, strip_size=STRIP_SIZE, fused_precision=None, bf16_cotangent=False):
     """Attend in FP32 on [batch,time,heads,channels] Q/K/V and the pre-attention RMSNorm output x.
 
     The learned cutoff uses b1_cutoff_bias, with cutoff recording only its starting value.
     Without that bias, cutoff is fixed. The softmax control has neither.
+    Only an explicit fused_precision selects the full B1 GPU implementation.
+    bf16_cotangent is for a model that casts the result to BF16 before use.
     """
     if mode not in MODES:
         raise ValueError(f"Unknown B1 mode: {mode!r}")
     if q.ndim != 4 or k.shape != q.shape or v.ndim != 4 or v.shape[:3] != q.shape[:3]:
         raise ValueError("B1 requires matching [batch,time,heads,channels] operands with equal Q/K widths")
-    _, time, heads, _ = q.shape
+    heads = q.shape[2]
     bands = 2 if mode == "full" else 1
     if (x.ndim != 3 or x.shape[:2] != q.shape[:2] or b1_kernel.shape != (heads, x.shape[-1], bands)
             or b1_bias.shape != (heads, bands)):
@@ -146,6 +150,22 @@ def attention(q, k, v, x, *, mode, cutoff, b1_kernel, b1_bias, b1_cutoff_bias=No
     if mode == "gated_softmax":
         coefficients = jnp.where(jnp.isfinite(coefficients), jax.nn.softplus(coefficients), jnp.nan)
 
+    if fused_precision is not None:
+        if mode != "full":
+            raise ValueError("Only full B1 supports fused attention")
+        from scaffolds.transformer.attention.backends import fused_b1
+
+        output = fused_b1.attention(q, k, v, coefficients, radius, precision=fused_precision,
+                                    bf16_cotangent=bf16_cotangent)
+    else:
+        output = _strips(q, k, v, coefficients, radius, mode, strip_size)
+    if return_diagnostics:
+        return output, _diagnostics(q, _exact_upcast(k, jnp.float32), coefficients, radius, output, mode)
+    return output
+
+
+def _strips(q, k, v, coefficients, radius, mode, strip_size):
+    time = q.shape[1]
     # K and V are upcast once, so contributions to their gradients from different
     # query strips add in FP32 before rounding once to the original dtype.
     k, v = _exact_upcast(k, jnp.float32), _exact_upcast(v, jnp.float32)
@@ -158,7 +178,4 @@ def attention(q, k, v, x, *, mode, cutoff, b1_kernel, b1_bias, b1_cutoff_bias=No
     # or multiple copies of key prefixes for the backward.
     outputs = [jax.checkpoint(partial(strip, start=i, end=min(i + strip_size, time)))(
         q, k, v, coefficients, radius) for i in range(0, time, strip_size)]
-    output = jnp.concatenate(outputs, axis=1)
-    if return_diagnostics:
-        return output, _diagnostics(q, k, coefficients, radius, output, mode)
-    return output
+    return jnp.concatenate(outputs, axis=1)

@@ -872,6 +872,36 @@ def test_cli_keeps_backends_without_a_mosaic_kernel_or_already_mosaic(tmp_path, 
     assert yaml.safe_load((run / "config.yaml").read_text())["model"]["attention_backend"] == model["attention_backend"]
 
 
+@pytest.mark.parametrize("mode,requested,time,expected", [
+    ("full", None, 2048, "fused"),
+    ("full", "blocked", 2048, "blocked"),
+    ("full", "fused", 2048, "fused"),
+    ("full", None, 512, "blocked"),
+    ("degree8", None, 2048, "blocked"),
+    ("gated_softmax", None, 2048, "blocked"),
+])
+def test_cli_fresh_b1_backend(tmp_path, monkeypatch, capsys, mode, requested, time, expected):
+    from scaffolds.records.__main__ import main
+    from scaffolds.transformer.configs import load_config
+
+    model = dict(attention_b1=mode, qk_head_dim=64, value_head_dim=64, max_seq_len=time)
+    if mode != "gated_softmax":
+        model.update(attention_b1_cutoff=6., attention_b1_learn_cutoff=True)
+    if requested:
+        model["attention_backend"] = requested
+    draft = tmp_path / "b1.yaml"
+    draft.write_text(yaml.safe_dump(dict(model=model, data=dict(sequence_length=time + 1),
+                                         train=dict(dtype="bfloat16"))))
+    monkeypatch.setattr("sys.argv", ["records", "create", "--study", str(tmp_path / "study"), "--config", str(draft)])
+    # This test covers allocation. The B1 suite checks the CPU reference separately.
+    monkeypatch.setattr("scaffolds.records.__main__.recipe_receipt", lambda path: {})
+    main()
+    saved = load_config(Path(capsys.readouterr().out.strip()) / "config.yaml").model
+    assert saved.attention_backend == expected
+    assert saved.attention_blocked_implementation == "strips"
+    assert saved.attention_normalization == (mode == "gated_softmax")
+
+
 @pytest.mark.parametrize("model", [{}, {"attention_backend": "blocked", "attention_forget_gate": True,
                                         "positional_encoding": "none"}])
 def test_cli_trains_fresh_dot_product_runs_on_blocked_strips(tmp_path, monkeypatch, capsys, model):

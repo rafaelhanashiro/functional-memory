@@ -26,19 +26,21 @@ CPU_TESTS = ("experiments/transformer_pp/tests/test_b1_acceptance.py",
 GPU_TESTS = ("scaffolds/transformer/tests/test_b1_strips.py",)
 
 
-def recipe(mode, cutoff, learn_cutoff, lr_multiplier):
+def recipe(mode, cutoff, learn_cutoff, lr_multiplier, *, backend=None):
     """The reference exponential's shape, data order, initialization and schedule with the requested attention."""
     if (mode, cutoff, learn_cutoff, lr_multiplier) not in CELLS:
         raise ValueError("Unsupported B1 comparison")
     if hashlib.sha256(CONTROL.read_bytes()).hexdigest() != CONTROL_SHA256:
         raise ValueError("The Transformer++ reference recipe r6a76e7fbde45 changed")
+    if backend is None:
+        backend = "fused" if mode == "full" else "blocked"
     base = load_config(CONTROL)
-    model = replace(base.model, attention_backend="blocked", attention_blocked_implementation="strips",
+    model = replace(base.model, attention_backend=backend, attention_blocked_implementation="strips",
                     attention_normalization=mode == "gated_softmax", attention_output_scaling="none",
                     attention_b1=mode, attention_b1_cutoff=cutoff, attention_b1_learn_cutoff=learn_cutoff)
     optim = replace(base.optim, learning_rate=lr_multiplier * base.optim.learning_rate,
                     min_learning_rate=lr_multiplier * base.optim.min_learning_rate)
-    # Smaller microbatches leave room for the FP32 strips. The global batch is still 256.
+    # Use the same microbatch for the fused implementation and its blocked controls.
     train = replace(base.train, micro_batch_size=8, gradient_event_capture=False, wandb_run_name=None,
                     wandb_group="transformer_pp")
     config = replace(base, model=model, optim=optim, train=train)
@@ -50,7 +52,7 @@ def check_recipe(config):
     validate_config(config)
     model = config.model
     expected = recipe(model.attention_b1, model.attention_b1_cutoff, model.attention_b1_learn_cutoff,
-                      config.optim.learning_rate / 0.001)
+                      config.optim.learning_rate / 0.001, backend=model.attention_backend)
     actual, expected = config_to_dict(config), config_to_dict(expected)
     for entry in (actual, expected):
         for key in EXECUTION_KEYS:
@@ -102,8 +104,10 @@ def check_pilot(config, outcome, validation):
 def experiment_spec(config, *, entry_module):
     check_recipe(config)
     shared = attention_spec(config, entry_module=entry_module)
-    return replace(shared, check_config=check_recipe, required_backend="blocked",
-                   cpu_tests=(*shared.cpu_tests, *CPU_TESTS), gpu_tests=(*shared.gpu_tests, *GPU_TESTS),
+    # The shared acceptance spec selects the Triton qualification for fused B1.
+    tests = GPU_TESTS if config.model.attention_backend == "blocked" else ()
+    return replace(shared, check_config=check_recipe,
+                   cpu_tests=(*shared.cpu_tests, *CPU_TESTS), gpu_tests=(*shared.gpu_tests, *tests),
                    check_initialization=check_initialization, check_pilot=check_pilot)
 
 
