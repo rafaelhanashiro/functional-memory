@@ -28,9 +28,9 @@ weights on the raw score. Moving to SoS also changes the polynomial input
 and adds the exponential prefactor, so this comparison measures their
 combined effect.
 
-The [selection](selection.yaml) includes 540 SoS runs and 900 controls.
-Each variant spans three sizes (0.87M, 6.9M and 23M), direct forecasts
-and corrections to fixed ridge forecasts, one, two and four heads and
+The [selection](selection.yaml) includes 270 SoS runs and 450 matched
+controls. Each variant spans three sizes (0.87M, 6.9M and 23M),
+one, two and four heads and
 five seeds (11, 23, 37, 53 and 71). All use 10,000 updates with 64 windows
 per batch and supervise all 42 patches of eight hours. The fixed peak
 learning rates are 0.001, 0.0001 and 0.0001 in order of increasing size.
@@ -44,18 +44,15 @@ learning rates are 0.001, 0.0001 and 0.0001 in order of increasing size.
 The last two rows recompute the final block for each forecast day. They
 share keys, values and learned parameters across days. [GDN](../electricity_linear/README.md)
 has no forecast-day input. Its comparisons match approximate parameter
-budgets, head counts, updates, seeds and forecast modes. Architecture,
-training implementation, precision and cost can differ. Some small
-residual controls used a [slightly different floating-point ridge fit](../electricity_degree_eight/README.md)
-under the same fitting recipe.
+budgets, head counts, updates and seeds. Architecture, training
+implementation, precision and cost can differ.
 
 ## Findings
 
-All 540 SoS runs finished 10,000 updates. The clearest pattern depends on
-the forecast mode. At 23M, SoS had lower direct-forecast error than GDN in
-all six settings. When the model corrected a ridge forecast, GDN had lower
-error in all 18 settings across the three sizes. SoS had lower error than
-matched exponential attention in only six of 36 settings.
+All 270 SoS runs finished 10,000 updates. At 23M, SoS had lower
+forecast error than GDN in all six settings. Across sizes, SoS had
+lower error than matched exponential attention in two of 18 settings.
+The scores use the original calibration protocol.
 
 The table shows mean standardized test MSE. Each row gives equal weight to
 the two degrees and three day inputs, then averages over head counts and
@@ -67,9 +64,6 @@ all six settings. Bold marks the lowest observed mean in each row.
 | Direct | 0.87M | 0.124838 | 0.124595 | **0.123375** | 0.124327 |
 | Direct | 6.9M | 0.119797 | 0.120258 | **0.119667** | 0.121593 |
 | Direct | 23M | 0.117914 | 0.117995 | **0.117335** | 0.121536 |
-| Ridge residual | 0.87M | 0.117874 | 0.117332 | 0.117562 | **0.116484** |
-| Ridge residual | 6.9M | 0.117693 | 0.117093 | 0.117151 | **0.115937** |
-| Ridge residual | 23M | 0.117092 | 0.116695 | 0.117179 | **0.115524** |
 
 ## Uncertainty and interpretation
 
@@ -87,23 +81,24 @@ intervals for MSE differences that exclude zero in favor of the first model.
 
 | Comparison | Lower MSE | Individual interval favors first model |
 | --- | ---: | ---: |
-| SoS vs. exponential | 6/36 | 0/36 |
-| SoS vs. original polynomial | 11/36 | 1/36 |
+| SoS vs. exponential | 2/18 | 0/18 |
+| SoS vs. original polynomial | 10/18 | 1/18 |
 | SoS vs. GDN, direct, 0.87M | 3/6 | 0/6 |
 | SoS vs. GDN, direct, 6.9M | 6/6 | 1/6 |
 | SoS vs. GDN, direct, 23M | 6/6 | 5/6 |
-| GDN vs. SoS, ridge residual | 18/18 | 9/18 |
-| SoS degree 4 vs. degree 8 | 12/18 | 1/18 |
+| SoS degree 4 vs. degree 8 | 6/9 | 1/9 |
 
 The comparisons share runs and customers. A supplementary check uses the
-same draws across all 150 pooled contrasts, including the degree and
+same draws across all 75 pooled contrasts, including the degree and
 forecast-day ablations. For each draw we take the largest absolute
 deviation from the observed MSE difference across contrasts, after
 dividing each deviation by its bootstrap standard error. The 95th
-percentile is 3.714. Adding and subtracting that multiple of each standard
-error gives [simultaneous 95% intervals](simultaneous.csv). **All 150
-include zero.** These data leave the individual effects uncertain.
-The simultaneous adjustment covers only the pooled MSE differences.
+percentile is 3.354. Adding and subtracting that multiple of each standard
+error gives [simultaneous 95% intervals](simultaneous.csv). One interval
+excludes zero. At 0.87M, adding the day to the degree-eight SoS query
+lowered sMSE by 0.00261 (interval for the change −0.00507 to −0.00014).
+This adjustment covers the pooled MSE differences. The comparison is
+exploratory because the set of tests was narrowed after observing results.
 
 [Mean effects](aggregate.csv) compare equally weighted means over the
 specified settings. Negative values favor the first model. These exploratory
@@ -116,10 +111,10 @@ adjustment.
 - At 6.9M, direct degree-4 SoS without a day input beat its matched
   exponential control in all five seed averages. The change was −0.58%
   (−1.21% to +0.02%) after accounting for customer and seed variation.
-- Adding the day to the query reduced MSE by 0.39% on average
-  (−0.65% to −0.16%). Also supplying it to the coefficients changed
-  MSE by −0.15% (−0.35% to +0.04%). Degree 8 changed MSE by +0.16%
-  relative to degree 4 (−0.05% to +0.35%).
+- Adding the day to the query reduced MSE by 0.53% on average
+  (−0.98% to −0.09%). Also supplying it to the coefficients changed
+  MSE by −0.21% (−0.74% to +0.26%). Degree 8 changed MSE by +0.29%
+  relative to degree 4 (−0.05% to +0.66%).
 
 The open question is whether the 23M direct-forecast advantage over GDN
 replicates on a separate test period or dataset. This comparison uses one

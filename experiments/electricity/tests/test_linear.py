@@ -11,13 +11,13 @@ from experiments.electricity import forecast, linear, prepare_horizon
 
 def test_matched_recipes():
     names = set()
-    for shape, heads, mode, seed in product(linear.SHAPES, (1, 2, 4), ("direct", "residual"), linear.SEEDS):
-        ref = prepare_horizon.recipe("poly_base", heads, mode, seed, shape=shape)
+    for shape, heads, seed in product(linear.SHAPES, (1, 2, 4), linear.SEEDS):
+        ref = prepare_horizon.recipe("poly_base", heads, seed, shape=shape)
         task = asdict(ref.data)
         for key in ("horizon_variant", "forecast_days", "forecast_layer", "day_embedding_std"):
             del task["dataset_config"][key]
         for variant in linear.VARIANTS:
-            cfg = linear.recipe(variant, heads, mode, seed, shape=shape)
+            cfg = linear.recipe(variant, heads, seed, shape=shape)
             names.add(cfg.train.wandb_run_name)
             task["dataset_config"]["linear_variant"] = variant
             assert asdict(cfg.data) == task
@@ -38,14 +38,14 @@ def test_matched_recipes():
                 assert model.attention_coefficient_sharing == "per_head"
             else:
                 assert model == replace(ref.model, attention_degree=1 if variant == "query1" else 2)
-    assert len(names) == 360
+    assert len(names) == 180
 
 
 def test_linear_is_affine_without_constant():
     from scaffolds.transformer.models.architectures.continuous import build_continuous_model
 
     def network(variant):
-        cfg = linear.recipe(variant, 2, "direct", 11, shape=(4, 128))
+        cfg = linear.recipe(variant, 2, 11, shape=(4, 128))
         return build_continuous_model(cfg.model, input_dim=9, output_dim=96, seed=11)
 
     x = jnp.asarray(np.random.default_rng(3).normal(size=(2, 5, 9)), dtype=jnp.float32)
@@ -61,7 +61,7 @@ def test_linear_is_affine_without_constant():
 def test_forecast_update(variant):
     from scaffolds.transformer.models.architectures.continuous import create_continuous_state
 
-    cfg = linear.recipe(variant, 2, "direct", 11, shape=(4, 128))
+    cfg = linear.recipe(variant, 2, 11, shape=(4, 128))
     cfg.model = replace(cfg.model, num_layers=1)
     state = create_continuous_state(cfg, input_dim=9, output_dim=96)
     update, predict, forward, _ = forecast.functions(state.graphdef, 8, "all", constant_feature=True)
@@ -75,14 +75,14 @@ def test_forecast_update(variant):
 
 def test_grid():
     planned = list(linear.grid())
-    assert len(planned) == len({name for name, _ in planned}) == 450
+    assert len(planned) == len({name for name, _ in planned}) == 225
     coordinates = set()
     for i, (name, cfg) in enumerate(planned):
         settings = cfg["data"]["dataset_config"]
         model = cfg["model"]
         shape = linear.SHAPES[i % 3]
         variant = settings["linear_variant"]
-        if i >= 360:
+        if i >= 180:
             assert variant == "gdn" and cfg["implementation"] == "native_fla"
             assert (settings["comparison_layers"], settings["comparison_width"]) == shape
             assert (model["num_layers"], model["hidden_size"]) == linear.native_recipe.SHAPES[shape][:2]
@@ -91,7 +91,7 @@ def test_grid():
             assert variant in linear.VARIANTS
             assert (model["num_layers"], model["hidden_size"]) == shape
         assert name == cfg["train"]["wandb_run_name"]
-        assert ("ridge" in settings) == (settings["forecast_mode"] == "residual")
+        assert "ridge" not in settings
         coordinates.add((variant, shape, settings["forecast_mode"], model["num_heads"], cfg["train"]["seed"]))
     assert coordinates == set(product((*linear.VARIANTS, "gdn"), linear.SHAPES,
-                                      ("direct", "residual"), (1, 2, 4), linear.SEEDS))
+                                      ("direct",), (1, 2, 4), linear.SEEDS))

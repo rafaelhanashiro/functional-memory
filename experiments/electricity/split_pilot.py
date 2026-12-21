@@ -1,7 +1,7 @@
 """Short end-to-end check of split-local variance across the forecast implementations."""
 import argparse
 
-from experiments.electricity import native_recipe, prepare, prepare_horizon, sos
+from experiments.electricity import prepare, prepare_horizon, sos
 from scaffolds.transformer.configs import config_to_dict
 
 
@@ -9,10 +9,8 @@ def recipes():
     yield prepare.baseline_recipe()
     heads, seed = 2, 11
     models = (
-        config_to_dict(prepare_horizon.recipe("exp_base", heads, "direct", seed)),
-        config_to_dict(sos.recipe(4, "poly_base", heads, "direct", seed)),
-        config_to_dict(sos.recipe(8, "poly_coeff", heads, "residual", seed)),
-        native_recipe.gdn_recipe(heads, "residual", seed, shape=prepare_horizon.ORIGINAL),
+        config_to_dict(prepare_horizon.recipe("exp_base", heads, seed)),
+        config_to_dict(sos.recipe(4, "poly_base", heads, seed)),
     )
     for cfg in models:
         cfg["optim"].update(total_steps=1000, warmup_steps=50, cosine_decay_steps=1000)

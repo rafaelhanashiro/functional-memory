@@ -32,7 +32,7 @@ def digest(path):
 
 
 class JaxEngine:
-    def __init__(self, config, ridge):
+    def __init__(self, config):
         import jax.numpy as jnp
         from experiments.electricity import forecast
         from scaffolds.transformer.models.architectures.continuous import create_continuous_state, parameter_count
@@ -46,7 +46,7 @@ class JaxEngine:
         state = create_continuous_state(config, input_dim=patch+int(constant), output_dim=settings["horizon"])
         self.state = state.replace(step=jnp.asarray(0, dtype=jnp.int32))
         self.update, self.forward, _, _ = forecast.functions(
-            state.graphdef, patch, settings["objective"], constant_feature=constant, ridge_weights=ridge)
+            state.graphdef, patch, settings["objective"], constant_feature=constant)
         self.rate = make_learning_rate_schedule(config)
         self.count = parameter_count(state.params)
 
@@ -89,18 +89,14 @@ def train(run, root, series, config, hardware, native_recipe=None):
     blocks, remainder = divmod(config.optim.total_steps, interval)
     if remainder or not blocks:
         raise ValueError("Validation blocks do not cover the budget")
-    ridge_weights = ridge_fit = None
-    if settings.get("forecast_mode") == "residual":
-        from experiments.electricity import horizon_ridge
-        if settings["ridge"] != horizon_ridge.recipe(protocol):
-            raise ValueError("Frozen ridge specification differs from implementation")
-        ridge_weights, ridge_fit = horizon_ridge.fit(series, protocol=protocol)
+    if settings.get("forecast_mode", "direct") != "direct" or "ridge" in settings:
+        raise ValueError("Neural Electricity forecasts require direct prediction")
     if native_recipe is not None:
         from experiments.electricity import native
-        engine = native.Engine(native_recipe, ridge_weights)
+        engine = native.Engine(native_recipe)
         mechanism = "gdn"
     else:
-        engine = JaxEngine(config, ridge_weights)
+        engine = JaxEngine(config)
         mechanism = settings.get("linear_variant") or engine.runtime.mechanism(config.model)
     count = engine.count
     identity = {**settings, "mechanism": mechanism, "seed": seed,
@@ -109,8 +105,6 @@ def train(run, root, series, config, hardware, native_recipe=None):
                 "parameter_count": count, "budget": config.optim.total_steps}
     if "horizon_variant" in settings or "linear_variant" in settings:
         identity["heads"] = config.model.num_heads
-        if ridge_fit:
-            identity["ridge_fit"] = ridge_fit
     print("Pilot", identity, flush=True)
     random_patch = patch if objective == "random" else None
     pilot_batch = next(sample.batches(seed, 1, 1, batch, random_patch=random_patch))

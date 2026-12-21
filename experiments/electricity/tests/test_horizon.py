@@ -12,7 +12,7 @@ from scaffolds.transformer.models.architectures.continuous import create_continu
 
 def test_grid():
     grid = list(plans.grid())
-    assert len(grid) == len({name for name, _ in grid}) == 180
+    assert len(grid) == len({name for name, _ in grid}) == 90
     actual = []
     for _, cfg in grid:
         model = cfg["model"]
@@ -20,14 +20,14 @@ def test_grid():
         heads = model["num_heads"]
         assert heads * model["qk_head_dim"] == heads * model["value_head_dim"] == model["hidden_size"] == 128
         assert settings["objective"] == "all" and settings["constant_feature"]
-        assert ("ridge" in settings) == (settings["forecast_mode"] == "residual")
+        assert "ridge" not in settings
         assert cfg["data"]["shuffle_seed"] == cfg["train"]["seed"]
         actual.append((settings["horizon_variant"], heads, settings["forecast_mode"], cfg["train"]["seed"]))
-    assert set(actual) == set(itertools.product(plans.VARIANTS, (1, 2, 4), ("direct", "residual"), plans.SEEDS))
+    assert set(actual) == set(itertools.product(plans.VARIANTS, (1, 2, 4), ("direct",), plans.SEEDS))
 
 
 def model(variant, heads):
-    cfg = plans.recipe(variant, heads, "direct", 11)
+    cfg = plans.recipe(variant, heads, 11)
     state = create_continuous_state(cfg, input_dim=9, output_dim=96)
     return nnx.merge(state.graphdef, state.params)
 
@@ -60,20 +60,6 @@ def test_controlled_reads(family, full, heads):
     np.testing.assert_allclose(base(x), query(x), atol=2e-6)
 
 
-def test_residual_replaces_offset():
-    cfg = plans.recipe("poly_coeff", 2, "residual", 23)
-    state = create_continuous_state(cfg, input_dim=9, output_dim=96)
-    x = jnp.arange(48, dtype=jnp.float32).reshape(2, 24) / 10
-    weights = jnp.zeros((3, 24, 96)).at[:, 0].set(1.)
-    _, _, direct, _ = forecast.functions(state.graphdef, 8, "all", constant_feature=True)
-    _, _, residual, _ = forecast.functions(state.graphdef, 8, "all", constant_feature=True, ridge_weights=weights)
-    pred = residual(state.params, x, False)
-    _, means, _ = forecast.features(x, 8)
-    expected = direct(state.params, x, False) - means + x[:, None, :1]
-    np.testing.assert_allclose(pred, expected, atol=1e-6)
-    np.testing.assert_allclose(pred[:, -1], residual(state.params, x, True), atol=1e-6)
-
-
 def test_scaled_grid_matches_original_design():
     from collections import Counter
     from dataclasses import asdict
@@ -88,7 +74,7 @@ def test_scaled_grid_matches_original_design():
         counts[(layer, width), variant, heads, mode, train["seed"]] += 1
         names.add(name)
         assert name == train["wandb_run_name"] and f"-l{layer}d{width}-" in name
-        assert cfg["data"] == asdict(plans.recipe(variant, heads, mode, train["seed"]).data)
+        assert cfg["data"] == asdict(plans.recipe(variant, heads, train["seed"]).data)
         assert model["intermediate_size"] == 3 * width
         assert model["num_kv_heads"] == heads
         assert heads * model["qk_head_dim"] == heads * model["value_head_dim"] == width
@@ -97,6 +83,6 @@ def test_scaled_grid_matches_original_design():
         assert opt["learning_rate"] == 1.e-4 and opt["total_steps"] == 10000
         assert train["eval_every"] == 500 and train["micro_batch_size"] == 64
     expected = itertools.product(((8, 256), (12, 384)), plans.VARIANTS, (1, 2, 4),
-                                 ("direct", "residual"), plans.SEEDS)
-    assert len(names) == 360
+                                 ("direct",), plans.SEEDS)
+    assert len(names) == 180
     assert counts == Counter(expected)

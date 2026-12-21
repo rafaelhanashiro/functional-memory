@@ -3,7 +3,7 @@ import numpy as np
 import pytest
 import yaml
 
-from experiments.electricity import data, prepare, split_pilot
+from experiments.electricity import baselines, data, prepare, split_pilot
 
 
 def test_training_scales_use_only_selected_training_histories():
@@ -79,10 +79,27 @@ def test_pilot_and_manifest_agree():
     assert yaml.safe_load((prepare.STUDY / "sweep.yaml").read_bytes())["dataset"] == data.manifest()
     baseline, *models = split_pilot.recipes()
     assert baseline[1]["protocol"] == data.SPLIT_VARIANCE
+    assert "ridge" in baseline[1]["baselines"]
+    assert len(models) == 2
     for name, cfg in models:
         settings = cfg["data"]["dataset_config"]
         assert cfg["train"]["wandb_run_name"] == name
         assert settings["protocol"] == data.SPLIT_VARIANCE
         assert cfg["optim"]["total_steps"] == 2 * cfg["train"]["eval_every"]
-        if settings["forecast_mode"] == "residual":
-            assert settings["ridge"]["scale"] == "train_sd"
+        assert settings["forecast_mode"] == "direct" and "ridge" not in settings
+
+
+@pytest.mark.parametrize("protocol", [data.SPLIT_VARIANCE, data.LEGACY])
+def test_standalone_ridge_validation_score(monkeypatch, protocol):
+    x = np.random.default_rng(12).random((321, data.VAL_END), dtype=np.float32)
+    batches = data.Sampler.batches
+
+    def one_batch(self, seed, block, steps, size):
+        return batches(self, seed, block, 1, size)
+
+    monkeypatch.setattr(data.Sampler, "batches", one_batch)
+    weights, fit = baselines.fit_ridge(x, 336, protocol=protocol)
+    validation = data.panel(x, "validation", 336, protocol=protocol)
+    pred = baselines.predict_ridge(validation.history, weights)
+    assert fit["examples"] == 1024
+    assert validation.scores(pred)["mse"] == pytest.approx(min(fit["validation_mse"].values()))

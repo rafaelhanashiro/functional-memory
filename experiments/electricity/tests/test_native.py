@@ -50,7 +50,7 @@ COUNTS = {
 def test_forecast_parameters_and_decay(shape, heads):
     from fla.models.gated_deltanet import GatedDeltaNetModel
 
-    model = native.Forecast(native_recipe.gdn_model(heads, shape=shape), ridge=None)
+    model = native.Forecast(native_recipe.gdn_model(heads, shape=shape))
     assert isinstance(model.backbone, GatedDeltaNetModel)
     assert model.backbone.get_input_embeddings() is None
     for projection in (model.patch, model.readout):

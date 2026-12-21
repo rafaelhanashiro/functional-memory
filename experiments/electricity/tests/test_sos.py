@@ -17,7 +17,7 @@ from scaffolds.transformer.models.architectures.continuous import create_continu
 
 def test_sos_grid_matches_electricity_controls():
     shapes = ((4, 128), (8, 256), (12, 384))
-    expected = set(product((4, 8), ("poly_base", "poly_query", "poly_coeff"), ("direct", "residual"),
+    expected = set(product((4, 8), ("poly_base", "poly_query", "poly_coeff"), ("direct",),
                            shapes, (1, 2, 4), (11, 23, 37, 53, 71)))
     names = set()
     for name, cfg in sos.grid():
@@ -28,19 +28,19 @@ def test_sos_grid_matches_electricity_controls():
         expected.remove((degree, variant, mode, shape, heads, seed))
         names.add(name)
 
-        ref = prepare_horizon.recipe(variant, heads, mode, seed, shape=shape)
+        ref = prepare_horizon.recipe(variant, heads, seed, shape=shape)
         ref.model = replace(ref.model, attention_degree=degree, attention_score_transform="softplus",
                             attention_score_prefactor="exp", attention_coefficient_parameterization="sum_of_squares",
                             attention_coefficient_scale="none", attention_coefficient_amplitude_scale="none")
         ref.train.wandb_run_name = name
         assert cfg == config_to_dict(ref)
-    assert not expected and len(names) == 540
+    assert not expected and len(names) == 270
 
 
 @pytest.mark.parametrize("degree", (4, 8))
 def test_sos_weights_and_gradients(degree):
     """Compare the blocked kernel to directly squaring the two query polynomials."""
-    cfg = sos.recipe(degree, "poly_base", 2, "direct", 11).model
+    cfg = sos.recipe(degree, "poly_base", 2, 11).model
     assert cfg.attention_coefficient_parameterization == "sum_of_squares"
     assert cfg.attention_coefficient_scale == cfg.attention_coefficient_amplitude_scale == "none"
     assert cfg.attention_coefficient_initialization == "taylor"
@@ -80,7 +80,7 @@ def test_sos_weights_and_gradients(degree):
 
 def test_forecast_day_reaches_only_the_requested_sos_factors():
     def model(variant):
-        cfg = sos.recipe(8, variant, 2, "residual", 11)
+        cfg = sos.recipe(8, variant, 2, 11)
         cfg.model = replace(cfg.model, num_layers=1)
         state = create_continuous_state(cfg, input_dim=9, output_dim=96)
         return nnx.merge(state.graphdef, state.params)

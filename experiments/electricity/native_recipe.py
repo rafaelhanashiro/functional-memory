@@ -21,22 +21,20 @@ def gdn_model(heads, *, shape):
                 attention_backend="native_fla", initialization="native_fla")
 
 
-def gdn_recipe(heads, mode, seed, *, shape):
-    from experiments.electricity import horizon_ridge, prepare
+def gdn_recipe(heads, seed, *, shape):
+    from experiments.electricity import prepare
     from scaffolds.transformer.configs import config_to_dict
 
-    if mode not in ("direct", "residual") or heads not in (1, 2, 4):
+    if heads not in (1, 2, 4):
         raise ValueError("Unknown GDN comparison")
     model = gdn_model(heads, shape=shape)
     depth, width = model["num_hidden_layers"], model["hidden_size"]
     base = config_to_dict(prepare.neural("exp", "all", seed, .001 if shape == (4, 128) else .0001,
                                           depth=shape[0], width=shape[1], constant_feature=True))
     settings = base["data"]["dataset_config"]
-    settings.update(linear_variant="gdn", forecast_mode=mode, comparison_layers=shape[0], comparison_width=shape[1])
-    if mode == "residual":
-        settings["ridge"] = horizon_ridge.RECIPE.copy()
+    settings.update(linear_variant="gdn", forecast_mode="direct", comparison_layers=shape[0], comparison_width=shape[1])
     train = base["train"]
-    name = f"electricity-linear-l{depth}d{width}-gdn-{mode}-h{heads}-s{seed}-split-variance"
+    name = f"electricity-linear-l{depth}d{width}-gdn-direct-h{heads}-s{seed}-split-variance"
     train.update(dtype="bfloat16", wandb_run_name=name)
     optim = base["optim"]
     optim.update(name="AdamW", eps=1e-8, implementation="fused", schedule="cosine",

@@ -24,7 +24,7 @@ def targets(x, y, patch):
     return jnp.concatenate((x, y), axis=1)[:, indices]
 
 
-def functions(graphdef, patch, objective, *, constant_feature=False, ridge_weights=None):
+def functions(graphdef, patch, objective, *, constant_feature=False):
     if objective not in ("last", "all", "random"):
         raise ValueError(f"Unknown objective {objective}")
 
@@ -37,9 +37,6 @@ def functions(graphdef, patch, objective, *, constant_feature=False, ridge_weigh
         output = nnx.merge(graphdef, params)(tokens, last_only=last_only)
         if last_only:
             offset, scale = offset[:, -1], scale[:, -1]
-        if ridge_weights is not None:
-            from experiments.electricity.horizon_ridge import predict
-            offset = predict(x, ridge_weights, last_only=last_only)
         return offset + scale * output
 
     def loss(params, x, y, customer_scale, position=None):

@@ -21,7 +21,7 @@ FLA_COMMIT = "516143e31fce09925e6c39ac37148444bad176c4"
 GDN = {"0.87M": (4, 128, 296, 96), "6.9M": (8, 256, 600, 192), "23M": (16, 320, 848, 240)}
 SEEDS = [11, 23, 37, 53, 71]
 HEADS = [1, 2, 4]
-MODES = ["direct", "residual"]
+MODES = ["direct"]
 CONTROLS = ("exp_base", "poly_base")
 VARIANTS = ["exp_base", "linear", "affine", "query1", "query2", "poly_base", "gdn"]
 LEADS = ("overall", "day1", "day2", "day3", "day4")
@@ -29,7 +29,7 @@ PLAN = dict(panel="unseen_336", metric="mse", checkpoint="minimum val_mse, earli
             reference_shapes={k: list(v) for k, v in SCALES.items()},
             fla_commit=FLA_COMMIT, gdn_shapes={k: list(v) for k, v in GDN.items()},
             heads=HEADS, modes=MODES, seeds=SEEDS,
-            variants=VARIANTS, contrasts="each later variant minus each earlier variant, residual minus direct",
+            variants=VARIANTS, contrasts="each later variant minus each earlier variant",
             resamples=10000, bootstrap_seed=20261214)
 CELLS = list(product(SCALES, MODES, HEADS, VARIANTS))
 
@@ -50,7 +50,7 @@ def recipe(path):
                   constant_feature=True, selection_context=336, scale="causal_prefix")
     if (not common.items() <= settings.items() or settings.get("customer_offset", 0) != 0
             or data["batch_size"] != 64 or data["shuffle_seed"] != seed or cfg["optim"]["total_steps"] != 10000
-            or (mode == "residual") != ("ridge" in settings) or variant not in VARIANTS
+            or mode != "direct" or "ridge" in settings or variant not in VARIANTS
             or ("horizon_variant" in settings) != (variant in CONTROLS)
             or ("linear_variant" in settings) != (variant not in CONTROLS)):
         raise ValueError(f"Unexpected comparison settings in {path.name}")
@@ -94,13 +94,13 @@ def check_grid(entries):
     if (len(entries) != len(expected) or len({e["run_id"] for e in entries}) != len(expected)
             or {(*key(e), e["seed"]) for e in entries} != expected
             or {e["study"] for e in entries} != {"electricity"}):
-        raise ValueError("Expected 630 unique runs with every paired seed present once per setting")
+        raise ValueError("Expected 315 unique runs with every paired seed present once per setting")
 
 
 def select(path):
     ids = [line.split()[0] for line in path.read_text().splitlines() if line.strip()]
-    if len(set(ids)) != 450 or len(ids) != 450:
-        raise ValueError("Supply exactly the 450 new run IDs")
+    if len(set(ids)) != 225 or len(ids) != 225:
+        raise ValueError("Supply exactly the 225 new run IDs")
     entries = []
     for rid in ids:
         entry = recipe(STUDY / "runs" / rid)
@@ -175,8 +175,6 @@ def summaries(entries, outcomes):
         for field in ("best_step", "best_val_mse", "val_mse", "block_seconds"):
             row["mean_" + ("terminal_val_mse" if field == "val_mse" else field)] = np.mean([r[field] for r in results])
         row["gpu_types"] = " | ".join(r["gpu"] for r in results)
-        if k[1] == "residual":
-            row["ridge_hashes"] = " ".join(sorted({r["ridge_fit"]["weights_sha256"] for r in results}))
     return rows, cells
 
 
@@ -188,7 +186,7 @@ def bootstrap_weights():
     return (a[:, :, None] * b[:, None, :]).reshape(len(a), -1) / (ns * nc)
 
 
-def estimate(weights, left, right, *, interaction=False, **fields):
+def estimate(weights, left, right, **fields):
     if left is None or right is None:
         yield dict(fields, status="incomplete")
         return
@@ -200,38 +198,28 @@ def estimate(weights, left, right, *, interaction=False, **fields):
         row = dict(fields, status="complete", lead=lead, mean_A=a, mean_B=b, delta_mse=d.mean(),
                    lo=lo[j], hi=hi[j], wins_seeds=int((d.mean(1) < 0).sum()),
                    wins_customers=int((d.mean(0) < 0).sum()))
-        if not interaction and b > 0:
+        if b > 0:
             row["percent"] = 100 * (a/b - 1)
         yield row
 
 
 def comparisons(cells):
     weights = bootstrap_weights()
-    paired, pooled, interactions = [], [], []
+    paired, pooled = [], []
 
-    def average(scale, mode, heads, variant):
-        keys = [(scale, m, h, variant) for m in (MODES if mode == "all" else [mode])
-                for h in (HEADS if heads == "all" else [heads])]
+    def average(scale, heads, variant):
+        keys = [(scale, "direct", h, variant) for h in (HEADS if heads == "all" else [heads])]
         if any(k not in cells for k in keys):
             return None
         return np.mean([cells[k] for k in keys], axis=0)
 
     for scale, heads in product(SCALES, [*HEADS, "all"]):
         rows = pooled if heads == "all" else paired
-        means = {(m, v): average(scale, m, heads, v) for m in [*MODES, "all"] for v in VARIANTS}
-        ridge = {}
-        for variant in VARIANTS:
-            a, b = means["residual", variant], means["direct", variant]
-            ridge[variant] = None if a is None or b is None else a - b
-            rows.extend(estimate(weights, a, b, scale=scale, heads=heads, mode="residual-direct",
-                                 A=f"residual/{variant}", B=f"direct/{variant}"))
+        means = {v: average(scale, heads, v) for v in VARIANTS}
         for b, a in combinations(VARIANTS, 2):
-            for mode in [*MODES, "all"] if heads == "all" else MODES:
-                rows.extend(estimate(weights, means[mode, a], means[mode, b], scale=scale, heads=heads,
-                                     mode=mode, A=a, B=b))
-            interactions.extend(estimate(weights, ridge[a], ridge[b], scale=scale, heads=heads, A=a, B=b,
-                                         interaction=True))
-    return paired, pooled, interactions
+            rows.extend(estimate(weights, means[a], means[b], scale=scale, heads=heads,
+                                 mode="direct", A=a, B=b))
+    return paired, pooled
 
 
 def write(name, rows):
@@ -245,7 +233,7 @@ def write(name, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--select", type=Path, help="Create the selection from the 450 new run IDs, one per line")
+    mode.add_argument("--select", type=Path, help="Create the selection from the 225 new run IDs, one per line")
     mode.add_argument("--status", action="store_true", help="Inspect live outcomes without generating results")
     args = parser.parse_args()
     if args.select:
@@ -279,13 +267,12 @@ def main():
         if not recipe(STUDY / "runs" / e["run_id"]).items() <= e.items():
             raise ValueError(f"Recipe disagrees with selection for {e['run_id']}")
     summary, cells = summaries(entries, outcomes)
-    paired, pooled, interactions = comparisons(cells)
+    paired, pooled = comparisons(cells)
     write("summary.csv", summary)
     write("paired.csv", paired)
     write("pooled.csv", pooled)
-    write("interactions.csv", interactions)
     for row in pooled:
-        if (row.get("lead") == "overall" and row["mode"] == "all"
+        if (row.get("lead") == "overall"
                 and (row["A"], row["B"]) in (("poly_base", "linear"), ("gdn", "poly_base"), ("gdn", "exp_base"))):
             print(f"{row['scale']} {row['A']} minus {row['B']} {row['delta_mse']:+.6f} "
                   f"[{row['lo']:+.6f}, {row['hi']:+.6f}]")

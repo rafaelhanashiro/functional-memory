@@ -73,12 +73,15 @@ first two from cells the generators format. A cell or page text can carry an inl
 shows on hover, focus or tap.
 
 The Time series tab (`time-series.html`) links to two studies. The Electricity page
-(`time-series-electricity.html`) defines the models in `#models` and covers
-[training and scaling](../results/exploratory/electricity/README.md),
-[forecast-day conditioning](../results/exploratory/electricity_horizon/README.md) (`#horizon`)
-and [Gated DeltaNet and low-degree attention](../results/exploratory/electricity_linear/README.md)
-(`#comparison`, also accessible via `#gdn`). These tabs use direct prediction.
-The `#residual` tab collects both studies' ridge corrections and matched direct forecasts.
+(`time-series-electricity.html`) defines the models in `#models`. The `#results` tab compares
+[ten models across head counts](../results/exploratory/electricity_linear/README.md), including
+[Poly 8](../results/exploratory/electricity_degree_eight/README.md) and
+[SoS 4 and 8](../results/exploratory/electricity_sos/README.md), then shows the separate
+[fixed head width experiment](../results/exploratory/electricity/README.md).
+The old `#scaling`, `#comparison` and `#gdn` links also open Results.
+The `#horizon` tab defines [forecast-day conditioning](../results/exploratory/electricity_horizon/README.md)
+and compares all 15 variants.
+These tabs compare direct forecasts. Ridge remains a standalone baseline.
 The [preliminary ETTh1 study](../experiments/etth1/results/README.md)
 has its own page (`time-series-etth1.html`). When a refresh is requested, run
 `python3 site/data/time_series.py` to build `data/time-series.json` from the report CSVs
