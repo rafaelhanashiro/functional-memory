@@ -126,7 +126,8 @@ def test_early_cuda_graph(patch, objective, shape, constant):
     batch = 64
     recipe = dict(model=native_recipe.gdn_model(heads, shape=shape, positions=336 // patch),
                   train=dict(seed=11), optim=dict(weight_decay=.01, learning_rate=.0001, beta1=.9,
-                                                  beta2=.95, eps=1e-8, grad_clip_norm=1., warmup_steps=500),
+                                                  beta2=.95, eps=1e-8, grad_clip_norm=1., warmup_steps=500,
+                                                  min_learning_rate=.00001, cosine_decay_steps=10000),
                   data=dict(batch_size=batch, dataset_config=dict(patch=patch, objective=objective,
                                                                   constant_feature=constant)))
     engine = native.Engine(recipe, ridge=None)
