@@ -1,14 +1,9 @@
 """Electricity controls for fixed linear and low-degree learned attention."""
 import argparse
 from dataclasses import replace
-import hashlib
 from itertools import product
-import json
-import subprocess
-import sys
 
-from experiments.electricity import data, horizon_ridge, native_recipe, prepare, prepare_horizon
-from scaffolds.records import create_run, load_study, regenerate_index, update_record
+from experiments.electricity import horizon_ridge, native_recipe, prepare, prepare_horizon
 from scaffolds.transformer.configs import config_to_dict, validate_config
 
 VARIANTS = ("linear", "affine", "query1", "query2")
@@ -37,7 +32,7 @@ def recipe(variant, heads, mode, seed, *, shape):
     settings.update(linear_variant=variant, forecast_mode=mode)
     if mode == "residual":
         settings["ridge"] = horizon_ridge.RECIPE.copy()
-    cfg.train.wandb_run_name = f"electricity-linear-l{depth}d{width}-{variant}-{mode}-h{heads}-s{seed}"
+    cfg.train.wandb_run_name = f"electricity-linear-l{depth}d{width}-{variant}-{mode}-h{heads}-s{seed}-split-variance"
     validate_config(cfg)
     return cfg
 
@@ -53,48 +48,8 @@ def grid():
         yield cfg["train"]["wandb_run_name"], cfg
 
 
-def _native_receipts(runs):
-    # The shared receipt tool records the JAX loader's rejection of a native
-    # recipe. FLA has its own runtime acceptance checks on GPU.
-    paths = [run / "config.yaml" for run in runs]
-    result = subprocess.run([sys.executable, "-m", "scaffolds.transformer.receipt", "--keys", *map(str, paths)],
-                            cwd=prepare.ROOT, text=True, stdout=subprocess.PIPE, check=True)
-    for path, line in zip(paths, result.stdout.splitlines(), strict=True):
-        receipt = json.loads(line)
-        if (receipt.pop("recipe") != str(path)
-                or receipt.get("error") != "ValueError: Unknown config key <recipe>.implementation"):
-            raise ValueError(f"Unexpected JAX loader result for {path}: {receipt}")
-        update_record(path.parent, {"receipt": receipt})
-
-
 def allocate(*, dry_run=False):
-    """Print the ordered array IDs, or just the proposed names in dry-run mode."""
-    planned = list(grid())
-    if len({name for name, _ in planned}) != len(planned):
-        raise ValueError("Overlapping settings")
-    study = load_study(prepare.STUDY)
-    lock = prepare.ROOT / "scaffolds/transformer/uv.lock"
-    native_lock = lock.parent / "native_fla/uv.lock"
-    if (study["dataset"] != data.manifest()
-            or study["dependency_lock_sha256"] != hashlib.sha256(lock.read_bytes()).hexdigest()
-            or native_recipe.LOCK != hashlib.sha256(native_lock.read_bytes()).hexdigest()):
-        raise ValueError("Study dataset or dependency lock changed")
-    jax_runs, native = {}, []
-    for name, cfg in planned:
-        if dry_run:
-            print(name)
-            continue
-        run = create_run(prepare.STUDY, cfg, name, defer_index=True)
-        update_record(run, {"home_cluster": study["home_cluster"], "seed": cfg["train"]["seed"]})
-        if cfg.get("implementation") == "native_fla":
-            native.append(run)
-        else:
-            jax_runs[run] = cfg
-        print(run.name, flush=True)
-    if not dry_run:
-        _native_receipts(native)
-        prepare.fill_receipts(jax_runs)
-        regenerate_index(prepare.STUDY)
+    prepare.allocate(list(grid()), dry_run)
 
 
 if __name__ == "__main__":

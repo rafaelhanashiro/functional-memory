@@ -31,7 +31,8 @@ def neural(variant, objective, seed, lr, *, depth=4, width=128, customers=241, d
     if steps % val_every:
         raise ValueError("Training length must be divisible by the evaluation cadence")
     settings = dict(context=context, patch=patch, horizon=data.HORIZON, objective=objective,
-                    customers=customers, selection_context=336, scale="causal_prefix")
+                    customers=customers, selection_context=336, scale="causal_prefix",
+                    protocol=data.SPLIT_VARIANCE)
     data.training_ids(customers, customer_offset)
     if customer_offset:
         settings["customer_offset"] = customer_offset
@@ -53,6 +54,7 @@ def neural(variant, objective, seed, lr, *, depth=4, width=128, customers=241, d
         name += f"-offset{customer_offset}"
     if constant_feature:
         name += "-constant"
+    name += "-split-variance"
     training = TrainConfig(seed=seed, dtype="float32", source_commit="auto", micro_batch_size=BATCH,
                            log_every=val_every, eval_every=val_every, ckpt_every=val_every,
                            eval_batches=14, wandb_mode="online", wandb_group=STUDY.name, wandb_run_name=name)
@@ -61,11 +63,16 @@ def neural(variant, objective, seed, lr, *, depth=4, width=128, customers=241, d
     return config
 
 
+def baseline_recipe():
+    return "electricity-baselines-split-variance", dict(
+        baselines=["repeat1", "repeat24", "repeat168", "ridge"], protocol=data.SPLIT_VARIANCE,
+        contexts=list(data.CONTEXTS), horizon=data.HORIZON, ridge_alphas=list(data.RIDGE),
+        ridge_samples=640000, seed=11)
+
+
 def recipes(args):
     if args.baselines:
-        yield "electricity-baselines", dict(baselines=["repeat1", "repeat24", "repeat168", "ridge"],
-                                            contexts=list(data.CONTEXTS), horizon=data.HORIZON,
-                                            ridge_alphas=list(data.RIDGE), ridge_samples=640000, seed=11)
+        yield baseline_recipe()
     for offset, n, lr, seed, objective, method in itertools.product(
             args.offsets, args.customers, args.rates, args.seeds, args.objectives, args.methods):
         for degree in (args.degrees if method in ("static", "query") else [4]):
@@ -83,7 +90,10 @@ def fill_receipts(runs):
         receipt = json.loads(line)
         receipt.pop("recipe")
         receipt.pop("key", None)
-        if "error" in receipt and "model" in recipe:
+        if recipe.get("implementation") == "native_fla":
+            if receipt.get("error") != "ValueError: Unknown config key <recipe>.implementation":
+                raise ValueError(f"Unexpected JAX loader result for native recipe {run}: {receipt}")
+        elif "error" in receipt and "model" in recipe:
             raise ValueError(f"{run} {receipt['error']}")
         update_record(run, {"receipt": receipt})
 
@@ -117,7 +127,15 @@ def allocate(planned, dry_run):
     if (study["dataset"] != data.manifest() or
             study["dependency_lock_sha256"] != hashlib.sha256(lock.read_bytes()).hexdigest()):
         raise ValueError("Study dataset or dependency lock changed")
+    existing = {run["label"] for run in study["runs"]}
+    if not dry_run and any(name in existing for name, _ in planned):
+        raise ValueError("A planned label already exists in this study")
     runs = {}
+    if any(cfg.get("implementation") == "native_fla" for _, cfg in planned):
+        from experiments.electricity import native_recipe
+        native_lock = lock.parent / "native_fla/uv.lock"
+        if native_recipe.LOCK != hashlib.sha256(native_lock.read_bytes()).hexdigest():
+            raise ValueError("Native FLA dependency lock changed")
     for name, recipe in planned:
         if dry_run:
             print(name)

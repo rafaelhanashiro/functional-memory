@@ -36,7 +36,7 @@ def gdn_recipe(heads, mode, seed, *, shape):
     if mode == "residual":
         settings["ridge"] = horizon_ridge.RECIPE.copy()
     train = base["train"]
-    name = f"electricity-linear-l{depth}d{width}-gdn-{mode}-h{heads}-s{seed}"
+    name = f"electricity-linear-l{depth}d{width}-gdn-{mode}-h{heads}-s{seed}-split-variance"
     train.update(dtype="bfloat16", wandb_run_name=name)
     optim = base["optim"]
     optim.update(name="AdamW", eps=1e-8, implementation="fused", schedule="cosine",

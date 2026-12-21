@@ -7,9 +7,15 @@ from experiments.electricity import baselines, data
 
 CONTEXT = 336
 PATCH = 8
-# The existing 336-hour ridge control (rc2aebca67162) selected this penalty.
+# Keep the residual penalty fixed across protocols. Direct ridge tunes it on validation.
 RECIPE = dict(context=CONTEXT, patch=PATCH, alpha=1e-4, seed=11, block=0, batches=625, batch_size=1024,
-              centering="prefix_mean", sampling="trailing_contexts", scale="calibration_rms")
+              centering="prefix_mean", sampling="trailing_contexts", scale="train_sd")
+
+
+def recipe(protocol):
+    """Return the fixed residual fit settings used by a given scoring protocol."""
+    data.check_protocol(protocol)
+    return dict(RECIPE, scale="calibration_rms") if protocol == data.LEGACY else RECIPE.copy()
 
 
 def _solve(batches):
@@ -43,14 +49,14 @@ def _solve(batches):
     return weights
 
 
-def fit(series):
-    """Use only the original training customers, calibration hours and training interval."""
-    # Sampler computes calibration RMS for every input row, so exclude held-out rows here.
+def fit(series, *, protocol=data.SPLIT_VARIANCE):
+    """Use the same training windows and error scales as the neural forecasts."""
+    settings = recipe(protocol)
     train = np.zeros((len(series), data.TRAIN_END), dtype=series.dtype)
     train[data.TRAIN_IDS] = series[data.TRAIN_IDS, :data.TRAIN_END]
-    sample = data.Sampler(train, data.TRAIN_IDS, CONTEXT)
-    weights = _solve(sample.batches(RECIPE["seed"], RECIPE["block"], RECIPE["batches"], RECIPE["batch_size"]))
-    return weights, {**RECIPE, "examples": RECIPE["batches"] * RECIPE["batch_size"],
+    sample = data.Sampler(train, data.TRAIN_IDS, CONTEXT, protocol=protocol)
+    weights = _solve(sample.batches(settings["seed"], settings["block"], settings["batches"], settings["batch_size"]))
+    return weights, {**settings, "examples": settings["batches"] * settings["batch_size"],
                      "weights_sha256": hashlib.sha256(weights.tobytes()).hexdigest()}
 
 

@@ -21,7 +21,8 @@ def probe(path, series):
     config = load_config(path)
     task = config.data.dataset_config
     constant = task.get("constant_feature", False)
-    sampler = data.Sampler(series, data.training_ids(task["customers"]), task["context"])
+    sampler = data.Sampler(series, data.training_ids(task["customers"]), task["context"],
+                           protocol=task.get("protocol", data.LEGACY))
     x, y, weights = next(sampler.batches(config.train.seed, 1, 1, config.data.batch_size))
     flat = np.where(np.ptp(x[:, :task["patch"]], axis=1) == 0)[0]
     if flat.tolist() != [63]:

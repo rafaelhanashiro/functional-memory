@@ -22,7 +22,7 @@ def test_split_and_evaluation_origins():
             np.testing.assert_array_equal(test.history[:, -1]+1, test.targets[:, 0])
             assert test.history[0, 0] == start - length
             scores = test.scores(test.targets + 1, detail=True)
-            assert scores["mse"] == pytest.approx(1/x[0, :15360].astype(float).var())
+            assert scores["mse"] == pytest.approx(1/test.targets.astype(float).var())
             assert scores["mase24"] == pytest.approx(1/24)
             assert len(scores["mse_by_lead"]) == 96
 
@@ -37,7 +37,7 @@ def test_sampler_and_replay():
         np.testing.assert_array_equal(hist, other[0])
         np.testing.assert_array_equal(target, other[1])
         np.testing.assert_array_equal(hist[:, -1]+1, target[:, 0])
-        assert hist.min() >= 672 and target.max() < data.TRAIN_END
+        assert hist.min() >= 0 and target.max() < data.TRAIN_END
         assert np.isfinite(scale).all()
     assert not np.array_equal(batches[0][0], next(sample.batches(11, 5, 1, 64))[0])
     random = list(sample.batches(11, 4, 5, 64, random_patch=8))
