@@ -1,6 +1,6 @@
 """Build the split-variance Electricity tables and the independent ETTh1 table.
 
-    python3 site/data/time_series.py --runs /path/to/experiments/electricity/runs ...
+    python3 site/data/time_series.py
 """
 import argparse
 import csv

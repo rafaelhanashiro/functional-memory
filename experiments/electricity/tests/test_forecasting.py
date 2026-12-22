@@ -1,5 +1,7 @@
 """Scientific invariants for paired causal supervision, sampling and evaluation."""
+import argparse
 from collections import Counter
+
 import jax.numpy as jnp
 import numpy as np
 import pytest
@@ -60,7 +62,7 @@ def test_targets_at_every_patch():
 
 @pytest.mark.parametrize("variant", prepare.METHODS)
 def test_earlier_forecasts_cannot_see_later_values(variant, tmp_path):
-    cfg = prepare.neural(variant, "all", 11, .001, depth=1)
+    cfg = prepare.neural(variant, "all", 11, .001, depth=1, constant_feature=False)
     state = create_continuous_state(cfg, input_dim=8, output_dim=96)
     state = state.replace(step=jnp.asarray(0, dtype=jnp.int32))
     x = np.random.default_rng(10).normal(size=(3, 48)).astype(np.float32)
@@ -133,7 +135,6 @@ def test_constant_coordinate_on_flat_history():
 
 
 def test_primary_plan():
-    import argparse
     args = argparse.Namespace(baselines=False, customers=[241], offsets=[0], rates=[.0001, .001], seeds=[11, 23, 37],
                               objectives=["all", "last"], methods=prepare.METHODS, degrees=[4],
                               depth=4, width=128, patch=8, context=336, steps=10000, constant_feature=False)
@@ -143,3 +144,33 @@ def test_primary_plan():
     for _, cfg in plan:
         assert cfg["data"]["sequence_length"] == 42
         assert cfg["model"]["qk_norm_head_scale"] and cfg["model"]["initialization"]=="transformer_reference"
+
+
+def test_matched_ablation_recipes():
+    args = argparse.Namespace(baselines=False, customers=[8], offsets=[192], rates=[.0001], seeds=[41],
+                              objectives=["random"], methods=prepare.ALL_METHODS, degrees=[4, 8],
+                              depth=12, width=384, patch=4, context=336, steps=40000, constant_feature=False)
+    models = {}
+    for name, cfg in prepare.recipes(args):
+        method = name.split("-")[1]
+        assert method not in models
+        models[method] = cfg["model"]
+        settings = cfg["data"]["dataset_config"]
+        assert cfg["train"]["wandb_run_name"] == name and cfg["train"]["seed"] == 41
+        assert cfg["optim"]["total_steps"] == 40000 and cfg["optim"]["learning_rate"] == .0001
+        assert settings["protocol"] == data.SPLIT_VARIANCE and settings["objective"] == "random"
+        assert not settings.get("constant_feature", False)
+        assert settings["customers"] == 8 and settings["customer_offset"] == 192
+        assert cfg["data"]["sequence_length"] == 84 and cfg["model"]["num_heads"] == 6
+        assert settings.get("forecast_mode", "direct") == "direct" and "ridge" not in settings
+    assert set(models) == {"softmax", "exp", "linear", "b1", "gdn", "static4", "static8",
+                           "query4", "query8", "sos4", "sos8"}
+    assert tuple(models["linear"]["attention_fixed_coefficients"]) == (0., 1.)
+    assert models["gdn"]["max_position_embeddings"] == 84 and models["gdn"]["hidden_size"] == 320
+    assert models["b1"]["attention_backend"] == "fused" and models["b1"]["attention_b1"] == "full"
+    assert models["b1"]["attention_b1_learn_cutoff"] and models["b1"]["attention_b1_cutoff"] == 6
+    for degree in (4, 8):
+        model = models[f"sos{degree}"]
+        assert model["attention_degree"] == degree
+        assert model["attention_score_transform"] == "softplus" and model["attention_score_prefactor"] == "exp"
+        assert model["attention_coefficient_parameterization"] == "sum_of_squares"

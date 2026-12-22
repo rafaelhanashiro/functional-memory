@@ -17,6 +17,7 @@ from scaffolds.transformer.attention.backends.reference import QUERY_BLOCK_SIZE,
 
 EPSILON = 1e-6
 FUSED_PRECISION = "split"
+FORECAST_PRECISION = "ieee"
 MODES = ("degree8", "full", "gated_softmax")
 
 

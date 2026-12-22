@@ -1,4 +1,4 @@
-"""Electricity controls for fixed linear and low-degree learned attention."""
+"""Electricity head-count controls for linear, polynomial and native GDN attention."""
 import argparse
 from dataclasses import replace
 from itertools import product
@@ -6,7 +6,9 @@ from itertools import product
 from experiments.electricity import native_recipe, prepare, prepare_horizon
 from scaffolds.transformer.configs import config_to_dict, validate_config
 
-VARIANTS = ("linear", "affine", "query1", "query2")
+FAMILIES = {"linear": ("linear", 1), "affine": ("static", 1), "static8": ("static", 8),
+            "query1": ("query", 1), "query2": ("query", 2)}
+VARIANTS = tuple(FAMILIES)
 SHAPES = (prepare_horizon.ORIGINAL, *prepare_horizon.LARGER)
 SEEDS = prepare_horizon.SEEDS
 
@@ -19,18 +21,14 @@ def recipe(variant, heads, seed, *, shape):
         raise ValueError("Unknown forecasting shape")
     depth, width = shape
     rate = .001 if shape == prepare_horizon.ORIGINAL else .0001
-    family = "query" if variant in ("query1", "query2") else "static"
-    cfg = prepare.neural(family, "all", seed, rate, depth=depth, width=width,
-                         constant_feature=True, degree=2 if variant == "query2" else 1)
+    family, degree = FAMILIES[variant]
+    cfg = prepare.neural(family, "all", seed, rate, depth=depth, width=width, degree=degree)
     dim = width // heads
     cfg.model = replace(cfg.model, num_heads=heads, num_kv_heads=heads, qk_head_dim=dim, value_head_dim=dim)
-    if variant == "linear":
-        # Explicitly fix p(s) = s. The default degree-one Taylor kernel is 1 + s.
-        cfg.model = replace(cfg.model, attention_coefficients="fixed", attention_fixed_coefficients=(0., 1.),
-                            attention_coefficient_sharing="global", attention_coefficient_scale="none")
     settings = cfg.data.dataset_config
     settings.update(linear_variant=variant, forecast_mode="direct")
-    cfg.train.wandb_run_name = f"electricity-linear-l{depth}d{width}-{variant}-direct-h{heads}-s{seed}-split-variance"
+    name = f"degree8-l{depth}d{width}-static" if variant == "static8" else f"linear-l{depth}d{width}-{variant}"
+    cfg.train.wandb_run_name = f"electricity-{name}-direct-h{heads}-s{seed}-split-variance"
     validate_config(cfg)
     return cfg
 

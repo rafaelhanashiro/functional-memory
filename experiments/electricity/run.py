@@ -80,8 +80,7 @@ def train(run, root, series, config, hardware, native_recipe=None):
     patch, objective = settings["patch"], settings["objective"]
     offset = settings.get("customer_offset", 0)
     ids = data.training_ids(settings["customers"], offset)
-    # Recipes predating the protocol field retain their original loss and metric.
-    protocol = settings.get("protocol", data.LEGACY)
+    protocol = settings["protocol"]
     sample = data.Sampler(series, ids, settings["context"], protocol=protocol)
     validation = data.panel(series, "validation", settings["selection_context"], protocol=protocol)
     seed, batch = config.train.seed, config.data.batch_size
@@ -217,6 +216,8 @@ def execute(run, commit, root):
         sources[key] = dict(path=str(path), sha256=source["sha256"])
     recipe = yaml.safe_load((run / "config.yaml").read_text())
     baseline = "baselines" in recipe
+    settings = recipe if baseline else recipe["data"]["dataset_config"]
+    data.check_protocol(settings.get("protocol"))
     is_native = recipe.get("implementation") == "native_fla"
     if is_native:
         from experiments.electricity import native
@@ -241,6 +242,12 @@ def execute(run, commit, root):
                     openblas_coretype=os.getenv("OPENBLAS_CORETYPE"),
                     attention_backend=recipe.get("model", {}).get("attention_backend"),
                     **backend)
+    if recipe.get("model", {}).get("attention_b1", "none") != "none":
+        from scaffolds.transformer.configs import load_config
+        from scaffolds.transformer.training.forecast import forecast_runtime
+        if os.getenv("FORECAST_B1") != "1":
+            raise RuntimeError("TPA requires FORECAST_B1=1 in the Electricity launcher")
+        hardware.update(forecast_runtime(load_config(run / "config.yaml")))
     attempts = [*record.get("attempts", []), {**hardware, "launch_commit": commit, "started_utc": now()}]
     update_record(run, {"status": "running", "home_cluster": "kennel", "source_commit": commit,
                         "runtime": hardware, "attempts": attempts, "dataset": sources,
@@ -252,7 +259,7 @@ def execute(run, commit, root):
             return
         series = data.read(root)
         if baseline:
-            summary = baselines.evaluate(series, root, protocol=recipe.get("protocol", data.LEGACY))
+            summary = baselines.evaluate(series, root, protocol=recipe["protocol"])
         else:
             if is_native:
                 config = SimpleNamespace(**{k: SimpleNamespace(**recipe[k]) for k in ("data", "model", "optim", "train")})

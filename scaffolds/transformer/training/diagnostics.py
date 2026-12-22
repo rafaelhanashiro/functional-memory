@@ -544,9 +544,10 @@ def attention_identity(config) -> dict:
                 ", divided by the number of visible keys t" if scaling == "inverse_position"
                 else ", then per-head RMSNorm over value channels with a learned gain"))
     if config.model.attention_backend == "fused" and getattr(config.model, "attention_b1", "none") == "full":
-        from scaffolds.transformer.attention.b1 import FUSED_PRECISION
+        from scaffolds.transformer.attention.b1 import FORECAST_PRECISION, FUSED_PRECISION
 
-        identity.update(attention_implementation="triton_b1", attention_b1_dot_precision=FUSED_PRECISION,
+        precision = FORECAST_PRECISION if config.train.dtype == "float32" else FUSED_PRECISION
+        identity.update(attention_implementation="triton_b1", attention_b1_dot_precision=precision,
                         query_block_size=None, diagnostic_backend="blocked", diagnostic_query_block_size=QUERY_BLOCK_SIZE)
     elif config.model.attention_backend == "fused" and config.model.positional_encoding != "path":
         if not normalized:

@@ -7,7 +7,7 @@ z_i=W_{\mathrm{in}}
 $$
 
 > [!note]- Why append a constant $1$?
-> We first compared training objectives using $\tilde p_i$ alone. A flat first patch then had a zero embedding at initialization. At zero, repeated RMSNorm operations can amplify gradients until they overflow. Appending $1$ adds a randomly initialized offset that keeps the initial embedding nonzero.
+> Without the constant, a flat first patch has a zero embedding at initialization. Repeated RMSNorm operations near zero can amplify gradients until they overflow. Appending $1$ adds a randomly initialized offset that keeps the initial embedding nonzero. We measure the effect on [training stability](#stability).
 
 **Forecasts.** At each patch $i=1,\ldots,N$, the model predicts the next $H$ readings:
 

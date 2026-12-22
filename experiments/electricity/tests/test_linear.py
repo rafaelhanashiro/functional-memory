@@ -32,13 +32,14 @@ def test_matched_recipes():
                 assert model.attention_coefficients == "fixed"
                 assert model.attention_fixed_coefficients == (0., 1.)
                 assert model.attention_degree == 1
-            elif variant == "affine":
-                assert model.attention_degree == 1 and model.attention_coefficients == "learned"
+            elif variant in ("affine", "static8"):
+                assert model.attention_degree == (1 if variant == "affine" else 8)
+                assert model.attention_coefficients == "learned"
                 assert model.attention_coefficient_conditioning == "static"
                 assert model.attention_coefficient_sharing == "per_head"
             else:
                 assert model == replace(ref.model, attention_degree=1 if variant == "query1" else 2)
-    assert len(names) == 180
+    assert len(names) == 225
 
 
 def test_linear_is_affine_without_constant():
@@ -75,14 +76,14 @@ def test_forecast_update(variant):
 
 def test_grid():
     planned = list(linear.grid())
-    assert len(planned) == len({name for name, _ in planned}) == 225
+    assert len(planned) == len({name for name, _ in planned}) == 270
     coordinates = set()
     for i, (name, cfg) in enumerate(planned):
         settings = cfg["data"]["dataset_config"]
         model = cfg["model"]
         shape = linear.SHAPES[i % 3]
         variant = settings["linear_variant"]
-        if i >= 180:
+        if variant == "gdn":
             assert variant == "gdn" and cfg["implementation"] == "native_fla"
             assert (settings["comparison_layers"], settings["comparison_width"]) == shape
             assert (model["num_layers"], model["hidden_size"]) == linear.native_recipe.SHAPES[shape][:2]

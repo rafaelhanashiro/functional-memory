@@ -1,1 +1,0 @@
-The left panel compares Poly 4 coefficients with exp temperature. The right panel isolates the effect of giving the day to the coefficients. Bars show paired 95% bootstrap intervals over seeds and customers, without adjustment for multiple comparisons.

@@ -16,7 +16,31 @@ from scaffolds.transformer.training.metrics import _write_text_atomic
 from scaffolds.transformer.training.numerics import update_numerics
 
 
+def forecast_backend(config):
+    """Require explicit full B1 on a supported device, including on resume."""
+    if config.model.attention_b1 == "none":
+        return config.model.attention_backend
+    from scaffolds.transformer.attention.backends.selection import resolve_config_backend
+
+    resolve_config_backend(config)
+    if config.model.attention_backend != "fused" or config.model.attention_b1 != "full":
+        raise ValueError("B1 forecasting requires the fused full model")
+    return config.model.attention_backend
+
+
+def forecast_runtime(config):
+    backend = forecast_backend(config)
+    details = {"attention_backend": backend}
+    if config.model.attention_b1 == "full":
+        from scaffolds.transformer.attention.b1 import FORECAST_PRECISION
+
+        details.update(attention_implementation="triton_b1", attention_b1_dot_precision=FORECAST_PRECISION)
+    return details
+
+
 def mechanism(model):
+    if getattr(model, "attention_b1", "none") == "full":
+        return "b1"
     if model.attention_degree is None:
         return "softmax" if model.attention_normalization else "exp"
     return model.attention_coefficient_conditioning

@@ -120,6 +120,10 @@ scaffolds/<capability>/      shared implementation, tests, and environment
   Flax-default runs stay in their study as legacy records but enter no selection,
   figure, table, finding, or status report; `results/attention_scaling/collect.py`
   rejects them.
+- Electricity uses direct forecasts and per-customer split-variance scoring.
+  Keep its canonical comparison in `results/electricity/` and its study in
+  `experiments/electricity/`. Ridge is a standalone baseline. The full website
+  tables use `site/data/electricity-runs.csv` and `site/data/electricity-ablations.csv`.
 - ETTh1 keeps its exploratory comparison in `experiments/etth1/results/` alongside
   the study's `runs/`. Link to it from `results/exploratory/README.md`.
 - Outside Transformer++ and the ETTh1 location exception above, exploratory

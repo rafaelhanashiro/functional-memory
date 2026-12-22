@@ -1,6 +1,5 @@
 """Allocate the paired Electricity comparison with query-dependent SoS factors."""
 import argparse
-from dataclasses import replace
 from itertools import product
 
 from experiments.electricity import prepare, prepare_horizon
@@ -16,12 +15,7 @@ def recipe(degree, variant, heads, seed, *, shape=prepare_horizon.ORIGINAL):
     if degree not in DEGREES or variant not in VARIANTS:
         raise ValueError("Expected a degree-four or degree-eight query SoS model")
     cfg = prepare_horizon.recipe(variant, heads, seed, shape=shape)
-    # exp(s) [U(softplus(s))^2 + V(softplus(s))^2]. Taylor initialization is
-    # applied to the factors themselves, without the direct kernel's r! scaling.
-    cfg.model = replace(cfg.model, attention_degree=degree,
-                        attention_score_transform="softplus", attention_score_prefactor="exp",
-                        attention_coefficient_parameterization="sum_of_squares",
-                        attention_coefficient_scale="none", attention_coefficient_amplitude_scale="none")
+    cfg.model = prepare.sos_model(cfg.model, degree)
     depth, width = shape
     cfg.train.wandb_run_name = f"electricity-sos{degree}-l{depth}d{width}-{variant}-direct-h{heads}-s{seed}-split-variance"
     validate_config(cfg)

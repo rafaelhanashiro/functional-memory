@@ -92,16 +92,14 @@ the size-matched GDN. Each row pins the SHA256 of the concatenated binary digest
 of its runs (configuration, completion or numerical failure, and metrics when present).
 The [ablation selection](data/electricity-ablations.csv) groups runs by the training
 settings shown in those tables. Its space-separated seeds and IDs align with the
-outcome letters C (complete), N (numerical failure) and I (interrupted). The two
-selections overlap. Together they identify 4,362 distinct runs including standalone
-Ridge. Incomplete comparisons retain their missing outcomes.
+outcome letters C (complete) and N (numerical failure). The two selections overlap.
+Together they identify 4,362 distinct runs, including standalone Ridge. Of these,
+4,250 completed and 112 stopped on numerical checks. A numerical failure leaves
+the corresponding mean undefined.
 The site requires only the generated JSON and static assets to serve its tables.
 
-When a refresh is requested, use `python3 site/data/time_series.py` from the repository
-root with the selected records in `experiments/electricity/runs/`. While the records
-are in separate checkouts, use `python3 site/data/time_series.py --runs` followed
-by the paths to the Electricity runs directories in the canonical, fused TPA, grid and
-23M TPA coordinate checkouts, in that order. Only the listed run IDs are read. The generator checks
+To refresh the page, run `python3 site/data/time_series.py` from the repository
+root. It reads the listed IDs from `experiments/electricity/runs/`. The generator checks
 the earliest validation minimum and reports completed forecasts on the same 336-hour
 test context except for the explicit context comparison. Intervals average differences
 within each seed before calculating the paired Student interval.

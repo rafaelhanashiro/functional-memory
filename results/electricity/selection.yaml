@@ -1,0 +1,3995 @@
+question: Does polynomial attention improve four-day demand forecasts for unseen electricity
+  customers?
+settings:
+  protocol: split_variance
+  forecast: direct
+  panel: unseen_336
+  metric: mse
+  selection: minimum val_mse, earliest tie
+  objective: all
+  constant: true
+  steps: 10000
+  heads:
+  - 2
+  - 4
+  - 6
+  rates:
+  - 0.001
+  - 0.0001
+  - 0.0001
+  comparison: lowest polynomial mean vs lowest baseline mean at each size
+  interval: 95% paired Student interval across seeds
+runs:
+- study: electricity
+  run_id: re0f3d40a0306
+  role: b1
+  layers_budget: 4
+  seed: 11
+  label: 0.87M · TPA (8, 1) · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re0f3d40a0306/config.yaml
+      sha256: f8113ca72d4d109c969e5c5324969f5572269aeb8332de0c6174fa0fc50cbdba
+    metrics.jsonl:
+      path: experiments/electricity/runs/re0f3d40a0306/metrics.jsonl
+      sha256: b0bca92caa7b811d029290fb65bfd7e0b9dc6c4e047b51974e09d465eef20041
+    completion.json:
+      path: experiments/electricity/runs/re0f3d40a0306/completion.json
+      sha256: 2b29aa52edc3e57b6ea61cc081158220b253d2ba4357a76fc1fc9dc0dc938293
+    metadata.json:
+      path: experiments/electricity/runs/re0f3d40a0306/metadata.json
+      sha256: 8e9781277ede13495ee6da3e7df819d847cdf0544ad39134f39adc3457d7f777
+    best_validation.json:
+      path: experiments/electricity/runs/re0f3d40a0306/best_validation.json
+      sha256: efde4b2bf4f5037b970683443a745268e5fbfa05017672fb2770a46615051355
+- study: electricity
+  run_id: r7db38b7d4922
+  role: b1
+  layers_budget: 4
+  seed: 23
+  label: 0.87M · TPA (8, 1) · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r7db38b7d4922/config.yaml
+      sha256: 7e1ea1ed529271f99748c44c68235ed0b386f0c6b5432d2c9315b2bc667f635d
+    metrics.jsonl:
+      path: experiments/electricity/runs/r7db38b7d4922/metrics.jsonl
+      sha256: 93d044fdaf3cabd62544da0330ec4422ca0ae2686bf5fa7760ddfcbb1caf284e
+    completion.json:
+      path: experiments/electricity/runs/r7db38b7d4922/completion.json
+      sha256: faa941da3e5ad8f9cc55aea09be96c66a60e516bc0faec328ddd5663592a7e1c
+    metadata.json:
+      path: experiments/electricity/runs/r7db38b7d4922/metadata.json
+      sha256: 6b257dfd17651f332394c5dd076a9e2856cd6c73e202caeb8d627c2708dbffdc
+    best_validation.json:
+      path: experiments/electricity/runs/r7db38b7d4922/best_validation.json
+      sha256: 9a56e3525f9797e330d02691523ae77fb9eaed70e213486c57c254ab8b1dbc86
+- study: electricity
+  run_id: r0426f6f1b5aa
+  role: b1
+  layers_budget: 4
+  seed: 37
+  label: 0.87M · TPA (8, 1) · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0426f6f1b5aa/config.yaml
+      sha256: 304db97e5c8f1d8c55a109e36ca541fb52816bde34b05852c035d63bb4a0dd4d
+    metrics.jsonl:
+      path: experiments/electricity/runs/r0426f6f1b5aa/metrics.jsonl
+      sha256: a50abed285bd4a97b6c0c9e529a0d0a2c5fbecc675c21c77ca281360a7a03903
+    completion.json:
+      path: experiments/electricity/runs/r0426f6f1b5aa/completion.json
+      sha256: 847ebd3d4f50507a6a09dc0403e0ee7ba9a69a65297f2ea9c5d4056a559eef81
+    metadata.json:
+      path: experiments/electricity/runs/r0426f6f1b5aa/metadata.json
+      sha256: 32ba3b15ba4c26028079fb2fcca0e6aef69df320fa0a736a8707ea75c58ce82e
+    best_validation.json:
+      path: experiments/electricity/runs/r0426f6f1b5aa/best_validation.json
+      sha256: 139fc64b4df7894df69466aee1ff118243f5513bf60c93ed119ed1aabed822de
+- study: electricity
+  run_id: r6bf034bd5649
+  role: b1
+  layers_budget: 4
+  seed: 53
+  label: 0.87M · TPA (8, 1) · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r6bf034bd5649/config.yaml
+      sha256: 0c2112cdc4c2b113311b436b980ba08377acd3c51627b10fefdf3cd5f0a25447
+    metrics.jsonl:
+      path: experiments/electricity/runs/r6bf034bd5649/metrics.jsonl
+      sha256: 75952e53ebf3aa0dd77db052d87d6833fdb74597a31b785317301142eba8d23a
+    completion.json:
+      path: experiments/electricity/runs/r6bf034bd5649/completion.json
+      sha256: 4454104cb698e84d6a381dd8dbdb5574171af62b1c9bc259eb2f19d8a232e0c5
+    metadata.json:
+      path: experiments/electricity/runs/r6bf034bd5649/metadata.json
+      sha256: 279ed0186f0eac5979ce552da76664634d28422da57f9cbb07bf287fda38db05
+    best_validation.json:
+      path: experiments/electricity/runs/r6bf034bd5649/best_validation.json
+      sha256: 328bea3855270112d9246b9b1edcad7ce6798f13e4f55feaf9a3c8fb282850e4
+- study: electricity
+  run_id: r42518ea5c9a2
+  role: b1
+  layers_budget: 4
+  seed: 71
+  label: 0.87M · TPA (8, 1) · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r42518ea5c9a2/config.yaml
+      sha256: ef4d52c60a9a74da040ed85116e5e63e11e8881d1b519b56e1d00a14d59efe3d
+    metrics.jsonl:
+      path: experiments/electricity/runs/r42518ea5c9a2/metrics.jsonl
+      sha256: ec5e0e28f886e5ad90730e60b67d4caf20b38b4073da9d8b2a8066be08859277
+    completion.json:
+      path: experiments/electricity/runs/r42518ea5c9a2/completion.json
+      sha256: af78c10c3d393e0493874fcdad16d4fed9feba5bcd4389a06fa9f493d6261a3d
+    metadata.json:
+      path: experiments/electricity/runs/r42518ea5c9a2/metadata.json
+      sha256: 57ae1355f4e21b8715f75b1d5f8d01025e36d58e0b9f6fd58fb91cb4346f1701
+    best_validation.json:
+      path: experiments/electricity/runs/r42518ea5c9a2/best_validation.json
+      sha256: 54f93dc9a13993ebe89d6ca4075e976342eb04dada7b9c609c9e1ef79ac48c06
+- study: electricity
+  run_id: re2d0f531ac8c
+  role: b1
+  layers_budget: 8
+  seed: 11
+  label: 6.9M · TPA (8, 1) · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re2d0f531ac8c/config.yaml
+      sha256: 706dd0c5d06feb3f8b836b27c28e19c0c99b3a99d77269053bce83b75c031c65
+    metrics.jsonl:
+      path: experiments/electricity/runs/re2d0f531ac8c/metrics.jsonl
+      sha256: 463a6d6dec75d5c69e56cd5d403aa9b8eb193a51074f5ad14650ac1ab844b9a1
+    completion.json:
+      path: experiments/electricity/runs/re2d0f531ac8c/completion.json
+      sha256: 1e2da0873598b81c6f9edc67e31c073f2e96fd2024ea82e4a04fad78e8f86202
+    metadata.json:
+      path: experiments/electricity/runs/re2d0f531ac8c/metadata.json
+      sha256: be8332e05206a8df997b67e28f97ec93e96db5b708f8a263f073c08470aa3452
+    best_validation.json:
+      path: experiments/electricity/runs/re2d0f531ac8c/best_validation.json
+      sha256: bcd3f0b9681d04c0591bcb8b53b4f61abaff59fac756e0874466f20db42b289e
+- study: electricity
+  run_id: r64e3affa42b5
+  role: b1
+  layers_budget: 8
+  seed: 23
+  label: 6.9M · TPA (8, 1) · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r64e3affa42b5/config.yaml
+      sha256: e59bd6d69c0a37a3cbbcd3771eed8daa66bd4e6b5fc7f8278f7b2145da040740
+    metrics.jsonl:
+      path: experiments/electricity/runs/r64e3affa42b5/metrics.jsonl
+      sha256: 8d2edddefaa48e0784dcfe8a39cdd59a8a8eab20b57ca31c936c23ca49370de7
+    completion.json:
+      path: experiments/electricity/runs/r64e3affa42b5/completion.json
+      sha256: a27be12a0f114d190b18061502f67c4da39ecb52d62b3ab3ce8cb6b8cb2260b4
+    metadata.json:
+      path: experiments/electricity/runs/r64e3affa42b5/metadata.json
+      sha256: c5c64ed9ed40d66d9d0355dac07ec47bd585221ab7a41aa132e3e29778ac1011
+    best_validation.json:
+      path: experiments/electricity/runs/r64e3affa42b5/best_validation.json
+      sha256: da25e3beea70b48e2d7c64bab96abf31e0bdf8fe3bf824a286574bab0323673d
+- study: electricity
+  run_id: r4cb8bf01b359
+  role: b1
+  layers_budget: 8
+  seed: 37
+  label: 6.9M · TPA (8, 1) · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4cb8bf01b359/config.yaml
+      sha256: f455eafed26feaf86eb75075aba6dd45d0b50e6fc74c56f18b13f4def5c9143d
+    metrics.jsonl:
+      path: experiments/electricity/runs/r4cb8bf01b359/metrics.jsonl
+      sha256: 66f79db8876c92c00e934a48bf4fc443111cd6765fb8120b35c6b85251d8e895
+    completion.json:
+      path: experiments/electricity/runs/r4cb8bf01b359/completion.json
+      sha256: 54f5cdc0980642394132267f90de57319435adb43e70b58d921336260312c887
+    metadata.json:
+      path: experiments/electricity/runs/r4cb8bf01b359/metadata.json
+      sha256: b0462e52893eae39006c6c99b2ec6442234a49c560982305ca03e490e669de18
+    best_validation.json:
+      path: experiments/electricity/runs/r4cb8bf01b359/best_validation.json
+      sha256: c6d89460857d5924512af41c13b957b87c59fefc1d1929b791b127978bb7a453
+- study: electricity
+  run_id: rd60eb6ba9167
+  role: b1
+  layers_budget: 8
+  seed: 53
+  label: 6.9M · TPA (8, 1) · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd60eb6ba9167/config.yaml
+      sha256: e832ade7c152e049b2a9e352a7fd1e057af59ad3ba8213090c0d4717455ff26b
+    metrics.jsonl:
+      path: experiments/electricity/runs/rd60eb6ba9167/metrics.jsonl
+      sha256: f2889a3abf62d65e7ca438796245d6f05f88fd9656d1bc44b4429d3905d37d4f
+    completion.json:
+      path: experiments/electricity/runs/rd60eb6ba9167/completion.json
+      sha256: 87c6b436dbd8159053d7066a7a549547422e90e8a7d4d23ba0d0b06dc9f2ebe7
+    metadata.json:
+      path: experiments/electricity/runs/rd60eb6ba9167/metadata.json
+      sha256: 3e3379b41abec96ceea0a8fd05ca28e6b77a2274b2974351c2266d21cc988b44
+    best_validation.json:
+      path: experiments/electricity/runs/rd60eb6ba9167/best_validation.json
+      sha256: e8ca3e19b7cca3455081c83f879f0ef556c0177e39f20d022fd273387a7c56bd
+- study: electricity
+  run_id: r1ca9253d4dc2
+  role: b1
+  layers_budget: 8
+  seed: 71
+  label: 6.9M · TPA (8, 1) · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r1ca9253d4dc2/config.yaml
+      sha256: a4fa7dc9bd81b18da11582b72231df393bfe7bf1b3d032f8ef80533b8dd85a14
+    metrics.jsonl:
+      path: experiments/electricity/runs/r1ca9253d4dc2/metrics.jsonl
+      sha256: 0afd9978efad877b68dc0155b77f9c17d20705434d1cc819c5190183160123da
+    completion.json:
+      path: experiments/electricity/runs/r1ca9253d4dc2/completion.json
+      sha256: a564c3ef7797a459ad022e981f71f0e05d35b4ce98189daca7415083f94fdb93
+    metadata.json:
+      path: experiments/electricity/runs/r1ca9253d4dc2/metadata.json
+      sha256: ba919ab5b54dd281c29f7915f3637859c194f625e66259fc25a092b7280cdd18
+    best_validation.json:
+      path: experiments/electricity/runs/r1ca9253d4dc2/best_validation.json
+      sha256: 3a5b8c69ada2cae001cf6d61627eb51fc886b6c83c134e34499789b2dd3c9b63
+- study: electricity
+  run_id: r13c1cf18e456
+  role: b1
+  layers_budget: 12
+  seed: 11
+  label: 23M · TPA (8, 1) · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r13c1cf18e456/config.yaml
+      sha256: 2b9fa51e3e74cca9bed8904a96b41dbcaf1cb7b07cf14267743b4d801737ad35
+    metrics.jsonl:
+      path: experiments/electricity/runs/r13c1cf18e456/metrics.jsonl
+      sha256: 48c6e1bad23454bc154e210afbe0d6578ed410ecfa68d02037055d0f53572b7f
+    completion.json:
+      path: experiments/electricity/runs/r13c1cf18e456/completion.json
+      sha256: ad736bd061f041bf3058de8bdf70e59d95e8136493bb6d7bebc1a12529f6e475
+    metadata.json:
+      path: experiments/electricity/runs/r13c1cf18e456/metadata.json
+      sha256: 997183401ef1170c54ecf421d3573368793092389cfd8a11cfb6547b73f22560
+    best_validation.json:
+      path: experiments/electricity/runs/r13c1cf18e456/best_validation.json
+      sha256: 80428b9003144b960e05d6d25d0ddb9bc7edcc35a757df851b71c55ebec3f654
+- study: electricity
+  run_id: rfe5549821913
+  role: b1
+  layers_budget: 12
+  seed: 23
+  label: 23M · TPA (8, 1) · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfe5549821913/config.yaml
+      sha256: 9c7b0eafb8a9e772c22e3fe38675cb07c4443712e9c479f7ed473523f3ff02a5
+    metrics.jsonl:
+      path: experiments/electricity/runs/rfe5549821913/metrics.jsonl
+      sha256: f16e2d9897e63b63f48e1c961c2a1775fbdd13ca826f9953b0a740cbf028f2b7
+    completion.json:
+      path: experiments/electricity/runs/rfe5549821913/completion.json
+      sha256: 24b38b84557699472c4ce37350c76a7b172a84ebd8b93f0abb097e5b81ca8fcf
+    metadata.json:
+      path: experiments/electricity/runs/rfe5549821913/metadata.json
+      sha256: 7eb8a16c4dba0275c6604c7450f8b974121616f440518dfedde3ef463e12e498
+    best_validation.json:
+      path: experiments/electricity/runs/rfe5549821913/best_validation.json
+      sha256: b491b716425e96e33e02e13dba697d2254c3fb1c28dbecfae60e3898e8ed042e
+- study: electricity
+  run_id: rc79be3891db9
+  role: b1
+  layers_budget: 12
+  seed: 37
+  label: 23M · TPA (8, 1) · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc79be3891db9/config.yaml
+      sha256: 2563409ec0d087dfc1e93e5f067baa0a24dd5cefd1977fd0c0717c44ec172859
+    metrics.jsonl:
+      path: experiments/electricity/runs/rc79be3891db9/metrics.jsonl
+      sha256: 14daf25772bd4213af989c53abdee585e460ddb2d72d2462a1dd32612a21c69d
+    completion.json:
+      path: experiments/electricity/runs/rc79be3891db9/completion.json
+      sha256: 529d4cdf9119c259bd83277f293e16d35a04ad7156c8ba03ed221f9fda73ad97
+    metadata.json:
+      path: experiments/electricity/runs/rc79be3891db9/metadata.json
+      sha256: e724687d4192d5b1e262fe0fd5f70fbae4dc21046b5ebe55e53fbc2bb97a8b2c
+    best_validation.json:
+      path: experiments/electricity/runs/rc79be3891db9/best_validation.json
+      sha256: 3bc87d5ee01783d18b95aa6003d2397abdc9e5e8a2e003619296f7b6691e586a
+- study: electricity
+  run_id: rc061c0d1099f
+  role: b1
+  layers_budget: 12
+  seed: 101
+  label: 23M · TPA (8, 1) · seed 101
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc061c0d1099f/config.yaml
+      sha256: 346bd697d2cbcb42f8bed4a946f5bab195862af5f2a54755f220b0daa442c111
+    metrics.jsonl:
+      path: experiments/electricity/runs/rc061c0d1099f/metrics.jsonl
+      sha256: ca058e96cd0bb9b36447b2d9e8f06ac532bba5d2052f6ca354f93b01efe43012
+    completion.json:
+      path: experiments/electricity/runs/rc061c0d1099f/completion.json
+      sha256: 4a4a9b9386c883cf5d65e28f75c7cd18517b26996df290302b8ecbbd4f8d3203
+    metadata.json:
+      path: experiments/electricity/runs/rc061c0d1099f/metadata.json
+      sha256: 1612c049b4248cf39a3d2777ecff470d38e2aa8a95d91a5a9f340fc022c58962
+    best_validation.json:
+      path: experiments/electricity/runs/rc061c0d1099f/best_validation.json
+      sha256: f3c9ad1f05a50a8c21737c1af3f6c099473b5622dda0aef6bb63b1983f338eae
+- study: electricity
+  run_id: r9fe3158bd111
+  role: b1
+  layers_budget: 12
+  seed: 103
+  label: 23M · TPA (8, 1) · seed 103
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9fe3158bd111/config.yaml
+      sha256: a872a027fb3cfc080b7e897abedb0faee3545ac2b3feaa3f0555a1481faa8d78
+    metrics.jsonl:
+      path: experiments/electricity/runs/r9fe3158bd111/metrics.jsonl
+      sha256: 573b6f55f4462513e4a690a936111f896640717ee93a4cb7f2c1dc82eb4f6939
+    completion.json:
+      path: experiments/electricity/runs/r9fe3158bd111/completion.json
+      sha256: ab5be14708824db66cde8f517d7ff519b36941cfdc8ca4535866ee173acfa7d9
+    metadata.json:
+      path: experiments/electricity/runs/r9fe3158bd111/metadata.json
+      sha256: c76a904cb93478af1f86733eeb53d004664c9315de1b214c4eb9793e0ef1a7b1
+    best_validation.json:
+      path: experiments/electricity/runs/r9fe3158bd111/best_validation.json
+      sha256: 1292b77b141cb53da8cd02cc2cae1913417b010aa1b7b150740958b70a813b4f
+- study: electricity
+  run_id: ra95a0fe239d0
+  role: b1
+  layers_budget: 12
+  seed: 107
+  label: 23M · TPA (8, 1) · seed 107
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra95a0fe239d0/config.yaml
+      sha256: 0d077996d52706caaa15aa2a69d006bb0c9aa6114dad9e17be620c71abc66c39
+    metrics.jsonl:
+      path: experiments/electricity/runs/ra95a0fe239d0/metrics.jsonl
+      sha256: dd5382066f3f109393857d4dfb081a18434591489ae076eb3033466cfb81ff3f
+    completion.json:
+      path: experiments/electricity/runs/ra95a0fe239d0/completion.json
+      sha256: 12054b356dba1554c468ec41ea102fdac57719d6b0e35ce169071aef804bcfa7
+    metadata.json:
+      path: experiments/electricity/runs/ra95a0fe239d0/metadata.json
+      sha256: 4b17305f51170efac6c4192cc60b67b2db988812038b6d8844b531388a26c2b5
+    best_validation.json:
+      path: experiments/electricity/runs/ra95a0fe239d0/best_validation.json
+      sha256: cf6a301ea6ae07f1ca5f07c109a98b06c1ce005eec51e2e5c64182ced37bfc88
+- study: electricity
+  run_id: r00cff3be6138
+  role: b1
+  layers_budget: 12
+  seed: 109
+  label: 23M · TPA (8, 1) · seed 109
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r00cff3be6138/config.yaml
+      sha256: e3b6158a25671af430e423c355331f3f9c4d3542626bfcb5fe864913ec19f656
+    metrics.jsonl:
+      path: experiments/electricity/runs/r00cff3be6138/metrics.jsonl
+      sha256: 1e481f2b3d5c7ea67593ee0b5290c20224a300e612c0649c0bb4c9be2ecd23b8
+    completion.json:
+      path: experiments/electricity/runs/r00cff3be6138/completion.json
+      sha256: f64f993eea876b03a6c8eb44cb1dbef7575fc008001860474bda0d80674d30c2
+    metadata.json:
+      path: experiments/electricity/runs/r00cff3be6138/metadata.json
+      sha256: 8e41095840e4f89cb9b5d840f61c9be04d6d46b22783c581e4004745f93d55f4
+    best_validation.json:
+      path: experiments/electricity/runs/r00cff3be6138/best_validation.json
+      sha256: d9b1d46a9b96e7c68a0e1205df1fb4109bf5ddd842641e8b73f0a5bc11395516
+- study: electricity
+  run_id: r0e686564ce6c
+  role: b1
+  layers_budget: 12
+  seed: 113
+  label: 23M · TPA (8, 1) · seed 113
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0e686564ce6c/config.yaml
+      sha256: 21c1bb6f110499147112cba8ae64e8d469ac47fd44df6622b2864f4df01e0b66
+    metrics.jsonl:
+      path: experiments/electricity/runs/r0e686564ce6c/metrics.jsonl
+      sha256: 618451430e7e950f4eb7fc133a7d5312fdd12afcea329726eff326361ccc4a0f
+    completion.json:
+      path: experiments/electricity/runs/r0e686564ce6c/completion.json
+      sha256: 0c6c82aa6e75ca8ab4c218d3eee21f732a511ff9e1f70a8609f3fcb3c311e0ca
+    metadata.json:
+      path: experiments/electricity/runs/r0e686564ce6c/metadata.json
+      sha256: 8753a43c219ca254f605f88bb03f2afc9e3401f8a75c3a4dc778e8ffd8da3ef4
+    best_validation.json:
+      path: experiments/electricity/runs/r0e686564ce6c/best_validation.json
+      sha256: 22d4998b61f4ddb01cc32d4188c40e34d30367def958c22e65ebe64193049806
+- study: electricity
+  run_id: rba2b577d3ed5
+  role: b1
+  layers_budget: 12
+  seed: 127
+  label: 23M · TPA (8, 1) · seed 127
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rba2b577d3ed5/config.yaml
+      sha256: 0cbc3c019d197148bf3d3e5d18d5ef04800ac9a6bc59728c2d39033b165b1d40
+    metrics.jsonl:
+      path: experiments/electricity/runs/rba2b577d3ed5/metrics.jsonl
+      sha256: 473bb1ae63f2436f4ec9af61cef8309e21ba38844fda271fd44f1355f03e9ed9
+    completion.json:
+      path: experiments/electricity/runs/rba2b577d3ed5/completion.json
+      sha256: 5a1558fcb4f00cc1cd5d0cc132025eab765bbec4ce2ab94fedc97a866fe76c40
+    metadata.json:
+      path: experiments/electricity/runs/rba2b577d3ed5/metadata.json
+      sha256: d2020c07cf21da942b02bb315a5ba14bbe3734be59f59bdf7d32cde6dbd8cbf8
+    best_validation.json:
+      path: experiments/electricity/runs/rba2b577d3ed5/best_validation.json
+      sha256: 4bab0ccf6e03d1d2181ec375edc16e018bb8528e231b28116a652b019852e6fc
+- study: electricity
+  run_id: r413ad74ee717
+  role: b1
+  layers_budget: 12
+  seed: 131
+  label: 23M · TPA (8, 1) · seed 131
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r413ad74ee717/config.yaml
+      sha256: e867e74b1dc1f134c968e52182cd84c228c407a36154e8be8f4a2ff49b5b2c1e
+    metrics.jsonl:
+      path: experiments/electricity/runs/r413ad74ee717/metrics.jsonl
+      sha256: 1a59e60d5af78cb2c9449b97de1e041c1b254d67e4f774337c659fac85b9c41e
+    completion.json:
+      path: experiments/electricity/runs/r413ad74ee717/completion.json
+      sha256: 2e72ad2d2dcc6f754f7609d05520f13014a7a88016e7da5183294de2b01016e4
+    metadata.json:
+      path: experiments/electricity/runs/r413ad74ee717/metadata.json
+      sha256: ff5c77620af4e5a0edbfdd160c60c647529e5b29ac2c6cd78f0a5803523e5f8d
+    best_validation.json:
+      path: experiments/electricity/runs/r413ad74ee717/best_validation.json
+      sha256: 5b6cea340f7aa50a74f8ea0114c820a55a6bfb6614931de75c89996e7f89495a
+- study: electricity
+  run_id: rd2315d3a0596
+  role: exp
+  layers_budget: 4
+  seed: 11
+  label: 0.87M · Exp · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd2315d3a0596/config.yaml
+      sha256: c66b80cf4643f0327eda949d5fe108c5680473428e36e49db367cebfd1b9f56a
+    metrics.jsonl:
+      path: experiments/electricity/runs/rd2315d3a0596/metrics.jsonl
+      sha256: 8de958ed4b669c1aada21d6f671514a6584bcbdabe6bae4d9fdfc0ebda9fc7e2
+    completion.json:
+      path: experiments/electricity/runs/rd2315d3a0596/completion.json
+      sha256: 7a35e7f75394e76ce9770ea5a087b4d78659202e6c295d6301e663784b26452f
+    metadata.json:
+      path: experiments/electricity/runs/rd2315d3a0596/metadata.json
+      sha256: 5c1911102bb7a1d07864d6a6c6363f553b95ffc05a4d1d0d636de4bd1bdc87d2
+    best_validation.json:
+      path: experiments/electricity/runs/rd2315d3a0596/best_validation.json
+      sha256: 0034b95fb0610dfb062eda4a456b33769c1b9be209c870543aa9e2dc5b1118da
+- study: electricity
+  run_id: r3aa9c6b476ec
+  role: exp
+  layers_budget: 4
+  seed: 23
+  label: 0.87M · Exp · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3aa9c6b476ec/config.yaml
+      sha256: cd6072434261145e9cbe31a402bca73205858e9d8adc9ccbbb827b71f6ea90c5
+    metrics.jsonl:
+      path: experiments/electricity/runs/r3aa9c6b476ec/metrics.jsonl
+      sha256: fd6dddec79939958de8f0bf2d1c6e66bee95f716ecaa8481233e7e9533dc7662
+    completion.json:
+      path: experiments/electricity/runs/r3aa9c6b476ec/completion.json
+      sha256: 152c3a8803856753867c8ecb666b0f497106e010b80dcf2d65a5b00d3bbaa504
+    metadata.json:
+      path: experiments/electricity/runs/r3aa9c6b476ec/metadata.json
+      sha256: c378ec83b70b7eead4d8894e4b7a651c754e8cf502dc6972f7959ac5e532024b
+    best_validation.json:
+      path: experiments/electricity/runs/r3aa9c6b476ec/best_validation.json
+      sha256: 5d9b2c988d1192d0186b7b9f5c6f94dda76c9eb8d8deb8782013316573bf17fe
+- study: electricity
+  run_id: r4857ac20e278
+  role: exp
+  layers_budget: 4
+  seed: 37
+  label: 0.87M · Exp · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4857ac20e278/config.yaml
+      sha256: 66f4721685ae12dc0b402af26b72afc62c6669ac8b5e73d583262caa9c0eb334
+    metrics.jsonl:
+      path: experiments/electricity/runs/r4857ac20e278/metrics.jsonl
+      sha256: 890b42507a037328cd41a40b920d9f6bbfd9f2a983152767097a7c4139b65731
+    completion.json:
+      path: experiments/electricity/runs/r4857ac20e278/completion.json
+      sha256: b58c5cae0caeb29eec2d5e21abafda510e55f803487be6b3ff12ce82eeadf94a
+    metadata.json:
+      path: experiments/electricity/runs/r4857ac20e278/metadata.json
+      sha256: 34020422a0ebe981ef3765caa4a8e09cf208193d01e75b9c8475b770e0c5a80a
+    best_validation.json:
+      path: experiments/electricity/runs/r4857ac20e278/best_validation.json
+      sha256: 5b340dcc94703aa27ffa5f27cfea1cf1dca202a09521356539e07acaaf853750
+- study: electricity
+  run_id: r051b41daacda
+  role: exp
+  layers_budget: 4
+  seed: 53
+  label: 0.87M · Exp · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r051b41daacda/config.yaml
+      sha256: f7c3bbefc3af558cc9fcb573c930f35d10560d9f675e5f385a719298d47e2e8a
+    metrics.jsonl:
+      path: experiments/electricity/runs/r051b41daacda/metrics.jsonl
+      sha256: 27e7a94c488aeccc0a2f95dce43574b449fba58ee86748dc3091891649447efa
+    completion.json:
+      path: experiments/electricity/runs/r051b41daacda/completion.json
+      sha256: 507aa63bfca57f1b1daa8a0769e00655b158655613103b206545bb561b9d03c6
+    metadata.json:
+      path: experiments/electricity/runs/r051b41daacda/metadata.json
+      sha256: 80f6efd34b0249f0bf876f23ea6a53374e66147aca6c906b81daafc2b7b79fd4
+    best_validation.json:
+      path: experiments/electricity/runs/r051b41daacda/best_validation.json
+      sha256: ccf7bdc79f49a49b075251b21a9c1306eb7d942708caf609740f77b4ab96e5c2
+- study: electricity
+  run_id: rb45766e64c4c
+  role: exp
+  layers_budget: 4
+  seed: 71
+  label: 0.87M · Exp · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb45766e64c4c/config.yaml
+      sha256: ade0f1d34a1320931b27f43135a1f1dca88188666a881f718ff4be4141899e46
+    metrics.jsonl:
+      path: experiments/electricity/runs/rb45766e64c4c/metrics.jsonl
+      sha256: 5ee0998242555bbef0da13e8561277a6f52e2e68033b51a240bc1b43f58497e9
+    completion.json:
+      path: experiments/electricity/runs/rb45766e64c4c/completion.json
+      sha256: 719e3163383461c8b9f613712c5c2d23f651042c60a7159e16200521633c44f2
+    metadata.json:
+      path: experiments/electricity/runs/rb45766e64c4c/metadata.json
+      sha256: df0c4da89fd4c9350d7364825faf1ab3570d0b754aecb783c8b4c9f636758c94
+    best_validation.json:
+      path: experiments/electricity/runs/rb45766e64c4c/best_validation.json
+      sha256: 05a8dd8301547408497f2793ec5bb4437c03772f7cc57f575c89de9d659b634a
+- study: electricity
+  run_id: r3e6d6cd7cd2e
+  role: exp
+  layers_budget: 8
+  seed: 11
+  label: 6.9M · Exp · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3e6d6cd7cd2e/config.yaml
+      sha256: 49c4d9a62cd1a38bbd9ad971e9ca6403469319594f8a8b179aa34923b44427f6
+    metrics.jsonl:
+      path: experiments/electricity/runs/r3e6d6cd7cd2e/metrics.jsonl
+      sha256: 8ff39e94b09f626d36850ec5a75b0a4dafcd9ee27bc40ee29d30545ce5da0a4f
+    completion.json:
+      path: experiments/electricity/runs/r3e6d6cd7cd2e/completion.json
+      sha256: e2e4c9b74bddd7a8d2b20478473a4c7f93492b2ee4c8d33a1a13e43eff8c1cf3
+    metadata.json:
+      path: experiments/electricity/runs/r3e6d6cd7cd2e/metadata.json
+      sha256: f57ea49145623c456a5e8b24775cb98b34ea62f45d7240d3d3b62d6e2063fbd8
+    best_validation.json:
+      path: experiments/electricity/runs/r3e6d6cd7cd2e/best_validation.json
+      sha256: 9f7824d4480378f25638c61b7ec71fed465dc45d35de3139b6986a6ba2cb4598
+- study: electricity
+  run_id: r37c0768cc475
+  role: exp
+  layers_budget: 8
+  seed: 23
+  label: 6.9M · Exp · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r37c0768cc475/config.yaml
+      sha256: 540d17be7e3b2f63aa4e8ec62bd126edb5af9340e76580265688b0dbc50744d0
+    metrics.jsonl:
+      path: experiments/electricity/runs/r37c0768cc475/metrics.jsonl
+      sha256: 8129885b7deddfad22031b64856c7bc0966a8a0d7bd1db41caa7c5abf8141cf0
+    completion.json:
+      path: experiments/electricity/runs/r37c0768cc475/completion.json
+      sha256: 8e7d99c6b256ffb14ebf78728e5de926667c323eb8c5ad4eedb13607ffa260f4
+    metadata.json:
+      path: experiments/electricity/runs/r37c0768cc475/metadata.json
+      sha256: 415a2cdc8c73f578d977752378c14e9923e1c3a5cf08079fc4e6bd58028a1bd6
+    best_validation.json:
+      path: experiments/electricity/runs/r37c0768cc475/best_validation.json
+      sha256: 6230137b09fd36d5d9f11a2bce30a3840640ff11854d3e04ee88ec33cd9a012f
+- study: electricity
+  run_id: rc0b8d09acfe1
+  role: exp
+  layers_budget: 8
+  seed: 37
+  label: 6.9M · Exp · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc0b8d09acfe1/config.yaml
+      sha256: c2263fe139f72217927919048aca2debb493859ba76a461a9531c19bc4bc889d
+    metrics.jsonl:
+      path: experiments/electricity/runs/rc0b8d09acfe1/metrics.jsonl
+      sha256: df47d954c2fa133b13c4151cacdadd69bf13b4c505e15641ec02a0ad9dcd8e9e
+    completion.json:
+      path: experiments/electricity/runs/rc0b8d09acfe1/completion.json
+      sha256: 3aa330514caa6608361f00ddf08b8d3d21b81ec80e01e6722ce7e76c1d44c099
+    metadata.json:
+      path: experiments/electricity/runs/rc0b8d09acfe1/metadata.json
+      sha256: 1634039aee71bfbe94dbc036f49fee9c3db69cd0699401c1725f757990c7125e
+    best_validation.json:
+      path: experiments/electricity/runs/rc0b8d09acfe1/best_validation.json
+      sha256: b29ddab805cdffad3826898601c0c98f5de26eb4911bec94de4fdc8c7cf48b72
+- study: electricity
+  run_id: r718fa6925671
+  role: exp
+  layers_budget: 8
+  seed: 53
+  label: 6.9M · Exp · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r718fa6925671/config.yaml
+      sha256: 5a84a7178e364893c77e6330d1e2a42c772fdb75ad21a958a4e0f81a429622e2
+    metrics.jsonl:
+      path: experiments/electricity/runs/r718fa6925671/metrics.jsonl
+      sha256: e90f40d4b8616e5b37911d75906216632954b2f3ea423dee7ae8f8f7f602c2d8
+    completion.json:
+      path: experiments/electricity/runs/r718fa6925671/completion.json
+      sha256: b6f4a0e70c09978f5cf8889c65ea2c1e6b07c90890c8229c18ef2f99c93bb8f5
+    metadata.json:
+      path: experiments/electricity/runs/r718fa6925671/metadata.json
+      sha256: f62610b7a58d4a2f107f16d246c62ac741eeb808d29f9f0c495b4b7251746856
+    best_validation.json:
+      path: experiments/electricity/runs/r718fa6925671/best_validation.json
+      sha256: 1731db87e7848c4777ac9823709e896da9934ed18b7b7870e74cd540566290c2
+- study: electricity
+  run_id: r00bb3cd8118c
+  role: exp
+  layers_budget: 8
+  seed: 71
+  label: 6.9M · Exp · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r00bb3cd8118c/config.yaml
+      sha256: a8101271a408304a9ce03319279840399f6069f17f0d22a8c717dac2e9a7fdcd
+    metrics.jsonl:
+      path: experiments/electricity/runs/r00bb3cd8118c/metrics.jsonl
+      sha256: 7790cbde81da378f9a92c5f341c14bd6c5922607c66d557b5fbb0ac02f4509f2
+    completion.json:
+      path: experiments/electricity/runs/r00bb3cd8118c/completion.json
+      sha256: 73b0342ba7e10ac66b50ffa0828f179b727f1c5046960d913ec7dab897234f85
+    metadata.json:
+      path: experiments/electricity/runs/r00bb3cd8118c/metadata.json
+      sha256: 2f165e0d9282f5a150bcb5b62309735aeba74aa2f0f7312255405b690efce759
+    best_validation.json:
+      path: experiments/electricity/runs/r00bb3cd8118c/best_validation.json
+      sha256: c75587420a34deec5db4ee97fde2dc1d2710420ca24cd54f08f845f303b501ca
+- study: electricity
+  run_id: rcb4952519461
+  role: exp
+  layers_budget: 12
+  seed: 11
+  label: 23M · Exp · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rcb4952519461/config.yaml
+      sha256: e259941c0822fbc0faaf9383da887b83b2118e4f2c63728bc913acf660974bd0
+    metrics.jsonl:
+      path: experiments/electricity/runs/rcb4952519461/metrics.jsonl
+      sha256: d1c9bb27106f0235842017ca3ac2b662985382f795d191075a4ca1fefda39486
+    completion.json:
+      path: experiments/electricity/runs/rcb4952519461/completion.json
+      sha256: d1ff45a65b4388a8b223738940aa1dae65ed9e295fbd139994832e80b6058ad7
+    metadata.json:
+      path: experiments/electricity/runs/rcb4952519461/metadata.json
+      sha256: 24f04ae4243d675dc3c3492d35cf6ab56dd7cd3468a6b6e7ba16dee427bbcb37
+    best_validation.json:
+      path: experiments/electricity/runs/rcb4952519461/best_validation.json
+      sha256: e31a35e4eb4a2114b7bca59585e19c89f168b7c018a749365c4bc00da539d8a3
+- study: electricity
+  run_id: r96aa75b5c063
+  role: exp
+  layers_budget: 12
+  seed: 23
+  label: 23M · Exp · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r96aa75b5c063/config.yaml
+      sha256: 09c3ff438d687059ff253797e9dc6613c999738b9dc20d7773ab02cc0d8f6eb1
+    metrics.jsonl:
+      path: experiments/electricity/runs/r96aa75b5c063/metrics.jsonl
+      sha256: ac68e727ec198252f74cb4715fb90117e7d1bc6b8f90b15fc2868d01e92333ed
+    completion.json:
+      path: experiments/electricity/runs/r96aa75b5c063/completion.json
+      sha256: 344fe8995eb909dae3d94e995aae72e4a9e792fa4769c5e9eb41613fdfacd5f0
+    metadata.json:
+      path: experiments/electricity/runs/r96aa75b5c063/metadata.json
+      sha256: a8e65605c1963402e73e08cc505eba321e29abcedbdb0033b68874b31e71e84d
+    best_validation.json:
+      path: experiments/electricity/runs/r96aa75b5c063/best_validation.json
+      sha256: 25d8dfcca6589d70e40ecb062637cf76954ed53fcbfdb266e929c44cae95c207
+- study: electricity
+  run_id: r0c71ea929c32
+  role: exp
+  layers_budget: 12
+  seed: 37
+  label: 23M · Exp · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0c71ea929c32/config.yaml
+      sha256: 20ce7fb0f3354a5eef67ddc7e6458ea9c3ef74f78b480ee5d8fd8c5eb7099adb
+    metrics.jsonl:
+      path: experiments/electricity/runs/r0c71ea929c32/metrics.jsonl
+      sha256: bbc0577cfa0771bdec2b62d574d3bcd3744bc161d8ca015ac201e4946260d047
+    completion.json:
+      path: experiments/electricity/runs/r0c71ea929c32/completion.json
+      sha256: 416aff25bf833ac951f4f3669d8450401eed4433b3f651862e63a973d138e2e5
+    metadata.json:
+      path: experiments/electricity/runs/r0c71ea929c32/metadata.json
+      sha256: b5f723634563879d5be51f3b20ce1d25e3a38e74dc6b5cb39751ca3e08c662cb
+    best_validation.json:
+      path: experiments/electricity/runs/r0c71ea929c32/best_validation.json
+      sha256: f81a54e4dab5f63058f836cf26f3086703021bb94f6e99c6acf484c50d583240
+- study: electricity
+  run_id: r5297bce8eff9
+  role: exp
+  layers_budget: 12
+  seed: 101
+  label: 23M · Exp · seed 101
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5297bce8eff9/config.yaml
+      sha256: aadfa8daad94970bd9d6cc7084463c0958b8287e130bae7b8b50ee64694b4593
+    metrics.jsonl:
+      path: experiments/electricity/runs/r5297bce8eff9/metrics.jsonl
+      sha256: 21deefa307cebcd97c0a5df3a8d3a92298988bf1d329ff3734c01e6f88145d23
+    completion.json:
+      path: experiments/electricity/runs/r5297bce8eff9/completion.json
+      sha256: fd611208a286648a0d757efe61e7b8418654672b45ff956abc0baf2053f9cccb
+    metadata.json:
+      path: experiments/electricity/runs/r5297bce8eff9/metadata.json
+      sha256: 9c506be53c35579d0f8ed6224419e1cc1161d51e954a9a1addb22bbb8864368d
+    best_validation.json:
+      path: experiments/electricity/runs/r5297bce8eff9/best_validation.json
+      sha256: c77e2dbe51d7b1a2577962f21a707c9f22bc767c8869770739aa1896609c2aaf
+- study: electricity
+  run_id: r81c2bb13bd8e
+  role: exp
+  layers_budget: 12
+  seed: 103
+  label: 23M · Exp · seed 103
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r81c2bb13bd8e/config.yaml
+      sha256: dd34e16667daeeef07df199b3df00e9aef9596bb8a4ab294733979b7a7afcadf
+    metrics.jsonl:
+      path: experiments/electricity/runs/r81c2bb13bd8e/metrics.jsonl
+      sha256: 7effd686c3e90e53a7a8c0c3a85eb0cd7315101a2fd1c9105cc6658fef8fd896
+    completion.json:
+      path: experiments/electricity/runs/r81c2bb13bd8e/completion.json
+      sha256: 6517ae9220534d793380bfdad3447ea0f25a2d014b2ca2bacf2211cf4e03fce3
+    metadata.json:
+      path: experiments/electricity/runs/r81c2bb13bd8e/metadata.json
+      sha256: 1e84afbdc19a4008d8ffc2b72ff85cf2281b7d953336cc8821e31527cf335917
+    best_validation.json:
+      path: experiments/electricity/runs/r81c2bb13bd8e/best_validation.json
+      sha256: f3a38c7d491ead14269c0db36aac1c0ef31f0721d0da5209717ffa358a64d285
+- study: electricity
+  run_id: rdbbe889c06e6
+  role: exp
+  layers_budget: 12
+  seed: 107
+  label: 23M · Exp · seed 107
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rdbbe889c06e6/config.yaml
+      sha256: 6933875582f5aace86e295631b1ccd95d1482f86c576e3729f123946a4c3562c
+    metrics.jsonl:
+      path: experiments/electricity/runs/rdbbe889c06e6/metrics.jsonl
+      sha256: 58f5bfbf28a4c73129adad9aed8856f856dbecc725e05bd946ec167eb7ecdb8a
+    completion.json:
+      path: experiments/electricity/runs/rdbbe889c06e6/completion.json
+      sha256: 525237de9183bacfaff88a81ea1cd5ff21dc89ec1eb4557fcebb89b313bdab50
+    metadata.json:
+      path: experiments/electricity/runs/rdbbe889c06e6/metadata.json
+      sha256: 5bdd9f05298217952790580fe24eebe39c7daf39776479760ef0e74deb8f9061
+    best_validation.json:
+      path: experiments/electricity/runs/rdbbe889c06e6/best_validation.json
+      sha256: 2899d82e5b315ee41a315c86bf8744c70823ae324746ac364dd32f32715f0a20
+- study: electricity
+  run_id: rbbc9f77e8fbf
+  role: exp
+  layers_budget: 12
+  seed: 109
+  label: 23M · Exp · seed 109
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rbbc9f77e8fbf/config.yaml
+      sha256: cbccf5231398a12164bd27125acddd74e9c01d668d55d6516418af7dd7b7b937
+    metrics.jsonl:
+      path: experiments/electricity/runs/rbbc9f77e8fbf/metrics.jsonl
+      sha256: 0667928c4441df027be7caed07a5a8972e16e4d75868057f73315f65400add94
+    completion.json:
+      path: experiments/electricity/runs/rbbc9f77e8fbf/completion.json
+      sha256: 39d1bea89dea2ab4c2dbf52d394e7dcd4c141d5a9d5c28da3035102153c3a8ce
+    metadata.json:
+      path: experiments/electricity/runs/rbbc9f77e8fbf/metadata.json
+      sha256: 2bfc4667c7194d459bce163a8dd2719d6e6063f9c3520faa9b89f2fc047a0f2f
+    best_validation.json:
+      path: experiments/electricity/runs/rbbc9f77e8fbf/best_validation.json
+      sha256: 684a6a1fdd1465bd3b3e69942ee97d97f2fa52b4018713ea9716d2154f5e496f
+- study: electricity
+  run_id: rc4557525ad2c
+  role: exp
+  layers_budget: 12
+  seed: 113
+  label: 23M · Exp · seed 113
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc4557525ad2c/config.yaml
+      sha256: d22beb3f8a21a1b38565034511a09131a0290d426281d0c3ec249e6eb496b000
+    metrics.jsonl:
+      path: experiments/electricity/runs/rc4557525ad2c/metrics.jsonl
+      sha256: 60a1bb49fe367751cafe590be0dba4b7ac0bf3446e08655169d7763bbf7d91de
+    completion.json:
+      path: experiments/electricity/runs/rc4557525ad2c/completion.json
+      sha256: d05fb95264414254f25ecba23f514c6dae8fababe3275ac7b29d62209d93214e
+    metadata.json:
+      path: experiments/electricity/runs/rc4557525ad2c/metadata.json
+      sha256: 63b76ba24e632956d97af8ed21ac0c7acc5c397640d149b180996ad591a1a81f
+    best_validation.json:
+      path: experiments/electricity/runs/rc4557525ad2c/best_validation.json
+      sha256: 68ea84475511c9cf71320d6fcc06c5171ddf25ee4629979aab8855e47e7a193b
+- study: electricity
+  run_id: rf560fd82b00c
+  role: exp
+  layers_budget: 12
+  seed: 127
+  label: 23M · Exp · seed 127
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf560fd82b00c/config.yaml
+      sha256: a059baa39a1c093d2989344efc96ee76404006f33dc1b4f1420fa86985ba2a08
+    metrics.jsonl:
+      path: experiments/electricity/runs/rf560fd82b00c/metrics.jsonl
+      sha256: d5e22f4e0c731620d8997c36c2600f207e1e188fa50c6cdd5caeb6e0f1b8c18c
+    completion.json:
+      path: experiments/electricity/runs/rf560fd82b00c/completion.json
+      sha256: a38cf3210c59f347a6f524f49d0d6273af629f3d8c54adf7454a0dfe90ac84ee
+    metadata.json:
+      path: experiments/electricity/runs/rf560fd82b00c/metadata.json
+      sha256: 1b7ca54311b45ad409f3504e9a8dad7ee532bcaff88b7803ff2ee52a52de9425
+    best_validation.json:
+      path: experiments/electricity/runs/rf560fd82b00c/best_validation.json
+      sha256: f25aa16944a158f1626404f6db7ff19f4538626691393015dc0ed1b9475bf26b
+- study: electricity
+  run_id: r5ede6e24c802
+  role: exp
+  layers_budget: 12
+  seed: 131
+  label: 23M · Exp · seed 131
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5ede6e24c802/config.yaml
+      sha256: 9f9ed689581d21300319fae09778571eaeb08c8d5b084022d7eaa2d3457be00d
+    metrics.jsonl:
+      path: experiments/electricity/runs/r5ede6e24c802/metrics.jsonl
+      sha256: cac711c51dc34e6a8ba8022ed5bb886f80f5b3fe56903a19c55547dae22df995
+    completion.json:
+      path: experiments/electricity/runs/r5ede6e24c802/completion.json
+      sha256: 5152a2ef9ec54dd2933522263906b9ce3d1bf23ed4fa1ff6622bbe71b60b9364
+    metadata.json:
+      path: experiments/electricity/runs/r5ede6e24c802/metadata.json
+      sha256: 91fdf9ceec58e9245f9b865798edc900adf89d2353673b1edf0b0edaa091cef3
+    best_validation.json:
+      path: experiments/electricity/runs/r5ede6e24c802/best_validation.json
+      sha256: 1de1e557d787e539b643c44c02129dec699af2c7df67c22784922cfd1c84d583
+- study: electricity
+  run_id: r0b989ace1022
+  role: gdn
+  layers_budget: 4
+  seed: 11
+  label: 0.87M · GDN · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0b989ace1022/config.yaml
+      sha256: a8f952396ad121b9520a99c67094dc034a04e84a062fffdbc79dc1080e555cce
+    metrics.jsonl:
+      path: experiments/electricity/runs/r0b989ace1022/metrics.jsonl
+      sha256: 5648ed218ac1da05584c2d66b208165aea96c9b2ec9468ff45edbefc6aaea5eb
+    completion.json:
+      path: experiments/electricity/runs/r0b989ace1022/completion.json
+      sha256: 42b5e6305117958592ee743c623ac5214b71a2d6d9117edc4755cdfcab079784
+    metadata.json:
+      path: experiments/electricity/runs/r0b989ace1022/metadata.json
+      sha256: 0bb4f30a0b7308c579ff4184f2f34fa6819ea520689bed3931fae048e770853a
+    best_validation.json:
+      path: experiments/electricity/runs/r0b989ace1022/best_validation.json
+      sha256: 321ee0b8266f57869a2ca8c8003157dc3c27d0d957ad5530da6cd059a37d74ae
+- study: electricity
+  run_id: r0910b4134ce2
+  role: gdn
+  layers_budget: 4
+  seed: 23
+  label: 0.87M · GDN · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0910b4134ce2/config.yaml
+      sha256: 6d1c7bf3d280752540cfc0827c7b8b526bba332bfdb7b35a852c6affbc6fbec9
+    metrics.jsonl:
+      path: experiments/electricity/runs/r0910b4134ce2/metrics.jsonl
+      sha256: 4972700189555a7f5e8c662605b2d82af5b17d64f5db4e330e324a9f127b3531
+    completion.json:
+      path: experiments/electricity/runs/r0910b4134ce2/completion.json
+      sha256: e0f41d0b61f2851ecb1d8ae16b46e000c248c3b4f62f10921bca75d4774623e2
+    metadata.json:
+      path: experiments/electricity/runs/r0910b4134ce2/metadata.json
+      sha256: 8e0694492b913609f90f852f5bb90b8b6106b5e8196c0307365a51ba600452c5
+    best_validation.json:
+      path: experiments/electricity/runs/r0910b4134ce2/best_validation.json
+      sha256: 9a9e2697e528f0ec69153d75e55044cc59a8b3ae7aecb72ab3c831b125b2e9b9
+- study: electricity
+  run_id: ra647d8222733
+  role: gdn
+  layers_budget: 4
+  seed: 37
+  label: 0.87M · GDN · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra647d8222733/config.yaml
+      sha256: 74a58d6820a0da623b43f60bde54b976597b2b3e479ad568be0f19e10fa29098
+    metrics.jsonl:
+      path: experiments/electricity/runs/ra647d8222733/metrics.jsonl
+      sha256: a53ac4f5732339bf4d579d942ca3fd63ba546683499fd35e42b6f5dd15663e49
+    completion.json:
+      path: experiments/electricity/runs/ra647d8222733/completion.json
+      sha256: dece2970b135ef83e7bc7ce4dda65ba3cf568bed8eb77040d378c995dc6d9a62
+    metadata.json:
+      path: experiments/electricity/runs/ra647d8222733/metadata.json
+      sha256: f4fb813848f3dfadbb40b98b16d58165dfb7190c9aeadde39f05cfff45fc696d
+    best_validation.json:
+      path: experiments/electricity/runs/ra647d8222733/best_validation.json
+      sha256: a2ddc71636d311e9b4831739e07c265ef85b4ac0049a61b53293854144f4179a
+- study: electricity
+  run_id: r73c7a1c0ab1c
+  role: gdn
+  layers_budget: 4
+  seed: 53
+  label: 0.87M · GDN · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r73c7a1c0ab1c/config.yaml
+      sha256: 42c9d4cb33e2df5b6d447a6a8358e917f205d1110de55e8884f21402c37136c9
+    metrics.jsonl:
+      path: experiments/electricity/runs/r73c7a1c0ab1c/metrics.jsonl
+      sha256: 2ce5981ea3c4a2f9b9315ce993fb992279bad1eccb713566f0c922a63d87c6f7
+    completion.json:
+      path: experiments/electricity/runs/r73c7a1c0ab1c/completion.json
+      sha256: 2c86284c108e447f08d75d2d27c69636ad80c2b526df8689dcc3fd35b7e43864
+    metadata.json:
+      path: experiments/electricity/runs/r73c7a1c0ab1c/metadata.json
+      sha256: cad05ddef3055d8db3e69b0b0533afaf93557b8a47c078bd28f490fb7df3547f
+    best_validation.json:
+      path: experiments/electricity/runs/r73c7a1c0ab1c/best_validation.json
+      sha256: 842376cdda7aa1a0c5d50fb4d41fb19e7405560120c6c400d9c14f711abe126c
+- study: electricity
+  run_id: r3b4c813c3a7b
+  role: gdn
+  layers_budget: 4
+  seed: 71
+  label: 0.87M · GDN · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3b4c813c3a7b/config.yaml
+      sha256: bddcc400388395913cbcae7e7e993064fb87b0aa373497a8759f7975f829cc1e
+    metrics.jsonl:
+      path: experiments/electricity/runs/r3b4c813c3a7b/metrics.jsonl
+      sha256: 4d94f4042fdf4bd33e07a757097a03888d001418dad021a659e09847b4831f8f
+    completion.json:
+      path: experiments/electricity/runs/r3b4c813c3a7b/completion.json
+      sha256: e1e9a7d049d07980e0dcb316abc712361853654d48740349042c16a40106c994
+    metadata.json:
+      path: experiments/electricity/runs/r3b4c813c3a7b/metadata.json
+      sha256: 5e7853934bc22f1ebe56be785202d43183b4f36ece3da74a63357587bd53bece
+    best_validation.json:
+      path: experiments/electricity/runs/r3b4c813c3a7b/best_validation.json
+      sha256: 3725af9d4a39f848f2cc08263d65e1c37fa97d8860a6f6d04c4c63df8e8ee61d
+- study: electricity
+  run_id: r5a85b60cef5c
+  role: gdn
+  layers_budget: 8
+  seed: 11
+  label: 6.9M · GDN · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5a85b60cef5c/config.yaml
+      sha256: b6c1ef68618ef4026b6e140e2b591725a2226c8eee47580cec976d05abc80da0
+    metrics.jsonl:
+      path: experiments/electricity/runs/r5a85b60cef5c/metrics.jsonl
+      sha256: 46091db7cc61be665a992d391c46ff18fe52da473ab162807ed3e7688c6c21f5
+    completion.json:
+      path: experiments/electricity/runs/r5a85b60cef5c/completion.json
+      sha256: 7cf41d11f1e03afd6a1000bb70f8706f48b6243578433c9297517a097f63f5dc
+    metadata.json:
+      path: experiments/electricity/runs/r5a85b60cef5c/metadata.json
+      sha256: 1c4dcda147ec4710c4c321bf222a1bc0c0b471cca37a9c69c03c60fbf26fc80b
+    best_validation.json:
+      path: experiments/electricity/runs/r5a85b60cef5c/best_validation.json
+      sha256: c971c0488ae1201c133923e3e4a34d6a4f425b9bcd93417fe30e98bd2fbca341
+- study: electricity
+  run_id: r63abc5da2e86
+  role: gdn
+  layers_budget: 8
+  seed: 23
+  label: 6.9M · GDN · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r63abc5da2e86/config.yaml
+      sha256: 02ea4bd62c7225aba3cf0b4d6e47bba802cea9a2777d845479a7addea06e1a41
+    metrics.jsonl:
+      path: experiments/electricity/runs/r63abc5da2e86/metrics.jsonl
+      sha256: dc8294ea42a2c2c385373ce2cd9fbdefb74ec9be47d16ca3621d7445f63195ac
+    completion.json:
+      path: experiments/electricity/runs/r63abc5da2e86/completion.json
+      sha256: af461f7326998c4b526803efc88dfbbbdf52499d1fdb7bb1703cd6a26eccdd9c
+    metadata.json:
+      path: experiments/electricity/runs/r63abc5da2e86/metadata.json
+      sha256: 1e03505b214b7f3ad7f6a5f70a679b891673789ac0ad4bfd0c06b45651c038bd
+    best_validation.json:
+      path: experiments/electricity/runs/r63abc5da2e86/best_validation.json
+      sha256: 2afffd16bbcca0e4d462c5c91ea5aad2c566a07aa40a2a6d5b4b9f421714cd77
+- study: electricity
+  run_id: r3118b6e7ed1e
+  role: gdn
+  layers_budget: 8
+  seed: 37
+  label: 6.9M · GDN · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3118b6e7ed1e/config.yaml
+      sha256: 09a204990513d60f34ffa157ff4cc56406d9d3211fbe4127b3baecf4b1d58a1d
+    metrics.jsonl:
+      path: experiments/electricity/runs/r3118b6e7ed1e/metrics.jsonl
+      sha256: 812121279074bc49ad1e09925c3682c3639aa1c37d131848b23e2057f611b420
+    completion.json:
+      path: experiments/electricity/runs/r3118b6e7ed1e/completion.json
+      sha256: 822123b15a31484122d91d1705b9136b616ae78c121e47358f1a728a79d993c8
+    metadata.json:
+      path: experiments/electricity/runs/r3118b6e7ed1e/metadata.json
+      sha256: ecd1f7e758434dc350199221f2801c500c5ae4ac4493b18613320f37e4cc16cf
+    best_validation.json:
+      path: experiments/electricity/runs/r3118b6e7ed1e/best_validation.json
+      sha256: 11a8dd1abe7a8197d5c9212e8ad81624af176344e90e8e32155e760e4ffc9d82
+- study: electricity
+  run_id: r956e7e68c92b
+  role: gdn
+  layers_budget: 8
+  seed: 53
+  label: 6.9M · GDN · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r956e7e68c92b/config.yaml
+      sha256: 3498c5c6015fbeb504e4aeac320909993ed584002b2b3d03cee7a1b790179159
+    metrics.jsonl:
+      path: experiments/electricity/runs/r956e7e68c92b/metrics.jsonl
+      sha256: 28f9b82563931067778391c6740ce30f016b973ef7f957225ebb7fbb2aec600a
+    completion.json:
+      path: experiments/electricity/runs/r956e7e68c92b/completion.json
+      sha256: 09dad5102c48a5f4b1fbfdf86e3d48cd2401dfe11741d0596fda148c59411256
+    metadata.json:
+      path: experiments/electricity/runs/r956e7e68c92b/metadata.json
+      sha256: 9252627ccc73487820a27b4f708baea81de020ed50b4f3ec2325a4cec47f900f
+    best_validation.json:
+      path: experiments/electricity/runs/r956e7e68c92b/best_validation.json
+      sha256: fecb86efd11b15b3aba10f48abbb6fa9108679e46693cee472dcd228c4154579
+- study: electricity
+  run_id: rf023858b6505
+  role: gdn
+  layers_budget: 8
+  seed: 71
+  label: 6.9M · GDN · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf023858b6505/config.yaml
+      sha256: 5dd12b12d1ca24d7e3c26d08ede972e95f2379eaa77cd4a0f9f0dfa9ccfc8569
+    metrics.jsonl:
+      path: experiments/electricity/runs/rf023858b6505/metrics.jsonl
+      sha256: 3ed39f60d42792d13651c9dc6eb34ff97ea837da54bb12490dfd42ecbf64170a
+    completion.json:
+      path: experiments/electricity/runs/rf023858b6505/completion.json
+      sha256: 2f85c57dc564209bba20a8af557a2618e2db32e3d4baf4b62115775c04be5853
+    metadata.json:
+      path: experiments/electricity/runs/rf023858b6505/metadata.json
+      sha256: fee0389fe509c50d81a07794df3692426ecfc90fff62e0416852e4024564b6fc
+    best_validation.json:
+      path: experiments/electricity/runs/rf023858b6505/best_validation.json
+      sha256: 1e2393db9389deeae7dbe73486c88e472bc51963cd656f47812dc8f9b3232283
+- study: electricity
+  run_id: r26034a089a51
+  role: gdn
+  layers_budget: 12
+  seed: 11
+  label: 23M · GDN · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r26034a089a51/config.yaml
+      sha256: d2921dcaf389416a4c4fea9f9a0fc690406e153dec5bc613d5ae6dbed7b3d29a
+    metrics.jsonl:
+      path: experiments/electricity/runs/r26034a089a51/metrics.jsonl
+      sha256: 7fd4e8934b2267c9b1d9d9dbe9a8921f1f23fd54647f563a0629557db868553a
+    completion.json:
+      path: experiments/electricity/runs/r26034a089a51/completion.json
+      sha256: 39effecb5ccf84be7b5ce6b24c53d85c8e14b58aa13dda965016cb3e23e726f1
+    metadata.json:
+      path: experiments/electricity/runs/r26034a089a51/metadata.json
+      sha256: f94fd50b89ea7f5134a0401527bca8d38ba6c2798a7e4fab3aeddef041f86ec1
+    best_validation.json:
+      path: experiments/electricity/runs/r26034a089a51/best_validation.json
+      sha256: 1f4cd81ba2c23f2228e868903c6d896e9acb16264dedb2b862332834fde88269
+- study: electricity
+  run_id: ra3df2661f98c
+  role: gdn
+  layers_budget: 12
+  seed: 23
+  label: 23M · GDN · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra3df2661f98c/config.yaml
+      sha256: a9c7721c1afe14ddc803010e2274a2b14d6d3a11337c80744c1ff55f8266a18c
+    metrics.jsonl:
+      path: experiments/electricity/runs/ra3df2661f98c/metrics.jsonl
+      sha256: ace1405f5f4fa5b5d57596a3f81d208e4d0bc3744e0fdcd8fd08cd7821861bd0
+    completion.json:
+      path: experiments/electricity/runs/ra3df2661f98c/completion.json
+      sha256: 1a2cbe1ff8c2f49a9aac0c867164db0a57825660e0d156101393ebf3d6cb6e1e
+    metadata.json:
+      path: experiments/electricity/runs/ra3df2661f98c/metadata.json
+      sha256: 2bea30c64d18ac6d3aded3d1f232f1b451e9564dd940888a5cdfcc88dda71865
+    best_validation.json:
+      path: experiments/electricity/runs/ra3df2661f98c/best_validation.json
+      sha256: fbe91c574c1bcc2cee4377e1ba6647db0f1d07b3232b2d1a07912a1dba704e2a
+- study: electricity
+  run_id: r84bb8a9cc451
+  role: gdn
+  layers_budget: 12
+  seed: 37
+  label: 23M · GDN · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r84bb8a9cc451/config.yaml
+      sha256: 027c7c01bf5e9cb0b2564fc86cc46e94f4ecc4306b08440ba73e442f3379dd7f
+    metrics.jsonl:
+      path: experiments/electricity/runs/r84bb8a9cc451/metrics.jsonl
+      sha256: 9c7b0e0b4084368019c0a8d761b4bd7033bf5e053ff273f911cd10ff4693dee3
+    completion.json:
+      path: experiments/electricity/runs/r84bb8a9cc451/completion.json
+      sha256: 45d0957f9ea7d42ccbd3794127d05dd007882fced4a410f1b786bc83ac420385
+    metadata.json:
+      path: experiments/electricity/runs/r84bb8a9cc451/metadata.json
+      sha256: bd8d74d07cd8d766043bc5d7be01c66b3b6f4399bb190827faa2027e992f9db3
+    best_validation.json:
+      path: experiments/electricity/runs/r84bb8a9cc451/best_validation.json
+      sha256: d2c99e0ba7ab0d135d61a3f20ee388d3a5bbb6d689d61d3a41a221194a726a4f
+- study: electricity
+  run_id: r18308cebde5e
+  role: gdn
+  layers_budget: 12
+  seed: 101
+  label: 23M · GDN · seed 101
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r18308cebde5e/config.yaml
+      sha256: bf60003430626db216a068d346f0005233c9a8c0696e15499e52bb49266703e4
+    metrics.jsonl:
+      path: experiments/electricity/runs/r18308cebde5e/metrics.jsonl
+      sha256: 24fd0febf28e8d469541f6d96604a983be8f955f4fd7ba5f794cd653505c6c1d
+    completion.json:
+      path: experiments/electricity/runs/r18308cebde5e/completion.json
+      sha256: 94a621604d226a2528caeb598ef07ded7a28951c7740204a5d49419781f1d71e
+    metadata.json:
+      path: experiments/electricity/runs/r18308cebde5e/metadata.json
+      sha256: 4b8c7b98021c26ee34dce16ee79b6d6fade7063dfe3af74cd4de7aa254e2c6cd
+    best_validation.json:
+      path: experiments/electricity/runs/r18308cebde5e/best_validation.json
+      sha256: 4d27a6ca7fb6ab79c7c099b4be9220a64eafa168c993d57356f918480ecfdfb1
+- study: electricity
+  run_id: r97dbb25d743a
+  role: gdn
+  layers_budget: 12
+  seed: 103
+  label: 23M · GDN · seed 103
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r97dbb25d743a/config.yaml
+      sha256: f866fff719c9ae15b2bdcb7cbefd952e9ba10d572960a395e92623ded6de6dde
+    metrics.jsonl:
+      path: experiments/electricity/runs/r97dbb25d743a/metrics.jsonl
+      sha256: 76a3f6ddb27307c9ee56470508cadd826c1517c8f7b0a8e882b67037404e99c4
+    completion.json:
+      path: experiments/electricity/runs/r97dbb25d743a/completion.json
+      sha256: 22d5daa9dbda911a4c5898e94f0a482dd19d18f2fca336a8fe58d262a1e6b9ad
+    metadata.json:
+      path: experiments/electricity/runs/r97dbb25d743a/metadata.json
+      sha256: 4248e3513be85acccc83fdc1e9a7a421a4f2810c50a7f8a44ae959132e30e1a2
+    best_validation.json:
+      path: experiments/electricity/runs/r97dbb25d743a/best_validation.json
+      sha256: 5e0577dcc1c6a15075d01a0cd02787ba728d743e7951a1afecf56c5cb22ab600
+- study: electricity
+  run_id: r8ab9e86fb301
+  role: gdn
+  layers_budget: 12
+  seed: 107
+  label: 23M · GDN · seed 107
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8ab9e86fb301/config.yaml
+      sha256: f6151f0dc5aa6a822a28e48d3f921bed9affe1689301196ae8b95b6fae379b13
+    metrics.jsonl:
+      path: experiments/electricity/runs/r8ab9e86fb301/metrics.jsonl
+      sha256: c756ecdf19e34e69022beff27b379582de70f39750396eee9c3b4485a7518100
+    completion.json:
+      path: experiments/electricity/runs/r8ab9e86fb301/completion.json
+      sha256: bd17ff3b7458d0a9bf7480580d4a45209f565130392877896b859caa214445ba
+    metadata.json:
+      path: experiments/electricity/runs/r8ab9e86fb301/metadata.json
+      sha256: ad923a0f8ba09c4fa778645d8ea795b0fee028476a04801662d27fbd76ca8636
+    best_validation.json:
+      path: experiments/electricity/runs/r8ab9e86fb301/best_validation.json
+      sha256: fe07b6b141423841ac5697d2fba36802703599f5d4330c78e7f06075e01e9a3b
+- study: electricity
+  run_id: rd0256f558fc6
+  role: gdn
+  layers_budget: 12
+  seed: 109
+  label: 23M · GDN · seed 109
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd0256f558fc6/config.yaml
+      sha256: 347d85fdc36466b63255d0c8bfce90933e8789ccf67568ab0619f2a742180d7e
+    metrics.jsonl:
+      path: experiments/electricity/runs/rd0256f558fc6/metrics.jsonl
+      sha256: f30f288dcc692b5e7cdbc4b70f1bbbd545d1328b1bbca12605307b538dae9c13
+    completion.json:
+      path: experiments/electricity/runs/rd0256f558fc6/completion.json
+      sha256: bf92773934947298ddfe6c4478f26630ccb4c57d0a5f9672e9d2ec4a52bf0949
+    metadata.json:
+      path: experiments/electricity/runs/rd0256f558fc6/metadata.json
+      sha256: 7b568a6d122cf5aaa2105ee68f5d8a68198f102c9b6d367ff73731b28b3bdcb1
+    best_validation.json:
+      path: experiments/electricity/runs/rd0256f558fc6/best_validation.json
+      sha256: 97693bf99a11168ee288de24f0d921285ab95a673803da508b67dacc4a312447
+- study: electricity
+  run_id: r2d7d23579a17
+  role: gdn
+  layers_budget: 12
+  seed: 113
+  label: 23M · GDN · seed 113
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2d7d23579a17/config.yaml
+      sha256: 82a93438d81771961b55083a1a9a0dd9cdfc50cd638063c1568499264bf1ea75
+    metrics.jsonl:
+      path: experiments/electricity/runs/r2d7d23579a17/metrics.jsonl
+      sha256: 409251ea0ac7107d764e6dabd7d55ec58b743162aaa5f31ce0550fe42059240d
+    completion.json:
+      path: experiments/electricity/runs/r2d7d23579a17/completion.json
+      sha256: b101d096a49a0953710e873e5062ba72b3827fe8082a7b2a47b111dc58c0cd5b
+    metadata.json:
+      path: experiments/electricity/runs/r2d7d23579a17/metadata.json
+      sha256: ee54b1ca891748edb70134dfed0cef97d6fdd863cec05271d44fcd24ccc2cd3f
+    best_validation.json:
+      path: experiments/electricity/runs/r2d7d23579a17/best_validation.json
+      sha256: 8bdd9c1a582afacf9cf29e5d43e2622eab21cefb6842001c3a5674905d9d241e
+- study: electricity
+  run_id: r933b0accf84f
+  role: gdn
+  layers_budget: 12
+  seed: 127
+  label: 23M · GDN · seed 127
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r933b0accf84f/config.yaml
+      sha256: bb7636b9dc482da0efb7aa4945b23ad5abc7fd603dabbf76b144989b2485daa9
+    metrics.jsonl:
+      path: experiments/electricity/runs/r933b0accf84f/metrics.jsonl
+      sha256: 9a84c436b448ed9076ebbffedc4115376cc2a0e11ab299686519f3745e6c2e24
+    completion.json:
+      path: experiments/electricity/runs/r933b0accf84f/completion.json
+      sha256: 35388d32b19b5e20b6ed2119f58c175f79dcdbeb3b04feb5208d9c281ebc80c1
+    metadata.json:
+      path: experiments/electricity/runs/r933b0accf84f/metadata.json
+      sha256: ddde5591fa5ae3fe8168b569928985dac4f7a5ebe59a5d075d4d773d48b60d94
+    best_validation.json:
+      path: experiments/electricity/runs/r933b0accf84f/best_validation.json
+      sha256: a3a6a96b7f4abd3163378c7595b6502244d84d70f066c888931588f75c4910d2
+- study: electricity
+  run_id: r6b1cc30db4f8
+  role: gdn
+  layers_budget: 12
+  seed: 131
+  label: 23M · GDN · seed 131
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r6b1cc30db4f8/config.yaml
+      sha256: 89887fd2cdac1b58355607f4e8601b050a253cb0a300ddb593c3d5111647abb5
+    metrics.jsonl:
+      path: experiments/electricity/runs/r6b1cc30db4f8/metrics.jsonl
+      sha256: dd111119e8c1742bd7e047d56badb9a2f33676b53ca91c82f45b28a972a3171f
+    completion.json:
+      path: experiments/electricity/runs/r6b1cc30db4f8/completion.json
+      sha256: 0747bdf4fcc4493651d64d8e5f2b6693a4825a3c9bf753094f3ec3ab8ba8fe5a
+    metadata.json:
+      path: experiments/electricity/runs/r6b1cc30db4f8/metadata.json
+      sha256: 3bdb603e6843bfcc1ae4f0cc2985d7b7029dbbe25768cbe227615924970ae3ef
+    best_validation.json:
+      path: experiments/electricity/runs/r6b1cc30db4f8/best_validation.json
+      sha256: 11bed459552eabe586acde6dabc5172d90a50feb2255db004f2263ca2169f844
+- study: electricity
+  run_id: re782a66e9229
+  role: linear
+  layers_budget: 4
+  seed: 11
+  label: 0.87M · Fixed linear · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re782a66e9229/config.yaml
+      sha256: 409bb1ed7ea0c32c5b2d7cf850e89e8aac2e77789e92deaa1087e5a0d08d6f13
+    metrics.jsonl:
+      path: experiments/electricity/runs/re782a66e9229/metrics.jsonl
+      sha256: 6b4e2dff96cadbf379b952add0fc7c5951d775d85596a64559b1f1fc9885df90
+    completion.json:
+      path: experiments/electricity/runs/re782a66e9229/completion.json
+      sha256: 364372ce8591987f28822757233d8e57c2178b65af6e912d635df340539161cd
+    metadata.json:
+      path: experiments/electricity/runs/re782a66e9229/metadata.json
+      sha256: 00646f68eb2485987646a9c0f51227063e33575044ef54693ff6897246860590
+    best_validation.json:
+      path: experiments/electricity/runs/re782a66e9229/best_validation.json
+      sha256: cac2ee808e1c422acdaf2fdc5ea440892d68822e24d6fc2b26cb4cd4a1efd67a
+- study: electricity
+  run_id: r54313549a2a4
+  role: linear
+  layers_budget: 4
+  seed: 23
+  label: 0.87M · Fixed linear · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r54313549a2a4/config.yaml
+      sha256: 7fa642073f930924283f9565d6146ff48de4b53ca7b69abcbcebd50c87e47a90
+    metrics.jsonl:
+      path: experiments/electricity/runs/r54313549a2a4/metrics.jsonl
+      sha256: 7beba108c014ad2580aa72f824c644f641ee8f2e5d43d139c49cad36ffc79748
+    completion.json:
+      path: experiments/electricity/runs/r54313549a2a4/completion.json
+      sha256: 7229d1dcf0b9a8862a27f614ba71913c8cd2ab690d7457abb386fa95b4afee89
+    metadata.json:
+      path: experiments/electricity/runs/r54313549a2a4/metadata.json
+      sha256: 83e9741697263a18df5ba790b4e61f76d79fc4eddb1839f873335c15221672fa
+    best_validation.json:
+      path: experiments/electricity/runs/r54313549a2a4/best_validation.json
+      sha256: f8c494b9988b82fbb0868f57d1b24504645ffe74e539f90e945f4d3672adcfbc
+- study: electricity
+  run_id: rde3b2407cc4f
+  role: linear
+  layers_budget: 4
+  seed: 37
+  label: 0.87M · Fixed linear · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rde3b2407cc4f/config.yaml
+      sha256: a2eee0427bd422f8b903ea9d8778cbf36a25de59dae6bc0359770a1c940b5309
+    metrics.jsonl:
+      path: experiments/electricity/runs/rde3b2407cc4f/metrics.jsonl
+      sha256: 12b0d4dacea413b2711798bf4471f2b126176dd568271d525f7bf62dae67de64
+    completion.json:
+      path: experiments/electricity/runs/rde3b2407cc4f/completion.json
+      sha256: 7c75c7333365b820f2b3a55291b45cc7a810137c6f520d70deda082cde1263d8
+    metadata.json:
+      path: experiments/electricity/runs/rde3b2407cc4f/metadata.json
+      sha256: c85355acc0f3f373ac11950d4164f1395e4213d4e37ff8ba78d9b2d3d18aef2b
+    best_validation.json:
+      path: experiments/electricity/runs/rde3b2407cc4f/best_validation.json
+      sha256: d2fb5e89b4f385be6f6e827917326560bbbd60f5315029b1a8c3db795cceb103
+- study: electricity
+  run_id: r7ad9b9b65543
+  role: linear
+  layers_budget: 4
+  seed: 53
+  label: 0.87M · Fixed linear · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r7ad9b9b65543/config.yaml
+      sha256: ce0d586e713d07c4d010ed19736daddd4e3213ca27df7b075fcf0304d39af105
+    metrics.jsonl:
+      path: experiments/electricity/runs/r7ad9b9b65543/metrics.jsonl
+      sha256: 8a9671d7dd0aaa9e331a8b7c380f2575db66fa24fbf578d843eeee65453a0499
+    completion.json:
+      path: experiments/electricity/runs/r7ad9b9b65543/completion.json
+      sha256: 37cec77367f45c5fa5586dccfdc2893baeebbab444f56dfad52348d8c1326172
+    metadata.json:
+      path: experiments/electricity/runs/r7ad9b9b65543/metadata.json
+      sha256: f59124fb99fe42c675a701754b369188faefb224f7da8c9145da86794d837c5c
+    best_validation.json:
+      path: experiments/electricity/runs/r7ad9b9b65543/best_validation.json
+      sha256: bcc937ed55c61a9a119f4300ea757688019dc0f640016461d93be11ed7e9598f
+- study: electricity
+  run_id: r207488cbc012
+  role: linear
+  layers_budget: 4
+  seed: 71
+  label: 0.87M · Fixed linear · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r207488cbc012/config.yaml
+      sha256: 7f5aa43774fa4f0cd9bc0b572d32c80cf268d75797f48cfa621371eb51d7f082
+    metrics.jsonl:
+      path: experiments/electricity/runs/r207488cbc012/metrics.jsonl
+      sha256: 2acd22cf8472ff44ab9c8256594257c89d769df8a6686aad1a4eeca9042827a7
+    completion.json:
+      path: experiments/electricity/runs/r207488cbc012/completion.json
+      sha256: b15081ce7a547b74b6663f1212b760900db5c9ba81345fd00d47ec5209a8f94a
+    metadata.json:
+      path: experiments/electricity/runs/r207488cbc012/metadata.json
+      sha256: 4aee539cd91f8463c629e84e2b61e544e2d680ada5660544e1cbaa235de0ce0d
+    best_validation.json:
+      path: experiments/electricity/runs/r207488cbc012/best_validation.json
+      sha256: 36b2cf9687aa47d9fa3c73f62a7b96772185fb6c6d5f374f26a7ea0b818ceb91
+- study: electricity
+  run_id: r4a8ffe70da7f
+  role: linear
+  layers_budget: 8
+  seed: 11
+  label: 6.9M · Fixed linear · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4a8ffe70da7f/config.yaml
+      sha256: aac10e0e64382705cf96e62712294c0ad8f7ed0e17577a0414633b015a2f66b8
+    metrics.jsonl:
+      path: experiments/electricity/runs/r4a8ffe70da7f/metrics.jsonl
+      sha256: d38d05d1cc12ca82fefbd0d8e0a75ae855b12228bfbb39ed1926e85c377e06d9
+    completion.json:
+      path: experiments/electricity/runs/r4a8ffe70da7f/completion.json
+      sha256: b860cd354e7c28d120529346b8256daa78dd6000a860964a4ecf5e897737dcdd
+    metadata.json:
+      path: experiments/electricity/runs/r4a8ffe70da7f/metadata.json
+      sha256: 0538b5ec907c65d089846347f7f9f6337b306d093251f408deb97a13597b7fa7
+    best_validation.json:
+      path: experiments/electricity/runs/r4a8ffe70da7f/best_validation.json
+      sha256: 3ea9207f19c13bd2a14dbb0b135d3f4923fb9ea2a5faf845825c9ad957e1b6a5
+- study: electricity
+  run_id: ra2f9e8a5232b
+  role: linear
+  layers_budget: 8
+  seed: 23
+  label: 6.9M · Fixed linear · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra2f9e8a5232b/config.yaml
+      sha256: 90d8f6899df612be59dee209ebd14e02f75b5d389eb8096af0be11e93257071d
+    metrics.jsonl:
+      path: experiments/electricity/runs/ra2f9e8a5232b/metrics.jsonl
+      sha256: d2f9f5ac0e9735aaa59ef54150387b6adcaef95c00c138fe7c83176d862056ac
+    completion.json:
+      path: experiments/electricity/runs/ra2f9e8a5232b/completion.json
+      sha256: 0ede7ea263f78e466e74ea8d0630f55e74424ab2c5400d7f1b05c4896bfb6b1d
+    metadata.json:
+      path: experiments/electricity/runs/ra2f9e8a5232b/metadata.json
+      sha256: 1ceb834e12d4e5b9ebe845adc0caba1934e913ccb5b5742ec3bac1a1021657a7
+    best_validation.json:
+      path: experiments/electricity/runs/ra2f9e8a5232b/best_validation.json
+      sha256: ca7d73c5da6d84cb7b1a9a74c37f6d8c845871940bff777e6cc3d304ff32b7fb
+- study: electricity
+  run_id: rcf7a66c8961c
+  role: linear
+  layers_budget: 8
+  seed: 37
+  label: 6.9M · Fixed linear · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rcf7a66c8961c/config.yaml
+      sha256: 57c068f8d5607622e6b5ea8031449b440b2edad094f44f3dce56d8ea871ba678
+    metrics.jsonl:
+      path: experiments/electricity/runs/rcf7a66c8961c/metrics.jsonl
+      sha256: d0657e8ae593f706c772c9b3e9e24372202fea8cb2c472b3fa850ce29aa922df
+    completion.json:
+      path: experiments/electricity/runs/rcf7a66c8961c/completion.json
+      sha256: 48619ddfcffb4e9bf29da93852227f20ce618c9d9f97da8eebfd19f2238c650b
+    metadata.json:
+      path: experiments/electricity/runs/rcf7a66c8961c/metadata.json
+      sha256: e617696e6c78472384a777cdde4d7177dad476377a4f6c159b8f00bf72b501f6
+    best_validation.json:
+      path: experiments/electricity/runs/rcf7a66c8961c/best_validation.json
+      sha256: 11ddc894c818f1461b8f6e2da0544f449b2b87df8f4203bd0472f61a62f2356c
+- study: electricity
+  run_id: re674bc32deca
+  role: linear
+  layers_budget: 8
+  seed: 53
+  label: 6.9M · Fixed linear · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re674bc32deca/config.yaml
+      sha256: 61454fae7d761077b30e510d44ecc981f0cbcb39b2db97f463f131f5e9478fb5
+    metrics.jsonl:
+      path: experiments/electricity/runs/re674bc32deca/metrics.jsonl
+      sha256: 8abaa49c45b2a8c6ca02fdec8a3c44645e27fd5137b39e58f2960116edec44e2
+    completion.json:
+      path: experiments/electricity/runs/re674bc32deca/completion.json
+      sha256: 93490ba0eb0570e1f1486afeb8381273af0e8115d9917f4382590174c4d79d1c
+    metadata.json:
+      path: experiments/electricity/runs/re674bc32deca/metadata.json
+      sha256: ca8073ea47cb58e36fa1e4eaf4be7e4eaceb4a22ea5569fd8166be63a283cdae
+    best_validation.json:
+      path: experiments/electricity/runs/re674bc32deca/best_validation.json
+      sha256: ebfa44b8fc9f38f6c287417609424aa4aeddba79fdb36c5c562df1f627b764ee
+- study: electricity
+  run_id: r7efc6e6271ef
+  role: linear
+  layers_budget: 8
+  seed: 71
+  label: 6.9M · Fixed linear · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r7efc6e6271ef/config.yaml
+      sha256: f666cd6edb0901dae3cc39acd090c65111fadd43dfaf53fc040cf3863ba9cead
+    metrics.jsonl:
+      path: experiments/electricity/runs/r7efc6e6271ef/metrics.jsonl
+      sha256: fb4e683457d8492f12644636897a89654ea1625ce801d8db5a6259c4a1cabd4a
+    completion.json:
+      path: experiments/electricity/runs/r7efc6e6271ef/completion.json
+      sha256: 741322dad9ae453ba44903caa0eec8a7fb994109631d86b10c62be6d89958522
+    metadata.json:
+      path: experiments/electricity/runs/r7efc6e6271ef/metadata.json
+      sha256: 9115adce9427601a29415c15864ed10d1e371db7bdbabc59ffe44772c9ee23c8
+    best_validation.json:
+      path: experiments/electricity/runs/r7efc6e6271ef/best_validation.json
+      sha256: 07f08cedd4fd33876cddbb35d389cb6d20fd75120760356b6e5d4ea7a785f570
+- study: electricity
+  run_id: r003a08ae18a1
+  role: linear
+  layers_budget: 12
+  seed: 11
+  label: 23M · Fixed linear · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r003a08ae18a1/config.yaml
+      sha256: bb3c56534fc34e6c5320e33c814f41f066701cab25ee630d503d37527f4d0207
+    metrics.jsonl:
+      path: experiments/electricity/runs/r003a08ae18a1/metrics.jsonl
+      sha256: df05c1b8efa9d10d71206b9a71df4fe3d9832f4e0cb9813ee50c225cf8c7007b
+    completion.json:
+      path: experiments/electricity/runs/r003a08ae18a1/completion.json
+      sha256: 761c04b9bcfe5d49bde0791965c141e2936e9250db3912322da99759d4a61f87
+    metadata.json:
+      path: experiments/electricity/runs/r003a08ae18a1/metadata.json
+      sha256: db668275f91368a65ded1cb7b51e78f598249124daeecf888db10050243d332d
+    best_validation.json:
+      path: experiments/electricity/runs/r003a08ae18a1/best_validation.json
+      sha256: 5a2248fdc0b53d5665d3f48b8569fcb31c0cebb5b61f0e6d6f6fc2930a69c7e3
+- study: electricity
+  run_id: r76ff7800df22
+  role: linear
+  layers_budget: 12
+  seed: 23
+  label: 23M · Fixed linear · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r76ff7800df22/config.yaml
+      sha256: 92ba1f6fd6f1a1df37b560d68b13da8348e6898c1f17b316f0888466a4467bf4
+    metrics.jsonl:
+      path: experiments/electricity/runs/r76ff7800df22/metrics.jsonl
+      sha256: 0e58b20053b572d17cdee10fb71e0ccb6faaacd88d2d82d1b44cca9edf46a144
+    completion.json:
+      path: experiments/electricity/runs/r76ff7800df22/completion.json
+      sha256: 97d9bef6c48dbe0eca07d0f68e2e694323cbc3dfcf9fbedb737293778ab92d96
+    metadata.json:
+      path: experiments/electricity/runs/r76ff7800df22/metadata.json
+      sha256: 8565fcd1654539b50afcc2e01256d161e06d0903e32c4a95106b58aafa126972
+    best_validation.json:
+      path: experiments/electricity/runs/r76ff7800df22/best_validation.json
+      sha256: 0cc6782f3c849daa26845c2c62b658c45272bebb44e8849805f776975ff6606b
+- study: electricity
+  run_id: r2799f9e526cd
+  role: linear
+  layers_budget: 12
+  seed: 37
+  label: 23M · Fixed linear · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2799f9e526cd/config.yaml
+      sha256: 4fb895b37254b2d0cd0ae74807906a292089975ed1db5d651cbd1db89b624508
+    metrics.jsonl:
+      path: experiments/electricity/runs/r2799f9e526cd/metrics.jsonl
+      sha256: 2b21a7ef44e9a10050ed6d5dc3c29528607e479290b9b0b8a64773cdb814c164
+    completion.json:
+      path: experiments/electricity/runs/r2799f9e526cd/completion.json
+      sha256: d43d84f0831c4f079cade4e76641e91b98705c56207598006a25c3b70352da06
+    metadata.json:
+      path: experiments/electricity/runs/r2799f9e526cd/metadata.json
+      sha256: e3748e1bb7880f2a9eb46a68e59bb6bfc6717e0003c4248cdf6a21e702d9bfc6
+    best_validation.json:
+      path: experiments/electricity/runs/r2799f9e526cd/best_validation.json
+      sha256: 78a1f948f49443081c8011ee3f4edea37260c726d6bafd7340d4afe3faa75502
+- study: electricity
+  run_id: r52f4e66fb9c8
+  role: linear
+  layers_budget: 12
+  seed: 101
+  label: 23M · Fixed linear · seed 101
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r52f4e66fb9c8/config.yaml
+      sha256: baa55509e49648c339e50a843f06948d7c9fe751c9cb6bf1ea7de9f82ddb0c87
+    metrics.jsonl:
+      path: experiments/electricity/runs/r52f4e66fb9c8/metrics.jsonl
+      sha256: 84e8acf1a363bbc91a9613bdf9f3741ed173cff23a13fe67afcd2ca57985e9b3
+    completion.json:
+      path: experiments/electricity/runs/r52f4e66fb9c8/completion.json
+      sha256: 8f26f17a5288b035ffb780845c89f407330c140fdb676f9347d9d3f47e42f612
+    metadata.json:
+      path: experiments/electricity/runs/r52f4e66fb9c8/metadata.json
+      sha256: 12dcabb5ee0459da224cc23e77cbf9a33c5679033890e99038540fafe9c80c5f
+    best_validation.json:
+      path: experiments/electricity/runs/r52f4e66fb9c8/best_validation.json
+      sha256: 9da77fbc1ed387ea4cf2b0e11dab365f33aca7d1316dce414aa6208836fc4516
+- study: electricity
+  run_id: r4941f760a180
+  role: linear
+  layers_budget: 12
+  seed: 103
+  label: 23M · Fixed linear · seed 103
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4941f760a180/config.yaml
+      sha256: ce0a5617ea2c2e458af1dba000370a62cf89248a9e4b1d221b3786f89a11f4f7
+    metrics.jsonl:
+      path: experiments/electricity/runs/r4941f760a180/metrics.jsonl
+      sha256: 2dcc4d70919ec2d2fabb84494da6bd045dff6f39c853821633534c58c31645a3
+    completion.json:
+      path: experiments/electricity/runs/r4941f760a180/completion.json
+      sha256: 7d77cdc0e0e8c53e82e270ff56568af7a610b8a98f6aad353b0d25c9a287df1c
+    metadata.json:
+      path: experiments/electricity/runs/r4941f760a180/metadata.json
+      sha256: be124c1d92d07725ea1d7e8d74b138c5ea2ae7bbecbede57f8ae7b90120ecb20
+    best_validation.json:
+      path: experiments/electricity/runs/r4941f760a180/best_validation.json
+      sha256: 196cc2ea84a31ba052c149f020493450b5387fe482e9f6b2dc6ea0180ab9445f
+- study: electricity
+  run_id: rf4bdb1832abe
+  role: linear
+  layers_budget: 12
+  seed: 107
+  label: 23M · Fixed linear · seed 107
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf4bdb1832abe/config.yaml
+      sha256: 92e20d6498a7d715dd486666a5e767e6189abdb4ab29e87d4796424eefc59224
+    metrics.jsonl:
+      path: experiments/electricity/runs/rf4bdb1832abe/metrics.jsonl
+      sha256: 211e9fcb07279fbe4dbcffbc67dd79d00a7760a945302d2c9c239cce61203b86
+    completion.json:
+      path: experiments/electricity/runs/rf4bdb1832abe/completion.json
+      sha256: 9e6d361561170f0aa40960c841f63dc82d2c47e5c9db3aa8425b8e126c36862f
+    metadata.json:
+      path: experiments/electricity/runs/rf4bdb1832abe/metadata.json
+      sha256: 23d728a7a6ca6508cb99b1195a4ecb53604ecc6eda5de33810fc9f236ea6f663
+    best_validation.json:
+      path: experiments/electricity/runs/rf4bdb1832abe/best_validation.json
+      sha256: 9c25464e5e3ddc06819f6c386489ed665db42f97fa5298c73437d676c0b7c4c0
+- study: electricity
+  run_id: r244fd4166f52
+  role: linear
+  layers_budget: 12
+  seed: 109
+  label: 23M · Fixed linear · seed 109
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r244fd4166f52/config.yaml
+      sha256: 9d486742e4ce02c9af5fe8f6cc89bfc74455648cf43ac48c30c425ec364e0357
+    metrics.jsonl:
+      path: experiments/electricity/runs/r244fd4166f52/metrics.jsonl
+      sha256: c3f92787f0e9fa4cbf4d5cc0cbdcd22003dfcd4a2682e6d0587323b007f63d2e
+    completion.json:
+      path: experiments/electricity/runs/r244fd4166f52/completion.json
+      sha256: 50a36c452bef07d178f56c12dfa5a61be37e29db04a73a1f4b86def16f801a53
+    metadata.json:
+      path: experiments/electricity/runs/r244fd4166f52/metadata.json
+      sha256: 365a8114745b2f45b5ca004626eba05d3098aec29df014e67264bd6c1f2142d8
+    best_validation.json:
+      path: experiments/electricity/runs/r244fd4166f52/best_validation.json
+      sha256: fd97c623621666aef04bb07d35ffd5f081727c5ca15fc908321991e943691b36
+- study: electricity
+  run_id: r676f77ac0c1d
+  role: linear
+  layers_budget: 12
+  seed: 113
+  label: 23M · Fixed linear · seed 113
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r676f77ac0c1d/config.yaml
+      sha256: 80ab864e15778b81a192c9d4791f101562a397c37817a987afac997ce06b2993
+    metrics.jsonl:
+      path: experiments/electricity/runs/r676f77ac0c1d/metrics.jsonl
+      sha256: 051efab839a09b0c56ed35b20ab95cd3e9fb18df1b0d22a1c5993bfc5845f4c6
+    completion.json:
+      path: experiments/electricity/runs/r676f77ac0c1d/completion.json
+      sha256: 27fe022c0994c149b53c56015cefb0475d4f60d675fcc4cabe67eebc7c3fba86
+    metadata.json:
+      path: experiments/electricity/runs/r676f77ac0c1d/metadata.json
+      sha256: 8a2608c03103c967a8a56cfc0a7bc701d8772020dc0409326688ee226bd2ef51
+    best_validation.json:
+      path: experiments/electricity/runs/r676f77ac0c1d/best_validation.json
+      sha256: f3f5d4e4c4aa4b2a60669156d38dafaaac8477dd887857a37bba3c4587be4f1c
+- study: electricity
+  run_id: r2d42b3323781
+  role: linear
+  layers_budget: 12
+  seed: 127
+  label: 23M · Fixed linear · seed 127
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2d42b3323781/config.yaml
+      sha256: 99ee4a955b035fa913e1792da1761e8b25e8c22bad965fd798f941cfafdaa9a8
+    metrics.jsonl:
+      path: experiments/electricity/runs/r2d42b3323781/metrics.jsonl
+      sha256: 26f152f9081f63b0dab2a36c016c9731603a8a8548f30a95d04f0c14e472babf
+    completion.json:
+      path: experiments/electricity/runs/r2d42b3323781/completion.json
+      sha256: b52ed3e1cd60b33c688f076a7e049a8626d84bb4ca4abde6db45140e3f080970
+    metadata.json:
+      path: experiments/electricity/runs/r2d42b3323781/metadata.json
+      sha256: 5524519ba6e9aea430c248e1701e8375c23890f25c1f19dd4f16019786186c4a
+    best_validation.json:
+      path: experiments/electricity/runs/r2d42b3323781/best_validation.json
+      sha256: 637d02e7d7719888f6e5579b832de96bb9b73498f619582bc63beea35c68fa4f
+- study: electricity
+  run_id: r8131453f328e
+  role: linear
+  layers_budget: 12
+  seed: 131
+  label: 23M · Fixed linear · seed 131
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8131453f328e/config.yaml
+      sha256: 053261dfd61a1e6854ebf2a7a872b2e6bb38a2c5271704a3786a6dce802d8d41
+    metrics.jsonl:
+      path: experiments/electricity/runs/r8131453f328e/metrics.jsonl
+      sha256: 749e4c3ed1532e615eedcdbe518018326cc578801808c546ef44e2f93bb6fbed
+    completion.json:
+      path: experiments/electricity/runs/r8131453f328e/completion.json
+      sha256: 6bc5dfd5e63bbe312d9632d38dda6cb7de0727bebbcc91906708997a83283bc1
+    metadata.json:
+      path: experiments/electricity/runs/r8131453f328e/metadata.json
+      sha256: 169f1fbd776bce64a2f58c559fc8d7f03baef5cbf7c659dbbd593529ab68a72c
+    best_validation.json:
+      path: experiments/electricity/runs/r8131453f328e/best_validation.json
+      sha256: cd9978e86ac512cc0c328e9f33ed81a13a6a9fb29dce9ba15d60ef3dbddf650a
+- study: electricity
+  run_id: r0d2eda250192
+  role: query4
+  layers_budget: 4
+  seed: 11
+  label: 0.87M · Query (m = 4) · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0d2eda250192/config.yaml
+      sha256: f5fc7c2b96d19c34f9daf8e7fc0ed8d4b4fee8d37b899330c5b1d188794a3de8
+    metrics.jsonl:
+      path: experiments/electricity/runs/r0d2eda250192/metrics.jsonl
+      sha256: ea1d5bda82d035f589be9251cea34a9dca453b0c70f25bdd0e441328d46016b9
+    completion.json:
+      path: experiments/electricity/runs/r0d2eda250192/completion.json
+      sha256: bd11583b5f7b55d07656dd2e52c001a8179365655c456ad39c3edb9c97b10826
+    metadata.json:
+      path: experiments/electricity/runs/r0d2eda250192/metadata.json
+      sha256: 2006431a696c00d82bed40284d9228c202c6094fffa5b766ebbad6d5875ed55a
+    best_validation.json:
+      path: experiments/electricity/runs/r0d2eda250192/best_validation.json
+      sha256: ac907f1754dda552e0477323d065b619d6a2d7565f61678ab321597224edb881
+- study: electricity
+  run_id: r287b3387c82b
+  role: query4
+  layers_budget: 4
+  seed: 23
+  label: 0.87M · Query (m = 4) · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r287b3387c82b/config.yaml
+      sha256: eda8b1479920d5abbadd7a018e361b5bc6d3f184fe7a412f2b084ed008df6649
+    metrics.jsonl:
+      path: experiments/electricity/runs/r287b3387c82b/metrics.jsonl
+      sha256: e5290a7bb74c3b304ef42bd2be536e75ed305bdfe3510213f9c987b951ef8500
+    completion.json:
+      path: experiments/electricity/runs/r287b3387c82b/completion.json
+      sha256: 9f86df5430cf055d13ccbad00a45250092ed9e41e7de66399d7aaf6c90594108
+    metadata.json:
+      path: experiments/electricity/runs/r287b3387c82b/metadata.json
+      sha256: 1d4cf6bcf6891ab5fcfdf989531a963e211210f05e958aaf05cc7f92277a308e
+    best_validation.json:
+      path: experiments/electricity/runs/r287b3387c82b/best_validation.json
+      sha256: 18d1546ec640eef7b921f9e5dfadd21d299c111e20e9059c6a1314924724b1f7
+- study: electricity
+  run_id: r2074e039573c
+  role: query4
+  layers_budget: 4
+  seed: 37
+  label: 0.87M · Query (m = 4) · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r2074e039573c/config.yaml
+      sha256: 1069fe8b6d1fce6a96953e7703f6cd12c547c4b2542d729e37cb5bf4e36bd46d
+    metrics.jsonl:
+      path: experiments/electricity/runs/r2074e039573c/metrics.jsonl
+      sha256: 53b9088921cad7af13268206277950f4adb638fe64483b7cc36fe0605df56596
+    completion.json:
+      path: experiments/electricity/runs/r2074e039573c/completion.json
+      sha256: 991a93cb371a828bb9ac25b74edeb6a22d277c933f532e611a8137b3c6ef8843
+    metadata.json:
+      path: experiments/electricity/runs/r2074e039573c/metadata.json
+      sha256: 6108944f72433925e6bd009f29938f91bb9533e17d7c1c40a717ef59a826efee
+    best_validation.json:
+      path: experiments/electricity/runs/r2074e039573c/best_validation.json
+      sha256: 19254bd70dea85f8ae49eb134fed6bceaeaf9bb7a71a734fb8460eb7d5d613ca
+- study: electricity
+  run_id: r7192ff16e3b5
+  role: query4
+  layers_budget: 4
+  seed: 53
+  label: 0.87M · Query (m = 4) · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r7192ff16e3b5/config.yaml
+      sha256: 859cad715f9322c1fcdb91e5ef4de740fc6d3078734729b1015dcd53ab0c3c07
+    metrics.jsonl:
+      path: experiments/electricity/runs/r7192ff16e3b5/metrics.jsonl
+      sha256: 2a1f96c53879ba7db6d40d72b77231b72fdfba81b206cc0144ed3ddb370f8f07
+    completion.json:
+      path: experiments/electricity/runs/r7192ff16e3b5/completion.json
+      sha256: fd191aa855d7bf271fe3142ba786748f40aec8edd7de7508b98b8759c2a66ed7
+    metadata.json:
+      path: experiments/electricity/runs/r7192ff16e3b5/metadata.json
+      sha256: 02f4a6819d6f3327b0b1dbdeaa27efaf8c2d6d87f716d5da575ba4c20a7c38a8
+    best_validation.json:
+      path: experiments/electricity/runs/r7192ff16e3b5/best_validation.json
+      sha256: 0eab6e07dedae4092dbf4afedaeac39d7de7e11a48f4d641ab45394c3619f3ea
+- study: electricity
+  run_id: rdb25674f541d
+  role: query4
+  layers_budget: 4
+  seed: 71
+  label: 0.87M · Query (m = 4) · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rdb25674f541d/config.yaml
+      sha256: 089288ff42158944dd5bca907291e9b0a0f39726a51092634734ca2117c21867
+    metrics.jsonl:
+      path: experiments/electricity/runs/rdb25674f541d/metrics.jsonl
+      sha256: 044e08c1778e244b2ea5f0dee1786c10b1a7937582cab8efa657ce507e008cae
+    completion.json:
+      path: experiments/electricity/runs/rdb25674f541d/completion.json
+      sha256: 531a286c8fc39d978c67cbabd60dcf4043166a5d6afb505f6fa3a7699438371a
+    metadata.json:
+      path: experiments/electricity/runs/rdb25674f541d/metadata.json
+      sha256: 860ae6d429fbcecb5b8d108a961555b6fb07b8bc2c8eae9418c9b938107957f1
+    best_validation.json:
+      path: experiments/electricity/runs/rdb25674f541d/best_validation.json
+      sha256: 7ac1df000663e98dd7af7757d59e8047f8d39901fcb435e5ac4c5ae7889f6ea2
+- study: electricity
+  run_id: r90f4638e06e5
+  role: query4
+  layers_budget: 8
+  seed: 11
+  label: 6.9M · Query (m = 4) · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r90f4638e06e5/config.yaml
+      sha256: 30dd75fc571d127b90ae2453d6de8ad4c7992f19e1fc777b1c7f2c179331049b
+    metrics.jsonl:
+      path: experiments/electricity/runs/r90f4638e06e5/metrics.jsonl
+      sha256: 3da848cc4873dad96e548e3a8ce6bcb52a74f387817dd04a02867e1f6d3547b9
+    completion.json:
+      path: experiments/electricity/runs/r90f4638e06e5/completion.json
+      sha256: 07d79ccb841ad7f014528940ffdfc69e3c9fbe2a8724af7462ccd5cb51d89751
+    metadata.json:
+      path: experiments/electricity/runs/r90f4638e06e5/metadata.json
+      sha256: 53c54c73271fc7c1f1605f4ec08705cbd782a096544c9374eeb5ce4083669a1f
+    best_validation.json:
+      path: experiments/electricity/runs/r90f4638e06e5/best_validation.json
+      sha256: 95ee0499a39b3935b3e0654a235e1a3241c2bc50f31d8fd3f519bd70a0f5d93b
+- study: electricity
+  run_id: r9b469c534a76
+  role: query4
+  layers_budget: 8
+  seed: 23
+  label: 6.9M · Query (m = 4) · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9b469c534a76/config.yaml
+      sha256: a87bcd48c0ea48b0625ce14ca20dd4e9a857f6c482de4c676e75b9a34f0bb8a4
+    metrics.jsonl:
+      path: experiments/electricity/runs/r9b469c534a76/metrics.jsonl
+      sha256: 270033bc5725e67c517d1bc6690038a8cc98e82810b3ca317c0e1765802428a7
+    completion.json:
+      path: experiments/electricity/runs/r9b469c534a76/completion.json
+      sha256: b56880cd4e4c5a45354ec42614f767a33fb1a9af76c9fd882da115b3620342f7
+    metadata.json:
+      path: experiments/electricity/runs/r9b469c534a76/metadata.json
+      sha256: 9b9646bfce90bf85527949aac13581ee90f280739ab3b9fd43d66ec1baaebb5f
+    best_validation.json:
+      path: experiments/electricity/runs/r9b469c534a76/best_validation.json
+      sha256: d489d7af23d122d97885642a4042b494ebd5fb91b2bc544bc0e05a7339219913
+- study: electricity
+  run_id: r8a6d621016c3
+  role: query4
+  layers_budget: 8
+  seed: 37
+  label: 6.9M · Query (m = 4) · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8a6d621016c3/config.yaml
+      sha256: fade4f0939f4baac74ad2b9c6b26ebd8eee22db59f0e2481bcffb9baddc7f5d3
+    metrics.jsonl:
+      path: experiments/electricity/runs/r8a6d621016c3/metrics.jsonl
+      sha256: 494a507bb797cc2710e0b42f4432a4344131b7b4b2896a0f56e00745f048256c
+    completion.json:
+      path: experiments/electricity/runs/r8a6d621016c3/completion.json
+      sha256: f92dafee13da19e5f53ef1df885819fec8f95e08499b1511c8cd8d77eab8cab8
+    metadata.json:
+      path: experiments/electricity/runs/r8a6d621016c3/metadata.json
+      sha256: c559f8fa0e05fbbb37f61ebbfc92a2e18ce64c96dca1af70591bcfe5328ae13f
+    best_validation.json:
+      path: experiments/electricity/runs/r8a6d621016c3/best_validation.json
+      sha256: 586088b6b3cb194f83824d6096f58fc1143d21d44b6e6a93e5ba469841773570
+- study: electricity
+  run_id: rb87172754fdf
+  role: query4
+  layers_budget: 8
+  seed: 53
+  label: 6.9M · Query (m = 4) · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb87172754fdf/config.yaml
+      sha256: 6d88bf056c088aba1753d47da276d82f450424e10e2867ae2287a1c3314bacf8
+    metrics.jsonl:
+      path: experiments/electricity/runs/rb87172754fdf/metrics.jsonl
+      sha256: 2ade5b77baba669d5430e755427387534d3df7f7216a466e5007a5d5cd1dd6a7
+    completion.json:
+      path: experiments/electricity/runs/rb87172754fdf/completion.json
+      sha256: ef968632e84275290f025a1f8ea455b2c6bfd9b63e960d58726296ffd4931714
+    metadata.json:
+      path: experiments/electricity/runs/rb87172754fdf/metadata.json
+      sha256: df8ccea7375ee53561865984db20587c366b1e655b3d01132e07c0ea9c49e15e
+    best_validation.json:
+      path: experiments/electricity/runs/rb87172754fdf/best_validation.json
+      sha256: cd93fe4a54e0cf69723c93c63295aa3f4bb98486ebb9dd0bef719f5cd12a8b81
+- study: electricity
+  run_id: r258c57a8beaa
+  role: query4
+  layers_budget: 8
+  seed: 71
+  label: 6.9M · Query (m = 4) · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r258c57a8beaa/config.yaml
+      sha256: c47ccf930a123db4abe93082d2fc73b29874a558fb006be9956863c84f7b850a
+    metrics.jsonl:
+      path: experiments/electricity/runs/r258c57a8beaa/metrics.jsonl
+      sha256: b8f8ca6f4c32aeb6f46e2bc6305abcb3d057f300cd32260910719a330660a510
+    completion.json:
+      path: experiments/electricity/runs/r258c57a8beaa/completion.json
+      sha256: a31c39a1e87766d8afc1573989263bb6745200e18a003b23facd80d26e1f487b
+    metadata.json:
+      path: experiments/electricity/runs/r258c57a8beaa/metadata.json
+      sha256: 26784eac093eda8ad8e3bf0940971f63b13fdf5ab02614016301fe9e07532c22
+    best_validation.json:
+      path: experiments/electricity/runs/r258c57a8beaa/best_validation.json
+      sha256: aa6473a3d57747f2eea14ba84677a78e8069db72100d2d5ba024d127f5d7c772
+- study: electricity
+  run_id: ra62134dcc98c
+  role: query4
+  layers_budget: 12
+  seed: 11
+  label: 23M · Query (m = 4) · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/ra62134dcc98c/config.yaml
+      sha256: e21315a7b2c3b6b29e224c607ac5705dde856c106e6536e10dca4c6e0f1db7ef
+    metrics.jsonl:
+      path: experiments/electricity/runs/ra62134dcc98c/metrics.jsonl
+      sha256: 3ef94c56c5a6882f6491d83e73029701a02cea7b189e5fae5a090e12eca4600e
+    completion.json:
+      path: experiments/electricity/runs/ra62134dcc98c/completion.json
+      sha256: 32419b6403f222d27c3fee60c92dc2f30c0831a7cd29fd484664ea50126c8fde
+    metadata.json:
+      path: experiments/electricity/runs/ra62134dcc98c/metadata.json
+      sha256: d208ff2b8c68ceb71cecb924a2caf7e1887d72cb1630922e5a1f158e0c3cd554
+    best_validation.json:
+      path: experiments/electricity/runs/ra62134dcc98c/best_validation.json
+      sha256: a2339ded09bed969fd5b3d680191ec7914a812cff4f4a6024f0b28d26f530e67
+- study: electricity
+  run_id: r58c800f51812
+  role: query4
+  layers_budget: 12
+  seed: 23
+  label: 23M · Query (m = 4) · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r58c800f51812/config.yaml
+      sha256: b7c6f2d65c8b19d2821afdb2cffe19068fc4f7585fe96134598ad67fb98f1e79
+    metrics.jsonl:
+      path: experiments/electricity/runs/r58c800f51812/metrics.jsonl
+      sha256: 9aa1e7250511545551812d71f457b951949ee89a0cec690bb011f5e4a2458332
+    completion.json:
+      path: experiments/electricity/runs/r58c800f51812/completion.json
+      sha256: 6f081904d7a3e98176322649e0a80c230f88aec414f30f3e072e48e143444028
+    metadata.json:
+      path: experiments/electricity/runs/r58c800f51812/metadata.json
+      sha256: ac86235be4e96e4909a1d10618889b775c5c61471f96dd3a46f07d4d3b63ab9a
+    best_validation.json:
+      path: experiments/electricity/runs/r58c800f51812/best_validation.json
+      sha256: 3eb575c82595ee734c63416ce9684b5418e4751ed9f29e36ca2d6f1e7a34e079
+- study: electricity
+  run_id: r9d3a42f5cd3f
+  role: query4
+  layers_budget: 12
+  seed: 37
+  label: 23M · Query (m = 4) · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9d3a42f5cd3f/config.yaml
+      sha256: 4fb3690b65f0397f6fe55b01394db84938fd5cadd6adde336066401f8e29fc74
+    metrics.jsonl:
+      path: experiments/electricity/runs/r9d3a42f5cd3f/metrics.jsonl
+      sha256: 32e3e1eee92466772262676d15c56c53eaf9f916d35c6c70f52ff31c65406722
+    completion.json:
+      path: experiments/electricity/runs/r9d3a42f5cd3f/completion.json
+      sha256: 1fecd0af0217d2a04ef1571657a4e49ec9f6545f08012d595d7038c31a1d7c06
+    metadata.json:
+      path: experiments/electricity/runs/r9d3a42f5cd3f/metadata.json
+      sha256: b8297dfd2b4648acd39b2ab16e171e8c472264125256ca5e31495ff2b028f79d
+    best_validation.json:
+      path: experiments/electricity/runs/r9d3a42f5cd3f/best_validation.json
+      sha256: a27281f5698e566c879b9ffa4a01b3ea0860d11e8dd07aff2b9cb3967909ad98
+- study: electricity
+  run_id: r5e6887449f13
+  role: query4
+  layers_budget: 12
+  seed: 101
+  label: 23M · Query (m = 4) · seed 101
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5e6887449f13/config.yaml
+      sha256: 773a09d7ca40698ecb7a1a7c35da31a514cface04c30dd74037d00a19f4cb531
+    metrics.jsonl:
+      path: experiments/electricity/runs/r5e6887449f13/metrics.jsonl
+      sha256: b5715fe1d02ce142a7fe02e8a380b83ac9b8a4292cef74d798937626c3141c60
+    completion.json:
+      path: experiments/electricity/runs/r5e6887449f13/completion.json
+      sha256: 8cf52d65a014131fa2a89a7d0ca340afd85ecf4a2fcb5db0f30b62246d9d999f
+    metadata.json:
+      path: experiments/electricity/runs/r5e6887449f13/metadata.json
+      sha256: e87a44239a6249365c7ae28e3ffd731b19bcd3a72eb885f11a5fdd6ea0eb37f0
+    best_validation.json:
+      path: experiments/electricity/runs/r5e6887449f13/best_validation.json
+      sha256: b88d6459f7718af1a6dde3e6b46218f870cf2251e6065516d5984ca02ce560e2
+- study: electricity
+  run_id: rd236af14ab35
+  role: query4
+  layers_budget: 12
+  seed: 103
+  label: 23M · Query (m = 4) · seed 103
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd236af14ab35/config.yaml
+      sha256: d2b074cba8a491a9d21a44692172ba7d8a12d6e26ce9fb779347c62a400993e8
+    metrics.jsonl:
+      path: experiments/electricity/runs/rd236af14ab35/metrics.jsonl
+      sha256: 6eb19a8391b1d260c39255564311969ac693fea19e95d45aef2a129f3038ce30
+    completion.json:
+      path: experiments/electricity/runs/rd236af14ab35/completion.json
+      sha256: e2ead3b74b62d7e0d1198789cef286f8a21825ad51bf7d30db86d9515e1bcd80
+    metadata.json:
+      path: experiments/electricity/runs/rd236af14ab35/metadata.json
+      sha256: 404a8bd0b3c7d6837935dbb444108bd96102ffd9fed0aec8208296970a00711f
+    best_validation.json:
+      path: experiments/electricity/runs/rd236af14ab35/best_validation.json
+      sha256: f6731edc92190298012720b665e6e72c780a00ade0077a8ee9c80514bf062560
+- study: electricity
+  run_id: r26597fcbaa93
+  role: query4
+  layers_budget: 12
+  seed: 107
+  label: 23M · Query (m = 4) · seed 107
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r26597fcbaa93/config.yaml
+      sha256: 7a9622385cbdbf99728d47dd106de62d3919c31c1bbab3e327c07a51d18846a5
+    metrics.jsonl:
+      path: experiments/electricity/runs/r26597fcbaa93/metrics.jsonl
+      sha256: 5903011ca97073303a9f03c55e663e0cc32aeb9877e31de1a12423bf59ed4980
+    completion.json:
+      path: experiments/electricity/runs/r26597fcbaa93/completion.json
+      sha256: 99f8421d693778d446f31f4a7b28a27080cc1c601ba0f05d375005257e463ff8
+    metadata.json:
+      path: experiments/electricity/runs/r26597fcbaa93/metadata.json
+      sha256: 076ce2f54731a07e6d3b948213085ad6de396bcd2217f55bc216f26361b5ac1e
+    best_validation.json:
+      path: experiments/electricity/runs/r26597fcbaa93/best_validation.json
+      sha256: 0e75d170fc4e2e70b8b828d0fc55b170d36ac58aa1ac638c97257db7cb8e9147
+- study: electricity
+  run_id: rbe76a223a5ae
+  role: query4
+  layers_budget: 12
+  seed: 109
+  label: 23M · Query (m = 4) · seed 109
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rbe76a223a5ae/config.yaml
+      sha256: 0debde2533df88712d9135988399d453d6f4a8322d07e75e741f7fac389440c7
+    metrics.jsonl:
+      path: experiments/electricity/runs/rbe76a223a5ae/metrics.jsonl
+      sha256: f9606d0100d843b969d50e29388b11bc898a1aa5addf66f80b7149e5f9b859bc
+    completion.json:
+      path: experiments/electricity/runs/rbe76a223a5ae/completion.json
+      sha256: f56e3fb86f04c530fc3972283e6b3e97ae142cfa1bab575786f393b70797cc6d
+    metadata.json:
+      path: experiments/electricity/runs/rbe76a223a5ae/metadata.json
+      sha256: 1bf5a784611c0b1cf6ca2cb81818df010722a8fe743924722868bb320413d82c
+    best_validation.json:
+      path: experiments/electricity/runs/rbe76a223a5ae/best_validation.json
+      sha256: 908377b1f2f0690c92b50af2f09a3651a1ae0dcc8eb2cf19a89073741511ca77
+- study: electricity
+  run_id: r25a9c5a95452
+  role: query4
+  layers_budget: 12
+  seed: 113
+  label: 23M · Query (m = 4) · seed 113
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r25a9c5a95452/config.yaml
+      sha256: e68fca729248f451750b20a8ae37aff261641b0e56f07021b993d264dad10b72
+    metrics.jsonl:
+      path: experiments/electricity/runs/r25a9c5a95452/metrics.jsonl
+      sha256: a70ce328969af24ba5402a4b4a3660fa2ae86e7a1bf1e545e96e757af8266fcc
+    completion.json:
+      path: experiments/electricity/runs/r25a9c5a95452/completion.json
+      sha256: 6df0591e68a7252455c1b049b7e26b7026e2037f7dfffcf86fc4b2c3d79fa148
+    metadata.json:
+      path: experiments/electricity/runs/r25a9c5a95452/metadata.json
+      sha256: 8d2fc7e254bf06d7d9c48cd318675ef649f501e84ded94fba5200e2fda4dbd78
+    best_validation.json:
+      path: experiments/electricity/runs/r25a9c5a95452/best_validation.json
+      sha256: 721e65684df518dd81292f4032faba3686715868dcec532c620f21309feccfcf
+- study: electricity
+  run_id: r5cd4a3e15eb1
+  role: query4
+  layers_budget: 12
+  seed: 127
+  label: 23M · Query (m = 4) · seed 127
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5cd4a3e15eb1/config.yaml
+      sha256: 7f3744376b050311c3897524dcddf2907096ac6d3f8988d7307b66663dce8427
+    metrics.jsonl:
+      path: experiments/electricity/runs/r5cd4a3e15eb1/metrics.jsonl
+      sha256: 4da4cddee4771c4241e90042e0441b6ff4cfda1f3d277cea34e7dd633912a44f
+    completion.json:
+      path: experiments/electricity/runs/r5cd4a3e15eb1/completion.json
+      sha256: fb0f495328b8a6469f9a006d7fe8d95eb4915261182b99abefaa6c92f6deefc4
+    metadata.json:
+      path: experiments/electricity/runs/r5cd4a3e15eb1/metadata.json
+      sha256: 6ad5e8d446b5b6d8ab852d2dd0f815dd4cd387107ea4bfeea30ce9cc6c7a3438
+    best_validation.json:
+      path: experiments/electricity/runs/r5cd4a3e15eb1/best_validation.json
+      sha256: 37aa330aba5f21d8388ef4e03c51d6e95854ebd813923cbabd2e2ad642bc03f0
+- study: electricity
+  run_id: r8ffef1a3621b
+  role: query4
+  layers_budget: 12
+  seed: 131
+  label: 23M · Query (m = 4) · seed 131
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8ffef1a3621b/config.yaml
+      sha256: 482730c97da482e3a3384777aa0e89055d64cd5100ef7fde0a1266e4c59e9a71
+    metrics.jsonl:
+      path: experiments/electricity/runs/r8ffef1a3621b/metrics.jsonl
+      sha256: 30690870ccb66dfd5bc97298f0c80388ddee228cd0f5c12b432ea823587fe83b
+    completion.json:
+      path: experiments/electricity/runs/r8ffef1a3621b/completion.json
+      sha256: 74717733ded51dc6cb3756cbcb9dc64ba52c53673121b59948d1557920d4dda3
+    metadata.json:
+      path: experiments/electricity/runs/r8ffef1a3621b/metadata.json
+      sha256: 31eeeb67716910d28486583312a5030da244614c15fed74bb12dd3f28502c4c0
+    best_validation.json:
+      path: experiments/electricity/runs/r8ffef1a3621b/best_validation.json
+      sha256: 605734a1a350445650a09bed3b662a63d78c5910038f1b117c4837898c14664d
+- study: electricity
+  run_id: rc2eaa5ffc353
+  role: query8
+  layers_budget: 4
+  seed: 11
+  label: 0.87M · Query (m = 8) · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc2eaa5ffc353/config.yaml
+      sha256: 10647c3ec850252b4c4adf45bc661336c117887130cc4c8325737556f58f39ac
+    metrics.jsonl:
+      path: experiments/electricity/runs/rc2eaa5ffc353/metrics.jsonl
+      sha256: caaa5d290305bcf489e5247d319bc0418dc7af33ccee60623a93414cf3a26300
+    completion.json:
+      path: experiments/electricity/runs/rc2eaa5ffc353/completion.json
+      sha256: 76b5f31d8062781d1292cde57b4d9bc1fdd7b4b94414b0331c25d418a371a2f2
+    metadata.json:
+      path: experiments/electricity/runs/rc2eaa5ffc353/metadata.json
+      sha256: ab161a774367cb004f977fc687a1a2e6888d396d56b8a0d4ab720fc3ba25b877
+    best_validation.json:
+      path: experiments/electricity/runs/rc2eaa5ffc353/best_validation.json
+      sha256: ad2712222a5c78f9571c537cfef5dfcdbc4253cc1dcc6711e671492f3b1cc5ff
+- study: electricity
+  run_id: rc03e0340a9f2
+  role: query8
+  layers_budget: 4
+  seed: 23
+  label: 0.87M · Query (m = 8) · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc03e0340a9f2/config.yaml
+      sha256: c518de554760d2a18290f3b303bd7001e66be26e18e21b4aabb3989b01bf8522
+    metrics.jsonl:
+      path: experiments/electricity/runs/rc03e0340a9f2/metrics.jsonl
+      sha256: c557d3dd334383a86e46f12b315bb648801dc8cc36c40d9b86fb71353ec70172
+    completion.json:
+      path: experiments/electricity/runs/rc03e0340a9f2/completion.json
+      sha256: 52d2c0f655be77018742fbd5057611882ccd4c54604ee08ba5b4c0d2c1b07924
+    metadata.json:
+      path: experiments/electricity/runs/rc03e0340a9f2/metadata.json
+      sha256: 38d7fa4303df6f9eec4f84ef5a552f1be9ade298ae3372c71e135d8596debc3b
+    best_validation.json:
+      path: experiments/electricity/runs/rc03e0340a9f2/best_validation.json
+      sha256: a5bc7c5cdb6e6fd1d3a58fbc85da26e8854a5c745490b0529a207c1e3bd487b7
+- study: electricity
+  run_id: rc7ecd01b72cb
+  role: query8
+  layers_budget: 4
+  seed: 37
+  label: 0.87M · Query (m = 8) · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc7ecd01b72cb/config.yaml
+      sha256: e3add0a9ecc9a3b756b9e4e538467fdf1e52fb9a98c4f493c2213b86f9388bb3
+    metrics.jsonl:
+      path: experiments/electricity/runs/rc7ecd01b72cb/metrics.jsonl
+      sha256: 035073b3535d14a4683b0b3f11bbe5f4e0590400eb2fe708b2260c2409993a15
+    completion.json:
+      path: experiments/electricity/runs/rc7ecd01b72cb/completion.json
+      sha256: 1d0967b4a87f3bcc151111748e4182818040187c4a4877d924a8c505243063f3
+    metadata.json:
+      path: experiments/electricity/runs/rc7ecd01b72cb/metadata.json
+      sha256: 4c6e3d1b927cb4c6cf37ab478dea702eb8a43efea50f350064c7753fd14cd8fb
+    best_validation.json:
+      path: experiments/electricity/runs/rc7ecd01b72cb/best_validation.json
+      sha256: 37d1e03782e386665d8174d8ab7787cb3e5b5f794062852378ee5800a5996b64
+- study: electricity
+  run_id: re6f8610235ca
+  role: query8
+  layers_budget: 4
+  seed: 53
+  label: 0.87M · Query (m = 8) · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re6f8610235ca/config.yaml
+      sha256: a90aa8722ae25156acef2edd1189e1daeafea301e054d3e920273d048b4ccbc2
+    metrics.jsonl:
+      path: experiments/electricity/runs/re6f8610235ca/metrics.jsonl
+      sha256: 3dd915fbeb220c0a1297fbc28a6d919c416e469adc2b6dcb39112ba322ace83b
+    completion.json:
+      path: experiments/electricity/runs/re6f8610235ca/completion.json
+      sha256: 62c246bbb4638fcdb5755ef3b0efd0a92a2d1bff363418db6024aa9e42fb5a4c
+    metadata.json:
+      path: experiments/electricity/runs/re6f8610235ca/metadata.json
+      sha256: c003c70216bc4c976fe8e74a758f8e1a2de0cd5b6439811b110b9ab8b9b50b24
+    best_validation.json:
+      path: experiments/electricity/runs/re6f8610235ca/best_validation.json
+      sha256: ea1b9405658f82a229feb3c75caa55429f7d94a9efc686a5d4b0a4a9f4ccd154
+- study: electricity
+  run_id: r3e1897080908
+  role: query8
+  layers_budget: 4
+  seed: 71
+  label: 0.87M · Query (m = 8) · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3e1897080908/config.yaml
+      sha256: 37bfc3d253b0895e597b1dbdb27dd2c338ae008945cb1b6ab27926b0763f0725
+    metrics.jsonl:
+      path: experiments/electricity/runs/r3e1897080908/metrics.jsonl
+      sha256: e53fe3b8f1b77bc886cdbd1e348fd008c85cf8dae0c6d529c6bb6c69eb0c1d26
+    completion.json:
+      path: experiments/electricity/runs/r3e1897080908/completion.json
+      sha256: 2edb25137f0abbc843c10b8b42b4cd5ea5fa33a7c396b6c5828319de188130fe
+    metadata.json:
+      path: experiments/electricity/runs/r3e1897080908/metadata.json
+      sha256: fe7f0538f19a9948dde4c3a85417282b82f8f0375456c2e7f5060c4e0e868206
+    best_validation.json:
+      path: experiments/electricity/runs/r3e1897080908/best_validation.json
+      sha256: 013a237b402002eeee321e95196cce2b99a516cc31adc632d7ad4038dd098ff4
+- study: electricity
+  run_id: r4074ebed412c
+  role: query8
+  layers_budget: 8
+  seed: 11
+  label: 6.9M · Query (m = 8) · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r4074ebed412c/config.yaml
+      sha256: 1ed9d5383133bbf6f110dedbc31d808590c5377711a8036d6c991ffc054a9deb
+    metrics.jsonl:
+      path: experiments/electricity/runs/r4074ebed412c/metrics.jsonl
+      sha256: dc00de7dce070614f159eb741f4f456275c92e625aa9dba3a0129fea1b4d3dd5
+    completion.json:
+      path: experiments/electricity/runs/r4074ebed412c/completion.json
+      sha256: ee6ec3e6a1f4ea82ae5c9d50f9ab3eed6c1e4bc367c4333dc168d0567169c5fe
+    metadata.json:
+      path: experiments/electricity/runs/r4074ebed412c/metadata.json
+      sha256: d123eeba77083ea4dd579caf06e2d90b95bae60cd300921e2bd436ace2f40e56
+    best_validation.json:
+      path: experiments/electricity/runs/r4074ebed412c/best_validation.json
+      sha256: 00a9b22ea69c7a43ea857aaee6d5862c6e4101b1c4d0549485a58846b0570e2d
+- study: electricity
+  run_id: r23034efc3472
+  role: query8
+  layers_budget: 8
+  seed: 23
+  label: 6.9M · Query (m = 8) · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r23034efc3472/config.yaml
+      sha256: b8be32f42ebed4981cb52b40954c3a640ae8e53b84ada250a9530b4a81001c69
+    metrics.jsonl:
+      path: experiments/electricity/runs/r23034efc3472/metrics.jsonl
+      sha256: 7909a8b9762dd0b8306f0852a305c649be2eff890c548ad6951048cc0a12cca3
+    completion.json:
+      path: experiments/electricity/runs/r23034efc3472/completion.json
+      sha256: 543e9a5714ff35791f7ec55b2ec3d232643854e8a11546227fcb3950666625ce
+    metadata.json:
+      path: experiments/electricity/runs/r23034efc3472/metadata.json
+      sha256: f434ea4f4d236049c8e41d08e849e6296c4ffe9dee534b4610cfaaea676a7ecc
+    best_validation.json:
+      path: experiments/electricity/runs/r23034efc3472/best_validation.json
+      sha256: a5a08bf7ac8d8fd1531437e3ad6b19128d530b2d44020e23ad2fdf2015ebe654
+- study: electricity
+  run_id: re9de7e1de8de
+  role: query8
+  layers_budget: 8
+  seed: 37
+  label: 6.9M · Query (m = 8) · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re9de7e1de8de/config.yaml
+      sha256: a34a4b08143a8b8b09f5c227572eb0beb96a90538e4e83df50a354e2624fe121
+    metrics.jsonl:
+      path: experiments/electricity/runs/re9de7e1de8de/metrics.jsonl
+      sha256: 55b5ffccd7deeb32cf8aac745fbd109e71c23224cb480fb8f7524f44fe5f9c6e
+    completion.json:
+      path: experiments/electricity/runs/re9de7e1de8de/completion.json
+      sha256: a22a01a7bd7dc68ea27b7b84b8df73f7c6a528555af303686a1d096b979b1ad6
+    metadata.json:
+      path: experiments/electricity/runs/re9de7e1de8de/metadata.json
+      sha256: 60b1fd293b626a36029abf0b0d2c4e6cf0e305886753166e806b934f054a9bb9
+    best_validation.json:
+      path: experiments/electricity/runs/re9de7e1de8de/best_validation.json
+      sha256: e9f7b15ef0675a0c6a594e9d1ed5039178dcb6d439d54ed2259c66cdb64c36c6
+- study: electricity
+  run_id: r9ba2d45bc350
+  role: query8
+  layers_budget: 8
+  seed: 53
+  label: 6.9M · Query (m = 8) · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9ba2d45bc350/config.yaml
+      sha256: 3d68728eea1e734296978934fac61908adf750e82451d405a9d9819f847467d6
+    metrics.jsonl:
+      path: experiments/electricity/runs/r9ba2d45bc350/metrics.jsonl
+      sha256: 2bae04608190558444571747a6f0887588181064ef7e11cb12227a2e1ada0e27
+    completion.json:
+      path: experiments/electricity/runs/r9ba2d45bc350/completion.json
+      sha256: 2605b0d3d38862f2a3c7be680108ff9761ffb39c8b4f099cc1dfe07f57b07142
+    metadata.json:
+      path: experiments/electricity/runs/r9ba2d45bc350/metadata.json
+      sha256: c65fd47c60a0650f5065f1ceba35c58f5280fc2d63895377740792cc2fbafbe7
+    best_validation.json:
+      path: experiments/electricity/runs/r9ba2d45bc350/best_validation.json
+      sha256: 205589f5226afb25f9e1aa3f919506e0e3a1c08af0d30ebf36f4e097d97a24c8
+- study: electricity
+  run_id: r96d462ef6170
+  role: query8
+  layers_budget: 8
+  seed: 71
+  label: 6.9M · Query (m = 8) · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r96d462ef6170/config.yaml
+      sha256: 458af3dcdeeb8df2a51096df176c10fc14b69b6565fecdeaf830c76bff2ea005
+    metrics.jsonl:
+      path: experiments/electricity/runs/r96d462ef6170/metrics.jsonl
+      sha256: 74527c778ff73368b4f87e4fab88406bd35f51fd95285ba24d328400064853bf
+    completion.json:
+      path: experiments/electricity/runs/r96d462ef6170/completion.json
+      sha256: 8e657eb4138ed857b380325e822f4b6ad8cc89466f676c98011d0c60cf05774f
+    metadata.json:
+      path: experiments/electricity/runs/r96d462ef6170/metadata.json
+      sha256: a92d639e335ec2f74470eaafaf7441610723ce08159f2a5fc7075d9bedd1d5be
+    best_validation.json:
+      path: experiments/electricity/runs/r96d462ef6170/best_validation.json
+      sha256: daf9f1505f0df1fbc526fcc7eba6fd9f82105a2641bf9e203ec786c843342fda
+- study: electricity
+  run_id: r6803555453dc
+  role: query8
+  layers_budget: 12
+  seed: 11
+  label: 23M · Query (m = 8) · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r6803555453dc/config.yaml
+      sha256: 6572cc425fd0b17b74545b41576c8f33c6263c3e99aff9833ffeed12b0c005a4
+    metrics.jsonl:
+      path: experiments/electricity/runs/r6803555453dc/metrics.jsonl
+      sha256: bd2f2afa266287f9a595b71b6e91aedc99e058aadfe287dbae7f9982e49ac11f
+    completion.json:
+      path: experiments/electricity/runs/r6803555453dc/completion.json
+      sha256: 430a92595a5b83d433c3173a559151136f361d70a3a8175e722057772920be9c
+    metadata.json:
+      path: experiments/electricity/runs/r6803555453dc/metadata.json
+      sha256: 99bfbf7ab76634ecf74a7088ac71fb4926e0eca789ffa4f01c87b09039b3074c
+    best_validation.json:
+      path: experiments/electricity/runs/r6803555453dc/best_validation.json
+      sha256: edc841e2254b3aa35b605e7ea4cf819fc1e8ceb136892a48f32f1b2825c10d85
+- study: electricity
+  run_id: r6fb318ab2c1d
+  role: query8
+  layers_budget: 12
+  seed: 23
+  label: 23M · Query (m = 8) · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r6fb318ab2c1d/config.yaml
+      sha256: 3422211fdce4ef23aac9cac01111d5375d5d65922fcb559ab8d996e52f831ff5
+    metrics.jsonl:
+      path: experiments/electricity/runs/r6fb318ab2c1d/metrics.jsonl
+      sha256: 8cfed3699fc2c08ddf8a061d8832305d5f79126a33bf90f5e5a48fcd97ec76cf
+    completion.json:
+      path: experiments/electricity/runs/r6fb318ab2c1d/completion.json
+      sha256: 242823aae6e57c4ba73cb7b86227fef19ced0de9c93962a1d723083ac2dfcde2
+    metadata.json:
+      path: experiments/electricity/runs/r6fb318ab2c1d/metadata.json
+      sha256: aa1788bbc05755909a518b974cfc667bcac507563c8f48d135d507f1e1e6582d
+    best_validation.json:
+      path: experiments/electricity/runs/r6fb318ab2c1d/best_validation.json
+      sha256: ce9b8814a231b0063349f09aa6c0093551aef1ae82c9e4ca2610005273cc41c6
+- study: electricity
+  run_id: rc73f908ad0c6
+  role: query8
+  layers_budget: 12
+  seed: 37
+  label: 23M · Query (m = 8) · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc73f908ad0c6/config.yaml
+      sha256: 6660037f6c9f8ca376923a91a1f325a8b4dd604e8220130a2a15e21e0630e2a5
+    metrics.jsonl:
+      path: experiments/electricity/runs/rc73f908ad0c6/metrics.jsonl
+      sha256: 53fbd4621300a111b1100307457fd0fbcc4b6bdd9ab7e5c4f64c33955b8f50ae
+    completion.json:
+      path: experiments/electricity/runs/rc73f908ad0c6/completion.json
+      sha256: 853e4b469b7261e59caa2803e281d07d6ac74033f6949b359303f84254305dbc
+    metadata.json:
+      path: experiments/electricity/runs/rc73f908ad0c6/metadata.json
+      sha256: 65fef3107b47a9009d3a01141cf22a22e55849a190c8e83d5a3c1df55f31308a
+    best_validation.json:
+      path: experiments/electricity/runs/rc73f908ad0c6/best_validation.json
+      sha256: 0266d34743966d21b07ad37da075d8a494c264356730a0f6afc2d6808eb754c2
+- study: electricity
+  run_id: r3d292f51cd6d
+  role: query8
+  layers_budget: 12
+  seed: 101
+  label: 23M · Query (m = 8) · seed 101
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3d292f51cd6d/config.yaml
+      sha256: cc165fe8ba15f788f37cb3e62609ab2faddafb5608b7dbda8a4c64feb27e6818
+    metrics.jsonl:
+      path: experiments/electricity/runs/r3d292f51cd6d/metrics.jsonl
+      sha256: 0392ae62d0157cb4d5597a59d5967a735c1893edb3fb4a650058e5ae0877f8ea
+    completion.json:
+      path: experiments/electricity/runs/r3d292f51cd6d/completion.json
+      sha256: 677ee111f91be134afd2c51b95388f507c04132b06fabdd519b3e1c59e8ccf0c
+    metadata.json:
+      path: experiments/electricity/runs/r3d292f51cd6d/metadata.json
+      sha256: 97bedfbbec64367f27c4d269368d1e0491fdf45192512bbe11b881c7d15ceef2
+    best_validation.json:
+      path: experiments/electricity/runs/r3d292f51cd6d/best_validation.json
+      sha256: 46b55249f425d212aae8e559d943d4052e52fcc429dd6b146dc142348bdc3a08
+- study: electricity
+  run_id: rd87555bac23c
+  role: query8
+  layers_budget: 12
+  seed: 103
+  label: 23M · Query (m = 8) · seed 103
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd87555bac23c/config.yaml
+      sha256: 91c6c9e086a65970d031ddb8c0bb14e7fb0bf3cbdcb43d6094d014f67cdefec6
+    metrics.jsonl:
+      path: experiments/electricity/runs/rd87555bac23c/metrics.jsonl
+      sha256: a559f51db28e76d6b491deae517210fb84ce7c8b8ccf17c175dfa25df713d243
+    completion.json:
+      path: experiments/electricity/runs/rd87555bac23c/completion.json
+      sha256: bf04d117e2952d4b1795d89537382b2810312b4b63d7bcc53b77818e210cccb6
+    metadata.json:
+      path: experiments/electricity/runs/rd87555bac23c/metadata.json
+      sha256: f6dc8eedb232f5b5f7ad1c08101675391aa75d2e55999a7a172454a0e408fbfe
+    best_validation.json:
+      path: experiments/electricity/runs/rd87555bac23c/best_validation.json
+      sha256: 1392400e61648391e888518178138a4a7ceb410458dd2ef5ed4c6860fc39f1c2
+- study: electricity
+  run_id: rb9ae2d5ef578
+  role: query8
+  layers_budget: 12
+  seed: 107
+  label: 23M · Query (m = 8) · seed 107
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb9ae2d5ef578/config.yaml
+      sha256: b14693c430c9f3ad0f2727f19cdfc1992f79cb15a1a90a8422c1218fc4f74ce6
+    metrics.jsonl:
+      path: experiments/electricity/runs/rb9ae2d5ef578/metrics.jsonl
+      sha256: 273a9411014f1c362514fa97ca1d498854cbe5799667047ebe58098d21119c6b
+    completion.json:
+      path: experiments/electricity/runs/rb9ae2d5ef578/completion.json
+      sha256: 338ef0823a72e4f672a323c5a3b118c11cd340d467bdc4c3c15312977db1316f
+    metadata.json:
+      path: experiments/electricity/runs/rb9ae2d5ef578/metadata.json
+      sha256: 1a617a0f2bca54659c9c70c19fa8fee74adb43642597fa6833faece46d990ccb
+    best_validation.json:
+      path: experiments/electricity/runs/rb9ae2d5ef578/best_validation.json
+      sha256: cf0c53feb237469b869db07db8bc64e34ab0d657f2f113aa5707963a39a54c65
+- study: electricity
+  run_id: r7fad13a73945
+  role: query8
+  layers_budget: 12
+  seed: 109
+  label: 23M · Query (m = 8) · seed 109
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r7fad13a73945/config.yaml
+      sha256: 7258aaaf40861a16b212107b5d62e03ac7e935064f5e751809d1715ceb22c32c
+    metrics.jsonl:
+      path: experiments/electricity/runs/r7fad13a73945/metrics.jsonl
+      sha256: 8592d6e8422b41f1f6be71aa9ad671919e3ec08e8d371eafd4160de27315bd3f
+    completion.json:
+      path: experiments/electricity/runs/r7fad13a73945/completion.json
+      sha256: 5738ac887c3fd325652b10e9eb037d5ef56976dc3daec6df6f11879a8b67fc51
+    metadata.json:
+      path: experiments/electricity/runs/r7fad13a73945/metadata.json
+      sha256: 56af49c2ea37f1c6291360318f541536a59fb9bebd837f354286238933f0b7b6
+    best_validation.json:
+      path: experiments/electricity/runs/r7fad13a73945/best_validation.json
+      sha256: 4c484e0427edf8ec470317a39d881b8b1db19cbb17c7f429d014d5bcca2323ea
+- study: electricity
+  run_id: rec36c9a0a117
+  role: query8
+  layers_budget: 12
+  seed: 113
+  label: 23M · Query (m = 8) · seed 113
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rec36c9a0a117/config.yaml
+      sha256: aa9875ac12aecec160b5093ccc560cde8a4c7a777c3d3cffbfcf5dd55e47d3c1
+    metrics.jsonl:
+      path: experiments/electricity/runs/rec36c9a0a117/metrics.jsonl
+      sha256: 4faff2f32cf33fa0278d77436335699e7041d8fa69fc2f113eab82a884e7a0f5
+    completion.json:
+      path: experiments/electricity/runs/rec36c9a0a117/completion.json
+      sha256: 611a23bb42420027618f604d2d67bfda2b8bacf5cdf786ae822726bff1a1c2a4
+    metadata.json:
+      path: experiments/electricity/runs/rec36c9a0a117/metadata.json
+      sha256: 70a6eda41c3c5be231bfd6ae1148c6196a8b1b07f7dbdd865ed50368e2639f78
+    best_validation.json:
+      path: experiments/electricity/runs/rec36c9a0a117/best_validation.json
+      sha256: 4415c07af062751c3c8d00a14d6c933a88a3774ceba5fd3cd63c0cb9bd656fa2
+- study: electricity
+  run_id: r5424315270d5
+  role: query8
+  layers_budget: 12
+  seed: 127
+  label: 23M · Query (m = 8) · seed 127
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5424315270d5/config.yaml
+      sha256: e3fea22cda8124a7d0b3a8ce0e440828360d83af5431316969c6174088052fcc
+    metrics.jsonl:
+      path: experiments/electricity/runs/r5424315270d5/metrics.jsonl
+      sha256: d51934aee8528428a44a8e5f1d363c316de6fb7e848ae57011f248bc5360d2c2
+    completion.json:
+      path: experiments/electricity/runs/r5424315270d5/completion.json
+      sha256: 5b2a0a56f6111cc23e5532ae818689d90afdef28bd5f4ed55b58ce4ff7b07bad
+    metadata.json:
+      path: experiments/electricity/runs/r5424315270d5/metadata.json
+      sha256: 4022a9ede690c4be8580fe3ac17dad1a31da3195ed8bf8c77deaef7382ce0983
+    best_validation.json:
+      path: experiments/electricity/runs/r5424315270d5/best_validation.json
+      sha256: b06852c207091e6dd8ce396a14210d970513e94ed4ddab36984f3a145515e5c8
+- study: electricity
+  run_id: r7bbd7a1c13bd
+  role: query8
+  layers_budget: 12
+  seed: 131
+  label: 23M · Query (m = 8) · seed 131
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r7bbd7a1c13bd/config.yaml
+      sha256: 94dfe17f09a95620b473ac75b54664f172b0a2ae02e7bcd97b8a93642a2ea950
+    metrics.jsonl:
+      path: experiments/electricity/runs/r7bbd7a1c13bd/metrics.jsonl
+      sha256: 5e24f2423f32f4b077b329bb6340ccafd4f57f302bc3b79aa381dc70513012d0
+    completion.json:
+      path: experiments/electricity/runs/r7bbd7a1c13bd/completion.json
+      sha256: 92de5e281956d0bd0208a96bb4c4d923d7ece105c87d4b6172c6446a2906ce5b
+    metadata.json:
+      path: experiments/electricity/runs/r7bbd7a1c13bd/metadata.json
+      sha256: 8a12f0c24d1787b635bae4e0926fc64c257198b82ee55391c44701809a8a48c7
+    best_validation.json:
+      path: experiments/electricity/runs/r7bbd7a1c13bd/best_validation.json
+      sha256: ecfef0bf555f2b0101e25318ca50e4b6e333e91c90344167d0c5210ef771226c
+- study: electricity
+  run_id: r079951048fa2
+  role: ridge
+  layers_budget: 0
+  seed: 11
+  label: Ridge
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r079951048fa2/config.yaml
+      sha256: b67606169efed532d369f30d39712b435f833eb846495f1a47751f41e0b6be59
+    completion.json:
+      path: experiments/electricity/runs/r079951048fa2/completion.json
+      sha256: ef226f6d594e0c5bd340544c0d43955d1ffc3f881c724f9050aa61eedb2c9810
+- study: electricity
+  run_id: r16edeaed8014
+  role: softmax
+  layers_budget: 4
+  seed: 11
+  label: 0.87M · Softmax · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r16edeaed8014/config.yaml
+      sha256: b423b14db4a36f03831dc29f0124593d332f29cfddd6ae79a19ca7377cf3fa32
+    metrics.jsonl:
+      path: experiments/electricity/runs/r16edeaed8014/metrics.jsonl
+      sha256: bcb839a452c609c8fdb58203bab4350cff0d7157b0c52c7324fc93bf710459c5
+    completion.json:
+      path: experiments/electricity/runs/r16edeaed8014/completion.json
+      sha256: 67538cb3f8933f7a86d20a873ff9b89a26762f1bc02efbd97d3f32dee085350a
+    metadata.json:
+      path: experiments/electricity/runs/r16edeaed8014/metadata.json
+      sha256: 7000a5e599c5adacb8bf31a34803f3f08cdf7381a1c8319a1934e2332f8fa392
+    best_validation.json:
+      path: experiments/electricity/runs/r16edeaed8014/best_validation.json
+      sha256: edf42a928d80d5c727d9c4a174ea54f7097744ce1c4c83cf0dea82c697534a12
+- study: electricity
+  run_id: r3dc1414881d8
+  role: softmax
+  layers_budget: 4
+  seed: 23
+  label: 0.87M · Softmax · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3dc1414881d8/config.yaml
+      sha256: 5b39b258ff50aebf1b4daa39c2f2a390fe273adfb961c3decf3ff7916cdf8927
+    metrics.jsonl:
+      path: experiments/electricity/runs/r3dc1414881d8/metrics.jsonl
+      sha256: 122d0d44fd44cb7ffdeab5f401f22c01a169677a1f5cfc81faf611fb9be50afe
+    completion.json:
+      path: experiments/electricity/runs/r3dc1414881d8/completion.json
+      sha256: f57f6a4f95156b0d84e61454c8c8a88c13dd5f3ddc1a988d8ed55c5316b8c863
+    metadata.json:
+      path: experiments/electricity/runs/r3dc1414881d8/metadata.json
+      sha256: 32c91c8268a0611ec46a58a6e34e1f09e3264207d1492a5133c268bb948f487e
+    best_validation.json:
+      path: experiments/electricity/runs/r3dc1414881d8/best_validation.json
+      sha256: 3fc017a479af89cdc0824dcd0887874dd30d798464107b72d48f7c65fd1c13f1
+- study: electricity
+  run_id: r3f071df9bb2f
+  role: softmax
+  layers_budget: 4
+  seed: 37
+  label: 0.87M · Softmax · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3f071df9bb2f/config.yaml
+      sha256: c4fd67de0d18e322344c92bb4e6e4155dbf58c0d5f13bb5ae010f829b7c2171a
+    metrics.jsonl:
+      path: experiments/electricity/runs/r3f071df9bb2f/metrics.jsonl
+      sha256: fb207f25df9830e5f0de5915e930da92bc431898f6d2728991e5184b254de07f
+    completion.json:
+      path: experiments/electricity/runs/r3f071df9bb2f/completion.json
+      sha256: b987b892b6ff8329c180a064ec30b9b787ce33e623baaaf8a77e9c2cf46d159a
+    metadata.json:
+      path: experiments/electricity/runs/r3f071df9bb2f/metadata.json
+      sha256: a2cad9260f425d2db6aef69b63a78cd1781e52c99d10c7d5174c5897cfae192d
+    best_validation.json:
+      path: experiments/electricity/runs/r3f071df9bb2f/best_validation.json
+      sha256: 6e7595f3361c5ebe89294132e835e2a93c547c24ad82d62708d4b483fe56d66a
+- study: electricity
+  run_id: r87346ad72bb6
+  role: softmax
+  layers_budget: 4
+  seed: 53
+  label: 0.87M · Softmax · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r87346ad72bb6/config.yaml
+      sha256: 6e3f93265ea8cc78b61e93505314aa15b4a0032b73ccaf52451b51274c5340d4
+    metrics.jsonl:
+      path: experiments/electricity/runs/r87346ad72bb6/metrics.jsonl
+      sha256: 0058f45ee548ed9060307316240ffb7687dd1dc36a03f8d61d0cb570a98a203b
+    completion.json:
+      path: experiments/electricity/runs/r87346ad72bb6/completion.json
+      sha256: b788cc64ccf32fe7ee582db60841e7e04bc8f2ab041c3d1b2f759469715c75d8
+    metadata.json:
+      path: experiments/electricity/runs/r87346ad72bb6/metadata.json
+      sha256: 54bfb44b670a3e349e2089493772cf4633d450cd9a89b5d92e543ef320850db9
+    best_validation.json:
+      path: experiments/electricity/runs/r87346ad72bb6/best_validation.json
+      sha256: 39992d325f33364505b21f84464f8525477baa3a8cb0b8ebb224b49dee86e1af
+- study: electricity
+  run_id: r95dd1099cb27
+  role: softmax
+  layers_budget: 4
+  seed: 71
+  label: 0.87M · Softmax · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r95dd1099cb27/config.yaml
+      sha256: d89c7eece112704e6f313c664008488b135699265d32425058a0f9ae49bdbd91
+    metrics.jsonl:
+      path: experiments/electricity/runs/r95dd1099cb27/metrics.jsonl
+      sha256: 9c67ead08b38227b22aa21e116f90439e20a7a96eedd3ad2c9be536e9a2c94ea
+    completion.json:
+      path: experiments/electricity/runs/r95dd1099cb27/completion.json
+      sha256: 45490cc672b214340de3a09de6183080aee171e5a14e44c4c563a51a0e56eb17
+    metadata.json:
+      path: experiments/electricity/runs/r95dd1099cb27/metadata.json
+      sha256: c78da918ba6dbca9983d4228070b0a1a73360ef7531b7639325a6c34c99eb01d
+    best_validation.json:
+      path: experiments/electricity/runs/r95dd1099cb27/best_validation.json
+      sha256: 0850ecca039077cb99705016fffe188d923647485c21bc729a0d3194dd587612
+- study: electricity
+  run_id: r50868433e017
+  role: softmax
+  layers_budget: 8
+  seed: 11
+  label: 6.9M · Softmax · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r50868433e017/config.yaml
+      sha256: 747547c442ac5d47addb87b9e3ddc298a2bd656d5372b99fa8bb22f48cebe3f6
+    metrics.jsonl:
+      path: experiments/electricity/runs/r50868433e017/metrics.jsonl
+      sha256: 3786d62776aa12c72c413610166d16c61b0c6ebfd2e13bb0901d931675665420
+    completion.json:
+      path: experiments/electricity/runs/r50868433e017/completion.json
+      sha256: c6095ae480d330d656acc5a6fb3a062a8eea3e59ba0e6441defe6ff49c11e8a2
+    metadata.json:
+      path: experiments/electricity/runs/r50868433e017/metadata.json
+      sha256: 10b4fef6b7703dc74f20c34e20f193d9539412cbbf05e932982723bec6321787
+    best_validation.json:
+      path: experiments/electricity/runs/r50868433e017/best_validation.json
+      sha256: 4b5ec10152b3234c93af02ac67bcad6491eff1daa4e0db7c1f73267bd8088615
+- study: electricity
+  run_id: r8409bd623ec0
+  role: softmax
+  layers_budget: 8
+  seed: 23
+  label: 6.9M · Softmax · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8409bd623ec0/config.yaml
+      sha256: 364179911920c2263927a49e4d408ce36811a2ad1ae81facbf70dc9d4f89ee93
+    metrics.jsonl:
+      path: experiments/electricity/runs/r8409bd623ec0/metrics.jsonl
+      sha256: f205bd8d0302d75b2e97dbf1ced70c726291aa51e14314e62b507448be27bc73
+    completion.json:
+      path: experiments/electricity/runs/r8409bd623ec0/completion.json
+      sha256: bc0398dd26fd5043d9ba43a0afdb4531a9669117439b9adfbcb40a1735f475af
+    metadata.json:
+      path: experiments/electricity/runs/r8409bd623ec0/metadata.json
+      sha256: 7162908e9fa9d4390d0f38d11e8a700a87366f26fe90d266f8f5d420ff8e7aea
+    best_validation.json:
+      path: experiments/electricity/runs/r8409bd623ec0/best_validation.json
+      sha256: 686f97b81bf46a3ce9ce082edbd34af1f28596e6260ff6c0b8b44f7609863493
+- study: electricity
+  run_id: r53e0bfd0e928
+  role: softmax
+  layers_budget: 8
+  seed: 37
+  label: 6.9M · Softmax · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r53e0bfd0e928/config.yaml
+      sha256: 50e02438df384c0fece903bac2ea1179700375e76cad696b81aeea7dc96211b2
+    metrics.jsonl:
+      path: experiments/electricity/runs/r53e0bfd0e928/metrics.jsonl
+      sha256: 7d1617815b6187b5d7adb5e6d61b28d1aec8517d8e6c5a1e0699cda6a3bea641
+    completion.json:
+      path: experiments/electricity/runs/r53e0bfd0e928/completion.json
+      sha256: 6e5f45762a65789e53719a9ba43c8737da663d96a045a965bcdaeff0425e5d27
+    metadata.json:
+      path: experiments/electricity/runs/r53e0bfd0e928/metadata.json
+      sha256: e673b43dbf4978b0601308d8c667c6bc47b2526f66b798cef425028440686e72
+    best_validation.json:
+      path: experiments/electricity/runs/r53e0bfd0e928/best_validation.json
+      sha256: e91ae0f23fdec5c346b39d0ad8856e09b7439230778a0084d07a6c3a96fbd00e
+- study: electricity
+  run_id: rb423df08442c
+  role: softmax
+  layers_budget: 8
+  seed: 53
+  label: 6.9M · Softmax · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb423df08442c/config.yaml
+      sha256: 0dbe2ec90967ff37522265f9c0cec6cd28fa3c4f269f5d9595bd1ca166ea1fbe
+    metrics.jsonl:
+      path: experiments/electricity/runs/rb423df08442c/metrics.jsonl
+      sha256: 9e36499022c0ce143024c7f03a1490dc566268cb8bcb4407ab0646ee1a66c4f9
+    completion.json:
+      path: experiments/electricity/runs/rb423df08442c/completion.json
+      sha256: ae3bf708e988512fc8c30b3ec200918cc0c8ab375dfd62e12471b2c38e9bbc0a
+    metadata.json:
+      path: experiments/electricity/runs/rb423df08442c/metadata.json
+      sha256: 495784041351b6901443f5a12224849050130c21c70a6d2524affa8574f2cd1d
+    best_validation.json:
+      path: experiments/electricity/runs/rb423df08442c/best_validation.json
+      sha256: 5c28edaf294c0cc6551f21251bb119716c3fd2b31db487d08249d279bbfe2534
+- study: electricity
+  run_id: r05d1cca02c6a
+  role: softmax
+  layers_budget: 8
+  seed: 71
+  label: 6.9M · Softmax · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r05d1cca02c6a/config.yaml
+      sha256: 2b72c5c4ae8483e43feedaea0b5700b7c2bf8bd0d59c6b0a13d6fbe14dbc44c7
+    metrics.jsonl:
+      path: experiments/electricity/runs/r05d1cca02c6a/metrics.jsonl
+      sha256: 07e50e558cb67447eb120201f12bbb65ee0467456e769047a1d01e9cf059dba7
+    completion.json:
+      path: experiments/electricity/runs/r05d1cca02c6a/completion.json
+      sha256: e8b1f99e51db9d3ad46a0d9cab134da3b10d1b2e49f312b3ecbc05d4a2cd2088
+    metadata.json:
+      path: experiments/electricity/runs/r05d1cca02c6a/metadata.json
+      sha256: 72c5934a163f1e83460e09bfba6c40ab2848cc6f1299fc3d7bf6f71fab7df261
+    best_validation.json:
+      path: experiments/electricity/runs/r05d1cca02c6a/best_validation.json
+      sha256: 18ecc8e920c36f75d6e03d3beaddd075326df0b01f02cbea30c861feb644c323
+- study: electricity
+  run_id: rebaa72dfc40c
+  role: softmax
+  layers_budget: 12
+  seed: 11
+  label: 23M · Softmax · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rebaa72dfc40c/config.yaml
+      sha256: 0c586784ee68b3206cafd248bd94d28608798295521ee3f53648e4e1aaf2f56a
+    metrics.jsonl:
+      path: experiments/electricity/runs/rebaa72dfc40c/metrics.jsonl
+      sha256: 19577bc9f080f24686ddb58cfacca8f0dc9686d16520e4b27ad419be4e307753
+    completion.json:
+      path: experiments/electricity/runs/rebaa72dfc40c/completion.json
+      sha256: 6b0c7a8575bea1b08300d6967b6a6e25b3cdbd3ce9d1cc3707e958c2b8e66a6f
+    metadata.json:
+      path: experiments/electricity/runs/rebaa72dfc40c/metadata.json
+      sha256: f930db13bbf991702f16feb2b7639741fbc48112e6edb30bd8eb7ff166648e7e
+    best_validation.json:
+      path: experiments/electricity/runs/rebaa72dfc40c/best_validation.json
+      sha256: f7dda84489551ba9a4b94bc650498fc5e5dadaf24f4416be55e8c1c958865616
+- study: electricity
+  run_id: r7ef96bfbb730
+  role: softmax
+  layers_budget: 12
+  seed: 23
+  label: 23M · Softmax · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r7ef96bfbb730/config.yaml
+      sha256: 9ed39a2c786599cea086f4872b81285331f4ab6b659f7836ca48cdd1c5beb140
+    metrics.jsonl:
+      path: experiments/electricity/runs/r7ef96bfbb730/metrics.jsonl
+      sha256: 4975391b8ab361188390ca997b381767b416df7de2815ae50074e6cbcc8346f6
+    completion.json:
+      path: experiments/electricity/runs/r7ef96bfbb730/completion.json
+      sha256: bc29c8574bf4094741a669fc74ce22ad1d55f3ff09ad887b1ca3f74ed68a1261
+    metadata.json:
+      path: experiments/electricity/runs/r7ef96bfbb730/metadata.json
+      sha256: 60d110d5ebd3c0c4831d5fe5ade7c1778e51a4078169a2e84a4355ac9bd841d2
+    best_validation.json:
+      path: experiments/electricity/runs/r7ef96bfbb730/best_validation.json
+      sha256: 34002522590a5cc9a0a6e83071a615ae67d5336eb6687a57c47031ad0337ffa1
+- study: electricity
+  run_id: rcd8c41ed6e73
+  role: softmax
+  layers_budget: 12
+  seed: 37
+  label: 23M · Softmax · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rcd8c41ed6e73/config.yaml
+      sha256: 02025fcc41bddf7e4f4f1df84f4f44062ec5f18a639f7dc49f8ee4f3f7d6f80e
+    metrics.jsonl:
+      path: experiments/electricity/runs/rcd8c41ed6e73/metrics.jsonl
+      sha256: 0f61449c587e68b813bb5725d71b4e708bb59f0cdfe1bdb105c9b04b65c0b45e
+    completion.json:
+      path: experiments/electricity/runs/rcd8c41ed6e73/completion.json
+      sha256: ee464b2471eed208ac67456a638967f6fc4ce2ef86256bfdee0f430aff346856
+    metadata.json:
+      path: experiments/electricity/runs/rcd8c41ed6e73/metadata.json
+      sha256: 381e750306c43329f22ce919e4892974933f5dafb52a6120be2a8f671de21aee
+    best_validation.json:
+      path: experiments/electricity/runs/rcd8c41ed6e73/best_validation.json
+      sha256: 594fe7e6a2d5d39eceec7d0a06d2dd91244b4340fe2aea257291c6f3ac679a06
+- study: electricity
+  run_id: rcada024f4dbd
+  role: softmax
+  layers_budget: 12
+  seed: 101
+  label: 23M · Softmax · seed 101
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rcada024f4dbd/config.yaml
+      sha256: 9d0cce88eee3780565d790d4940d125dcb42e77e7554fc40cb1fc5ffc0c70aec
+    metrics.jsonl:
+      path: experiments/electricity/runs/rcada024f4dbd/metrics.jsonl
+      sha256: d552509517ae2da9f3af227d43b678936ea775214773d10c2a419b37a09b155d
+    completion.json:
+      path: experiments/electricity/runs/rcada024f4dbd/completion.json
+      sha256: 5dcdc1528d3bf50b5cbb40a610662efd1ee35ef5ba48878b7a91fc9d0e3c429c
+    metadata.json:
+      path: experiments/electricity/runs/rcada024f4dbd/metadata.json
+      sha256: cba315fd610a0c6116720455dd866b3dedcef8e7275148d94f1e5aabe46556d0
+    best_validation.json:
+      path: experiments/electricity/runs/rcada024f4dbd/best_validation.json
+      sha256: b9170ac8eaa38cf1a18e894c3bd27eeb1a9b27ba4e74369a3e985823a22f1e2d
+- study: electricity
+  run_id: r3c5bbe962e7c
+  role: softmax
+  layers_budget: 12
+  seed: 103
+  label: 23M · Softmax · seed 103
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3c5bbe962e7c/config.yaml
+      sha256: fc04ca6d8bf499126eae5de09d51f7f1f6bba894dcb8652a9d706b659e2165ba
+    metrics.jsonl:
+      path: experiments/electricity/runs/r3c5bbe962e7c/metrics.jsonl
+      sha256: 989da724a38ff0affd38bf5c3b596827839fdee9cccd752c1da752fd91faf74c
+    completion.json:
+      path: experiments/electricity/runs/r3c5bbe962e7c/completion.json
+      sha256: ec5ccb2366b807e8b947e7b99dc3183d1c86bb9831a33315aebeb0d84f939044
+    metadata.json:
+      path: experiments/electricity/runs/r3c5bbe962e7c/metadata.json
+      sha256: c417d1280bf4f16f9659cd868885c90d60516191d437254800facf26781ffbaf
+    best_validation.json:
+      path: experiments/electricity/runs/r3c5bbe962e7c/best_validation.json
+      sha256: b5341df24c25231c063051d1a09cb8ed5ab2938b82e3dd87ebc6f4b5ed7726c0
+- study: electricity
+  run_id: r6d6b453424ea
+  role: softmax
+  layers_budget: 12
+  seed: 107
+  label: 23M · Softmax · seed 107
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r6d6b453424ea/config.yaml
+      sha256: 6316e7a65c01e05fbef52b935ce03cc533d62d858ba2e4c41b31448d2f291fa5
+    metrics.jsonl:
+      path: experiments/electricity/runs/r6d6b453424ea/metrics.jsonl
+      sha256: 393ebe384e187c74f3fb8cd39b30b9a9a723db14eea671bdb2a42a040573c4f6
+    completion.json:
+      path: experiments/electricity/runs/r6d6b453424ea/completion.json
+      sha256: 946e05b97220ac75564fece41f33ebafe7284bf93293d76d387e3bd885d2446e
+    metadata.json:
+      path: experiments/electricity/runs/r6d6b453424ea/metadata.json
+      sha256: 664606c700592bdd9713704e3ef71b538179e469b422d943a00a2f0a9e06a6d6
+    best_validation.json:
+      path: experiments/electricity/runs/r6d6b453424ea/best_validation.json
+      sha256: 44b395e07f10db3343cf84cd1ff939e5ea8ed256087bdaf1eba7d7e08e29842b
+- study: electricity
+  run_id: r69fbb6c392e3
+  role: softmax
+  layers_budget: 12
+  seed: 109
+  label: 23M · Softmax · seed 109
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r69fbb6c392e3/config.yaml
+      sha256: e036f1bf8706807947e28b068ac432cee4cb290d4bee93bb200c5b99f4bd39cc
+    metrics.jsonl:
+      path: experiments/electricity/runs/r69fbb6c392e3/metrics.jsonl
+      sha256: ba0c2f53535619bd57bcd649cdba61ae9a4b65d208c81fc6e6a1daef43abf4bc
+    completion.json:
+      path: experiments/electricity/runs/r69fbb6c392e3/completion.json
+      sha256: 808b570c4dd9b6af9512acf0538e4b970ceabdbae1862587d51a70d2dc2cbc82
+    metadata.json:
+      path: experiments/electricity/runs/r69fbb6c392e3/metadata.json
+      sha256: 471e6425ff4472a0d24a7f4deac962226db1fbf3a71cc71142d3d07c95ff4aa0
+    best_validation.json:
+      path: experiments/electricity/runs/r69fbb6c392e3/best_validation.json
+      sha256: 9630ee2efac8560b5e345b345c9270799c41f5c31e57ea766bd27e190291433c
+- study: electricity
+  run_id: r01063847868f
+  role: softmax
+  layers_budget: 12
+  seed: 113
+  label: 23M · Softmax · seed 113
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r01063847868f/config.yaml
+      sha256: f96b91340341cb2873ffa93edf262b47c7bd2fb1a0a1c474967c37e59c83220c
+    metrics.jsonl:
+      path: experiments/electricity/runs/r01063847868f/metrics.jsonl
+      sha256: 43fe892bbbd05fc94e159155c50e982ebc1bfd6c060b44ed1128d7423a6467b0
+    completion.json:
+      path: experiments/electricity/runs/r01063847868f/completion.json
+      sha256: 446d3a49a762e955e0fd697cf799aea0649a5c0d6d9a22723355f1b995a05998
+    metadata.json:
+      path: experiments/electricity/runs/r01063847868f/metadata.json
+      sha256: a6411f8e480c89b243e8b18d56eecc2343182c67ae0e2d5dfc6c8021aef6d0c2
+    best_validation.json:
+      path: experiments/electricity/runs/r01063847868f/best_validation.json
+      sha256: db0d95727845c390d5a3ac5fe342066ddf6e59d21456a8781f8ef72480c8915d
+- study: electricity
+  run_id: rf982e645d787
+  role: softmax
+  layers_budget: 12
+  seed: 127
+  label: 23M · Softmax · seed 127
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf982e645d787/config.yaml
+      sha256: b12c7486a4181e3a962febf960cf0ee5d394692d7983bae26626c056ebd83c97
+    metrics.jsonl:
+      path: experiments/electricity/runs/rf982e645d787/metrics.jsonl
+      sha256: 6311558de6e01b126de94b8ee966c61e2eb65712d35ecf612b253bb4e3464aca
+    completion.json:
+      path: experiments/electricity/runs/rf982e645d787/completion.json
+      sha256: 06ff2f58109a22ddca38155a158abac73b62f9a92e9bc35cd680ea298cc8e1b0
+    metadata.json:
+      path: experiments/electricity/runs/rf982e645d787/metadata.json
+      sha256: 58cd29141f51431c3b00481b05ca5f88bf38d0bf37da8227835ad4da0be12c08
+    best_validation.json:
+      path: experiments/electricity/runs/rf982e645d787/best_validation.json
+      sha256: f9f9d7a7567d0ba4c51d35dafd52e5ae1180549e63cb45f645d9b204a8a08e22
+- study: electricity
+  run_id: rfb7952be9f3c
+  role: softmax
+  layers_budget: 12
+  seed: 131
+  label: 23M · Softmax · seed 131
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfb7952be9f3c/config.yaml
+      sha256: 5729469342d4fc9a0199b928e7c6d31253df23d5f064badcabead404c775322e
+    metrics.jsonl:
+      path: experiments/electricity/runs/rfb7952be9f3c/metrics.jsonl
+      sha256: c2683cf7c1070dc433f5d2e40b33517bb04804b2aee09281c1ad90fc09b618cb
+    completion.json:
+      path: experiments/electricity/runs/rfb7952be9f3c/completion.json
+      sha256: 28792fe916393e1e747941a172609c43f2ca83040b5a79a05913fb38fd4f3f72
+    metadata.json:
+      path: experiments/electricity/runs/rfb7952be9f3c/metadata.json
+      sha256: 37281348c86501980ccb439b4a6414878fc7384821c1548efdb96c94efde7fc6
+    best_validation.json:
+      path: experiments/electricity/runs/rfb7952be9f3c/best_validation.json
+      sha256: b1c848fcfc7ae7acbd01e092d6a6e9fb97c4ebb356cc0197ac58103c3cbf1309
+- study: electricity
+  run_id: r5647cee9ad14
+  role: sos4
+  layers_budget: 4
+  seed: 11
+  label: 0.87M · SoS 4 · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r5647cee9ad14/config.yaml
+      sha256: b3a8819c93b4d6b0aebdfe5c3b83ae063888ff23f268dbee29508c37d719fa10
+    metrics.jsonl:
+      path: experiments/electricity/runs/r5647cee9ad14/metrics.jsonl
+      sha256: f0d4e7998feb843bf8e1d6c6bf8763b597c85df23edc9ca0d34950cf877fa637
+    completion.json:
+      path: experiments/electricity/runs/r5647cee9ad14/completion.json
+      sha256: d7760d9d138085ab169ed2ae09969979fcea9bcdbef4f14a2924d5bf2990e744
+    metadata.json:
+      path: experiments/electricity/runs/r5647cee9ad14/metadata.json
+      sha256: e3ad38ec92127ba8665bf6400ef006fccfc44f5c37194d1c61a8d6c128c18f44
+    best_validation.json:
+      path: experiments/electricity/runs/r5647cee9ad14/best_validation.json
+      sha256: baab0f9ec89c73f4051cd06d01c7891966f61e1ca55548b76e40a05a7beba823
+- study: electricity
+  run_id: r7acf68ea94b8
+  role: sos4
+  layers_budget: 4
+  seed: 23
+  label: 0.87M · SoS 4 · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r7acf68ea94b8/config.yaml
+      sha256: 17938f2fcdee03343e5c4a4ceee8f9dbdecb255a58be42951d71311ff38a0d81
+    metrics.jsonl:
+      path: experiments/electricity/runs/r7acf68ea94b8/metrics.jsonl
+      sha256: 233c4c06902b9e894e4b45ffac1f26955521e456e515fc4c6655ac8d57085c53
+    completion.json:
+      path: experiments/electricity/runs/r7acf68ea94b8/completion.json
+      sha256: 580eda160c0d1d545b585c5ccaf81924d6dbb41779e0d926853bd892da3ed954
+    metadata.json:
+      path: experiments/electricity/runs/r7acf68ea94b8/metadata.json
+      sha256: 0c09ec9dfd4b82ddd4ab18389408baaa9d91dbf7169eca1b9e51632241a08814
+    best_validation.json:
+      path: experiments/electricity/runs/r7acf68ea94b8/best_validation.json
+      sha256: 954a15f4df67025074cb026fb918a3a2b1252bbf607c43ace50875bd8d0121f0
+- study: electricity
+  run_id: rd750e4d231ab
+  role: sos4
+  layers_budget: 4
+  seed: 37
+  label: 0.87M · SoS 4 · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd750e4d231ab/config.yaml
+      sha256: 76375963379a97fb224a835c67c65b7d65409e8c5151ac47a1bdbdd64c22bbd4
+    metrics.jsonl:
+      path: experiments/electricity/runs/rd750e4d231ab/metrics.jsonl
+      sha256: fcd200eaaa739578639a915800c11218eb4b58bc9b1f81cebeef9cf1298532db
+    completion.json:
+      path: experiments/electricity/runs/rd750e4d231ab/completion.json
+      sha256: 1d36b8abb8d8203069ebc8939f3ad7134283abc8759e6bd610d5321973557755
+    metadata.json:
+      path: experiments/electricity/runs/rd750e4d231ab/metadata.json
+      sha256: c9e33b0f2abc5e28432f1b0fef5b4aff29a961edab6cca798c3745c4b314fc9d
+    best_validation.json:
+      path: experiments/electricity/runs/rd750e4d231ab/best_validation.json
+      sha256: 7efa6e01b651896d282a99c4d305d0f97ecbf4c84900e16d578cdbe30ec3223d
+- study: electricity
+  run_id: rf5dad9509885
+  role: sos4
+  layers_budget: 4
+  seed: 53
+  label: 0.87M · SoS 4 · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf5dad9509885/config.yaml
+      sha256: 253bfc9884128ba73882d73b8e1d93cc87fb28d32d856b223031c9556c379503
+    metrics.jsonl:
+      path: experiments/electricity/runs/rf5dad9509885/metrics.jsonl
+      sha256: ebbfe44d7d1e1ed8a1d41f3188c71f016403d7f5b652826e8451f9c92a2820e7
+    completion.json:
+      path: experiments/electricity/runs/rf5dad9509885/completion.json
+      sha256: a260f3e79fbe7efac636f1a4d92bb69adda4fb9c6a4cfea43a3b2381ead06933
+    metadata.json:
+      path: experiments/electricity/runs/rf5dad9509885/metadata.json
+      sha256: ee403d773a866fd7c441b5d955ec79e8285a7ccd1021f2b408a8adf4d26f7352
+    best_validation.json:
+      path: experiments/electricity/runs/rf5dad9509885/best_validation.json
+      sha256: e5d878d3bc5d6047e872c90f2d841541be0eed87ab33fa1ef34435909f64f515
+- study: electricity
+  run_id: re6b0b8656181
+  role: sos4
+  layers_budget: 4
+  seed: 71
+  label: 0.87M · SoS 4 · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re6b0b8656181/config.yaml
+      sha256: e109197f836392b146d97bb6a59d38d7dd1ec44b6f8924767a9c05867ddf1b32
+    metrics.jsonl:
+      path: experiments/electricity/runs/re6b0b8656181/metrics.jsonl
+      sha256: 77fa2ec4789c8be3a4b5992b1da668b52ef0d0a58de18b8bc3fcb568a7d4cc68
+    completion.json:
+      path: experiments/electricity/runs/re6b0b8656181/completion.json
+      sha256: 27af506bf821692d2b604c37e430194bfd36b5091bad625d32a00261a4915b41
+    metadata.json:
+      path: experiments/electricity/runs/re6b0b8656181/metadata.json
+      sha256: c67c97ebdc5bfd075720647c55000b103b51ad084168e64a2be2239f16e49a46
+    best_validation.json:
+      path: experiments/electricity/runs/re6b0b8656181/best_validation.json
+      sha256: e455ba81bd8357a608df039dfb0e30d74f06da57c8b90207bca251f9410ad00c
+- study: electricity
+  run_id: rf55ffb754ba1
+  role: sos4
+  layers_budget: 8
+  seed: 11
+  label: 6.9M · SoS 4 · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf55ffb754ba1/config.yaml
+      sha256: 0aec8c9f299f38bbf3c8434e11258cc7d59a043138fc834b478ef2f370422534
+    metrics.jsonl:
+      path: experiments/electricity/runs/rf55ffb754ba1/metrics.jsonl
+      sha256: b2becd460b3800e61aa86d407cc36b6a75522e1dea6e99ddae8f0cb94e8ac53d
+    completion.json:
+      path: experiments/electricity/runs/rf55ffb754ba1/completion.json
+      sha256: 8f16fb1b16091a8843c0c9cddc596e6732aa43dbbf347c267381e2df0c1f1c3d
+    metadata.json:
+      path: experiments/electricity/runs/rf55ffb754ba1/metadata.json
+      sha256: bb0c5b013ee65c173a0618e0b560446c9d6e7f4f133aa7fdd24705ed7ec4abc3
+    best_validation.json:
+      path: experiments/electricity/runs/rf55ffb754ba1/best_validation.json
+      sha256: 8829f2acd42adbbd062d2d9b8b98db8d68b046829f87d3d4b20b112b38efc877
+- study: electricity
+  run_id: r83ac21e80fb3
+  role: sos4
+  layers_budget: 8
+  seed: 23
+  label: 6.9M · SoS 4 · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r83ac21e80fb3/config.yaml
+      sha256: e1c11c4a4e4886f62c0f6c2953fc60679b8867f59ac7547585678c5fe12f901a
+    metrics.jsonl:
+      path: experiments/electricity/runs/r83ac21e80fb3/metrics.jsonl
+      sha256: 3da3ca7f8eefaee60e88b9ce89f5b5a78a8c447e3a1808bd157d3a2f52f583f7
+    completion.json:
+      path: experiments/electricity/runs/r83ac21e80fb3/completion.json
+      sha256: 9ddb646d0f8f579eec8293d5f27816f487fcfca50b43b940bc087eaa2f576798
+    metadata.json:
+      path: experiments/electricity/runs/r83ac21e80fb3/metadata.json
+      sha256: b62ddbc8ec2e70c0cc12b263428e9c47dd4f5aa898cadcde3de3e762b15e25c9
+    best_validation.json:
+      path: experiments/electricity/runs/r83ac21e80fb3/best_validation.json
+      sha256: a58065d600f83b1e09864de35b69217f84305b8d17b5d68976aff7cceb82534e
+- study: electricity
+  run_id: r82b273bb52c7
+  role: sos4
+  layers_budget: 8
+  seed: 37
+  label: 6.9M · SoS 4 · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r82b273bb52c7/config.yaml
+      sha256: 82625f8efeeca5c9d10129c70068636832527e0af218932efd67568ac74bf80d
+    metrics.jsonl:
+      path: experiments/electricity/runs/r82b273bb52c7/metrics.jsonl
+      sha256: e362925ef7848a689f937d0820206a1ce4919ba941a3538493b31cfaf9321c2a
+    completion.json:
+      path: experiments/electricity/runs/r82b273bb52c7/completion.json
+      sha256: 2ff32c3cd2111cb6037bb90da6d728e1110fe581cd06a4fed4340c4080112da7
+    metadata.json:
+      path: experiments/electricity/runs/r82b273bb52c7/metadata.json
+      sha256: 2665c56be9490d229fdf246ac2f45bfa10ac1f22cd25ac8a8bff10a309da1554
+    best_validation.json:
+      path: experiments/electricity/runs/r82b273bb52c7/best_validation.json
+      sha256: 1a6a46dd077334e8468cc24f79d467a87e3aa6cec9b9092dafd9b6c361b99646
+- study: electricity
+  run_id: r9c8a8c2f3a3f
+  role: sos4
+  layers_budget: 8
+  seed: 53
+  label: 6.9M · SoS 4 · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9c8a8c2f3a3f/config.yaml
+      sha256: f23000d7b74f7e5b188708fc76be13027d29cfea6af01abeedc6975332fe7d06
+    metrics.jsonl:
+      path: experiments/electricity/runs/r9c8a8c2f3a3f/metrics.jsonl
+      sha256: 6053b295f4b6c467f5de44272b33cd6a7f1d45f9c51200b88792c2563a10dc49
+    completion.json:
+      path: experiments/electricity/runs/r9c8a8c2f3a3f/completion.json
+      sha256: 943e68779d96d8f682529469e070762285361ae5fabec1e48259771d73dcea58
+    metadata.json:
+      path: experiments/electricity/runs/r9c8a8c2f3a3f/metadata.json
+      sha256: 79493ebb2b643911cb7c352c70680af143321f6b1a6829b684763afdf2278e22
+    best_validation.json:
+      path: experiments/electricity/runs/r9c8a8c2f3a3f/best_validation.json
+      sha256: 7aa9e8af20aceec8a0060f78de46d750f66e19adbc4da0c2926e0d5d696d94af
+- study: electricity
+  run_id: rf3968b444e42
+  role: sos4
+  layers_budget: 8
+  seed: 71
+  label: 6.9M · SoS 4 · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf3968b444e42/config.yaml
+      sha256: 2eba7a69b3c32b528c19814e0a0f8fe7127b9985c7b08e2d257c0ed6be89d1d0
+    metrics.jsonl:
+      path: experiments/electricity/runs/rf3968b444e42/metrics.jsonl
+      sha256: 87586ee3bad412ed7abadb8f27edb986ab903d548140cee198878f2fe518ac38
+    completion.json:
+      path: experiments/electricity/runs/rf3968b444e42/completion.json
+      sha256: 6ae74f2c995a6f76f5b63d67088bce3b79690c62fc140d3db234c175fe202417
+    metadata.json:
+      path: experiments/electricity/runs/rf3968b444e42/metadata.json
+      sha256: 29c3a3ca2e984fb32a6a5bee398affa3a9e8e6ba3e9f490b0156abbaae78b68b
+    best_validation.json:
+      path: experiments/electricity/runs/rf3968b444e42/best_validation.json
+      sha256: a2ea9d4ed52e9abf1c990ae33fa8cbeb2d7281727d78046164b97c24f46e0bb3
+- study: electricity
+  run_id: r38f8cf50d6ba
+  role: sos4
+  layers_budget: 12
+  seed: 11
+  label: 23M · SoS 4 · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r38f8cf50d6ba/config.yaml
+      sha256: 3161d1314cfc9bf98f78c99575f87cd17be94c2c039b9e8c3b6affd726e0fd32
+    metrics.jsonl:
+      path: experiments/electricity/runs/r38f8cf50d6ba/metrics.jsonl
+      sha256: 23fce1cd2ab9be10110f968158ed471e2b7f978e8b8a3d8e46c7adebd3b8ec59
+    completion.json:
+      path: experiments/electricity/runs/r38f8cf50d6ba/completion.json
+      sha256: 846b9e8354e5717ce673416dba63ed0531b6fdf540e726505680cf45f25c809d
+    metadata.json:
+      path: experiments/electricity/runs/r38f8cf50d6ba/metadata.json
+      sha256: 225c67f5683316f026bb3ac365f8cb0db3b069de7e5ba5c6d10339de04ae4f2d
+    best_validation.json:
+      path: experiments/electricity/runs/r38f8cf50d6ba/best_validation.json
+      sha256: 88823861f35a8dc5283a0847707465ae0b5417278730551ff3901f8b2f8fc162
+- study: electricity
+  run_id: rb17834b1a987
+  role: sos4
+  layers_budget: 12
+  seed: 23
+  label: 23M · SoS 4 · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb17834b1a987/config.yaml
+      sha256: 8dfd221726817a9cc28cb3c4c9bf988221b8cb03c37efffd6c48a05ed6ed2846
+    metrics.jsonl:
+      path: experiments/electricity/runs/rb17834b1a987/metrics.jsonl
+      sha256: 01f52fa28854027d04429493319303142cf7b2dec4932b2e9ac462aae2a659cf
+    completion.json:
+      path: experiments/electricity/runs/rb17834b1a987/completion.json
+      sha256: b7328b425f473b1d5ca5fa57c9f7a0d16b494967bce4e5d9f14cf3a63a8b08ba
+    metadata.json:
+      path: experiments/electricity/runs/rb17834b1a987/metadata.json
+      sha256: a1460f6e64f70c975d7a14a05aacce8cc2032bb7bbaf898ff4c5067df3bbfadb
+    best_validation.json:
+      path: experiments/electricity/runs/rb17834b1a987/best_validation.json
+      sha256: dc95e0feedd4ffe8372602e5afee5536d986d2b2b8f17a6c4a70a915e8ef7a0b
+- study: electricity
+  run_id: rb72dc3430230
+  role: sos4
+  layers_budget: 12
+  seed: 37
+  label: 23M · SoS 4 · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb72dc3430230/config.yaml
+      sha256: 9c4345420420df11b02e4d8fd73b1da4033a046cb79721ec3bfdba1ccbd11ae8
+    metrics.jsonl:
+      path: experiments/electricity/runs/rb72dc3430230/metrics.jsonl
+      sha256: 3e8d35e77864e852267f629f62f717ebfab28dad3352fc76a905111124ba3809
+    completion.json:
+      path: experiments/electricity/runs/rb72dc3430230/completion.json
+      sha256: f7057043e40023e5db4dd78e7169f204fa8bb2754b055d40461cb419298c43a9
+    metadata.json:
+      path: experiments/electricity/runs/rb72dc3430230/metadata.json
+      sha256: 715163acf475a5a63490757408a1493fee8b98387b418f11ac09574092378333
+    best_validation.json:
+      path: experiments/electricity/runs/rb72dc3430230/best_validation.json
+      sha256: c032f4a8b1ef4099f38ec8b8face0d975f662a957d1458a2459cd7408496723a
+- study: electricity
+  run_id: r71a88006ef17
+  role: sos4
+  layers_budget: 12
+  seed: 101
+  label: 23M · SoS 4 · seed 101
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r71a88006ef17/config.yaml
+      sha256: ebb29cfffdd864e4f77af306aca269790e770f82239fbafde2d36d5aa549801d
+    metrics.jsonl:
+      path: experiments/electricity/runs/r71a88006ef17/metrics.jsonl
+      sha256: bc2f1660abc8e336e33c4026dd86a1be5dcef9a2159aa5c86e79e7447d0b5ac4
+    completion.json:
+      path: experiments/electricity/runs/r71a88006ef17/completion.json
+      sha256: 4528d59ead276adfc447a0a989506d8ef465ea6774e4cb951c9dc760ecb1e303
+    metadata.json:
+      path: experiments/electricity/runs/r71a88006ef17/metadata.json
+      sha256: 643b332ebdacf1448fad5a19808e3fd1f38acf419e1b1cc43b6d541da87fa747
+    best_validation.json:
+      path: experiments/electricity/runs/r71a88006ef17/best_validation.json
+      sha256: 331dfef0156fc445810ddad7b0e10f156674731aaf64d7bcf4ee960eb5c4dc46
+- study: electricity
+  run_id: r481cb4a67669
+  role: sos4
+  layers_budget: 12
+  seed: 103
+  label: 23M · SoS 4 · seed 103
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r481cb4a67669/config.yaml
+      sha256: b52d35dd6cb44dc996ed84c5d3fed67a355972d97420c8e5b464c76418b6ec71
+    metrics.jsonl:
+      path: experiments/electricity/runs/r481cb4a67669/metrics.jsonl
+      sha256: 4953797d6f7cd14a8fda30a03e9513bdaa5f76ff5cbdeea3f98b340230037572
+    completion.json:
+      path: experiments/electricity/runs/r481cb4a67669/completion.json
+      sha256: a65a691cd0d9cc53323cebfad411e13bbfcf9e39f65e860505a486c462d83e1d
+    metadata.json:
+      path: experiments/electricity/runs/r481cb4a67669/metadata.json
+      sha256: 21ed1b4080259dd19339f0fc1b305aaa5edb0f357049d49f8749185a5962e169
+    best_validation.json:
+      path: experiments/electricity/runs/r481cb4a67669/best_validation.json
+      sha256: ef26c65a4c59885b72dddf085038211b58ac730f171d756d5ba8d4b6f6358260
+- study: electricity
+  run_id: rbe20a9c8c349
+  role: sos4
+  layers_budget: 12
+  seed: 107
+  label: 23M · SoS 4 · seed 107
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rbe20a9c8c349/config.yaml
+      sha256: 7ff151acd220d8a7736ae9f49f73c8f7805bb7b8dbfab267cdd05f6706759245
+    metrics.jsonl:
+      path: experiments/electricity/runs/rbe20a9c8c349/metrics.jsonl
+      sha256: 410fabdad4431b287e8524b0b8c67cd8a97ac02248171d01a14b281a11945774
+    completion.json:
+      path: experiments/electricity/runs/rbe20a9c8c349/completion.json
+      sha256: 1c7a7cfb7af404796efc4a3b32a8de843695fcf0b72420714aa2a348e61a2ae5
+    metadata.json:
+      path: experiments/electricity/runs/rbe20a9c8c349/metadata.json
+      sha256: f1763d41a1c12b882cec5110bc1eed7ba795c52af3618cfa3e97e821956f644e
+    best_validation.json:
+      path: experiments/electricity/runs/rbe20a9c8c349/best_validation.json
+      sha256: 0ca4256641ef5a9bef4f296e2dc26083ccda1061aec2618caa8222195a005ea3
+- study: electricity
+  run_id: r31fff175c07f
+  role: sos4
+  layers_budget: 12
+  seed: 109
+  label: 23M · SoS 4 · seed 109
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r31fff175c07f/config.yaml
+      sha256: b0e7ba4e3c743a49c3efbd8e74e54aa3b5252e65484208efcaa91dc58b3d2e4f
+    metrics.jsonl:
+      path: experiments/electricity/runs/r31fff175c07f/metrics.jsonl
+      sha256: 80455186225f1a6793d000d883aa249cd60bef9aec9efda99f215949d511e642
+    completion.json:
+      path: experiments/electricity/runs/r31fff175c07f/completion.json
+      sha256: b66bbfad893f6f43d73da87e02d4c4c261d105586d68d0461f7de34f1b1babbb
+    metadata.json:
+      path: experiments/electricity/runs/r31fff175c07f/metadata.json
+      sha256: 2f27e8ba1c34f478e7c04addfba6f4c496fcd7c2cb9dc1f0f269d3576e7ca9fc
+    best_validation.json:
+      path: experiments/electricity/runs/r31fff175c07f/best_validation.json
+      sha256: b20b051d73c88e6a9969aca408ce6212f7773ad3e8d409d52fbc7a8158608bf2
+- study: electricity
+  run_id: rae95907c5aa9
+  role: sos4
+  layers_budget: 12
+  seed: 113
+  label: 23M · SoS 4 · seed 113
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rae95907c5aa9/config.yaml
+      sha256: 31d00886bfddb4bf95a3dcabf55ecaa1db7653e373e0ce77c6fff4e3abfe8f5b
+    metrics.jsonl:
+      path: experiments/electricity/runs/rae95907c5aa9/metrics.jsonl
+      sha256: fc12b4c052b2dceb6382481b4d43a3ef60f19e1d41adf8f2b52f0f0acbe1c871
+    completion.json:
+      path: experiments/electricity/runs/rae95907c5aa9/completion.json
+      sha256: ca108bbe7ee844b9155078941dc637ca3d073693cb9eff804df834bdd12363e3
+    metadata.json:
+      path: experiments/electricity/runs/rae95907c5aa9/metadata.json
+      sha256: 6e3acb0553249867ebcb6c62d135d6a6a70f6e134adf4aa25275a5c292dafbcc
+    best_validation.json:
+      path: experiments/electricity/runs/rae95907c5aa9/best_validation.json
+      sha256: 84cd49539c5f6b8b95a02c279c4ec3f79345e088da4da8d507a071b8316c629b
+- study: electricity
+  run_id: rd43d13e8c436
+  role: sos4
+  layers_budget: 12
+  seed: 127
+  label: 23M · SoS 4 · seed 127
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rd43d13e8c436/config.yaml
+      sha256: 5358e846d74926c8e3434f31fb28195a5549b5d9ff66728b7e80bffda56071bd
+    metrics.jsonl:
+      path: experiments/electricity/runs/rd43d13e8c436/metrics.jsonl
+      sha256: 73276e21ba01cb8b72f72d70657320c6886949a280b919ac7dfe46bef4894dae
+    completion.json:
+      path: experiments/electricity/runs/rd43d13e8c436/completion.json
+      sha256: 6e03a724c93d8b3ebbb46d8ac52c70797aeac79b10c64098534dee5ee0a6601e
+    metadata.json:
+      path: experiments/electricity/runs/rd43d13e8c436/metadata.json
+      sha256: deb5f0d7624ab5ca35e7d6ba9aa31c259479737821e9d984c5e55d49f58cfaf0
+    best_validation.json:
+      path: experiments/electricity/runs/rd43d13e8c436/best_validation.json
+      sha256: 714594617cc3bf7133a1266dfae8dcca4906419fad0647245b7cfd52ae60f3fc
+- study: electricity
+  run_id: r605029297c87
+  role: sos4
+  layers_budget: 12
+  seed: 131
+  label: 23M · SoS 4 · seed 131
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r605029297c87/config.yaml
+      sha256: bf190ef56be27fce10f4c80192f870c9b20b664a046ad76128f253acd79c07dd
+    metrics.jsonl:
+      path: experiments/electricity/runs/r605029297c87/metrics.jsonl
+      sha256: a03c10d0312b80e780639511cad9208fa8be86eecaa5fe4df94e2bd1778ef1fe
+    completion.json:
+      path: experiments/electricity/runs/r605029297c87/completion.json
+      sha256: ca561b9ecdecf8ec0d563d6a44f009d3e4bc16eba02c8b07d81e60b35f8e3def
+    metadata.json:
+      path: experiments/electricity/runs/r605029297c87/metadata.json
+      sha256: 908640f70cae34f3cd81be9c32097387c337840fcd0db514087f0a972c2cf8bc
+    best_validation.json:
+      path: experiments/electricity/runs/r605029297c87/best_validation.json
+      sha256: dee2d3cc619a571147dc83096891da3c92deebe55de953683c46550bc366034c
+- study: electricity
+  run_id: r9eb32cff4a42
+  role: sos8
+  layers_budget: 4
+  seed: 11
+  label: 0.87M · SoS 8 · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r9eb32cff4a42/config.yaml
+      sha256: 23fc3538c117750ef130d51d79a988a9b5118772418aa5914930f82ad41c23e2
+    metrics.jsonl:
+      path: experiments/electricity/runs/r9eb32cff4a42/metrics.jsonl
+      sha256: efd7a4c8da117fe7d8b938fd068bcbb416ea867dbf9150844a27fdb06dd94fba
+    completion.json:
+      path: experiments/electricity/runs/r9eb32cff4a42/completion.json
+      sha256: 20a76ac1642f926e8a55aeb9b57dc234da508eb5a11cda3864357c004f2dbf5a
+    metadata.json:
+      path: experiments/electricity/runs/r9eb32cff4a42/metadata.json
+      sha256: 70d0e8b7a6026525f155ad01316ba41b56c258062f0e1738e8f70f9fc9f2fdee
+    best_validation.json:
+      path: experiments/electricity/runs/r9eb32cff4a42/best_validation.json
+      sha256: 72e3aadde87bcfda15fb804e2080890ea58d8d7c47030a565f745ee3deac07f7
+- study: electricity
+  run_id: rfad8eb99b053
+  role: sos8
+  layers_budget: 4
+  seed: 23
+  label: 0.87M · SoS 8 · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rfad8eb99b053/config.yaml
+      sha256: 95c66c49009aca2b8b8c7fa519329c4013dcfccf416442fb278cce8b27051726
+    metrics.jsonl:
+      path: experiments/electricity/runs/rfad8eb99b053/metrics.jsonl
+      sha256: 01b056d36fa5d8b9b1a0b35faf02670a08b15a0bbc428a550a2462d08ceb867a
+    completion.json:
+      path: experiments/electricity/runs/rfad8eb99b053/completion.json
+      sha256: 7d217679cd343d222e264b1ebce34919212a1ddaa3242f50b6eb23eae67cd2bb
+    metadata.json:
+      path: experiments/electricity/runs/rfad8eb99b053/metadata.json
+      sha256: 1d3a1ef05a7a95aaa86593b8ffa0b59a95384d8a511e6881bbc3f60ecf6f9617
+    best_validation.json:
+      path: experiments/electricity/runs/rfad8eb99b053/best_validation.json
+      sha256: 1517ecf5a7c0d9fe78a39e6af5a02e7fd53d3def99198f68cea21dbac3361e6f
+- study: electricity
+  run_id: r76a6b770bc0d
+  role: sos8
+  layers_budget: 4
+  seed: 37
+  label: 0.87M · SoS 8 · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r76a6b770bc0d/config.yaml
+      sha256: 8ffe11c3232817e243aa3f6fbd4430ab6a5ef200f21a6ad6a4ea81925ab31340
+    metrics.jsonl:
+      path: experiments/electricity/runs/r76a6b770bc0d/metrics.jsonl
+      sha256: 280c684affecbe890a25bd6e5ca326b4315752299926ef8e2b2d2f40c2611f60
+    completion.json:
+      path: experiments/electricity/runs/r76a6b770bc0d/completion.json
+      sha256: e5403f4873b28e137b1b992121e9635d12839e2ac510e6c5e6919c48c8909993
+    metadata.json:
+      path: experiments/electricity/runs/r76a6b770bc0d/metadata.json
+      sha256: bf3441bcac4fe7ce64fab4be54f3d3c270bb63632a097802348c3f1d4f733044
+    best_validation.json:
+      path: experiments/electricity/runs/r76a6b770bc0d/best_validation.json
+      sha256: 7c89f53a739cd8ff6222b19a3990c9a6cd6e1ba230a13c1fa2885f47eadd17e4
+- study: electricity
+  run_id: r374d20be43b2
+  role: sos8
+  layers_budget: 4
+  seed: 53
+  label: 0.87M · SoS 8 · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r374d20be43b2/config.yaml
+      sha256: 111e6bfea8e7e560574aa657238481c789eb2414fc9a7139a88a4bbde5f8ac74
+    metrics.jsonl:
+      path: experiments/electricity/runs/r374d20be43b2/metrics.jsonl
+      sha256: eb2efeb94362a371a362a3a1ab62a3cbf778c11a8363baa3b1eff3a36ae6b37a
+    completion.json:
+      path: experiments/electricity/runs/r374d20be43b2/completion.json
+      sha256: 65bbc1f481af6ad32c7af5e73cdacbceab25fe12b8119506fd44fe908db1ef9e
+    metadata.json:
+      path: experiments/electricity/runs/r374d20be43b2/metadata.json
+      sha256: 1e7ebc8f4cf081e4bfa55e6e90e76527a3d0b93c83df50d52b66d8185fd89736
+    best_validation.json:
+      path: experiments/electricity/runs/r374d20be43b2/best_validation.json
+      sha256: 49817fd0533454cccaa7852b446101d38f778ab68974e76469186f7c5b314a64
+- study: electricity
+  run_id: r18fef1a6e668
+  role: sos8
+  layers_budget: 4
+  seed: 71
+  label: 0.87M · SoS 8 · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r18fef1a6e668/config.yaml
+      sha256: 9f4a96c22b0226c09ccb028b2e01b41902a762196f9cb271499701f686d243a4
+    metrics.jsonl:
+      path: experiments/electricity/runs/r18fef1a6e668/metrics.jsonl
+      sha256: 9dceadb4e492a66bb3794e3c2af87d42a71378c2a0d97a8ffa66b9c49e49fc89
+    completion.json:
+      path: experiments/electricity/runs/r18fef1a6e668/completion.json
+      sha256: 61748c3e3c1c1097fac0eaabaa752b5233f5053ec28e77ee7fb306c893505839
+    metadata.json:
+      path: experiments/electricity/runs/r18fef1a6e668/metadata.json
+      sha256: 65b215f86f3900ddea39f5f524092ce0c261e8535109d2d0771fd43771adad72
+    best_validation.json:
+      path: experiments/electricity/runs/r18fef1a6e668/best_validation.json
+      sha256: cd4294e2623e92aadd2db98be03b53dd81209d5c08823ed40ece5d81d0d26781
+- study: electricity
+  run_id: r8be44177629b
+  role: sos8
+  layers_budget: 8
+  seed: 11
+  label: 6.9M · SoS 8 · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r8be44177629b/config.yaml
+      sha256: 4a1c199fa0af5508aac5d6a5f707c1c8fde638cfccb22b3bbd674220c5ac6d63
+    metrics.jsonl:
+      path: experiments/electricity/runs/r8be44177629b/metrics.jsonl
+      sha256: 34beccbc628f9ba7b1311ebf948182fba1c6aa80e40de6e0aae9dffe61655e6e
+    completion.json:
+      path: experiments/electricity/runs/r8be44177629b/completion.json
+      sha256: 3bba4618fe435a2ca67d2cf03b4ffd2c878c711de6bbb08e154be0631c3f67ab
+    metadata.json:
+      path: experiments/electricity/runs/r8be44177629b/metadata.json
+      sha256: 43632f989328165099b917fbc925175b6df9a9ceec4266afb41c581fbc277b31
+    best_validation.json:
+      path: experiments/electricity/runs/r8be44177629b/best_validation.json
+      sha256: 41cf51bb30827ee56ec294057b1f7bdeabd911afc7e9cc7fd3d460ad911ee0b6
+- study: electricity
+  run_id: re15b3922f3f4
+  role: sos8
+  layers_budget: 8
+  seed: 23
+  label: 6.9M · SoS 8 · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re15b3922f3f4/config.yaml
+      sha256: 541248654e6f9a682c23d280d60712f68fa30b6e23388111540ab91e34d892bc
+    metrics.jsonl:
+      path: experiments/electricity/runs/re15b3922f3f4/metrics.jsonl
+      sha256: 95d602de015839f8ff40cb9a3d7182dc81698d9ca24bb1784c8617440186b9e7
+    completion.json:
+      path: experiments/electricity/runs/re15b3922f3f4/completion.json
+      sha256: 0e70df1c47d7f9d7f424b53b0dd9967311f1066e50f06e5b75018c99cc018d9f
+    metadata.json:
+      path: experiments/electricity/runs/re15b3922f3f4/metadata.json
+      sha256: 7a8de0a1efeb083e90f3ea5f84def4ad7d7ba1653d2fc713411f82e03009abd1
+    best_validation.json:
+      path: experiments/electricity/runs/re15b3922f3f4/best_validation.json
+      sha256: ebcb3fa0dfbd10f70b477d00cf12762853dea6bb7dccc1bbeb043792d02fba78
+- study: electricity
+  run_id: r266e806556dd
+  role: sos8
+  layers_budget: 8
+  seed: 37
+  label: 6.9M · SoS 8 · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r266e806556dd/config.yaml
+      sha256: 96ce7dff0b78e611612b90b013d6161db4f6d822b925999c068caeb2dc67719a
+    metrics.jsonl:
+      path: experiments/electricity/runs/r266e806556dd/metrics.jsonl
+      sha256: dbdc21bd69d5a0024d46f1a19bbe9c82d3ce2c4be3a8987894b67d3fdcaf28c3
+    completion.json:
+      path: experiments/electricity/runs/r266e806556dd/completion.json
+      sha256: 0d1f83b406bdd3cb35d17a6af9ce165b959c056ea27ed15d68ba27ee2e00c481
+    metadata.json:
+      path: experiments/electricity/runs/r266e806556dd/metadata.json
+      sha256: 96391f923ffb29311adc20454918a6d6cb878c7b0607d26676c2427a319ae311
+    best_validation.json:
+      path: experiments/electricity/runs/r266e806556dd/best_validation.json
+      sha256: 6e346dbd8daaf5e500d99553ed59def03299b865655c8415c9303f55d08f7136
+- study: electricity
+  run_id: rc03749cc3516
+  role: sos8
+  layers_budget: 8
+  seed: 53
+  label: 6.9M · SoS 8 · seed 53
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rc03749cc3516/config.yaml
+      sha256: d86f46bbaa0fb9bbe58e8e0d6e7535b0294c7fe5c8d6f5bb93cc0cfdec59ba24
+    metrics.jsonl:
+      path: experiments/electricity/runs/rc03749cc3516/metrics.jsonl
+      sha256: d45a4377d8ce212078babb3f7c26c35899e4667d0e9fa1f05c8e13fa582ca689
+    completion.json:
+      path: experiments/electricity/runs/rc03749cc3516/completion.json
+      sha256: c073f83addbf99454fa7316577f2a55f91896b91833afffe4bb6c9163db70ba1
+    metadata.json:
+      path: experiments/electricity/runs/rc03749cc3516/metadata.json
+      sha256: cfb77b83f1198a5020982ab64244c34176a5291b6dc34325ce89085b2837bf22
+    best_validation.json:
+      path: experiments/electricity/runs/rc03749cc3516/best_validation.json
+      sha256: 382b5ccbfed673daa41a1251d667e8e85edef64dc28c54820b6c10887e75c60e
+- study: electricity
+  run_id: r1131ce01c13b
+  role: sos8
+  layers_budget: 8
+  seed: 71
+  label: 6.9M · SoS 8 · seed 71
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r1131ce01c13b/config.yaml
+      sha256: 978affb2f39ec59434dc4d0aea43f956948e1015b0e6d471900ea4c5995d0539
+    metrics.jsonl:
+      path: experiments/electricity/runs/r1131ce01c13b/metrics.jsonl
+      sha256: ede7499cc382175603de49b09f4df34b4da2fa3a1f9302cf1ad623cd330df401
+    completion.json:
+      path: experiments/electricity/runs/r1131ce01c13b/completion.json
+      sha256: 7a047c2b378212d270fa174c5a06cfa143753ac099fe0a5edf8a57cd3112258a
+    metadata.json:
+      path: experiments/electricity/runs/r1131ce01c13b/metadata.json
+      sha256: 134c48e64036fe42e1886116e25513fc75615fcb1ef418dbef0549fd8ecb5ebd
+    best_validation.json:
+      path: experiments/electricity/runs/r1131ce01c13b/best_validation.json
+      sha256: 5868b7a5eed1fecb0f3a119441f3a50a50b59f03a41d343e6da56fde0a0f1fc7
+- study: electricity
+  run_id: r442a379eb38b
+  role: sos8
+  layers_budget: 12
+  seed: 11
+  label: 23M · SoS 8 · seed 11
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r442a379eb38b/config.yaml
+      sha256: 197a4771a1f95d15e42ab4359d4940f285f03c8d2a8cbcc7e8c78d4347e3ecb5
+    metrics.jsonl:
+      path: experiments/electricity/runs/r442a379eb38b/metrics.jsonl
+      sha256: ba363a2310cb21abbe94ecfe9ecce4b49c6763801cf344fb5bf3c4d5fe7e9c6f
+    completion.json:
+      path: experiments/electricity/runs/r442a379eb38b/completion.json
+      sha256: e29bf351fffd94f7c9c3f27fe3806e6f0e05f363edfa53a4286b5108e0229e3d
+    metadata.json:
+      path: experiments/electricity/runs/r442a379eb38b/metadata.json
+      sha256: e15aa7a06975e09a0fb601c71f42d5c635c19c6f919cc7e876fea4df831ce62a
+    best_validation.json:
+      path: experiments/electricity/runs/r442a379eb38b/best_validation.json
+      sha256: ece3077f7af5a66dc0b635712328e6d0fb001611cc81db72e8cea744e4ee87cc
+- study: electricity
+  run_id: rb9c6fffb0235
+  role: sos8
+  layers_budget: 12
+  seed: 23
+  label: 23M · SoS 8 · seed 23
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rb9c6fffb0235/config.yaml
+      sha256: e7526da6b5ee0094cf9baaef1caf5fe97b873fdb95777188973d225dbe78f69f
+    metrics.jsonl:
+      path: experiments/electricity/runs/rb9c6fffb0235/metrics.jsonl
+      sha256: 22361666dab8860cff4b64681b2f9298ae8bddab80dbf53afbf873b6d6029c0c
+    completion.json:
+      path: experiments/electricity/runs/rb9c6fffb0235/completion.json
+      sha256: e9a5e0ab21522d4a62d887e7c48720e12a279fd2b000fa033a9975e273910467
+    metadata.json:
+      path: experiments/electricity/runs/rb9c6fffb0235/metadata.json
+      sha256: f9212be8ee353d21ba3a947790ee3d4be064c0f1d3905f8dba62cb8e4a8fc1a5
+    best_validation.json:
+      path: experiments/electricity/runs/rb9c6fffb0235/best_validation.json
+      sha256: 9fd8a8c468d2ac28d17491b4f73d311c23e83225a1dd8b2fa786e61107251082
+- study: electricity
+  run_id: r7375eb55c1e9
+  role: sos8
+  layers_budget: 12
+  seed: 37
+  label: 23M · SoS 8 · seed 37
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r7375eb55c1e9/config.yaml
+      sha256: 1d7549c842bff1b6205ba989f64f03995d7ed099f9149a773ad6ce0603c0c8ee
+    metrics.jsonl:
+      path: experiments/electricity/runs/r7375eb55c1e9/metrics.jsonl
+      sha256: 75ef290b3160921b339aea36bdf1332dd57dfb98a3e0ab03327e0c6d45e5f7b0
+    completion.json:
+      path: experiments/electricity/runs/r7375eb55c1e9/completion.json
+      sha256: 4959d9c2406b56c4840f247dda4cf61b51f85cc1479dc026170c225e4d631ed2
+    metadata.json:
+      path: experiments/electricity/runs/r7375eb55c1e9/metadata.json
+      sha256: 5f86bf567c4e64dff5bc30f5efbfe902bb9ee7b11d9e76d53fe66ff354387074
+    best_validation.json:
+      path: experiments/electricity/runs/r7375eb55c1e9/best_validation.json
+      sha256: 1b8497fb73923ea461ae0fabc453a293602b162b1780c9113fa5041f1ac27769
+- study: electricity
+  run_id: r3858f7466db2
+  role: sos8
+  layers_budget: 12
+  seed: 101
+  label: 23M · SoS 8 · seed 101
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r3858f7466db2/config.yaml
+      sha256: 0cf49c5655288ddb7d91233d138543780f998c0c5ca592d67e666f12260d712f
+    metrics.jsonl:
+      path: experiments/electricity/runs/r3858f7466db2/metrics.jsonl
+      sha256: c0c0d99daea8bee8810875caab04fba0c782d7c713f749bd54d20198f1c99564
+    completion.json:
+      path: experiments/electricity/runs/r3858f7466db2/completion.json
+      sha256: a6e1b2ca2ebccde61b6aca388d7d220013d2f205b77f90f7914a12a311b7c374
+    metadata.json:
+      path: experiments/electricity/runs/r3858f7466db2/metadata.json
+      sha256: de6eddaa5724fd7910d789ad42945eeb4358d88c232b2190f07bc610e3c6b4bf
+    best_validation.json:
+      path: experiments/electricity/runs/r3858f7466db2/best_validation.json
+      sha256: d83df08e27456ee8f9538e80928208fee5ee799871f376e21eac9271902154dd
+- study: electricity
+  run_id: r6082803435af
+  role: sos8
+  layers_budget: 12
+  seed: 103
+  label: 23M · SoS 8 · seed 103
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r6082803435af/config.yaml
+      sha256: b89f856f1219ddbdbb154eec60444570767d327a9cc284199c1330f116caca3a
+    metrics.jsonl:
+      path: experiments/electricity/runs/r6082803435af/metrics.jsonl
+      sha256: 5bb5249138020c3f928f364eae760329c96663c0aa295febdeac29759eaf4ba5
+    completion.json:
+      path: experiments/electricity/runs/r6082803435af/completion.json
+      sha256: d73dfb4ee7f7aa28a8e8eaffc423638403ec422a45fba1bdeee9e6be4300a5bc
+    metadata.json:
+      path: experiments/electricity/runs/r6082803435af/metadata.json
+      sha256: b0db9c147acb83c62f95e54333ab432a75e711b05f31f080af32f200b4615763
+    best_validation.json:
+      path: experiments/electricity/runs/r6082803435af/best_validation.json
+      sha256: cb3233098989552f9c8907dea06164bd090399d442a923b387448e73d4c99305
+- study: electricity
+  run_id: rf5267b1ae037
+  role: sos8
+  layers_budget: 12
+  seed: 107
+  label: 23M · SoS 8 · seed 107
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/rf5267b1ae037/config.yaml
+      sha256: 7186c0d91203f76f761a99ca38da2b8a8cb146c681ef401bb6047b93140c0b2e
+    metrics.jsonl:
+      path: experiments/electricity/runs/rf5267b1ae037/metrics.jsonl
+      sha256: 7d979cd092416f9820f890830da98e3bee4c0ff85c5721f047009edd66a83bd9
+    completion.json:
+      path: experiments/electricity/runs/rf5267b1ae037/completion.json
+      sha256: 3f9ad0b35cbf49856410221da6591a799515c6a4142323f55a3430696eab27af
+    metadata.json:
+      path: experiments/electricity/runs/rf5267b1ae037/metadata.json
+      sha256: f314ede6559545af4336315d4e274619ec1515fc5cfd4412f730c337c051b324
+    best_validation.json:
+      path: experiments/electricity/runs/rf5267b1ae037/best_validation.json
+      sha256: 0b23a9fdc112dda7b1fc164b61a3ed0273be6302eea52701c86b31f3ad31e7b4
+- study: electricity
+  run_id: re8c4f8aa18c3
+  role: sos8
+  layers_budget: 12
+  seed: 109
+  label: 23M · SoS 8 · seed 109
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/re8c4f8aa18c3/config.yaml
+      sha256: 481c4ffe966ad3a8e7e9fbe9503fcecbffc030441b5180e4cd7c848822e4c600
+    metrics.jsonl:
+      path: experiments/electricity/runs/re8c4f8aa18c3/metrics.jsonl
+      sha256: 2c4ade4a52d094fcdf7a92c6dec6c9f9a48a10b3683d390f6277bc17e01ef5a3
+    completion.json:
+      path: experiments/electricity/runs/re8c4f8aa18c3/completion.json
+      sha256: 09af30e5cc1fc23f87556a49fb918d07af468d42e3d0cb24542047d1a5fc6354
+    metadata.json:
+      path: experiments/electricity/runs/re8c4f8aa18c3/metadata.json
+      sha256: 70472753afa71ad574c21f0fb13e6323925fd4742e3d0cffbd27c471998ad1ba
+    best_validation.json:
+      path: experiments/electricity/runs/re8c4f8aa18c3/best_validation.json
+      sha256: 84aca3ae1169990cdc941a9371c885a9109ecd84f4845c39f464c73429f9a541
+- study: electricity
+  run_id: r0f140331ffa7
+  role: sos8
+  layers_budget: 12
+  seed: 113
+  label: 23M · SoS 8 · seed 113
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r0f140331ffa7/config.yaml
+      sha256: 531c1b91ea3656c951166330c00867c13e70fa1ffbd95922cd55dc259df0dd65
+    metrics.jsonl:
+      path: experiments/electricity/runs/r0f140331ffa7/metrics.jsonl
+      sha256: 99328a3b8610238b4d67bf645367a3f015e54bae93a8fcbd923b10da815526e8
+    completion.json:
+      path: experiments/electricity/runs/r0f140331ffa7/completion.json
+      sha256: c25fe097bf0dfe4182020e7cb412a80a08fe38c73b927d9bc940816b118d1925
+    metadata.json:
+      path: experiments/electricity/runs/r0f140331ffa7/metadata.json
+      sha256: 3bd80a5856d25ca596859c0128154a5831938afaa54e4c6c8540d31f8ca99880
+    best_validation.json:
+      path: experiments/electricity/runs/r0f140331ffa7/best_validation.json
+      sha256: 5c58987370bb68db3c99ba2816603b4f084c920830225dfd0ad2e552fed24884
+- study: electricity
+  run_id: r944d16f69410
+  role: sos8
+  layers_budget: 12
+  seed: 127
+  label: 23M · SoS 8 · seed 127
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r944d16f69410/config.yaml
+      sha256: b10133d80f25f2c37d03ddbd8f27cb57c228c71118273eac43913126670518ee
+    metrics.jsonl:
+      path: experiments/electricity/runs/r944d16f69410/metrics.jsonl
+      sha256: f4756c242e540e3cf5df2ce82768c34a7147a6247b63878578e8e8afe081e0b2
+    completion.json:
+      path: experiments/electricity/runs/r944d16f69410/completion.json
+      sha256: 56883929382265266976320088529134582cc6c00a72e18f0e2ac85feb0fb0eb
+    metadata.json:
+      path: experiments/electricity/runs/r944d16f69410/metadata.json
+      sha256: d31b171400e344e79dccd4bf275a86d9d638384147b766f03e008032e0199e10
+    best_validation.json:
+      path: experiments/electricity/runs/r944d16f69410/best_validation.json
+      sha256: 34bebe3c3120669415cc1d44f7233266e57bd1ffd8fd3cb85fadb7e3eec3a2ad
+- study: electricity
+  run_id: r62f7e201715a
+  role: sos8
+  layers_budget: 12
+  seed: 131
+  label: 23M · SoS 8 · seed 131
+  sources:
+    config.yaml:
+      path: experiments/electricity/runs/r62f7e201715a/config.yaml
+      sha256: 14b6b4c1bd18a8a887f2f5472d8896e62816f065f1547efbcb9c3967feebc268
+    metrics.jsonl:
+      path: experiments/electricity/runs/r62f7e201715a/metrics.jsonl
+      sha256: 653b129149875ee405af4a7be785b79a877eb6ac9564f5a21f91209daf3db40d
+    completion.json:
+      path: experiments/electricity/runs/r62f7e201715a/completion.json
+      sha256: 119d1bfc68caed348bbc7d7f1b319c161a1b2e36094ba42ca40f385fd804f9ec
+    metadata.json:
+      path: experiments/electricity/runs/r62f7e201715a/metadata.json
+      sha256: 4d5bd6d8000feb4c9e8d9dbb28d15b0e283917d8f7d9335da3377cf4106f8373
+    best_validation.json:
+      path: experiments/electricity/runs/r62f7e201715a/best_validation.json
+      sha256: c0951dbfea539bc86d8f7f24d84ebb895ecf589d463c88ac62453ca2907d8f84
