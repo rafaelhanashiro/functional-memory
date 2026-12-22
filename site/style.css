@@ -60,6 +60,25 @@ main {
   padding: 40px 0 80px;
 }
 
+/* Section headings, including Markdown in the shared editor and its preview. */
+main :where(h1:not(.page-title), h2, h3, h4, h5, h6) {
+  margin: 0 0 14px;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+main h3 { font-size: 1.125rem; }
+main :is(h4, h5, h6) { font-size: 1.0625rem; }
+/* In Literature and Plan, extend the rule under the count and actions too. */
+main :where(h1:not(.page-title), h2, h3, h4, h5, h6):not(.category-name, .queue-head > h2),
+.category-head, .queue-head {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--rule);
+}
+.category-head > h2, .queue-head > h2 { margin: 0; }
+
 /* Runs: full-width banners linking to the pages of run collections */
 .subpages {
   display: grid;
@@ -199,10 +218,7 @@ body:not(.has-categories) .uncategorized > .category-head { display: none; }
   align-items: center;
   gap: 10px;
   min-height: 36px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--rule);
 }
-.category-name { margin: 0; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .category-name[tabindex] { cursor: text; }  /* a name that renames in place */
 .category-name:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 4px; }
 .category-name:has(> .category-input) { flex: 1; max-width: 32rem; }  /* a name being typed gets room */
@@ -252,14 +268,6 @@ body:not(.has-categories) .uncategorized > .category-head { display: none; }
 .has-categories .papers:empty::before { content: "None yet"; display: block; padding: 6px 2px; color: #a1a1aa; font-size: 0.88rem; }
 .has-categories.reordering .category[hidden], .has-categories.reordering .resource-group[hidden] { display: block; }
 .resource-group { margin-top: 36px; }
-.resource-group h3 {
-  margin: 0 0 12px;
-  color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 .papers {
   display: grid;
   gap: 12px;
@@ -439,14 +447,7 @@ body:not(.has-categories) .move-category { display: none; }
 .writeup-view > :last-child { margin-bottom: 0; }
 .writeup-view p, .writeup-view ul, .writeup-view ol, .writeup-view blockquote, .writeup-view pre, .writeup-view table { margin: 0 0 1em; }
 .writeup-view ul, .writeup-view ol { padding-left: 1.4em; }
-.writeup-view h1, .writeup-view h2, .writeup-view h3, .writeup-view h4 {
-  margin: 1.6em 0 0.5em;
-  font-size: 1rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  line-height: 1.3;
-}
-.writeup-view h1, .writeup-view h2 { font-size: 1.15rem; }
+.writeup-view :is(h1, h2, h3, h4, h5, h6) { margin: 1.6em 0 0.5em; }
 .writeup-view a { color: inherit; text-underline-offset: 3px; }
 .writeup-view code {
   padding: 0.1em 0.35em;
@@ -525,17 +526,7 @@ body:not(.has-categories) .move-category { display: none; }
 
 /* Result pages: tables and charts */
 .result { margin-top: 36px; }
-.result h2 {
-  margin: 0 0 14px;
-  font-size: 1.1rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.result h3 {
-  margin: 22px 0 4px;
-  font-size: 0.98rem;
-  font-weight: 600;
-}
+.result > h3, .table-item > h3 { margin: 22px 0 10px; }
 .result h2 + h3 { margin-top: 4px; }
 .result h3 + [data-source] > .result:first-child { margin-top: 0; }
 .result .intro {
@@ -792,14 +783,6 @@ var { font-style: italic; }
 }
 .meeting-form-status, .note-form-status { flex: 1; color: var(--muted); font-size: 0.85rem; }
 .meeting-part + .meeting-part { margin-top: 36px; }
-.meeting-part > h2 {
-  margin: 0 0 12px;
-  color: var(--muted);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
 .sheet {
   padding: 20px 22px 22px;
   border: 1px solid var(--rule);
@@ -922,7 +905,7 @@ var { font-style: italic; }
   .writeup-view { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .writeup-view pre { white-space: pre-wrap; }
   .writeup-view :is(.callout, pre, table, img, .katex-display) { break-inside: avoid; }
-  .writeup-view :is(h1, h2, h3, h4) { break-after: avoid; }
+  main :is(h1, h2, h3, h4, h5, h6) { break-after: avoid; }
 }
 
 /* The pages' text (text.js): a page's text under its title (.page-text, as .page is the layout's
@@ -1021,8 +1004,7 @@ header { position: relative; }
 .queue-box-gemini { border-color: #fed7aa; background: #fff7ed; }
 .queue-box-temperature { border-color: #a5f3fc; background: #ecfeff; }
 .queue-box-diagnostics { border-color: #bbf7d0; background: #f0fdf4; }
-.queue-head { display: flex; align-items: center; gap: 10px; min-height: 34px; margin: 0 4px 8px; }
-.queue-head h2 { margin: 0; font-size: 1rem; font-weight: 600; letter-spacing: -0.01em; }
+.queue-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-height: 34px; margin: 0 4px 8px; }
 .queue-count { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .queue-head-actions { display: flex; gap: 6px; margin-left: auto; }
 .queue-head-actions .button { padding: 4px 11px; color: var(--muted); }
