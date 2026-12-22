@@ -1575,9 +1575,12 @@ def _validate_score_transform(model: ModelConfig) -> None:
 class OptimConfig:
     learning_rate: float = 1e-3
     min_learning_rate: float = 1e-4
+    # Scale only the adaptive direction of a learned static polynomial in Split.
+    static_coefficient_learning_rate_scale: float = 1.0
     # Multiply only the diagonal tanh query generator's stored a and b updates.
-    # The projection W and all other parameters retain the base LR schedule.
     query_coefficient_learning_rate_scale: float = 1.0
+    # Scale W's adaptive step independently, keeping its decoupled shrinkage fixed.
+    query_projection_learning_rate_scale: float = 1.0
     # "two_over_order" gives each sigmoid query gate of coefficient order r the learning rate 2/r times the
     # schedule's and "order_over_two" r/2 times it, its Adam step and decoupled weight decay alike
     # (training/optim.py ORDER_LEARNING_RATES); "constant" keeps one rate.
@@ -1612,6 +1615,12 @@ class OptimConfig:
     # Optional cosine endpoint, after which training holds min_learning_rate.
     cosine_decay_steps: int | None = None
     total_steps: int = 10
+    # Coefficient updates per backbone step. Split partitions the global batch into
+    # equal groups of microbatches. Repeat uses the whole batch for every update.
+    coefficient_substeps: int = 1
+    coefficient_batch_mode: Literal["split", "repeat"] = "split"
+    # Distribute a single backbone step's decoupled shrinkage over all coefficient updates.
+    coefficient_substep_decay: Literal["per_substep", "per_backbone"] = "per_substep"
 
 
 @dataclass
@@ -1772,6 +1781,9 @@ def validate_config(config: Config) -> None:
     config.model.__post_init__()
     data, optim, train = config.data, config.optim, config.train
     continuation = config.continuation
+    query_lr_setting = next((f"optim.{name}" for name in (
+        "query_coefficient_learning_rate_scale", "query_projection_learning_rate_scale"
+    ) if getattr(optim, name) != 1.0), None)
     if config.model.attention_kernel_basis == "bspline":
         # B-spline coefficients weight basis functions, not monomial orders: the coefficient
         # penalty (a_0^2 + sum r^2 a_r^2), the query readout LR scale (which acts on the monomial
@@ -1780,8 +1792,8 @@ def validate_config(config: Config) -> None:
         # only; an identical-architecture continuation keeps every array.
         if optim.coefficient_penalty != 0:
             raise ValueError("optim.coefficient_penalty is defined on monomial coefficients, not a B-spline basis")
-        if optim.query_coefficient_learning_rate_scale != 1.0:
-            raise ValueError("optim.query_coefficient_learning_rate_scale applies to monomial query coefficients, "
+        if query_lr_setting:
+            raise ValueError(f"{query_lr_setting} applies to monomial query coefficients, "
                              "not a B-spline basis")
         if getattr(optim, "coefficient_release_schedule", None) is not None:
             raise ValueError("A coefficient release schedule indexes monomial orders 0..m; "
@@ -1794,22 +1806,31 @@ def validate_config(config: Config) -> None:
         # them: a coefficient release, a separate query-readout learning rate, and continuations do not apply.
         if getattr(optim, "coefficient_release_schedule", None) is not None:
             raise ValueError("A coefficient release schedule is not qualified with per-degree score biases")
-        if optim.query_coefficient_learning_rate_scale != 1.0:
-            raise ValueError("optim.query_coefficient_learning_rate_scale is not qualified with per-degree score biases")
+        if query_lr_setting:
+            raise ValueError(f"{query_lr_setting} is not qualified with per-degree score biases")
         if continuation.parent_checkpoint:
             raise ValueError("Checkpoint continuations are not qualified with per-degree score biases")
+    # The Split sweep also covers exp(s) times a sum of squares on softplus(s).
+    # Its per-substep shrinkage is chosen to match one backbone update.
+    split_sos = (optim.coefficient_substeps != 1 and optim.coefficient_batch_mode == "split"
+                 and optim.coefficient_substep_decay == "per_backbone"
+                 and config.model.attention_coefficient_parameterization == "sum_of_squares"
+                 and config.model.attention_score_transform == "softplus"
+                 and config.model.attention_score_prefactor == "exp"
+                 and config.model.attention_coefficient_constant_initial is None
+                 and config.model.attention_coefficient_kernel_weight_decay)
     if (config.model.attention_score_transform != "identity"
             or config.model.attention_coefficient_constant_initial is not None
             or config.model.attention_score_prefactor != "none" and config.model.attention_degree is not None):
-        # Each changes the function or start of the coefficients that these schedules and continuations assume
-        # start at Taylor and read s^r (a polynomial prefactor multiplies every weight): none is qualified with them.
+        # A score transform or prefactor changes the basis used by the original Taylor schedules.
+        # The split SoS learning rates above are qualified separately.
         # A continuation preserving every parameter on its parent's optimizer introduces none: it continues the
         # parent's run unchanged.
         if getattr(optim, "coefficient_release_schedule", None) is not None:
             raise ValueError("A coefficient release schedule is not qualified with a score transform, a polynomial "
                              "prefactor or a constant-coefficient start")
-        if optim.query_coefficient_learning_rate_scale != 1.0:
-            raise ValueError("optim.query_coefficient_learning_rate_scale is not qualified with a score transform, "
+        if query_lr_setting and not split_sos:
+            raise ValueError(f"{query_lr_setting} is not qualified with a score transform, "
                              "a polynomial prefactor or a constant-coefficient start")
         if continuation.parent_checkpoint and not (continuation.preserve_all_parameters
                                                    and continuation.optimizer == "parent"):
@@ -1942,19 +1963,23 @@ def validate_config(config: Config) -> None:
     if (not isinstance(query_scale, (int, float)) or isinstance(query_scale, bool)
             or not math.isfinite(query_scale) or query_scale <= 0):
         raise ValueError("optim.query_coefficient_learning_rate_scale must be finite and positive")
-    if query_scale != 1.0:
+    projection_scale = optim.query_projection_learning_rate_scale
+    if (not isinstance(projection_scale, (int, float)) or isinstance(projection_scale, bool)
+            or not math.isfinite(projection_scale) or projection_scale <= 0):
+        raise ValueError("optim.query_projection_learning_rate_scale must be finite and positive")
+    if query_lr_setting:
         model = config.model
         if (model.attention_mechanism != "dot_product" or model.attention_coefficients != "learned"
-                or model.attention_coefficient_parameterization != "direct"
+                or (model.attention_coefficient_parameterization != "direct" and not split_sos)
                 or model.attention_coefficient_conditioning != "query"
                 or model.attention_coefficient_activation != "tanh"
                 or model.attention_coefficient_readout != "diagonal"):
-            raise ValueError("optim.query_coefficient_learning_rate_scale requires learned direct "
+            raise ValueError(f"{query_lr_setting} requires learned direct "
                              "query-conditioned tanh coefficients with diagonal readout")
         if model.attention_coefficient_gate != "none":
-            raise ValueError("optim.query_coefficient_learning_rate_scale does not cover coefficient gates")
+            raise ValueError(f"{query_lr_setting} does not cover coefficient gates")
         if continuation.parent_checkpoint:
-            raise ValueError("optim.query_coefficient_learning_rate_scale is not supported for "
+            raise ValueError(f"{query_lr_setting} is not supported for "
                              "checkpoint continuations; their introduced parameters use "
                              "continuation.new_parameter_learning_rate, and a fork trains every "
                              "parameter on optim's schedule")
@@ -1980,6 +2005,7 @@ def validate_config(config: Config) -> None:
         ("data.batch_size", data.batch_size),
         ("train.micro_batch_size", train.micro_batch_size),
         ("optim.total_steps", optim.total_steps),
+        ("optim.coefficient_substeps", optim.coefficient_substeps),
         ("train.log_every", train.log_every),
         ("train.eval_every", train.eval_every),
         ("train.eval_batches", train.eval_batches),
@@ -2059,6 +2085,45 @@ def validate_config(config: Config) -> None:
         raise ValueError("The denominator penalty is defined with its constant fixed at 1; "
                          "set optim.coefficient_penalty_denominator: false for a learned constant")
     _validate_coefficient_release(config)
+    _validate_coefficient_substeps(config)
+
+
+def _validate_coefficient_substeps(config: Config) -> None:
+    optim, model = config.optim, config.model
+    count, mode = optim.coefficient_substeps, optim.coefficient_batch_mode
+    scale = optim.static_coefficient_learning_rate_scale
+    if (not isinstance(scale, (int, float)) or isinstance(scale, bool)
+            or not math.isfinite(scale) or scale <= 0):
+        raise ValueError("optim.static_coefficient_learning_rate_scale must be finite and positive")
+    if scale != 1.0 and (count == 1 or mode != "split" or _static_direct_problem(model) is not None):
+        raise ValueError("optim.static_coefficient_learning_rate_scale requires split static coefficient substeps")
+    if optim.coefficient_substep_decay not in ("per_substep", "per_backbone"):
+        raise ValueError("optim.coefficient_substep_decay must be per_substep or per_backbone")
+    if optim.coefficient_substep_decay == "per_backbone":
+        if count == 1:
+            raise ValueError("optim.coefficient_substep_decay per_backbone requires multiple coefficient updates")
+        if not 0 <= optim.weight_decay * max(optim.learning_rate, optim.min_learning_rate) < 1:
+            raise ValueError("optim.coefficient_substep_decay per_backbone requires 0 <= lr * weight_decay < 1")
+    if mode not in ("split", "repeat"):
+        raise ValueError("optim.coefficient_batch_mode must be split or repeat")
+    if count == 1:
+        if mode == "repeat":
+            raise ValueError("optim.coefficient_batch_mode repeat requires optim.coefficient_substeps > 1")
+        return
+    if mode == "split" and config.data.batch_size % (count * config.train.micro_batch_size):
+        raise ValueError("Split coefficient updates require data.batch_size divisible by "
+                         "optim.coefficient_substeps * train.micro_batch_size")
+    if ((_static_direct_problem(model) is not None and _query_coefficient_problem(model) is not None)
+            or model.attention_coefficient_tanh_bias or model.attention_coefficient_exp_gate
+            or model.attention_forget_gate or model.attention_score_bias != "none"):
+        raise ValueError("optim.coefficient_substeps > 1 requires unnormalized learned per-head Taylor-initialized "
+                         "direct static or diagonal tanh query (direct or sum of squares) polynomial coefficients "
+                         "without gates, inner tanh bias or score bias")
+    if (optim.coefficient_release_schedule is not None or optim.coefficient_penalty != 0
+            or optim.coefficient_order_learning_rate != "constant"
+            or config.continuation.parent_checkpoint or config.train.query_gradient_dynamics):
+        raise ValueError("optim.coefficient_substeps > 1 does not combine with coefficient release, penalty, "
+                         "per-order rates, checkpoint continuation or query gradient dynamics")
 
 
 def _validate_coefficient_release(config: Config) -> None:

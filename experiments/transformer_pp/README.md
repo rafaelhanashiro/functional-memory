@@ -4829,3 +4829,131 @@ sbatch --parsable --partition=standard --time=1-00:00:00 --cpus-per-task=16 --me
   scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.b1_acceptance \
   "$run/config.yaml" "$(git rev-parse HEAD)" 1 H100
 ```
+
+## Four coefficient updates per backbone update
+
+Does faster coefficient learning improve validation perplexity? These Kennel experiments use
+degree eight, the 15-layer width-896 shape, $d_K=64$ and seed 42. The schedule counts 7,570
+backbone steps, with 455 warmup steps and cosine decay to one tenth of the peak rate.
+
+| Model | Joint control | Split | Repeat | Peak LR |
+| --- | --- | --- | --- | ---: |
+| Static | `r9c69dd7cfc8d` | `rf642ac2eb783` | `r5d3d4361db55` | 0.001 |
+| Tanh Query | `r25fffc16c2f3` | `r28dc68b54473` | `r58ffd9f90a58` | 0.001 |
+| Query SoS on softplus scores with an exponential prefactor | `r39d0469cc122` | `r1bbabd7803fa` | `rb54578b6b74c` | 0.002 |
+
+**Split** takes four AdamW coefficient steps on successive groups of 64 sequences.
+**Repeat** uses the entire batch of 256 sequences four times. Both freeze the backbone
+until it takes one step on the mean of the four raw backbone gradients. Each coefficient
+gradient and the mean backbone gradient are clipped separately at norm 1. The logged
+pre-clip norm is the maximum of these five norms. The four steps share the current
+backbone LR. On validation steps, `coefficient_substeps.probe` measures loss before
+and after each coefficient step on the same training and held-out batches, each of
+256 sequences. Full validation uses 19 batches.
+
+### Coefficient learning rates
+
+The joint Query sweep scales the Adam direction of the amplitudes and offsets $(a,b)$
+and the projection $W$ independently, keeping projection shrinkage fixed. The six
+runs below use max-abs head RMSNorm arithmetic. Their control uses plain arithmetic.
+
+| $(a,b)$ LR | $W$ at 0.5× | $W$ at 1× | $W$ at 2× |
+| --- | --- | --- | --- |
+| 0.5× | `r6191c7e4c03a` | `r0b2baa0e3efe` | — |
+| 1× | `r9c369e5657d9` | `r25fffc16c2f3` (control) | `re5ef443eb902` |
+| 2× | — | `r5bc3f0ec26e2` | `r4efadaa55c05` |
+
+The tuned Split runs apply the rates below on each of four steps. Static has no
+projection, so B and C coincide. In Query and SoS, decay multiplies $W$ by
+$(1-0.1\eta_t)^{1/4}$ per step, matching the joint control over a batch. The original
+Split and Repeat applied the full decay four times, so the tuned comparison also
+changes cumulative decay.
+
+| Setting | Coefficients | $W$ | Static | Query | SoS |
+| --- | ---: | ---: | --- | --- | --- |
+| B | 0.5× | 0.25× | `r003b246411ba` | `rec86efab512a` | `r13a8f9f3a674` |
+| C | 0.5× | 0.125× | Same as B | `re28074119f7e` | `rfed49c7c190d` |
+| D | 0.25× | 0.5× | `r8ca3d155e2bb` | `r5fc7943c175b` | `r31b5db91afcc` |
+| E | 0.125× | 0.5× | `r02dd54779ebf` | `r86a664aa80f9` | `rdf78b58d63a2` |
+
+### Kennel training and qualification
+
+The commands below document initial submissions from separate frozen worktrees.
+Each group names its source commit. Use fresh IDs for new executions. The joint sweep used [shared acceptance](acceptance.py).
+[Four-step acceptance](coefficient_substeps_acceptance.py) also checks the control recipe,
+Mosaic backend, optimizer tests, pilot update counts and five finite losses per probe.
+Both check checkpoint resumption. The original six runs and tuned Query Split captured
+gradient events. The joint sweep and tuned Static and SoS did not. The tuned Static and SoS runs used
+shared scratch for pilot and training checkpoints and retired the weights after
+verified evaluation. Earlier runs kept intermediate checkpoints on home.
+
+```bash
+submit_coefficient_diagnostic() {
+  local run=$1 partition=$2 hours=$3 gpus=$4 module=$5
+  local d="experiments/transformer_pp/runs/$run"
+  shift 5
+  sbatch --parsable --partition="$partition" --time="$hours:00:00" --gres=gpu:1 \
+    --cpus-per-task=16 --mem=128G --job-name="$run" --output="$d/training.log" --error="$d/training.log" "$@" \
+    scaffolds/transformer/launchers/kennel.sbatch "experiments.transformer_pp.$module" \
+    "$d/config.yaml" "$(git rev-parse HEAD)" 1 "$gpus"
+}
+
+# Original Split and Repeat, 805ac87c7
+four=coefficient_substeps_acceptance
+stall=--export=ALL,TRANSFORMER_STALL_MINUTES=60
+exclude=--exclude=collie,dogo,doodle,samoyed,terrier
+for run in rf642ac2eb783 r28dc68b54473; do submit_coefficient_diagnostic "$run" standard 24 B300 "$four" "$stall" "$exclude,mastiff,shiba"; done
+for run in r5d3d4361db55 r58ffd9f90a58; do submit_coefficient_diagnostic "$run" long 48 B300 "$four" "$stall" "$exclude,mastiff,shiba"; done
+submit_coefficient_diagnostic r1bbabd7803fa long 24 B200 "$four" "$stall" "$exclude,mastiff,akita"
+submit_coefficient_diagnostic rb54578b6b74c long 48 B200 "$four" "$stall" "$exclude,mastiff,akita"
+
+# Joint Query, b78aaa26a
+for run in r0b2baa0e3efe r6191c7e4c03a; do submit_coefficient_diagnostic "$run" standard 24 B200,B300,H100 acceptance "$exclude"; done
+for run in r5bc3f0ec26e2 r4efadaa55c05 re5ef443eb902 r9c369e5657d9; do
+  submit_coefficient_diagnostic "$run" long 24 B200,B300,H100 acceptance "$exclude"
+done
+
+# Tuned Query Split, a839ca2c2
+for run in rec86efab512a re28074119f7e; do submit_coefficient_diagnostic "$run" standard 24 B200,B300 "$four" "$stall" "$exclude,mastiff"; done
+for run in r5fc7943c175b r86a664aa80f9; do submit_coefficient_diagnostic "$run" long 24 B200,B300 "$four" "$stall" "$exclude,mastiff"; done
+
+# Tuned Static and SoS Split, a6cad7885
+scratch=(--nodes=1 --exclude=collie,mastiff,doodle,samoyed,terrier --requeue --open-mode=append "$stall,KENNEL_KEEP_CHECKPOINTS=0")
+for run in r003b246411ba r8ca3d155e2bb r02dd54779ebf; do
+  submit_coefficient_diagnostic "$run" long 24 H100 "$four" --nodelist=dogo "${scratch[@]}"
+done
+for run in r13a8f9f3a674 rfed49c7c190d r31b5db91afcc rdf78b58d63a2; do
+  submit_coefficient_diagnostic "$run" long 24 B200 "$four" --nodelist=shiba "${scratch[@]}"
+done
+```
+
+### Split query near updates 598 and 603
+
+The [replays](staging/query_split_spikes/README.md) use the original batches, random
+keys and pre-update states from `r28dc68b54473` at steps 597 and 602. `r63edab72ee89`
+separates the effects of the two parameter groups and locates the contributing heads.
+`r3a6cd945f4d2` recomputes only the backbone gradient at update 598 using the coefficients
+from step 597 across all four groups, then resumes Split through step 1,000. `rbbd5bbb6875a`
+blocks the gradient through the identified head output before RMSNorm at each spike,
+keeping the forward pass and coefficient updates fixed.
+
+GPU replay requires the parent's `checkpoints/gradient_events/{598,603}` and one B300.
+The figure regenerates from committed measurements alone. Set `PARENT` to the absolute
+parent run directory and `LOCALIZATION` to the completed `r63edab72ee89` directory.
+
+```bash
+submit_query_spike_replay() {
+  local run=$1 partition=$2
+  local d="experiments/transformer_pp/runs/$run"
+  shift 2
+  sbatch --parsable --partition="$partition" --nodelist=akita --gres=gpu:1 \
+    --cpus-per-task=16 --mem=128G --time=02:00:00 --job-name="$run" \
+    --output="$d/training.log" --error="$d/training.log" \
+    experiments/transformer_pp/query_spike_replay.sbatch "$d" "$PARENT" "$(git rev-parse HEAD)" "$@"
+}
+# 036fc8752
+submit_query_spike_replay r63edab72ee89 standard
+submit_query_spike_replay r3a6cd945f4d2 standard
+# eb16006f8, after localization
+submit_query_spike_replay rbbd5bbb6875a long --localization "$LOCALIZATION"
+```
