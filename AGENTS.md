@@ -254,8 +254,9 @@ scaffolds/<capability>/      shared implementation, tests, and environment
   Preserve failures, interrupted jobs and pilot-only runs. For a user-designated
   canonical checkpoint or a dependency (continuation, holdout, replay or
   diagnostic), set `KENNEL_KEEP_CHECKPOINTS=1` on the first submission. Separate
-  these jobs from disposable array entries. Keep their best checkpoint on scratch
-  until it can move to home. Honor explicit terminal and diagnostic requirements.
+  these jobs from disposable array entries. At close-out, move canonical checkpoints
+  and other retained weights from shared scratch to home. Honor explicit terminal
+  and diagnostic requirements.
   Scratch can be purged. Never silently restart a run whose state is missing.
   Other clusters keep the validation best by default.
 - A run made for a diagnostic (a `diagnostics/` result: training behavior, not a
@@ -467,9 +468,12 @@ scaffolds/<capability>/      shared implementation, tests, and environment
 - At completion:
   1. Move the retained artifacts into the home cluster's artifact root, including
      metrics, one successful log and only the checkpoints designated for retention.
-     On Kennel, verify the actual scratch files before removing the source. If
-     transfer must wait, preserve the scratch location in the record and keep it
-     reachable after worktree removal. Never archive a dangling link as a checkpoint.
+     On Kennel, verify the files on home against the recorded hashes before
+     removing the scratch copies. If home lacks space, temporarily keep the
+     verified checkpoints on shared scratch. Record their absolute paths in
+     `record.json`, keep a working link from the primary checkout after worktree
+     removal, and flag the pending transfer and run IDs in the close-out report.
+     Move them to home and verify them as soon as space permits.
   2. Verify their checksums, for those runs only:
      `python -m scaffolds.records validate experiments/<study> <run_id>... --checkpoint-hashes`.
      Without `--checkpoint-hashes`, `validate` checks checkpoints by file names and sizes
