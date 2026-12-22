@@ -77,7 +77,7 @@ The Time series tab (`time-series.html`) links to Electricity and the independen
 sMSE on unseen customers. `#results` shows the 81 model-size and 405 head-count
 runs (54 shared). `#horizon` compares 675 day-conditioned runs with 360 of those
 controls. `#stability` covers 216 paired trials, including 54 primary pairs, plus
-the three additional B1 pairs at 23M. `#training` compares the supervision objectives.
+the three additional TPA (8, 1) pairs at 23M. `#training` compares the supervision objectives.
 Forecasts are direct. Ridge is a separate baseline.
 
 [The selection](data/electricity-runs.csv) lists each setting once, with run IDs in seed
@@ -89,8 +89,8 @@ The site requires only the generated JSON and static assets to serve its tables.
 When a refresh is requested, use `python3 site/data/time_series.py` from the repository
 root with the selected records in `experiments/electricity/runs/`. While the records
 are in separate checkouts, use `python3 site/data/time_series.py --runs` followed
-by the paths to the Electricity runs directories in the canonical, fused B1, grid and
-23M B1 coordinate checkouts. Only the listed run IDs are read. The generator checks
+by the paths to the Electricity runs directories in the canonical, fused TPA, grid and
+23M TPA coordinate checkouts. Only the listed run IDs are read. The generator checks
 the earliest validation minimum and reports completed forecasts on the same 336-hour
 test context except for the explicit context comparison. Intervals average differences
 within each seed before calculating the paired Student interval.
