@@ -1,0 +1,1 @@
+Each column starts a block of 8 or 32 customers at a different position in the same shuffled list. The test customers stay fixed. **44 of the 54 numerical failures** in the smaller training subsets occurred at offset 192.

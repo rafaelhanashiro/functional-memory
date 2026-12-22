@@ -9,6 +9,8 @@ from pathlib import Path
 from statistics import fmean
 
 SEEDS = (11, 23, 37, 53, 71)
+SIZE_SEEDS = {4: SEEDS, 8: SEEDS, 12: (11, 23, 37, 101, 103, 107, 109, 113, 127, 131)}
+ALL_SEEDS = tuple(sorted(set(SEEDS).union(*SIZE_SEEDS.values())))
 SIZES = {4: "0.87M", 8: "6.9M", 12: "23M"}
 HEADS = (1, 2, 4)
 RATES = {4: 0.001, 8: 0.0001, 12: 0.0001}
@@ -90,18 +92,36 @@ def read_run(roots, rid, key, seed):
     return Score(panel["mse"], days, contexts, rows[0]["grad_norm_max"]), digest.digest()
 
 
+def setting_seeds(key):
+    """Use the same seed order for every model in each paired comparison."""
+    model, layers, heads, variant, objective, rate, constant = key
+    if model == "ridge":
+        return SEEDS[:1]
+    if model == "static4" or not constant or objective != "all" or rate != RATES[layers]:
+        return SEEDS[:3]
+    if heads == layers // 2 and variant == "base":
+        return SIZE_SEEDS[layers]
+    return SEEDS
+
+
 def load(roots):
     """Each CSV row pins a setting, its seed order and the combined scientific inputs."""
     with Path(__file__).with_name("electricity-runs.csv").open(encoding="utf-8") as stream:
-        settings = list(csv.DictReader(stream))
-    ids = [row[str(s)] for row in settings for s in SEEDS if row[str(s)]]
+        reader = csv.DictReader(stream)
+        if tuple(int(col) for col in reader.fieldnames if col.isdigit()) != ALL_SEEDS:
+            raise ValueError("Unexpected Electricity seed columns")
+        settings = list(reader)
+    ids = [row[str(s)] for row in settings for s in ALL_SEEDS if row[str(s)]]
     if len(ids) != len(set(ids)):
         raise ValueError("Electricity run reused across settings")
 
     def group(row):
         key = (row["model"], int(row["layers_budget"]), int(row["heads"]), row["variant"],
                row["objective"], float(row["peak_lr"]), bool(int(row["constant"])))
-        items = [read_run(roots, row[str(s)], key, s) for s in SEEDS if row[str(s)]]
+        seeds = tuple(s for s in ALL_SEEDS if row[str(s)])
+        if seeds != setting_seeds(key):
+            raise ValueError(f"Unexpected seed selection for {key}: {seeds}")
+        items = [read_run(roots, row[str(s)], key, s) for s in seeds]
         digest = hashlib.sha256(b"".join(pin for _, pin in items))
         if digest.hexdigest() != row["sha256"]:
             raise ValueError(f"Scientific inputs differ for {key}")

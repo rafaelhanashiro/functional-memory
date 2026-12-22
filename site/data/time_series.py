@@ -10,7 +10,7 @@ from pathlib import Path
 from statistics import fmean, stdev
 
 from cells import bold_lowest, number, text
-from electricity_runs import HEADS, HISTORIES, RATES, SEEDS, SIZES, load
+from electricity_runs import HEADS, HISTORIES, RATES, SEEDS, SIZES, SIZE_SEEDS, load
 
 SITE = Path(__file__).resolve().parents[1]
 ETTH1 = SITE.parent / "experiments/etth1/results"
@@ -23,6 +23,8 @@ DAYS = {m: label for m, label in MODELS.items() if m != "gdn"}
 EXTRA = {m: "temp" if m in ("exp", "softmax") else "coeff" for m in DAYS if m != "linear"}
 RATES_TESTED = (0.0001, 0.001)
 SCALES = [("All sizes", tuple(SIZES)), *((label, (l,)) for l, label in SIZES.items())]
+POLYNOMIALS = ("b1", "sos4", "sos8", "query4", "query8")
+BASELINES = ("softmax", "exp", "linear", "gdn")
 
 
 def read(path):
@@ -55,15 +57,60 @@ def average(vectors):
     return [fmean(values) for values in zip(*vectors, strict=True)]
 
 
+def paired_interval(differences):
+    """Two-sided 95% Student interval on one paired difference per seed."""
+    n = len(differences)
+    critical = {5: 2.7764451052, 10: 2.2621571629}  # n - 1 degrees of freedom
+    if n not in critical:
+        raise ValueError("Intervals require five or ten matched seeds")
+    mean = fmean(differences)
+    return mean, critical[n] * stdev(differences) / n**0.5
+
+
 def paired(label, left, right):
     differences = [a - b for a, b in zip(left, right, strict=True)]
-    if len(differences) != 5:
-        raise ValueError("Intervals require five matched seeds")
-    mean = fmean(differences)
-    radius = 2.7764451052 * stdev(differences) / 5**0.5  # Student t, 4 degrees of freedom
+    mean, radius = paired_interval(differences)
     return [text(label), text(f"{mean:+.6f}".replace("-", "−")),
             text(f"[{mean - radius:.6f}, {mean + radius:.6f}]".replace("-", "−")),
-            text(f"{sum(d < 0 for d in differences)}/5")]
+            text(f"{sum(d < 0 for d in differences)}/{len(differences)}")]
+
+
+def reduction(model, reference):
+    """Express the mean and both endpoints as percentages of the same baseline mean."""
+    differences = [b - a for a, b in zip(model, reference, strict=True)]
+    mean, radius = paired_interval(differences)
+    scale = 100 / fmean(reference)
+    return dict(gain=scale * mean, low=scale * (mean - radius), high=scale * (mean + radius),
+                wins=sum(d > 0 for d in differences))
+
+
+def size_results(runs, ridge):
+    errors = {l: {m: [s.mse for s in runs(m, l, l // 2, n=len(seeds))] for m in MODELS}
+              for l, seeds in SIZE_SEEDS.items()}
+    rows = matrix(MODELS, lambda m: [fmean(errors[l][m]) for l in SIZES])
+    heads = ["Model", *(f'{label}<span class="sub">{len(SIZE_SEEDS[l])} seeds</span>'
+                        for l, label in SIZES.items())]
+    scaling = section("size-results", "Scaling model size", heads, rows,
+                      "Mean test sMSE on 40 unseen customers. Bold marks the lowest mean in each column. "
+                      f"Standalone Ridge scores {ridge[336]:.6f} with the same 336 hours of history.")
+    original = section("model-size", "Three seeds shared across sizes", ["Model", *SIZES.values()],
+                       matrix(MODELS, lambda m: [fmean(errors[l][m][:3]) for l in SIZES]),
+                       "Test sMSE for seeds 11, 23 and 37. These runs also enter the expanded comparison.")
+
+    def group(members):
+        return {m: MODELS[m] for m in members}
+
+    comparisons = []
+    for l, label in SIZES.items():
+        values = errors[l]
+        comparisons.append(dict(
+            size=label, seeds=len(SIZE_SEEDS[l]),
+            polynomial=min(POLYNOMIALS, key=lambda m: fmean(values[m])),
+            baseline=min(BASELINES, key=lambda m: fmean(values[m])),
+            pairs={m: {b: reduction(values[m], values[b]) for b in BASELINES} for m in POLYNOMIALS},
+        ))
+    return dict(scaling=[scaling], original=[original],
+                reductions=dict(models=group(POLYNOMIALS), baselines=group(BASELINES), sizes=comparisons))
 
 
 def matrix(models, values):
@@ -86,9 +133,6 @@ def electricity(data):
         return average([[s.mse if day is None else s.days[day] for s in runs(m, l, h, v)]
                         for l in sizes for h in heads])
 
-    def scaling(m):
-        return [fmean(s.mse for s in runs(m, l, l // 2, n=3)) for l in SIZES]
-
     supervision = []
     for history in HISTORIES:
         rows = []
@@ -100,9 +144,6 @@ def electricity(data):
             rows.append([text(label), *cells, change(every, last)])
         supervision.append(dict(hours=history, ridge=number(ridge[history], 5), rows=rows))
 
-    size = section("model-size", "Scaling model size", ["Model", *SIZES.values()], matrix(MODELS, scaling),
-                   "Mean test sMSE over three paired seeds. Bold marks the lowest mean at each size. "
-                   f"Standalone Ridge scores {ridge[336]:.6f} with the same 336 hours of history.")
     heads = selectable("head-count", "Changing the number of heads", "Model size",
                        ["Model", "1 head", "2 heads", "4 heads"],
                        [(label, matrix(MODELS, lambda m: [fmean(scores(m, sizes=[l], heads=[h])) for h in HEADS]))
@@ -116,7 +157,7 @@ def electricity(data):
                               for m in ("query", "sos")])
                             for l, label in SIZES.items()],
                            "First model minus second. Lower counts seeds favoring the first model.")
-    return dict(supervision=supervision, scaling=[size], heads=[heads], differences=[intervals],
+    return dict(supervision=supervision, **size_results(runs, ridge), heads=[heads], differences=[intervals],
                 **horizon(scores), **coordinate(runs))
 
 
@@ -258,7 +299,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--runs", type=Path, nargs="+", default=[SITE.parent / "experiments/electricity/runs"],
                         help="Electricity run directories containing the pinned IDs, possibly across checkouts")
-    data = electricity(load(parser.parse_args().runs))
+    from electricity_ablations import ablations
+
+    roots = parser.parse_args().runs
+    data = electricity(load(roots))
+    data["ablations"] = ablations(roots)
     data["etth1"] = etth1()
     (SITE / "data/time-series.json").write_text(
         json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")

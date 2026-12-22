@@ -39,6 +39,7 @@
       <button type="button" class="setting-tab" role="tab" id="tab-results" aria-controls="panel-results" aria-selected="false" data-tab="results" data-alias="scaling electricity comparison gdn">Results</button>
       <button type="button" class="setting-tab" role="tab" id="tab-horizon" aria-controls="panel-horizon" aria-selected="false" data-tab="horizon">Horizon</button>
       <button type="button" class="setting-tab" role="tab" id="tab-stability" aria-controls="panel-stability" aria-selected="false" data-tab="stability" data-alias="constant coordinate">Stability</button>
+      <button type="button" class="setting-tab" role="tab" id="tab-ablations" aria-controls="panel-ablations" aria-selected="false" data-tab="ablations">Ablations</button>
     </div>
     <div class="tab-panel" role="tabpanel" id="panel-data" aria-labelledby="tab-data" data-panel="data">
       <section class="result">
@@ -122,6 +123,33 @@
         <summary data-title="dimensions">Model sizes and head dimensions</summary>
         <div class="collapsible-body text-block" data-text="dimensions"></div>
       </details>
+      <details class="collapsible-section">
+        <summary>Compare the same three seeds at every size</summary>
+        <div class="collapsible-body" data-source="data/time-series.json" data-key="original"></div>
+      </details>
+      <section class="result">
+        <h2 data-title="size-effects">How large are the differences?</h2>
+        <div class="text-block intro" data-text="size-effects"></div>
+        <figure class="size-effects">
+          <div class="effect-controls">
+            <label>Polynomial model
+              <select data-model><option value="">Lowest mean at each size</option></select>
+            </label>
+            <label>Baseline
+              <select data-baseline><option value="">Lowest mean at each size</option></select>
+            </label>
+          </div>
+          <div data-effects aria-live="polite" aria-atomic="true"></div>
+          <figcaption class="table-caption">
+            Positive values favor the polynomial model. The dot shows the reduction in test sMSE.
+            The line shows its 95% interval. Wins count seeds with lower error.
+          </figcaption>
+        </figure>
+        <details class="collapsible-section">
+          <summary>How we calculate the intervals</summary>
+          <div class="collapsible-body text-block" data-text="size-method"></div>
+        </details>
+      </section>
       <div data-source="data/time-series.json" data-key="heads"></div>
       <details class="collapsible-section">
         <summary>Paired differences from Exp and the effect of polynomial degree</summary>
@@ -156,6 +184,10 @@
         <summary>All 216 pairs across objectives and learning rates</summary>
         <div class="collapsible-body" data-source="data/time-series.json" data-key="failures"></div>
       </details>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-ablations" aria-labelledby="tab-ablations" data-panel="ablations" hidden>
+      <div class="text-block intro" data-text="secondary"></div>
+      <div data-source="data/time-series.json" data-key="ablations"></div>
     </div>
   </main>
 </div>
