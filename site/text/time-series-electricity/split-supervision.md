@@ -1,0 +1,1 @@
+We compare two ways to train a 0.87M model with two heads. Each of the 10,000 updates uses 64 randomly sampled windows. **Every patch** averages the losses above. **Final patch** uses only $\ell_N(c,t)/\sigma^2_{c,\mathrm{train}}$. Both use the constant coordinate and the same three seeds. Static 4 is an additional degree-four control with learned, input-independent coefficients.

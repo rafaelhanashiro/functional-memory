@@ -31,22 +31,19 @@
   <main class="time-series">
     <a class="back" href="time-series.html">← Time series</a>
     <h1 class="page-title">Electricity</h1>
-    <div class="text-block page-text" data-text="page"></div>
+    <div class="text-block page-text" data-text="split-summary"></div>
     <div class="setting-tabs" role="tablist" aria-label="Electricity experiment">
       <button type="button" class="setting-tab" role="tab" id="tab-data" aria-controls="panel-data" aria-selected="true" data-tab="data">Data</button>
       <button type="button" class="setting-tab" role="tab" id="tab-training" aria-controls="panel-training" aria-selected="false" data-tab="training" data-alias="setup">Training</button>
       <button type="button" class="setting-tab" role="tab" id="tab-models" aria-controls="panel-models" aria-selected="false" data-tab="models">Models</button>
       <button type="button" class="setting-tab" role="tab" id="tab-results" aria-controls="panel-results" aria-selected="false" data-tab="results" data-alias="scaling electricity comparison gdn">Results</button>
       <button type="button" class="setting-tab" role="tab" id="tab-horizon" aria-controls="panel-horizon" aria-selected="false" data-tab="horizon">Horizon</button>
+      <button type="button" class="setting-tab" role="tab" id="tab-stability" aria-controls="panel-stability" aria-selected="false" data-tab="stability" data-alias="constant coordinate">Stability</button>
     </div>
     <div class="tab-panel" role="tabpanel" id="panel-data" aria-labelledby="tab-data" data-panel="data">
       <section class="result">
         <h2 data-title="data">Monash Electricity Hourly</h2>
         <div class="text-block" data-text="split-data"></div>
-        <details class="collapsible-section">
-          <summary>Earlier data split with 28 days of calibration</summary>
-          <div class="collapsible-body text-block" data-text="data"></div>
-        </details>
       </section>
     </div>
     <div class="tab-panel" role="tabpanel" id="panel-training" aria-labelledby="tab-training" data-panel="training" hidden>
@@ -75,13 +72,9 @@
         </details>
         <div class="text-block note" data-text="split-objective"></div>
         <details class="collapsible-section">
-          <summary>Earlier protocol · training loss and historical variance</summary>
-          <div class="collapsible-body text-block" data-text="objective"></div>
-        </details>
-        <details class="collapsible-section">
-          <summary data-title="supervision">Earlier results · final patch vs. every patch by context length</summary>
+          <summary data-title="supervision">Training on the final patch vs. every patch</summary>
           <div class="collapsible-body">
-            <div class="text-block intro" data-text="supervision"></div>
+            <div class="text-block intro" data-text="split-supervision"></div>
             <div class="text-block" data-text="context"></div>
             <figure class="context-chart">
               <div class="context-controls">
@@ -96,7 +89,6 @@
                 Change is relative to final-patch training.
               </figcaption>
             </figure>
-            <div class="text-block note" data-text="supervision-notes" hidden></div>
             <p class="context-summary" hidden></p>
           </div>
         </details>
@@ -113,77 +105,60 @@
       </section>
       <section class="result">
         <h2 data-title="attention">Attention mechanisms</h2>
-        <div class="text-block" data-text="attention"></div>
+        <div class="text-block" data-text="direct-attention"></div>
+        <details class="collapsible-section">
+          <summary>How fused B1 combines two powers</summary>
+          <div class="collapsible-body text-block" data-text="b1-model"></div>
+        </details>
       </section>
       <section class="result">
         <h2 data-title="ridge">Ridge baseline</h2>
-        <div class="text-block" data-text="split-ridge"></div>
+        <div class="text-block" data-text="direct-ridge"></div>
       </section>
     </div>
     <div class="tab-panel" role="tabpanel" id="panel-results" aria-labelledby="tab-results" data-panel="results" hidden>
-      <div id="comparison" data-source="data/time-series.json" data-key="gdn"></div>
+      <div id="comparison" data-source="data/time-series.json" data-key="scaling"></div>
       <details class="collapsible-section">
         <summary data-title="dimensions">Model sizes and head dimensions</summary>
         <div class="collapsible-body text-block" data-text="dimensions"></div>
       </details>
       <details class="collapsible-section">
-        <summary data-title="gdn-models">Matched runs</summary>
-        <div class="collapsible-body text-block" data-text="gdn-models"></div>
+        <summary>Which runs enter each comparison?</summary>
+        <div class="collapsible-body text-block" data-text="split-selection"></div>
       </details>
+      <div data-source="data/time-series.json" data-key="heads"></div>
       <details class="collapsible-section">
-        <summary data-title="gdn-size-23m">23M · paired differences and head counts</summary>
-        <div class="collapsible-body" data-source="data/time-series.json" data-key="gdn-23m"></div>
-      </details>
-      <details class="collapsible-section">
-        <summary data-title="gdn-size-6m9">6.9M · paired differences and head counts</summary>
-        <div class="collapsible-body" data-source="data/time-series.json" data-key="gdn-6m9"></div>
-      </details>
-      <details class="collapsible-section">
-        <summary data-title="gdn-size-870k">0.87M · paired differences and head counts</summary>
-        <div class="collapsible-body" data-source="data/time-series.json" data-key="gdn-870k"></div>
-      </details>
-      <div data-source="data/time-series.json" data-key="scaling"></div>
-      <details class="collapsible-section">
-        <summary data-title="degree">Polynomial degree · 4 vs. 8</summary>
+        <summary>Paired differences from Exp and the effect of polynomial degree</summary>
         <div class="collapsible-body">
-          <div class="text-block intro" data-text="degree"></div>
-          <a class="figure" href="figures/time-series/degree.png"><img src="figures/time-series/degree.png" alt="Paired changes in Electricity test sMSE from degree four to degree eight at 6.9M and 23M parameters" loading="lazy"></a>
-          <div class="text-block note" data-text="degree-notes"></div>
+          <div class="text-block" data-text="seed-intervals"></div>
+          <div data-source="data/time-series.json" data-key="differences"></div>
         </div>
       </details>
     </div>
     <div class="tab-panel" role="tabpanel" id="panel-horizon" aria-labelledby="tab-horizon" data-panel="horizon" hidden>
-      <section class="result">
-        <h2 data-title="conditioning-models">Forecast-day conditioning</h2>
-        <div class="text-block" data-text="conditioning-models"></div>
-      </section>
-      <div data-source="data/time-series.json" data-key="horizon-overview"></div>
-      <section class="result">
-        <h2 data-title="horizon-details">All 15 attention variants</h2>
-        <div class="text-block intro" data-text="horizon-details"></div>
-        <details class="collapsible-section">
-          <summary data-title="size-23m">23M · 12 layers, width 384</summary>
-          <div class="collapsible-body" data-source="data/time-series.json" data-key="horizon-23m"></div>
-        </details>
-        <details class="collapsible-section">
-          <summary data-title="size-6m9">6.9M · 8 layers, width 256</summary>
-          <div class="collapsible-body" data-source="data/time-series.json" data-key="horizon-6m9"></div>
-        </details>
-        <details class="collapsible-section">
-          <summary data-title="size-870k">0.87M · 4 layers, width 128</summary>
-          <div class="collapsible-body" data-source="data/time-series.json" data-key="horizon"></div>
-        </details>
-      </section>
+      <div data-source="data/time-series.json" data-key="day-effect"></div>
       <details class="collapsible-section">
-        <summary data-title="conditioning-intervals">Poly 4 vs. exp · paired intervals</summary>
+        <summary>How we condition attention on the forecast day</summary>
+        <div class="collapsible-body text-block" data-text="day-inputs"></div>
+      </details>
+      <div data-source="data/time-series.json" data-key="horizon"></div>
+      <details class="collapsible-section">
+        <summary>What do coefficients and temperature add beyond the query?</summary>
         <div class="collapsible-body">
-          <div class="text-block intro" data-text="conditioning-scaled"></div>
-          <h3 data-title="conditioning-scaled">6.9M and 23M</h3>
-          <a class="figure" href="figures/time-series/conditioning_scaled.png"><img src="figures/time-series/conditioning_scaled.png" alt="Paired direct forecast comparisons by head count at 6.9M and 23M parameters" loading="lazy"></a>
-          <h3 data-title="conditioning">0.87M</h3>
-          <a class="figure" href="figures/time-series/conditioning.png"><img src="figures/time-series/conditioning.png" alt="Paired direct forecast comparisons by head count at 0.87M parameters" loading="lazy"></a>
-          <div class="text-block note" data-text="conditioning"></div>
+          <div class="text-block" data-text="seed-intervals"></div>
+          <div data-source="data/time-series.json" data-key="day-pairs"></div>
         </div>
+      </details>
+      <details class="collapsible-section">
+        <summary>All 15 day-conditioned variants and eight controls by head count</summary>
+        <div class="collapsible-body" data-source="data/time-series.json" data-key="variants"></div>
+      </details>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-stability" aria-labelledby="tab-stability" data-panel="stability" hidden>
+      <div data-source="data/time-series.json" data-key="coordinate"></div>
+      <details class="collapsible-section">
+        <summary>All 216 pairs across objectives and learning rates</summary>
+        <div class="collapsible-body" data-source="data/time-series.json" data-key="failures"></div>
       </details>
     </div>
   </main>
