@@ -1,0 +1,154 @@
+{
+  "acceptance": {
+    "checkpoint_roundtrip": "exact",
+    "pilot_loss": 1.179457426071167,
+    "resume_prediction_max_abs": 0.0,
+    "status": "passed"
+  },
+  "artifacts": [
+    {
+      "path": "experiments/electricity/runs/rbb55f6852600/best_validation.json",
+      "sha256": "bed0bd6a043cce91b16b37c1b6a3945096c730ab451291d21b71a507dbc628f8",
+      "size_bytes": 327
+    },
+    {
+      "path": "experiments/electricity/runs/rbb55f6852600/completion.json",
+      "sha256": "15a641e23ba4f58741ecd1c0d98c574f408c2b71b440825a0b98a102eda197cc",
+      "size_bytes": 82936
+    },
+    {
+      "path": "experiments/electricity/runs/rbb55f6852600/metadata.json",
+      "sha256": "158b849b1b690c77f7fc7f9b12dda3d28d588674f8eb3ab989a4d6628548600e",
+      "size_bytes": 1017
+    },
+    {
+      "path": "experiments/electricity/runs/rbb55f6852600/metrics.jsonl",
+      "sha256": "df7fe1b31ab6a7f4b42887f79172df12c750df0777ad412f5cc69ad95a8d1c59",
+      "size_bytes": 5059
+    },
+    {
+      "path": "experiments/electricity/runs/rbb55f6852600/wandb_run.json",
+      "sha256": "1ae01b674304b93540bda4680c390d7fc9628f8deb02e0f3ef25a8bc4d91fc6f",
+      "size_bytes": 224
+    }
+  ],
+  "attempts": [
+    {
+      "attention_backend": "blocked",
+      "backend": "gpu",
+      "cluster": "kennel",
+      "cuda_environment": "cuda12",
+      "dependency_lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+      "exit_code": 0,
+      "finished_utc": "2026-12-21T20:46:17.121549+00:00",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA A100 80GB PCIe",
+      "jax": "0.10.0",
+      "launch_commit": "6488045d17ffeec257d2476c3c3334d28e5aa0fe",
+      "matmul_precision": "highest",
+      "node": "samoyed.csail.mit.edu",
+      "openblas_coretype": "Haswell",
+      "slurm_array_id": "43997",
+      "slurm_array_index": 616,
+      "slurm_job_id": "47673",
+      "slurm_partition": "long",
+      "slurm_restart_count": 0,
+      "started_utc": "2026-12-21T20:38:04.175652+00:00"
+    }
+  ],
+  "best_validation": {
+    "path": "experiments/electricity/runs/rbb55f6852600/best_validation.json",
+    "sha256": "bed0bd6a043cce91b16b37c1b6a3945096c730ab451291d21b71a507dbc628f8",
+    "size_bytes": 327
+  },
+  "checkpoint_retention": "none",
+  "completion": {
+    "path": "experiments/electricity/runs/rbb55f6852600/completion.json",
+    "sha256": "15a641e23ba4f58741ecd1c0d98c574f408c2b71b440825a0b98a102eda197cc",
+    "size_bytes": 82936
+  },
+  "config": {
+    "path": "experiments/electricity/runs/rbb55f6852600/config.yaml",
+    "sha256": "291d6245918180fb7c779d4be4b1e19277dbbdaec5e8536fc2f7acc1b72b473f"
+  },
+  "dataset": {
+    "electricity": {
+      "path": "/data/cl/u/rafah/home/datasets/electricity/electricity_hourly_dataset.zip",
+      "sha256": "eff447075dde68dca0105ab7e2851c5637967ae3bb21556fd8b931f196d5968c"
+    },
+    "etth1": {
+      "path": "/data/cl/u/rafah/home/datasets/etth1/ETTh1.csv",
+      "sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066"
+    },
+    "etth2": {
+      "path": "/data/cl/u/rafah/home/datasets/etth2/ETTh2.csv",
+      "sha256": "a3dc2c597b9218c7ce1cd55eb77b283fd459a1d09d753063f944967dd6b9218b"
+    }
+  },
+  "diagnostic_checkpoints": [],
+  "frozen_execution_sha256": "cf629629b3ba9e608906a50f81b4730a6b0f74384f444d4776876279e52e28e8",
+  "home_cluster": "kennel",
+  "label": "electricity-linear-l12d384-linear-direct-h1-s11-split-variance",
+  "log": {
+    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/electricity/runs/rbb55f6852600/training.log",
+    "sha256": "539667b3bd75acc434284607b223ba1967bea415c194e865eada92f442e00e2a",
+    "size_bytes": 8366
+  },
+  "metadata": {
+    "path": "experiments/electricity/runs/rbb55f6852600/metadata.json",
+    "sha256": "158b849b1b690c77f7fc7f9b12dda3d28d588674f8eb3ab989a4d6628548600e",
+    "size_bytes": 1017
+  },
+  "metrics": {
+    "path": "experiments/electricity/runs/rbb55f6852600/metrics.jsonl",
+    "sha256": "df7fe1b31ab6a7f4b42887f79172df12c750df0777ad412f5cc69ad95a8d1c59",
+    "size_bytes": 5059
+  },
+  "name": "electricity-linear-l12d384-linear-direct-h1-s11-split-variance",
+  "parameter_count": 23067372,
+  "receipt": {
+    "arrays_count": 50,
+    "digest": "eb877fb922ea25a179d995a7ae1d0444ce5c92d439d0cedd8c110971e5f3583f",
+    "loss": 5.574965476989746,
+    "version": 1
+  },
+  "record_schema_version": 1,
+  "retained_best_checkpoint_step": null,
+  "retained_terminal_checkpoint_step": null,
+  "run_id": "rbb55f6852600",
+  "runtime": {
+    "attention_backend": "blocked",
+    "backend": "gpu",
+    "cluster": "kennel",
+    "cuda_environment": "cuda12",
+    "dependency_lock_sha256": "de7e8a445c250b7a9a6c9d6c6153a62fb5c192a6acdfbb5b327b23b482da0fc0",
+    "gpu_count": 1,
+    "gpu_type": "NVIDIA A100 80GB PCIe",
+    "jax": "0.10.0",
+    "matmul_precision": "highest",
+    "node": "samoyed.csail.mit.edu",
+    "openblas_coretype": "Haswell",
+    "slurm_array_id": "43997",
+    "slurm_array_index": 616,
+    "slurm_job_id": "47673",
+    "slurm_partition": "long",
+    "slurm_restart_count": 0
+  },
+  "seed": 11,
+  "selected_checkpoint": null,
+  "source_commit": "6488045d17ffeec257d2476c3c3334d28e5aa0fe",
+  "status": "complete",
+  "terminal": {
+    "step": 10000,
+    "train_mse": 0.17039601504802704,
+    "val_mae": 0.23342647243717662,
+    "val_mse": 0.14098535344367585
+  },
+  "wandb_mirror_status": "finished",
+  "wandb_run": {
+    "path": "experiments/electricity/runs/rbb55f6852600/wandb_run.json",
+    "sha256": "1ae01b674304b93540bda4680c390d7fc9628f8deb02e0f3ef25a8bc4d91fc6f",
+    "size_bytes": 224
+  },
+  "wandb_run_id": "239b7a331c1a489296c386992626a15c"
+}

@@ -57,7 +57,4 @@ def evaluate(series, root, *, protocol=data.SPLIT_VARIANCE):
         for method, function in methods.items():
             values = data.evaluate(series, root, function, [context], protocol=protocol)
             results.setdefault(method, {}).update(values)
-    summary = {"baselines": results, "fits": fits}
-    if protocol != data.LEGACY:
-        summary["protocol"] = protocol
-    return summary
+    return {"baselines": results, "fits": fits, "protocol": protocol}

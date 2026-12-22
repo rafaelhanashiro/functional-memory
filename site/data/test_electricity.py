@@ -1,6 +1,7 @@
 """Run with python3 -m unittest discover -s site/data."""
 import csv
 import json
+import re
 import unittest
 from collections import Counter
 from pathlib import Path
@@ -14,6 +15,17 @@ ROOT = Path(__file__).resolve().parent
 
 
 class ElectricityTest(unittest.TestCase):
+    def test_published_text_has_a_place_on_the_page(self):
+        # The publisher bundles all Markdown, including any orphaned results.
+        page = (ROOT.parent / "time-series-electricity.html").read_text()
+        data = json.loads((ROOT / "time-series.json").read_bytes())
+        slots = set(re.findall(r'data-text="([^"]+)"', page))
+        for source in re.findall(r'data-key="([^"]+)"', page):
+            for part in data[source]:
+                slots.update((part["key"], part["key"] + "-notes"))
+        folder = ROOT.parent / "text/time-series-electricity"
+        self.assertEqual({p.stem for p in folder.glob("*.md")} - slots, set())
+
     def test_paired_reduction(self):
         # Differences of 1, 0, 2, 0, 2 have sample variance 1. Pair before averaging.
         baseline = [10, 20, 30, 40, 50]

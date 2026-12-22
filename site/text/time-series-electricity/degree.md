@@ -1,1 +1,0 @@
-Increasing the degree from four to eight helped most when training scored only the final patch. With every-patch training, the effect varied by model size and seed. Negative changes favor degree eight.

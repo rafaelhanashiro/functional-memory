@@ -6,13 +6,13 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from experiments.electricity import forecast, prepare_horizon as plans
+from experiments.electricity import forecast, linear, prepare_horizon as plans
 from scaffolds.transformer.models.architectures.continuous import create_continuous_state
 
 
 def test_grid():
     grid = list(plans.grid())
-    assert len(grid) == len({name for name, _ in grid}) == 90
+    assert len(grid) == len({name for name, _ in grid}) == 15 * len(plans.VARIANTS)
     actual = []
     for _, cfg in grid:
         model = cfg["model"]
@@ -32,7 +32,9 @@ def model(variant, heads):
     return nnx.merge(state.graphdef, state.params)
 
 
-@pytest.mark.parametrize("family,full,heads", [("poly", "poly_coeff", 4), ("exp", "exp_temp", 1)])
+@pytest.mark.parametrize("family,full,heads", [
+    ("poly", "poly_coeff", 4), ("exp", "exp_temp", 1), ("softmax", "softmax_temp", 2),
+])
 def test_controlled_reads(family, full, heads):
     x = jnp.asarray(np.random.default_rng(3).normal(size=(2, 5, 9)), dtype=jnp.float32)
     base = model(family + "_base", heads)
@@ -60,7 +62,71 @@ def test_controlled_reads(family, full, heads):
     np.testing.assert_allclose(base(x), query(x), atol=2e-6)
 
 
-def test_scaled_grid_matches_original_design():
+def test_softmax_and_linear_controls():
+    for shape, heads in itertools.product(linear.SHAPES, (1, 2, 4)):
+        ref = plans.recipe("exp_base", heads, 11, shape=shape)
+        for variant in ("softmax_base", "softmax_query", "softmax_temp"):
+            cfg = plans.recipe(variant, heads, 11, shape=shape)
+            assert cfg.model.attention_normalization and cfg.model.attention_degree is None
+            assert cfg.model.attention_output_scaling == cfg.model.attention_exp_shift == "none"
+            assert cfg.data.dataset_config == dict(ref.data.dataset_config, horizon_variant=variant)
+            assert cfg.optim == ref.optim
+        fixed = linear.recipe("linear", heads, 11, shape=shape)
+        cfg = plans.recipe("linear_query", heads, 11, shape=shape)
+        assert cfg.model == fixed.model and cfg.optim == fixed.optim
+        assert cfg.data.dataset_config == dict(ref.data.dataset_config, linear_variant="linear",
+                                               horizon_variant="linear_query")
+
+
+def test_degree_eight_controls():
+    variants = ("poly_base", "poly_query", "poly_coeff")
+    for name, cfg in plans.grid(variants=variants, degree=8):
+        settings = cfg["data"]["dataset_config"]
+        ref = plans.recipe(settings["horizon_variant"], cfg["model"]["num_heads"], cfg["train"]["seed"])
+        assert cfg["model"]["attention_degree"] == 8 and "degree8" in name
+        assert settings == ref.data.dataset_config
+    with pytest.raises(ValueError, match="Degree eight"):
+        plans.recipe("exp_query", 2, 11, degree=8)
+
+
+def test_linear_day_query():
+    x = jnp.asarray(np.random.default_rng(3).normal(size=(2, 5, 9)), dtype=jnp.float32)
+    cfg = linear.recipe("linear", 2, 11, shape=(4, 128))
+    base = create_continuous_state(cfg, input_dim=9, output_dim=96)
+    network = nnx.merge(base.graphdef, base.params)
+    query = model("linear_query", 2)
+    initial = query(x)
+    assert jnp.max(jnp.abs(initial - network(x))) > 1e-5
+    np.testing.assert_allclose(initial[:, 2], query(x[:, :3], last_only=True), atol=2.e-5)
+    query.day_embedding[...] = jnp.zeros_like(query.day_embedding[...])
+    np.testing.assert_allclose(network(x), query(x), atol=2e-6)
+    with pytest.raises(ValueError, match="Invalid forecast conditioning"):
+        network.enable_horizon("poly_coeff", 4, .1, 11)
+    with pytest.raises(ValueError, match="Invalid forecast conditioning"):
+        network.enable_horizon("softmax_temp", 4, .1, 11)
+
+
+@pytest.mark.parametrize("variant", ["softmax_query", "softmax_temp", "linear_query"])
+def test_day_update(variant):
+    from dataclasses import replace
+
+    cfg = plans.recipe(variant, 2, 11)
+    cfg.model = replace(cfg.model, num_layers=1)
+    state = create_continuous_state(cfg, input_dim=9, output_dim=96)
+    update, _, _, _ = forecast.functions(state.graphdef, 8, "all", constant_feature=True)
+    x = jnp.asarray(np.random.default_rng(7).normal(size=(2, 432)), dtype=jnp.float32)
+    # Warmup starts at zero, so inspect the second optimizer step.
+    new = state
+    for _ in range(2):
+        new, stats = update(new, x[:, :336], x[:, 336:], jnp.ones(2))
+        assert np.isfinite(stats).all() and stats[1] > 0
+    before, after = (nnx.merge(s.graphdef, s.params) for s in (state, new))
+    assert jnp.max(jnp.abs(after.day_embedding[...] - before.day_embedding[...])) > 0
+    if variant == "softmax_temp":
+        assert jnp.max(jnp.abs(after.temperature_amplitude[...])) > 0
+
+
+def test_scaled_grid_matches_small_design():
     from collections import Counter
     from dataclasses import asdict
 
@@ -78,11 +144,12 @@ def test_scaled_grid_matches_original_design():
         assert model["intermediate_size"] == 3 * width
         assert model["num_kv_heads"] == heads
         assert heads * model["qk_head_dim"] == heads * model["value_head_dim"] == width
-        assert model["attention_degree"] == (4 if variant.startswith("poly") else None)
-        assert model["attention_backend"] == "blocked" and model["attention_blocked_implementation"] == "strips"
+        assert model["attention_degree"] == {"poly": 4, "linear": 1}.get(variant.split("_")[0])
+        assert model["attention_backend"] == ("fused" if variant.startswith("b1_") else "blocked")
+        assert model["attention_blocked_implementation"] == "strips"
         assert opt["learning_rate"] == 1.e-4 and opt["total_steps"] == 10000
         assert train["eval_every"] == 500 and train["micro_batch_size"] == 64
     expected = itertools.product(((8, 256), (12, 384)), plans.VARIANTS, (1, 2, 4),
                                  ("direct",), plans.SEEDS)
-    assert len(names) == 180
+    assert len(names) == 30 * len(plans.VARIANTS)
     assert counts == Counter(expected)

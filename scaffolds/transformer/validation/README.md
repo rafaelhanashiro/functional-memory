@@ -5255,3 +5255,35 @@ for case in update evaluation; do
 done
 rm -- "$recipe"
 ```
+
+## FP32 fused B1 for forecasts on H100
+
+On 2026-12-21, Kennel job 46593 on an H100 80GB HBM3 ran all 23 selected
+GPU tests with the CUDA 12 lock, JAX 0.10.0, highest matmul precision, TF32
+disabled and XLA GPU command buffers disabled. The [kernel](../attention/backends/fused_b1.py)
+SHA256 was `66773072938a3d49b819e17cf814f7b9397589b7f35be004d55c83949a49057a`.
+
+* All eight [existing tests](../tests/test_fused_b1.py) passed, including
+  BF16 at 2,048 steps, tied maxima, exact cutoffs and nonfinite scores.
+* Twelve [FP32 tests](../tests/test_fused_b1_forecast.py) covered 3 to 720
+  positions, seven head widths from 32 through 384 and causal ties. The
+  forward output and all five derivatives use the same relative error
+  bounds as the existing FP32 tests. The shared cutoff derivative can sum
+  contributions of opposite signs. The tests compare the full batch against
+  dense FP64 and also check the individual contributions against FP32 causal
+  strips. The kernel subtracts the maximum before scaling FP32 score gaps
+  and splits wide FP32 dot products into two partial sums.
+* All three [continuous-model checks](../../../experiments/electricity/tests/test_b1_forecast.py)
+  passed with 64 histories of 42 patches. Each exercised optimizer updates,
+  matched predictions and loss against causal strips, and checked gradients
+  of both coefficient projections, the learned cutoff and any day embeddings.
+
+Run in an H100 allocation with the CUDA 12 environment, the repository
+on `PYTHONPATH`, and `CUDA_HOME` set by the Kennel runtime.
+
+```bash
+source scaffolds/transformer/launchers/forecast_b1.sh
+JAX_PLATFORMS=cuda,cpu JAX_DEFAULT_MATMUL_PRECISION=highest NVIDIA_TF32_OVERRIDE=0 \
+  scaffolds/transformer/.venv/bin/python -m pytest -q -c scaffolds/transformer/pyproject.toml -m gpu \
+  scaffolds/transformer/tests/test_fused_b1{,_forecast}.py experiments/electricity/tests/test_b1_forecast.py
+```

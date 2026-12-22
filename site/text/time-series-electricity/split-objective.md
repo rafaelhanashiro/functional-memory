@@ -9,7 +9,9 @@ $$
 \end{aligned}
 $$
 
-The model sees only the history available at each patch. We use the full training variance only to weight errors. In the standard runs we train for 10,000 updates of 64 windows each, validate every 500 updates and select the earliest checkpoint with the lowest validation sMSE.
+The model sees only the history available at each patch. We use the full training variance only to weight errors.
+
+**Training schedule.** For each of 10,000 updates, we sample 64 windows uniformly at random with replacement. In the [main comparisons](#results), the peak learning rate is $10^{-3}$ at 0.87M and $10^{-4}$ at 6.9M and 23M. We validate every 500 updates and select the earliest checkpoint with the lowest validation sMSE. The [ablations](#ablations) also test other rates and a longer schedule.
 
 **Standardized mean squared error (sMSE).** On validation and test, we score only the final patch’s forecast. For each customer we pool all 96 leads across the [windows in that split](#data). We divide the MSE by the population variance of the observed targets over exactly those same hours, then average the ratios equally across customers.
 

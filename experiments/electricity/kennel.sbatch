@@ -39,6 +39,9 @@ else
     export CUDA_HOME PATH="$CUDA_HOME/bin:$PATH"
     export JAX_PLATFORMS=cuda JAX_DEFAULT_MATMUL_PRECISION=highest NVIDIA_TF32_OVERRIDE=0
     export JAX_COMPILATION_CACHE_DIR="$PWD/.cache/electricity/$TRANSFORMER_CUDA_ENVIRONMENT"
+    if [[ ${FORECAST_B1:-0} == 1 ]]; then
+        source scaffolds/transformer/launchers/forecast_b1.sh
+    fi
     nvidia-smi --query-gpu=name,uuid,pci.bus_id,driver_version --format=csv
 fi
 "$python_cmd" -m experiments.electricity.run "$run" "$commit" "${FORECAST_DATA_ROOT:-/data/cl/u/rafah/home/datasets}"

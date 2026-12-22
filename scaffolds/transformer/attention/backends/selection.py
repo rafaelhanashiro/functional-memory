@@ -30,6 +30,9 @@ def _cuda_compute_capability():
     return min(int(capability.split(".")[0]) for capability in capabilities) if capabilities else None
 
 
+B1_FORECAST_WIDTHS = (32, 64, 96, 128, 192, 256, 384)
+
+
 def _fused_b1_heads(mode, qk_head_dim, value_head_dim):
     return mode == "full" and qk_head_dim == value_head_dim == 64
 
@@ -51,16 +54,28 @@ def validate_b1_backend(mode, backend, blocked_implementation, qk_head_dim, valu
     # Initialization and the CPU recipe receipt use the strips even for a fused recipe.
     if backend not in ("blocked", "fused") or blocked_implementation != "strips":
         raise ValueError("B1 requires an explicit blocked or fused backend and attention_blocked_implementation=strips")
-    if backend == "fused" and not _fused_b1_heads(mode, qk_head_dim, value_head_dim):
-        raise ValueError("Fused B1 requires attention_b1=full and Q/K and value head dimensions of 64")
+    if backend == "fused" and (mode != "full" or qk_head_dim != value_head_dim
+                               or qk_head_dim not in B1_FORECAST_WIDTHS):
+        raise ValueError("Fused B1 requires full attention and matching, supported Q/K/V widths")
 
 
-def validate_fused_b1_inputs(dtype, sequence_length):
-    if not _fused_b1_layout(dtype, sequence_length):
+def validate_fused_b1_inputs(dtype, sequence_length, *, width=64, forecast=False):
+    if forecast:
+        if dtype != "float32" or not 1 <= sequence_length <= 720 or width not in B1_FORECAST_WIDTHS:
+            raise ValueError("Fused B1 forecasting requires FP32, 1–720 patches and a supported width")
+        return
+    if width != 64 or not _fused_b1_layout(dtype, sequence_length):
         raise ValueError("Fused B1 requires train.dtype=bfloat16 and 2048 prediction tokens")
 
 
-def resolve_attention_backend(model_config, *, dtype="float32", platform=None, sequence_length=None) -> str:
+def b1_forecast(config):
+    """Forecasting uses every input patch, without the next-token shift of an LM."""
+    return (getattr(config.model, "attention_b1", "none") == "full"
+            and config.data.dataset_name in ("ETTh1", "ElectricityHourly"))
+
+
+def resolve_attention_backend(model_config, *, dtype="float32", platform=None, sequence_length=None,
+                              forecast=False) -> str:
     """Return a concrete backend without changing scientific configuration.
 
     ``platform`` is a deterministic platform override for selection tests. Actual
@@ -78,7 +93,7 @@ def resolve_attention_backend(model_config, *, dtype="float32", platform=None, s
         if request == "blocked":
             return request
         length = model_config.max_seq_len if sequence_length is None else sequence_length
-        validate_fused_b1_inputs(dtype, length)
+        validate_fused_b1_inputs(dtype, length, width=model_config.qk_head_dim, forecast=forecast)
         if (_runtime_platform() if platform is None else platform) not in ("gpu", "cuda"):
             raise ValueError("Fused B1 requires an sm90 GPU")
         capabilities = ("9.0",) if platform is not None else _cuda_compute_capabilities()
@@ -276,8 +291,10 @@ def resolve_attention_backend(model_config, *, dtype="float32", platform=None, s
 def resolve_config_backend(config, *, platform=None) -> str:
     """Resolve in place and retain the user's request outside serialized configs."""
     request = config.model.attention_backend
+    forecast = b1_forecast(config)
     resolved = resolve_attention_backend(config.model, dtype=config.train.dtype, platform=platform,
-                                         sequence_length=config.data.sequence_length - 1)
+                                         sequence_length=config.data.sequence_length - int(not forecast),
+                                         forecast=forecast)
     if not hasattr(config, "_attention_backend_request"):
         config._attention_backend_request = request
     config.model.attention_backend = resolved

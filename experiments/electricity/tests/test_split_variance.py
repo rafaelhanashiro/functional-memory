@@ -1,9 +1,9 @@
-"""Checks for customer-wise split variance, historical recipes and held-out scores."""
+"""Checks for customer-wise split variance, recipes and held-out scores."""
 import numpy as np
 import pytest
 import yaml
 
-from experiments.electricity import baselines, data, prepare, split_pilot
+from experiments.electricity import baselines, data, prepare
 
 
 def test_training_scales_use_only_selected_training_histories():
@@ -14,7 +14,10 @@ def test_training_scales_use_only_selected_training_histories():
     x, y, sd = next(sample.batches(11, 1, 1, 1024))
     factor = x[:, 1] - x[:, 0]
     np.testing.assert_allclose(sd, factor * np.arange(data.TRAIN_END).std(), rtol=1.e-6)
-    assert np.min(x[:, 0] / factor) < data.CALIBRATION
+    rng = np.random.default_rng([11, 1])
+    rng.choice(ids, len(x))
+    starts = rng.integers(0, data.TRAIN_END - 432 + 1, len(x))
+    np.testing.assert_array_equal(x[:, 0] / factor, starts)
     assert np.max(y[:, -1] / factor) < data.TRAIN_END
     series[ids[0], :data.TRAIN_END] = 2.
     with pytest.raises(ValueError, match="positive finite"):
@@ -60,37 +63,20 @@ def test_constant_customer_is_reported_separately():
         data.panel(series, "known", 336, n_train=1)
 
 
-def test_legacy_training_and_scoring_preserve_published_protocol():
-    x = np.broadcast_to(np.arange(data.TEST_END, dtype=np.float32), (321, data.TEST_END))
-    ids = data.TRAIN_IDS[:2]
-    sample = data.Sampler(x, ids, 336, protocol=data.LEGACY)
-    history, _, scale = next(sample.batches(11, 1, 1, 64))
-    rng = np.random.default_rng([11, 1])
-    rng.choice(ids, 64)
-    starts = rng.integers(672, 15360 - 432 + 1, 64)
-    np.testing.assert_array_equal(history[:, 0], starts)
-    np.testing.assert_allclose(scale, np.sqrt(np.mean(np.arange(672)**2)))
-    test = data.panel(x, "unseen", 336, protocol=data.LEGACY)
-    np.testing.assert_allclose(test.sd, np.arange(15360).std())
-    assert "standardized_windows" not in test.scores(test.targets)
+def test_recipe_and_manifest_agree():
+    manifest = data.manifest()
+    assert yaml.safe_load((prepare.STUDY / "sweep.yaml").read_bytes())["dataset"] == manifest
+    assert set(manifest["protocols"]) == {data.SPLIT_VARIANCE}
+    _, baseline = prepare.baseline_recipe()
+    assert baseline["protocol"] == data.SPLIT_VARIANCE
+    assert "ridge" in baseline["baselines"]
+    cfg = prepare.neural("query", "all", 11, .001)
+    settings = cfg.data.dataset_config
+    assert settings["protocol"] == data.SPLIT_VARIANCE and settings["constant_feature"]
+    assert "ridge" not in settings and settings.get("forecast_mode", "direct") == "direct"
 
 
-def test_pilot_and_manifest_agree():
-    assert yaml.safe_load((prepare.STUDY / "sweep.yaml").read_bytes())["dataset"] == data.manifest()
-    baseline, *models = split_pilot.recipes()
-    assert baseline[1]["protocol"] == data.SPLIT_VARIANCE
-    assert "ridge" in baseline[1]["baselines"]
-    assert len(models) == 2
-    for name, cfg in models:
-        settings = cfg["data"]["dataset_config"]
-        assert cfg["train"]["wandb_run_name"] == name
-        assert settings["protocol"] == data.SPLIT_VARIANCE
-        assert cfg["optim"]["total_steps"] == 2 * cfg["train"]["eval_every"]
-        assert settings["forecast_mode"] == "direct" and "ridge" not in settings
-
-
-@pytest.mark.parametrize("protocol", [data.SPLIT_VARIANCE, data.LEGACY])
-def test_standalone_ridge_validation_score(monkeypatch, protocol):
+def test_standalone_ridge_validation_score(monkeypatch):
     x = np.random.default_rng(12).random((321, data.VAL_END), dtype=np.float32)
     batches = data.Sampler.batches
 
@@ -98,8 +84,8 @@ def test_standalone_ridge_validation_score(monkeypatch, protocol):
         return batches(self, seed, block, 1, size)
 
     monkeypatch.setattr(data.Sampler, "batches", one_batch)
-    weights, fit = baselines.fit_ridge(x, 336, protocol=protocol)
-    validation = data.panel(x, "validation", 336, protocol=protocol)
+    weights, fit = baselines.fit_ridge(x, 336)
+    validation = data.panel(x, "validation", 336)
     pred = baselines.predict_ridge(validation.history, weights)
     assert fit["examples"] == 1024
     assert validation.scores(pred)["mse"] == pytest.approx(min(fit["validation_mse"].values()))
