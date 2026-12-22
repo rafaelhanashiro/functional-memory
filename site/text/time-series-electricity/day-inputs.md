@@ -2,8 +2,8 @@
 
 | Variant | Inputs using $h_i+e_b$ |
 | --- | --- |
-| Query | The query projection alone |
-| Query + temperature | The query and a learned per-head score multiplier for Exp or Softmax |
-| Query + coefficients | The query and coefficient projections for Poly, SoS or TPA |
+| Day in query | The query projection alone |
+| Day in query + temperature | The query and a learned per-head score multiplier for Exp or Softmax |
+| Day in query + coefficients | The query and coefficient projections for Query, SoS or TPA |
 
 Fixed linear has the query variant only. GDN has no matched day intervention. Each comparison holds the seed, model size, number of heads and learning rate fixed.
