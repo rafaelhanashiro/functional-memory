@@ -17,7 +17,7 @@ ETTH1 = SITE.parent / "experiments/etth1/results"
 METHODS = {"softmax": "Softmax", "exp": "exp",
            "static": "Static polynomial", "query": "Query polynomial"}
 MODELS = {"softmax": "Softmax", "exp": "Exp", "linear": "Fixed linear", "gdn": "GDN",
-          "query4": "Poly 4", "query8": "Poly 8", "sos4": "SoS 4", "sos8": "SoS 8", "b1": "B1"}
+          "query4": "Poly 4", "query8": "Poly 8", "sos4": "SoS 4", "sos8": "SoS 8", "b1": "TPA (8, 1)"}
 DAYS = {m: label for m, label in MODELS.items() if m != "gdn"}
 EXTRA = {m: "temp" if m in ("exp", "softmax") else "coeff" for m in DAYS if m != "linear"}
 RATES_TESTED = (0.0001, 0.001)
@@ -143,8 +143,8 @@ def horizon(scores):
         def difference(label, m, v, other, control):
             return paired(label, scores(m, v, sizes), scores(other, control, sizes))
         rows = [difference(MODELS[m] + " · " + v, m, v, m, "query") for m, v in EXTRA.items()]
-        rows += [difference("B1 coeff − Exp temp", "b1", "coeff", "exp", "temp"),
-                 difference("B1 query − Exp query", "b1", "query", "exp", "query")]
+        rows += [difference(f"{MODELS['b1']} coeff − Exp temp", "b1", "coeff", "exp", "temp"),
+                 difference(f"{MODELS['b1']} query − Exp query", "b1", "query", "exp", "query")]
         return rows
 
     def variants(l):
@@ -181,7 +181,7 @@ def horizon(scores):
                                  ["Comparison", "Δ sMSE", "95% interval", "Lower"],
                                  [(label, comparisons(ll)) for label, ll in SCALES],
                                  "The first seven rows subtract query alone from query plus the extra input. "
-                                 "The final two compare B1 with Exp. Lower counts seeds with a negative difference.")],
+                                 "The final two compare TPA with Exp. Lower counts seeds with a negative difference.")],
         "variants": [selectable("day-heads", "All variants by head count", "Model size",
                                 ["Variant", "1 head", "2 heads", "4 heads"],
                                 [(label, variants(l)) for l, label in SIZES.items()],
@@ -223,7 +223,7 @@ def coordinate(runs):
                                   [(SIZES[l], primary(l)) for l in (4, 8)],
                                   "Mean test sMSE over three seeds. A dash marks an incomplete mean. "
                                   "All runs with the constant succeeded."),
-                       selectable("b1-stability", "B1 gradients and test error", "Model size",
+                       selectable("b1-stability", f"{MODELS['b1']} gradients and test error", "Model size",
                                   ["Seed", "sMSE off", "sMSE on", "Peak off", "Peak on"],
                                   [(label, b1(l)) for l, label in SIZES.items()],
                                   "Peak is the largest gradient norm before clipping in the first 500 updates. "

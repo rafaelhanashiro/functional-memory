@@ -7,8 +7,8 @@ Let $h_i$ be the normalized token entering a Transformer++ block and $s_{ij}=q_i
 | Fixed linear | $s_{ij}$ |
 | Poly $m$ | $\sum_{r=0}^m a_r(h_i)s_{ij}^r$ |
 | SoS $m$ | $e^{s_{ij}}[U_i(z)^2+V_i(z)^2]$ |
-| B1 | A learned mixture of clipped powers 8 and 1 |
+| TPA (8, 1) | A learned mixture of an eighth power and a linear term |
 
 **Poly** uses signed query-dependent coefficients. **SoS** uses $z=\operatorname{softplus}(s_{ij})$ and two query-dependent polynomials of degrees $m/2$ and $m/2-1$. We test $m=4$ and $8$ for both families.
 
-Softmax divides by the causal row sum. Exp, fixed linear, Poly and SoS use per-head RMSNorm on the weighted sum of values. B1 scales each power separately before mixing them.
+Softmax divides by the causal row sum. Exp, fixed linear, Poly and SoS use per-head RMSNorm on the weighted sum of values. **Truncated Power Attention (TPA)** scales each power separately before mixing them. We use TPA (8, 1) throughout.
