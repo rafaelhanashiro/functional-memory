@@ -8,6 +8,7 @@ such settings at their historical values on both sides; every other difference f
 """
 from dataclasses import replace
 import importlib
+import json
 from pathlib import Path
 
 import pytest
@@ -95,7 +96,18 @@ def adapter_module(name):
 
 def recipe(name, run):
     if run is not None:
-        return load_config(STUDY / "runs" / run / "config.yaml")
+        root = STUDY / "runs" / run
+        config = load_config(root / "config.yaml")
+        if name == "pure_tanh_dk64_acceptance":
+            # These recipes record paths on another cluster. Verify the recorded
+            # hashes, then use the pinned partner's paths in the prescale test.
+            adapter = adapter_module(name)
+            identity = json.loads((root / "data_identity.json").read_text())
+            partner = adapter.partner_config()
+            for field, digest in adapter.MANIFEST_SHA256.items():
+                assert identity[field + "_sha256"] == digest
+                setattr(config.data, field, getattr(partner.data, field))
+        return config
     config = adapter_module(name).control_config()
     config.model.attention_coefficient_gate = "sigmoid"
     return config
@@ -108,7 +120,16 @@ def with_prescale(config, prescale):
 def test_every_adapter_has_a_case():
     """A new adapter joins this module, so its comparison is held to the shared rule too."""
     adapters = {path.stem for path in STUDY.glob("*_acceptance.py")}
-    assert adapters == set(RUNS) | set(CONSTRUCTED) | set(PRESCALED_ONLY) | set(EXACT_RERUNS)
+    assert adapters == set(RUNS) | set(CONSTRUCTED) | set(PRESCALED_ONLY) | set(EXACT_RERUNS) | {"b1_acceptance"}
+
+
+def test_b1_uses_no_head_rms_norm():
+    adapter = adapter_module("b1_acceptance")
+    for cell in adapter.CELLS:
+        config = adapter.recipe(*cell)
+        assert config.model.attention_output_scaling == config.model.attention_head_rms_prescale == "none"
+        with pytest.raises(ValueError):
+            adapter.check_recipe(with_prescale(config, "max_abs"))
 
 
 @pytest.mark.parametrize("name, run", tuple((name, run) for name, runs in PRESCALED_ONLY.items() for run in runs))

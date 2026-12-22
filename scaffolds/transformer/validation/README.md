@@ -5106,3 +5106,152 @@ JAX_PLATFORMS=cpu scaffolds/transformer/.venv/bin/python -m pytest -q -m "not gp
   scaffolds/transformer/tests/test_exp_input_sos.py scaffolds/transformer/tests/test_shifted_polynomial_attention.py \
   scaffolds/transformer/tests/test_shifted_polynomial_key_width.py
 ```
+
+## B1 and gated softmax on causal strips
+
+On 2026-12-21, Kennel job 44111 on an H100 SXM passed all five full-context checks at
+`b063b9d74`. The 2,048-token cases cover gated softmax, the learned-cutoff eighth power,
+and both powers with a learned radius or fixed radii 6 and 8. Each checks FP32 outputs
+and all operand gradients against a dense host FP64 calculation with the same inputs.
+The test uses two sequences with two heads. A singleton batch with two heads triggers
+an XLA layout normalization error in the H100 backward pass at this length. Job 44082
+compiled the production 14-head forward and backward at batch sizes 1 and 8.
+
+Job 44095 measured full B1 with the learned cutoff starting at 6, using the same
+attention code and the 15-layer width-896 shape. On a single H100 SXM, eight synthetic
+forward and backward microbatches of eight sequences after two warmups took a median
+307.85 ms each, or 9.85 s for 32 such microbatches. Peak device memory was 17.49 GB.
+This estimate excludes optimizer updates, validation and saves. Each training allocation
+qualifies the hardware again and measures its own budget with a training pilot.
+
+The six 20-update training pilots at `4b9a5be25` used a global batch of 256 with the
+same microbatch of eight. Job 44143 (full B1, learned cutoff starting at 6, peak LR
+0.002) measured 9.398 s per warm update on H100 SXM. Its 20.61 h projection includes
+the pilot, 7,570 training updates, evaluation, diagnostics and checkpointing. Across
+all six pilots the projections ranged from 20.07 to 34.26 h, within the 42 h allocations
+with a two-hour reserve. The H100 SXM jobs (44143, 44144, 44160) measured 9.16–9.40 s
+per update and the H100 PCIe jobs (44146–44148) measured 13.13–15.72 s. The jobs
+differ in both GPU and model, so these timings do not isolate kernel speed.
+
+On the allocated GPU in the experiment worktree, use the following commands.
+In a checkout without that run, generate the temporary recipe in the
+[benchmark instructions](#reproduction-of-b1-timings) with `backend="blocked"`
+and use it as the `--recipe` argument.
+
+```bash
+JAX_PLATFORMS=cuda,cpu python -m pytest -c scaffolds/transformer/pyproject.toml -m gpu -q scaffolds/transformer/tests/test_b1_strips.py
+python -m scaffolds.transformer.validation.blocked_strips_qualification model-case \
+  --recipe experiments/transformer_pp/runs/re7c7490c2f7d/config.yaml --implementation strips \
+  --micro-batch 8 --output scaffolds/transformer/validation/logs/b1-speed.json
+```
+
+## Fused full B1 on H100
+
+On 2026-12-21, Kennel jobs 46467 (H100 SXM) and 46480 (H100 PCIe) each passed
+all eight [Triton checks](../tests/test_fused_b1.py) in the locked CUDA environment
+with JAX 0.10.0. The [kernel](../attention/backends/fused_b1.py) had SHA256
+`0a19c648013c6bbd3cd1aa9079bb7e788d771aed5dd834bbc379191aa7581963`.
+The tests compare the result and gradients of Q, K, V, both signed coefficients and R
+with dense CPU FP64 at 128 and 2,048 positions. They also cover an initially zero
+linear coefficient, the ReLU boundary, multiple keys tied for the maximum across
+tiles, a masked larger score and nonfinite inputs. They exercise the IEEE and split
+products with both general FP32 and BF16-representable output cotangents.
+
+The [benchmark](benchmark_b1.py) uses synthetic inputs and a microbatch of eight
+sequences. The layer test times attention and its backward pass at 2,048 positions
+with 14 heads of width 64, signed coefficients, and per-head radii from 4 to 7.
+The model tests use the 15-layer width-896 shape and the learned cutoff starting at
+6 from `re7c7490c2f7d`. Both backends use the same inputs and disable XLA command
+buffers. These are medians of ten synchronized calls after three warmups for the
+layer and two for the model. Each model case runs in its own process.
+
+| GPU | Forward and backward | Blocked strips | Fused split | Speedup |
+| --- | --- | ---: | ---: | ---: |
+| H100 SXM | One attention layer | 16.69 ms | 4.03 ms | 4.14× |
+| H100 SXM | Model loss and gradient | 295.62 ms | 100.77 ms | 2.93× |
+| H100 PCIe | One attention layer | 24.18 ms | 5.29 ms | 4.57× |
+| H100 PCIe | Model loss and gradient | 440.43 ms | 146.14 ms | 3.01× |
+
+In the layer test the relative L2 differences from strips were 6.68e-7 for output,
+7.03e-5 for dQ, 7.33e-5 for dK, 4.85e-5 for dV, 3.08e-7 for the coefficient
+gradients and 3.87e-5 for dR on both GPUs. The standalone IEEE version took
+11.73 ms on SXM and 15.02 ms on PCIe. The split implementation uses BF16
+expansions with FP32 accumulation and changes the order of operations. On SXM
+the initial model losses were 10.51487255 (blocked) and 10.51487350 (fused).
+The corresponding gradient norms were 3.88576 and 3.88632. Peak device memory
+in use increased from 17.49 to 18.26 GB on SXM and from 17.49 to 18.29 GB on PCIe.
+
+Job 46499 measured six complete synthetic updates per backend on one H100 SXM
+with the same global batch of 256, 32 microbatches, AdamW, telemetry and numerical
+checks as the primary run. The last four updates had a median of **9.420 s on strips
+and 3.222 s fused (2.92×)**. Both projections changed in every head and the learned
+cutoff bias moved. The largest absolute loss difference across all six updates
+was 1.05e-5. Inputs were on device before timing. These measurements exclude data
+loading, validation, checkpointing and compilation. They do not establish that the
+two backends train to the same validation loss.
+
+### Full B1 and cuDNN softmax at equal batch size
+
+Kennel job 46511 measured complete updates for both models on the same H100 SXM
+on 2026-12-21. The full B1 recipe uses the learned cutoff starting at 6 and peak
+learning rate 0.002. The cuDNN reference (`r9040f12f3d80`) uses peak learning rate
+0.001. Both use 15 layers, width 896, 14 heads, 2,048 prediction tokens per
+sequence and a global batch of 256. Each case ran in a separate process. Timings
+include gradient accumulation, AdamW, telemetry and numerical checks. The median
+uses four updates after two warmups. Training inputs were synthetic and on device.
+
+Job 46522 measured the evaluation and diagnostic code on H100 SXM with synthetic
+inputs, four samples each after one warmup. Times for the schedule multiply the
+median update by 7,570 and add 28 validations, each with 19 global evaluation
+batches and one diagnostic pass. They exclude compilation, the acceptance pilot,
+training data loading, logging and checkpoint I/O. These are projections from
+short benchmarks, and the full training trajectory has yet to be compared.
+
+| Attention | Microbatch | Seconds/update | Updates alone | Validation and diagnostics | Combined |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Fused full B1 | 8 | 3.218 | 6.77 h | 15.0 min | 7.02 h |
+| cuDNN softmax | 8 | 1.730 | 3.64 h | 8.3 min | 3.78 h |
+| Fused full B1 | 16 | 3.082 | 6.48 h | 11.8 min | 6.68 h |
+| cuDNN softmax | 16 | 1.637 | 3.44 h | 7.1 min | 3.56 h |
+
+At equal microbatch sizes the projected totals differ by a factor of 1.86–1.88.
+The recipe defaults remain eight for full B1 and sixteen for the cuDNN reference.
+The larger B1 microbatch was a throughput check only.
+
+### Reproduction of B1 timings
+
+Use the worktree's locked CUDA environment on an allocated H100 with the Kennel
+launcher CUDA and Triton paths set. Run each model case in a separate process.
+
+```bash
+export JAX_PLATFORMS=cuda,cpu XLA_FLAGS=--xla_gpu_enable_command_buffer=
+export EJKERNEL_TRITON_CACHE_DIR="$PWD/.cache/transformer/triton"
+recipe=$(mktemp /tmp/b1-benchmark-XXXXXXXX.yaml)
+python - "$recipe" <<'PYTHON'
+import sys
+from experiments.transformer_pp.b1_acceptance import recipe
+from scaffolds.transformer.configs import save_config
+save_config(recipe("full", 6., True, 2), sys.argv[1])
+PYTHON
+softmax=experiments/transformer_pp/runs/r9040f12f3d80/config.yaml
+out=scaffolds/transformer/validation/logs/b1-kernel
+mkdir -p "$out"
+python -m pytest -q -c scaffolds/transformer/pyproject.toml -m gpu scaffolds/transformer/tests/test_fused_b1.py
+bench=scaffolds.transformer.validation.benchmark_b1
+python -m "$bench" --output "$out/layer.json" layer
+for backend in fused blocked; do
+  python -m "$bench" --output "$out/$backend-model.json" model --recipe "$recipe" --backend "$backend"
+done
+python -m "$bench" --iterations 4 --output "$out/blocked-update.json" update --recipe "$recipe" --backend blocked
+for case in update evaluation; do
+  for micro in 8 16; do
+    for backend in cudnn fused; do
+      path=$recipe
+      if [[ $backend == cudnn ]]; then path=$softmax; fi
+      python -m "$bench" --iterations 4 --micro-batch "$micro" --output "$out/$backend-$case-$micro.json" \
+        "$case" --recipe "$path" --backend "$backend"
+    done
+  done
+done
+rm -- "$recipe"
+```

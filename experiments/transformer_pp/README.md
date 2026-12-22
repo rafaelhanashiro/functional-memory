@@ -4789,3 +4789,43 @@ for run in r241d84b3b149 r56617bc95cc7; do
     "$d/config.yaml" "$(git rev-parse HEAD)" 1 B300,B200,H100
 done
 ```
+
+## B1 polynomial attention and gated softmax
+
+[Full B1](../../scaffolds/transformer/README.md#b1-and-gated-softmax) mixes signed
+query-dependent multiples of the separately L2-scaled eighth and first powers
+of a clipped score gap. Use [the recipe helper](b1_acceptance.py) for the
+15-layer width-896 shape. Its `recipe("full", 6., True, 2)` defaults to fused
+Triton on H100, with a learned cutoff starting at 6, peak learning rate 0.002
+and microbatch 8. The other full B1 variants also default to fused attention.
+Use `backend="blocked"` for a reference comparison. The eighth-power and
+gated softmax controls use blocked strips. Resumptions keep the frozen backend.
+
+For a new full B1 run, use the following commands in its own experiment worktree
+after checking [Kennel availability](../../CLUSTERS.md#kennel). The example
+assumes an available standard slot. Acceptance checks the pinned backbone and
+dataset identities, [GPU kernel](../../scaffolds/transformer/validation/README.md#fused-full-b1-on-h100),
+learning in both projections, runtime and checkpoint restoration.
+
+```bash
+set -e
+python=scaffolds/transformer/.venv/bin/python
+study=experiments/transformer_pp
+draft=$(mktemp /tmp/b1-XXXXXXXX.yaml)
+"$python" - "$draft" <<'PYTHON'
+import sys
+from experiments.transformer_pp.b1_acceptance import recipe
+from scaffolds.transformer.configs import save_config
+save_config(recipe("full", 6., True, 2), sys.argv[1])
+PYTHON
+run=$("$python" -m scaffolds.records create --study "$study" --config "$draft" --label b1-full-learned-r6-lr2-fused)
+rm -- "$draft"
+"$python" -m scaffolds.records index "$study"
+git add -- "$study/sweep.yaml" "$study/runs.csv" "$run/config.yaml" "$run/record.json"
+git commit -m "Freeze the full B1 training recipe on H100"
+sbatch --parsable --partition=standard --time=1-00:00:00 --cpus-per-task=16 --mem=128G \
+  --gres=gpu:1 --exclude=akita,shiba,collie,samoyed,doodle,terrier --job-name="$(basename "$run")" \
+  --output="$run/training.log" --export=ALL,KENNEL_KEEP_CHECKPOINTS=0 \
+  scaffolds/transformer/launchers/kennel.sbatch experiments.transformer_pp.b1_acceptance \
+  "$run/config.yaml" "$(git rev-parse HEAD)" 1 H100
+```

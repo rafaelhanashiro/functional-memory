@@ -30,6 +30,36 @@ def _cuda_compute_capability():
     return min(int(capability.split(".")[0]) for capability in capabilities) if capabilities else None
 
 
+def _fused_b1_heads(mode, qk_head_dim, value_head_dim):
+    return mode == "full" and qk_head_dim == value_head_dim == 64
+
+
+def _fused_b1_layout(dtype, sequence_length):
+    return dtype == "bfloat16" and sequence_length == 2048
+
+
+def fresh_b1_backend(config):
+    """Choose a concrete backend for a new B1 recipe before assigning hardware."""
+    model = config.model
+    if (_fused_b1_heads(model.attention_b1, model.qk_head_dim, model.value_head_dim)
+            and _fused_b1_layout(config.train.dtype, config.data.sequence_length - 1)):
+        return "fused"
+    return "blocked"
+
+
+def validate_b1_backend(mode, backend, blocked_implementation, qk_head_dim, value_head_dim):
+    # Initialization and the CPU recipe receipt use the strips even for a fused recipe.
+    if backend not in ("blocked", "fused") or blocked_implementation != "strips":
+        raise ValueError("B1 requires an explicit blocked or fused backend and attention_blocked_implementation=strips")
+    if backend == "fused" and not _fused_b1_heads(mode, qk_head_dim, value_head_dim):
+        raise ValueError("Fused B1 requires attention_b1=full and Q/K and value head dimensions of 64")
+
+
+def validate_fused_b1_inputs(dtype, sequence_length):
+    if not _fused_b1_layout(dtype, sequence_length):
+        raise ValueError("Fused B1 requires train.dtype=bfloat16 and 2048 prediction tokens")
+
+
 def resolve_attention_backend(model_config, *, dtype="float32", platform=None, sequence_length=None) -> str:
     """Return a concrete backend without changing scientific configuration.
 
@@ -42,6 +72,19 @@ def resolve_attention_backend(model_config, *, dtype="float32", platform=None, s
         raise ValueError(f"Unknown attention backend: {request}")
     if dtype not in ("float32", "bfloat16"):
         raise ValueError("Attention requires float32 or bfloat16 computation")
+    if getattr(model_config, "attention_b1", "none") != "none":
+        validate_b1_backend(model_config.attention_b1, request, model_config.attention_blocked_implementation,
+                            model_config.qk_head_dim, model_config.value_head_dim)
+        if request == "blocked":
+            return request
+        length = model_config.max_seq_len if sequence_length is None else sequence_length
+        validate_fused_b1_inputs(dtype, length)
+        if (_runtime_platform() if platform is None else platform) not in ("gpu", "cuda"):
+            raise ValueError("Fused B1 requires an sm90 GPU")
+        capabilities = ("9.0",) if platform is not None else _cuda_compute_capabilities()
+        if not capabilities or any(cap != "9.0" for cap in capabilities):
+            raise ValueError("Fused B1 requires sm90 on all training devices")
+        return request
     if getattr(model_config, "attention_polynomial_shift", "none") != "none":
         # The row-power shifted polynomial (attention/shifted_polynomial.py): its blocked reference, or its fused
         # kernel on sm80+ with head widths at most 128; nothing selects it automatically.

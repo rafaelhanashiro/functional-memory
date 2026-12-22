@@ -63,11 +63,16 @@ def run_tags(config: Config, runtime: dict) -> list[str]:
         tags.append("qk_norm")
     if identity.get("attention_coefficient_conditioning") in ("query", "query_key"):
         tags.append(f"{identity['attention_coefficient_conditioning']}_conditioned_coefficients")
-        tags.append(f"coefficient_{config.model.attention_coefficient_activation}")
-        if config.model.attention_coefficient_kernel_weight_decay:
+        activation = identity.get("attention_coefficient_activation", config.model.attention_coefficient_activation)
+        tags.append(f"coefficient_{activation}")
+        if identity.get("attention_coefficient_kernel_weight_decay",
+                        config.model.attention_coefficient_kernel_weight_decay):
             tags.append("coefficient_kernel_weight_decay")
         if getattr(config.model, "attention_coefficient_gate", "none") != "none":
             tags.append(f"coefficient_gate_{config.model.attention_coefficient_gate}")
+    if identity.get("attention_b1_cutoff") is not None:
+        mode = "learned" if identity["attention_b1_learn_cutoff"] else "fixed"
+        tags.append(f"b1_{mode}_r{identity['attention_b1_cutoff']:g}")
     if getattr(config.model, "attention_score_bias", "none") != "none":
         tags.append(f"score_bias_{config.model.attention_score_bias}")
     if getattr(config.model, "attention_score_transform", "identity") != "identity":

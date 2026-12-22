@@ -353,6 +353,42 @@ class ModelConfig:
     initialization: Literal["flax_default", "transformer_reference", "transformer_truncated_reference", "gla_reference",
                             "gated_deltanet_reference"] = "flax_default"
 
+    # Signed mixing of clipped powers, or a scalar-gated softmax control. The
+    # cutoff is the initial value in score units for learned radii.
+    attention_b1: Literal["none", "degree8", "full", "gated_softmax"] = "none"
+    attention_b1_cutoff: float | None = None
+    attention_b1_learn_cutoff: bool = False
+
+    def _validate_b1(self) -> None:
+        mode, cutoff = self.attention_b1, self.attention_b1_cutoff
+        if mode not in ("none", "degree8", "full", "gated_softmax"):
+            raise ValueError(f"Unknown model.attention_b1: {mode!r}")
+        if not isinstance(self.attention_b1_learn_cutoff, bool):
+            raise ValueError("model.attention_b1_learn_cutoff must be a boolean")
+        if mode in ("none", "gated_softmax"):
+            if cutoff is not None or self.attention_b1_learn_cutoff:
+                raise ValueError("A B1 cutoff requires degree8 or full attention")
+        elif (isinstance(cutoff, bool) or not isinstance(cutoff, (int, float))
+              or not math.isfinite(cutoff) or cutoff <= 1e-6):
+            raise ValueError("model.attention_b1_cutoff must be finite and greater than 1e-6")
+        if mode == "none":
+            return
+        from scaffolds.transformer.attention.backends.selection import validate_b1_backend
+
+        validate_b1_backend(mode, self.attention_backend, self.attention_blocked_implementation,
+                            self.qk_head_dim, self.value_head_dim)
+        if (self.attention_mechanism != "dot_product" or self.positional_encoding == "path"
+                or self.dropout != 0 or self.attention_normalization != (mode == "gated_softmax")
+                or self.attention_output_scaling != "none" or self.attention_degree is not None
+                or self.attention_coefficients != "fixed" or self.quadratic_mode != "fixed"
+                or self.attention_kernel_basis != "polynomial" or self.attention_score_mlp_width is not None
+                or self.attention_score_transform != "identity" or self.attention_score_prefactor != "none"
+                or self.attention_score_bias != "none" or self.attention_forget_gate
+                or self.attention_negative_score_branch != "none" or self.attention_exp_shift != "none"
+                or self.attention_polynomial_shift != "none"):
+            raise ValueError("B1 requires plain dot products without dropout, output scaling or other "
+                             "score kernels. Only gated_softmax uses attention_normalization.")
+
     def mosaic_supported(self) -> bool:
         """attention/pieces.py ``mosaic_supported``: this kernel's declaration."""
         from scaffolds.transformer.attention import pieces
@@ -495,6 +531,7 @@ class ModelConfig:
             value = getattr(self, name)
             if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
                 raise ValueError(f"model.{name} must be a positive integer")
+        self._validate_b1()
         self._validate_score_mlp()
         if self.positional_encoding == "path":
             # Softmax, or the unnormalized exponential.
@@ -1384,6 +1421,7 @@ def _transformed_coefficient_problem(model) -> str | None:
 def _exponential_kernel(model) -> bool:
     """Softmax or the unnormalized exponential: no degree, coefficients, spline basis, score MLP, or bias."""
     return (model.attention_mechanism == "dot_product" and model.attention_degree is None
+            and getattr(model, "attention_b1", "none") == "none"
             and model.quadratic_mode == "fixed" and model.attention_coefficients == "fixed"
             and model.attention_fixed_coefficients is None and model.attention_fixed_square_factors is None
             and model.attention_coefficient_conditioning == "static"
@@ -1975,6 +2013,10 @@ def validate_config(config: Config) -> None:
     if (config.model.positional_encoding == "path" and config.model.attention_backend == "fused"
             and train.dtype != "bfloat16"):
         raise ValueError("Fused PaTH attention requires train.dtype=bfloat16")
+    if config.model.attention_backend == "fused" and config.model.attention_b1 != "none":
+        from scaffolds.transformer.attention.backends.selection import validate_fused_b1_inputs
+
+        validate_fused_b1_inputs(train.dtype, data.sequence_length - 1)
     if config.model.attention_backend == "mosaic" and train.dtype != "bfloat16":
         raise ValueError("Mosaic attention requires train.dtype=bfloat16")
     if config.model.attention_backend == "fused" and (

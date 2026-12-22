@@ -321,6 +321,38 @@ def test_index_exposes_the_constant_decay_rate_only_for_constant_gates(tmp_path)
     assert regenerate_index(study).read_bytes() == first
 
 
+def test_b1_index_records_actual_readout_and_cutoff_even_before_training(tmp_path):
+    study = tmp_path / "study"
+    base = dict(attention_coefficients="fixed", attention_degree=None, attention_normalization=False,
+                attention_coefficient_conditioning="static", attention_coefficient_initialization="taylor")
+    exp = create_run(study, {"model": base})
+    assert "attention_b1_cutoff" not in (study / "runs.csv").read_text().splitlines()[0]
+    runs = {}
+    for variant, cutoff, learn in (("full", 6, True), ("full", 8, False), ("degree8", 6, True),
+                                   ("gated_softmax", None, False)):
+        model = dict(base, attention_b1=variant, attention_b1_cutoff=cutoff,
+                     attention_b1_learn_cutoff=learn, attention_normalization=variant == "gated_softmax")
+        runs[variant, learn] = create_run(study, {"model": model})
+    with (study / "runs.csv").open() as stream:
+        rows = {row["run_id"]: row for row in csv.DictReader(stream)}
+    assert rows[exp.name]["attention_family"] == "exponential"
+    assert rows[exp.name]["attention_b1_learn_cutoff"] == ""
+    fields = ("attention_family", "attention_kernel", "attention_degree", "attention_b1_cutoff",
+              "attention_b1_learn_cutoff", "coefficient_orders", "coefficient_activation")
+    assert {k: tuple(rows[run.name][f] for f in fields) for k, run in runs.items()} == {
+        ("full", True): ("b1", "b1_full", "8", "6", "True", "[8,1]", "identity"),
+        ("full", False): ("b1", "b1_full", "8", "8", "False", "[8,1]", "identity"),
+        ("degree8", True): ("b1", "b1_degree8", "8", "6", "True", "[8]", "identity"),
+        ("gated_softmax", False): ("gated_softmax", "gated_softmax", "", "", "", "", "softplus"),
+    }
+    for run in runs.values():
+        row = rows[run.name]
+        assert (row["coefficient_mode"], row["coefficient_conditioning"],
+                row["coefficient_kernel_weight_decay"]) == ("learned", "query", "True")
+    before = (study / "runs.csv").read_bytes()
+    assert regenerate_index(study).read_bytes() == before
+
+
 def test_index_names_the_score_mlp_family_form_and_projection_decay(tmp_path):
     study = tmp_path / "study"
     exp = {"attention_mechanism": "dot_product", "attention_coefficients": "fixed", "attention_degree": None,
@@ -838,6 +870,36 @@ def test_cli_keeps_backends_without_a_mosaic_kernel_or_already_mosaic(tmp_path, 
     main()
     run = Path(capsys.readouterr().out.strip())
     assert yaml.safe_load((run / "config.yaml").read_text())["model"]["attention_backend"] == model["attention_backend"]
+
+
+@pytest.mark.parametrize("mode,requested,time,expected", [
+    ("full", None, 2048, "fused"),
+    ("full", "blocked", 2048, "blocked"),
+    ("full", "fused", 2048, "fused"),
+    ("full", None, 512, "blocked"),
+    ("degree8", None, 2048, "blocked"),
+    ("gated_softmax", None, 2048, "blocked"),
+])
+def test_cli_fresh_b1_backend(tmp_path, monkeypatch, capsys, mode, requested, time, expected):
+    from scaffolds.records.__main__ import main
+    from scaffolds.transformer.configs import load_config
+
+    model = dict(attention_b1=mode, qk_head_dim=64, value_head_dim=64, max_seq_len=time)
+    if mode != "gated_softmax":
+        model.update(attention_b1_cutoff=6., attention_b1_learn_cutoff=True)
+    if requested:
+        model["attention_backend"] = requested
+    draft = tmp_path / "b1.yaml"
+    draft.write_text(yaml.safe_dump(dict(model=model, data=dict(sequence_length=time + 1),
+                                         train=dict(dtype="bfloat16"))))
+    monkeypatch.setattr("sys.argv", ["records", "create", "--study", str(tmp_path / "study"), "--config", str(draft)])
+    # This test covers allocation. The B1 suite checks the CPU reference separately.
+    monkeypatch.setattr("scaffolds.records.__main__.recipe_receipt", lambda path: {})
+    main()
+    saved = load_config(Path(capsys.readouterr().out.strip()) / "config.yaml").model
+    assert saved.attention_backend == expected
+    assert saved.attention_blocked_implementation == "strips"
+    assert saved.attention_normalization == (mode == "gated_softmax")
 
 
 @pytest.mark.parametrize("model", [{}, {"attention_backend": "blocked", "attention_forget_gate": True,

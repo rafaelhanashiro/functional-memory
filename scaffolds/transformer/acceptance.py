@@ -82,6 +82,7 @@ SIGMOID_GATE_TESTS = "scaffolds/transformer/tests/test_sigmoid_forget_gate.py"
 SCORE_MLP_TESTS = "scaffolds/transformer/tests/test_score_mlp_attention.py"
 SCORE_MLP_FUSED_TESTS = "scaffolds/transformer/tests/test_score_mlp_fused.py"
 # A softmax control turns the score MLP off: its settings return to their defaults.
+B1_OFF = {"attention_b1": "none", "attention_b1_cutoff": None, "attention_b1_learn_cutoff": False}
 SCORE_MLP_OFF = {"attention_score_mlp_architecture": "dynamic_readout", "attention_score_mlp_width": None, "attention_score_mlp_form": "kernel",
                  "attention_score_mlp_activation": "silu", "attention_score_mlp_amplitude_initial": None,
                  "attention_score_mlp_slope_initial": None, "attention_score_mlp_offset_initial": None,
@@ -201,6 +202,15 @@ def test_paths(spec: AcceptanceSpec, config: dict, *, resolved_backend: str, cpu
         # requeue restoration; its data-parallel case runs in the two-device stage.
         paths.append(GRADIENT_EVENT_TESTS)
     model = config["model"]
+    if resolved_backend == "fused" and model.get("attention_b1", "none") == "full":
+        # B1 owns its Triton entry point and shares no kernels with the unnormalized exponential.
+        if not cpu:
+            return tuple(dict.fromkeys((*paths, "scaffolds/transformer/tests/test_fused_b1.py")))
+        paths.extend(("scaffolds/transformer/tests/test_fused_b1.py",
+                      "scaffolds/transformer/tests/test_b1_dispatch.py",
+                      "scaffolds/transformer/tests/test_b1_attention.py",
+                      "scaffolds/transformer/tests/test_b1_model.py",
+                      "scaffolds/transformer/tests/test_b1_diagnostics.py"))
     if model.get("attention_coefficient_exp_gate", False):
         paths.extend(("scaffolds/transformer/tests/test_even_gate_exp_attention.py",
                       "scaffolds/transformer/tests/test_even_gate_exp_head.py"))
@@ -527,6 +537,8 @@ def _runtime_test_paths(config, resolved_backend: str) -> tuple[str, ...]:
 def attention_test_paths(config: dict, resolved_backend: str, cpu: bool) -> tuple[str, ...]:
     """Qualify the recipe's mechanism without depending on study names or past sweeps."""
     model = config["model"]
+    if resolved_backend == "fused" and model.get("attention_b1", "none") == "full" and not cpu:
+        return ("scaffolds/transformer/tests/test_fused_b1.py",)
     if model.get("attention_coefficient_exp_gate", False) and not cpu:
         # The hybrid uses its own fused kernel; the generic polynomial kernel is outside this execution path.
         return tuple(f"scaffolds/transformer/tests/test_head_rms_prescale.py::{name}" for name in HEAD_RMS_GPU_TESTS)
@@ -650,6 +662,7 @@ def attention_spec(config, *, entry_module: str) -> AcceptanceSpec:
     validate_config(config)
     runtime_env = {}
     if (config.model.attention_mechanism in ("gla", "gated_deltanet")
+            or (config.model.attention_b1 == "full" and config.model.attention_backend == "fused")
             or (config.model.positional_encoding == "path" and config.model.attention_backend in ("auto", "fused"))):
         # The custom-call bridge executes outside XLA command buffers.
         flags = os.environ.get("XLA_FLAGS", "").split()
@@ -1031,7 +1044,7 @@ def matches_softmax_initialization(config) -> dict:
                                            attention_denominator_constant="fixed",
                                            attention_kernel_basis="polynomial", attention_spline_knots=None,
                                            attention_spline_initial_intercept=None, attention_spline_initial_slope=None,
-                                           attention_spline_initial_power_coefficients=None, **SCORE_MLP_OFF))
+                                           attention_spline_initial_power_coefficients=None, **SCORE_MLP_OFF, **B1_OFF))
     expected = initialization_facts(control)
     if actual != expected:
         raise RuntimeError(f"Initialization differs from the exact-softmax counterpart: {actual} != {expected}")
@@ -1099,7 +1112,7 @@ def matches_softmax_backbone_initialization(config) -> dict:
         qk_norm_token_scale="none", qk_norm_token_scale_kernel_weight_decay=False,
         attention_kernel_basis="polynomial", attention_spline_knots=None,
         attention_spline_initial_intercept=None, attention_spline_initial_slope=None,
-        attention_spline_initial_power_coefficients=None, **SCORE_MLP_OFF))
+        attention_spline_initial_power_coefficients=None, **SCORE_MLP_OFF, **B1_OFF))
     actual, expected = flat_parameters(replace(config, model=replace(config.model))), flat_parameters(control)
     added = {(spec.name,) for spec in specs}
     if set(actual) - set(expected) != added or set(expected) - set(actual):

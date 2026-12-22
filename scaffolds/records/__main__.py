@@ -105,6 +105,7 @@ def main() -> None:
             # Dot-product attention with RoPE or no positional encoding that can train on the
             # blocked backend (blocked or auto) uses its causal strips. PaTH, GLA, and Gated
             # DeltaNet have their own blocked code; other backends keep the inert scan default.
+            b1 = supplied_model.get("attention_b1", "none")
             use_strips = fresh_recipe_uses_blocked_strips(supplied_model)
             if use_canonical_qk:
                 incompatible = [key for key, value in canonical_qk.items()
@@ -123,11 +124,21 @@ def main() -> None:
                 if use_canonical_qk:
                     for key, value in canonical_qk.items():
                         setattr(config.model, key, value)
-                if use_strips:
+                if b1 != "none":
+                    # Load partial drafts against the reference before selecting by shape.
+                    # A backend named in the draft overrides this factory default.
+                    config.model.attention_backend = "blocked"
+                    config.model.attention_normalization = b1 == "gated_softmax"
+                if use_strips or b1 != "none":
                     config.model.attention_blocked_implementation = "strips"
                 return config
 
             config = load_config(args.config, config_factory=fresh_config)
+            if b1 != "none" and "attention_backend" not in supplied_model:
+                from scaffolds.transformer.attention.backends.selection import fresh_b1_backend
+
+                config.model.attention_backend = fresh_b1_backend(config)
+                validate_config(config)
             # The unnormalized exponential with head RMSNorm evaluates its row-maximum shift wherever the shift
             # applies (configs.base.fresh_recipe_uses_exp_shift), unless the recipe names its setting.
             use_exp_shift = fresh_recipe_uses_exp_shift(config.model)

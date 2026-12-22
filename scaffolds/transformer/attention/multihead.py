@@ -89,6 +89,9 @@ def attention_from_config(config, *, rngs: nnx.Rngs):
         attention_forget_gate_conditioning=getattr(config, "attention_forget_gate_conditioning", "query"),
         attention_forget_gate_rate_activation=getattr(config, "attention_forget_gate_rate_activation", "softplus"),
         attention_blocked_implementation=getattr(config, "attention_blocked_implementation", "scan"),
+        attention_b1=getattr(config, "attention_b1", "none"),
+        attention_b1_cutoff=getattr(config, "attention_b1_cutoff", None),
+        attention_b1_learn_cutoff=getattr(config, "attention_b1_learn_cutoff", False),
         attention_kernel_basis=getattr(config, "attention_kernel_basis", "polynomial"),
         attention_spline_knots=getattr(config, "attention_spline_knots", None),
         attention_score_bias=getattr(config, "attention_score_bias", "none"),
@@ -154,6 +157,9 @@ class MultiHeadAttention(nnx.Module):
         attention_forget_gate_conditioning: str = "query",
         attention_forget_gate_rate_activation: str = "softplus",
         attention_blocked_implementation: str = "scan",
+        attention_b1: str = "none",
+        attention_b1_cutoff: float | None = None,
+        attention_b1_learn_cutoff: bool = False,
         attention_forget_gate_constant_rate: str = "learned",
         attention_kernel_basis: str = "polynomial",
         attention_spline_knots: tuple[float, ...] | None = None,
@@ -178,6 +184,20 @@ class MultiHeadAttention(nnx.Module):
         if attention_blocked_implementation == "strips" and positional_encoding == "path":
             raise ValueError("Causal strips run RoPE or position-free attention; PaTH has its own blocked code")
         self.attention_blocked_implementation = attention_blocked_implementation
+        if attention_b1 != "none":
+            from scaffolds.transformer.attention.b1 import MODES
+            from scaffolds.transformer.attention.backends.selection import validate_b1_backend
+
+            validate_b1_backend(attention_b1, backend, attention_blocked_implementation, qk_head_dim, value_head_dim)
+            if (attention_b1 not in MODES
+                    or attention_normalization != (attention_b1 == "gated_softmax") or dropout != 0
+                    or num_heads != num_kv_heads or attention_degree is not None or quadratic_mode != "fixed"
+                    or attention_output_scaling != "none" or attention_forget_gate or score_mlp_width is not None
+                    or attention_score_transform != "identity" or attention_score_prefactor != "none"):
+                raise ValueError("B1 requires plain dot products without dropout or output scaling")
+        self.attention_b1 = attention_b1
+        self.attention_b1_cutoff = attention_b1_cutoff
+        self.attention_b1_learn_cutoff = attention_b1_learn_cutoff
         from scaffolds.transformer.attention import score_mlp
 
         score_mlp.parameter_names(score_mlp_architecture)
@@ -1156,15 +1176,32 @@ class MultiHeadAttention(nnx.Module):
             parameters["exp_shift"] = self.attention_exp_shift
         if self.attention_polynomial_shift != "none":
             parameters["polynomial_shift"] = self.attention_polynomial_shift
-        result = attention_core(
-            q, k, v, backend=self.backend, attention_degree=self.attention_degree,
-            attention_normalization=self.attention_normalization,
-            attention_coefficient_activation=kernel_coefficient_activation,
-            quadratic_mode=self.quadratic_mode, **parameters,
-            return_diagnostics=return_diagnostics, dropout=self.dropout,
-            deterministic=deterministic, rngs=rngs, weights_dtype=x.dtype,
-            blocked_implementation=self.attention_blocked_implementation,
-        )
+        if self.attention_b1 != "none":
+            from scaffolds.transformer.attention import b1
+
+            expected = {"b1_kernel", "b1_bias"}
+            if self.attention_b1_learn_cutoff:
+                expected.add("b1_cutoff_bias")
+            if parameters.keys() != expected:
+                raise ValueError(f"B1 requires exactly these model-owned parameters: {sorted(expected)}")
+            # Without a probe the only differentiable consumer is the BF16 cast
+            # before W_O. Telemetry still reads the unrounded FP32 output.
+            bf16_grad = (self.backend == "fused" and self.dtype == jnp.bfloat16
+                         and head_output_probe.get() is None and not return_diagnostics)
+            result = b1.attention(q, k, v, x, mode=self.attention_b1, cutoff=self.attention_b1_cutoff,
+                                  fused_precision=b1.FUSED_PRECISION if self.backend == "fused" else None,
+                                  bf16_cotangent=bf16_grad,
+                                  return_diagnostics=return_diagnostics, **parameters)
+        else:
+            result = attention_core(
+                q, k, v, backend=self.backend, attention_degree=self.attention_degree,
+                attention_normalization=self.attention_normalization,
+                attention_coefficient_activation=kernel_coefficient_activation,
+                quadratic_mode=self.quadratic_mode, **parameters,
+                return_diagnostics=return_diagnostics, dropout=self.dropout,
+                deterministic=deterministic, rngs=rngs, weights_dtype=x.dtype,
+                blocked_implementation=self.attention_blocked_implementation,
+            )
         y, diagnostics = result if return_diagnostics else (result, None)
         # A shifted output e^(-m) o and its row shifts m [batch, time, heads], which head RMSNorm takes.
         shifted_output = (self.attention_exp_shift != "none" or self.attention_polynomial_shift != "none"
@@ -1206,6 +1243,8 @@ class MultiHeadAttention(nnx.Module):
                                    **self._head_rms_prescale())
         if probe is not None:
             y = probe.after_norm(y)
+        if self.attention_b1 != "none":
+            y = y.astype(self.dtype)
         output = self.o_proj(y.reshape(batch, seq_len, self.num_heads * self.value_head_dim))
         if return_coefficients:
             return output, effective_coefficients

@@ -1022,6 +1022,50 @@ weight-decay ownership of the surviving parameters is unchanged. Configs and
 attention identities record the restriction; the run index exposes it as
 `coefficient_zero_constant`.
 
+### B1 and gated softmax
+
+Use `model.attention_b1` with `attention_output_scaling: none` and `attention_degree: null`. The three modes use the pre-attention RMSNorm output as the input
+to per-layer, per-head affine projections. Each projection is a bias plus the dot product
+with a zero-initialized vector divided by the square root of the model width. Only the
+vectors receive weight decay. The blocked implementation computes scores, coefficients,
+weights and value products in FP32. All implementations cast the head output back to the
+model dtype before the output projection.
+
+- `full` mixes the eighth and first powers of `u = relu(1 + (s - max_visible(s))/R)`.
+  Each power is divided by its own causal L2 norm with 1e-6 inside the square root.
+  Signed coefficients start at (1, 0). The gradient includes the causal maximum.
+- `degree8` keeps only the first projection and the eighth power. In both polynomial modes
+  set `attention_normalization: false` and `attention_b1_cutoff` to a positive value greater
+  than 1e-6. If `attention_b1_learn_cutoff` is true, every head learns a radius
+  `softplus(b_R) + 1e-6` initialized at that value. Otherwise the cutoff stays fixed.
+- `gated_softmax` scales each normalized softmax output by softplus of one projection
+  with initial gate 1. Set `attention_normalization: true` and leave cutoff settings unset.
+
+New full B1 recipes default to [fused Triton](attention/backends/fused_b1.py) for
+BF16 training with 2,048 prediction tokens and 64 channels each for Q, K and V.
+Both learned and fixed cutoffs are supported. Allocate an SM90 GPU (tested on H100).
+For the FP32 reference or other GPU architectures, set `model.attention_backend: blocked`.
+The degree-eight and gated softmax controls use blocked strips.
+
+`scaffolds.records create` fills the backend when omitted and sets
+`attention_blocked_implementation: strips` for the CPU reference. Explicit backend
+choices and existing recipes are preserved. The acceptance adapter configures the
+Triton cache and disables XLA command buffers for the fused implementation.
+
+The first traversal finds each causal maximum. The second computes both powers,
+their L2 norms and their products with V in tiles. Backpropagation recomputes scores
+and splits the maximum's gradient equally across tied keys. Neither pass saves the
+full attention matrix. The model records `attention_implementation: triton_b1` and
+`attention_b1_dot_precision: split`. The scores, coefficients, norms and outputs use
+FP32. The kernel expands FP32 operands into three BF16 parts for tensor-core products
+with FP32 accumulation. This changes rounding relative to the blocked implementation.
+The standalone kernel also accepts `precision="ieee"` for comparisons. See the
+[H100 checks and timings](validation/README.md#fused-full-b1-on-h100).
+
+Diagnostics include coefficient statistics, projection norms and output RMS per head.
+The two polynomial modes also report the effective support, fraction of singleton rows,
+fraction of negative weights and radii. The attention source is [b1.py](attention/b1.py).
+
 ### B-spline score function
 
 `attention_kernel_basis: bspline` (default `polynomial`, the monomials above) replaces the

@@ -200,6 +200,7 @@ _GROUP_RULES = (
     ("score_bias", re.compile(r"score_bias")),
     ("attention_coefficients", re.compile(r"coefficient|polynomial|denominator|spline")),
     ("attention_score_mlp", re.compile(r"score_mlp_")),
+    ("attention_b1", re.compile(r"b1_")),
     ("norm_scales", re.compile(r"(attention_norm|ffn_norm|final_norm)/")),
 )
 
