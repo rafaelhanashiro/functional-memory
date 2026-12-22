@@ -40,7 +40,7 @@ from scaffolds.transformer.training.checkpointing import (
     state_sha256,
     validate_resume_progress,
 )
-from scaffolds.transformer.training import telemetry, tracking
+from scaffolds.transformer.training import coefficient_substeps, telemetry, tracking
 from scaffolds.transformer.training.cadence import evaluation_due
 from scaffolds.transformer.training.distributed import (
     BatchLayout,
@@ -67,7 +67,7 @@ from scaffolds.transformer.training.metrics import (
 from scaffolds.transformer.training.query_dynamics import QueryDynamics, coordinate_update
 from scaffolds.transformer.training.coefficient_release import coefficient_release, mask_frozen_gradients
 from scaffolds.transformer.training.gradient_events import GradientEventCapture, device_copy, recorded_captures
-from scaffolds.transformer.training.optim import make_learning_rate_schedule
+from scaffolds.transformer.training.optim import CoefficientSubstepOptimizer, make_learning_rate_schedule
 from scaffolds.transformer.training.numerics import checked_update_loss, requires_update_checks, update_numerics
 from scaffolds.transformer.training.randomness import model_forward_rngs
 from scaffolds.transformer.training.regularization import coefficient_penalty_sum
@@ -152,6 +152,11 @@ def train_step(state: TrainState, batch: jax.Array, rng: jax.Array, *, check_all
                coefficient_penalty: float = 0.0, coefficient_penalty_denominator: bool = True,
                collect_telemetry: bool = False, query_gradient_dynamics: bool = False):
     """One update. With ``collect_telemetry``, also return, last, the update's named statistics."""
+    if isinstance(state.tx, CoefficientSubstepOptimizer):
+        return coefficient_substeps.substep_train_step(
+            state, batch[None], rng[None], loss_and_grads=microbatch_loss_and_grads,
+            check_all_gradients=check_all_gradients, collect_telemetry=collect_telemetry,
+            coefficient_penalty=coefficient_penalty, query_gradient_dynamics=query_gradient_dynamics)
     reductions, recording = _telemetry_options(collect_telemetry)
     loss, grads, *statistics = loss_and_grads(state, batch, rng, **recording,
                                               **_penalty_arguments(coefficient_penalty, coefficient_penalty_denominator))
@@ -190,6 +195,11 @@ def accumulated_train_step(state: TrainState, batches: jax.Array, rngs: jax.Arra
     parameter for every partial sum, left a single GPU idle for about 40% of each update.
     With ``collect_telemetry``, also return, last, the update's named statistics.
     """
+    if isinstance(state.tx, CoefficientSubstepOptimizer):
+        return coefficient_substeps.substep_train_step(
+            state, batches, rngs, loss_and_grads=microbatch_loss_and_grads,
+            check_all_gradients=check_all_gradients, collect_telemetry=collect_telemetry,
+            coefficient_penalty=coefficient_penalty, query_gradient_dynamics=query_gradient_dynamics)
     penalty = _penalty_arguments(coefficient_penalty, coefficient_penalty_denominator)
     reductions, recording = _telemetry_options(collect_telemetry)
 
@@ -776,6 +786,10 @@ def _run_training(config, manager, layout, devices, *, resume, end_step, audit_c
     # Telemetry is standard on one GPU and several; recording cannot cross remat.
     collect_telemetry = not config.model.remat
     telemetry_options = {"collect_telemetry": True} if collect_telemetry else {}
+    substeps = isinstance(state.tx, CoefficientSubstepOptimizer)
+    if substeps and layout.device_count != 1:
+        raise ValueError("Coefficient substeps require single-device training")
+    substep_window = []
     dynamics = None
     if config.train.query_gradient_dynamics:
         if layout.device_count != 1:
@@ -943,7 +957,7 @@ def _run_training(config, manager, layout, devices, *, resume, end_step, audit_c
             # The exact state this update starts from, held until its gradient norm is known.
             # One-device steps keep their input intact, so this costs no device memory; the
             # data-parallel step donates its input, so a capture holds a device copy.
-            pre_update = (None if events is None else state if data_parallel is None
+            pre_update = (None if events is None and not substeps else state if data_parallel is None
                           else device_copy(state))
             if data_parallel is not None:
                 batches = np.stack([next(train_iter) for _ in range(layout.grad_accum_steps)])
@@ -977,6 +991,9 @@ def _run_training(config, manager, layout, devices, *, resume, end_step, audit_c
                                        f"batch {expected_first_batch}")
                 print(f"fork_first_batch_verified sequences={expected_first_batch['sequence_start']}-"
                       f"{expected_first_batch['sequence_stop'] - 1} sha256={consumed}", flush=True)
+            if substeps:
+                coefficient_history = numerical_metrics.pop()
+                substep_window.append(jax.device_get(numerical_metrics.pop()))
             query_update = numerical_metrics.pop() if dynamics is not None else None
             telemetry_vector = numerical_metrics.pop() if collect_telemetry else None
             if telemetry_vector is not None and data_parallel is None:
@@ -1012,7 +1029,8 @@ def _run_training(config, manager, layout, devices, *, resume, end_step, audit_c
                                telemetry_record=({"failed_update": telemetry_values,
                                                   "preceding_update": previous_telemetry}
                                                  if telemetry_values is not None else None))
-            # This is the already-computed norm of the full, averaged gradient
+            # With separately clipped coefficient substeps this is the largest
+            # pre-clip group norm. Otherwise it is the full, averaged gradient norm
             # before the optimizer clips it, including any coefficient penalty and
             # excluding coefficient entries a release schedule still freezes.
             gradient_norm = (float(np.asarray(jax.device_get(numerical_metrics[0]))[1])
@@ -1042,7 +1060,7 @@ def _run_training(config, manager, layout, devices, *, resume, end_step, audit_c
                     dynamics.observe(step, query_update, pre_update.params, state.params, consumed_batches(),
                                      gradient_norm=gradient_norm, clip_scale=clip_scale,
                                      checkpoint=is_checkpoint, evaluation=is_eval, event=retained_event)
-                # Release the pre-update state before validation or the next update allocates.
+            if not (substeps and is_eval):
                 pre_update = None
             if (is_log or is_eval) and penalty_sum is not None:
                 # The penalty term as added to the loss, at the updated parameters; the
@@ -1074,6 +1092,24 @@ def _run_training(config, manager, layout, devices, *, resume, end_step, audit_c
                                    f"Invalid attention diagnostics at step {step}: {'; '.join(diagnostics['issues'])}",
                                    diagnostic_sample, diagnostic_provenance, diagnostics=diagnostics)
                 eval_loss = collect_evaluation()
+                if substeps:
+                    probe_start = time.perf_counter()
+
+                    def probe_batch(snapshot, sample):
+                        return evaluate(snapshot, iter([sample]), 1, eval_seed=config.train.seed,
+                                        micro_batch_size=layout.global_micro_batch_size)
+
+                    heldout = next(make_eval_iterator(config.data, validated_manifest=validated_eval_manifest))
+                    train_batch = consumed_batches().reshape(config.data.batch_size, -1)
+                    probe = coefficient_substeps.probe_losses(
+                        pre_update, coefficient_history, train_batch, heldout, probe_batch)
+                    pre_update = None
+                    if profile_timing:
+                        # The pilot projects this fixed cost once per validation.
+                        timing["diagnostic_seconds"][-1] += time.perf_counter() - probe_start
+                    if not np.isfinite(list(probe.values())).all():
+                        _fail_numerics(config, state, step, f"Nonfinite coefficient probe at step {step}",
+                                       diagnostic_sample, diagnostic_provenance, diagnostics=diagnostics)
                 if not math.isfinite(eval_loss):
                     _fail_numerics(config, state, step,
                                    f"Nonfinite validation loss at step {step}: {eval_loss}",
@@ -1121,6 +1157,10 @@ def _run_training(config, manager, layout, devices, *, resume, end_step, audit_c
                     "slurm_restart_count": int(os.environ.get("SLURM_RESTART_COUNT", "0")),
                     "wandb_run_id": wandb_run_id, "is_best": is_best,
                 }
+                if substeps:
+                    record["coefficient_substeps"] = coefficient_substeps.window_record(
+                        state, step, substep_window, probe, config.optim.grad_clip_norm)
+                    substep_window.clear()
                 checkpoint_start = time.perf_counter()
                 if events is not None:
                     events.before_checkpoint(step, manager)

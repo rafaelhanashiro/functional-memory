@@ -2,8 +2,7 @@
 
     python3 site/data/coefficient_substeps.py
 
-Until both topics are merged, pass --study and --replay-study pointing at the respective
-experiments/transformer_pp directories. Refresh only on request.
+Refresh only on request.
 """
 from __future__ import annotations
 

@@ -2,9 +2,7 @@
 
     python3 site/data/query_coefficient_lr.py
 
-Until the runs are merged, pass --standard-study and --split-study for Query,
---static-sos-study for the new Split runs and --original-split-study for the
-untuned runs. Each path points to experiments/transformer_pp. Refresh only on request.
+Refresh only on request.
 """
 from __future__ import annotations
 

@@ -548,6 +548,14 @@ factorial scaling or optimizer moments. The optimizer state layout stays unchang
 The multiplier is frozen in each run's recipe and supports ordinary checkpoint
 resumption. Checkpoint continuations from a different recipe use their existing
 `continuation.new_parameter_learning_rate` option instead.
+For the same diagonal tanh generator, `optim.query_projection_learning_rate_scale`
+(default 1) independently multiplies the Adam direction of `query_polynomial_kernel`
+after moment normalization and before decoupled decay. At multiplier $s$, base rate
+$\eta_t$ and decay $\lambda$, the projection update is
+$W \leftarrow (1-\eta_t\lambda) W - s\eta_t \hat m/(\sqrt{\hat v}+\epsilon)$
+when projection decay is enabled. This is equivalent to rate $s\eta_t$ with
+decay $\lambda/s$. The backbone always uses its base schedule.
+
 For tanh, `attention_coefficient_amplitude_initial` (default 1) sets the starting
 `a_r`, and `attention_coefficient_projection_initial_std` (default 0) draws each kernel
 entry from `N(0, std^2)`. The draw uses a mechanism stream derived from the seed
@@ -722,6 +730,41 @@ source checkpoint for the frozen backbone. Per-update measurements are fitting
 metrics; no held-out evaluation is implied. Shared-table qualification checks
 original replay before projection and compares the training forward with the
 projected model; changing the initial function is not counted as fitting progress.
+
+### Multiple coefficient updates per backbone update
+
+On one device, set `optim.coefficient_substeps` to K > 1 for learned static direct
+coefficients or a diagonal tanh query generator (direct or sum of squares).
+The default K = 1 keeps the ordinary joint optimizer. With K > 1,
+`optim.coefficient_batch_mode` selects how to use one global training batch.
+
+- `split` partitions the microbatches into K equal consecutive groups.
+- `repeat` replays every microbatch and its random draws K times.
+
+Each pass recomputes the gradients with the current coefficients and the same
+backbone. AdamW updates the coefficients after each pass and updates the backbone
+once using the mean of its K raw gradients. Each group clips independently.
+Both use the current outer learning rate, each with its own moment counter and
+decay mask. For split batches, `optim.static_coefficient_learning_rate_scale`
+multiplies the adaptive update of the static polynomial coefficients. They
+receive no weight decay. The two query LR multipliers apply to each adaptive
+coefficient step, including for Split with a softplus-input sum of squares,
+exponential prefactor and matched projection decay. With
+`optim.coefficient_substep_decay` set
+to `per_backbone`, each decaying coefficient parameter is multiplied by
+$(1-\eta_t\lambda)^{1/K}$ at each substep, preserving the shrinkage of one
+ordinary update over K substeps. The default `per_substep` applies the full
+decay on every substep. Checkpoints save both optimizers. Data position, schedule, validation
+and training token counts advance once per outer step.
+
+The logged NLL averages the K passes. The gradient norm for spike and clipping
+events is the largest pre-clip norm among the K coefficient updates and the
+averaged backbone update. Group telemetry uses the mean raw gradient and net
+parameter change across the outer step. Validation records under
+`coefficient_substeps` also report norms, clipping and losses by substep.
+At each validation update the probe evaluates the last global training batch and
+first validation batch before and after each coefficient change, always using the
+pre-update backbone. The ordinary validation metrics use the fully updated model.
 
 ### Coefficient release schedule
 
