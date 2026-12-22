@@ -56,5 +56,5 @@ class ElectricityTest(unittest.TestCase):
         self.assertEqual(len(main | outcomes.keys()), 4362)
         counts = Counter(outcomes.values())
         counts["C"] += len(main - outcomes.keys())
-        self.assertEqual(counts, {"C": 4249, "N": 112, "I": 1})
-        self.assertEqual(outcomes["r3ee6b43eebce"], "I")
+        self.assertEqual(counts, {"C": 4250, "N": 112})
+        self.assertEqual(outcomes["r3ee6b43eebce"], "C")

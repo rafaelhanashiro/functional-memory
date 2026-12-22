@@ -171,7 +171,7 @@ def tables(scores):
                     by_offset.append([text(f"{LABELS[model]} · {n}"), *cells])
             offsets.append(table(choice, [str(i) for i in OFFSETS], by_offset,
                 "Rows give the model and number of training customers. Columns give the starting offset. "
-                "Each mean requires all three seeds. Failed counts numerical stops and incomplete counts an interrupted run."))
+                "Each mean requires all three seeds. Failed counts numerical stops."))
             trial = []
             for m in (*MODELS, "static2", "query2"):
                 if m in ("static2", "query2"):
