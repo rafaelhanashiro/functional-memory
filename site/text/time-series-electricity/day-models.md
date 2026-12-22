@@ -1,0 +1,1 @@
+B1 with day-dependent coefficients has the lowest pooled mean. At 0.87M it beats Exp with day-dependent temperature by **1.12%** across head counts and wins on all five seed averages. That advantage does not persist at 23M. For B1, most of the pooled gain already appears with the day in the query alone.

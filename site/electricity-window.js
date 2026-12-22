@@ -66,13 +66,11 @@ function mountContexts(contexts) {
     }
     const reference = html("div", "context-ridge", `Ridge <strong>${ridge.text}</strong>`);
     scores.replaceChildren(grid, reference);
-    // The original, editable note describes the full-history comparison only.
-    document.querySelector('[data-text="supervision-notes"]').hidden = hours !== fullHistory;
     const summary = document.querySelector(".context-summary");
-    summary.hidden = hours === fullHistory;
+    summary.hidden = false;
     const gains = rows.map(([, last, every]) => 100 * (1 - every.value / last.value));
     summary.textContent = `At ${hours} hours, every-patch training lowered mean test sMSE by `
-      + `${Math.min(...gains).toFixed(2)}% to ${Math.max(...gains).toFixed(2)}% across all four models.`;
+      + `${Math.min(...gains).toFixed(2)}% to ${Math.max(...gains).toFixed(2)}% across all ${rows.length} models.`;
   }
 
   for (const context of contexts) {

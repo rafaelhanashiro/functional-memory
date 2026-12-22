@@ -1,0 +1,1 @@
+This comparison includes the 54 primary pairs. We cross two sizes (0.87M and 6.9M), both supervision objectives, peak rates of $10^{-4}$ and $10^{-3}$, and three seeds. Removing the constant caused **40 failures in 216 trials**. All 216 controls with the constant finished.

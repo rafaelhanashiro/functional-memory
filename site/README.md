@@ -72,20 +72,28 @@ first two from cells the generators format. A cell or page text can carry an inl
 `.definition-term` button whose `popovertarget` names a `.definition-popup`, which `definitions.js`
 shows on hover, focus or tap.
 
-The Time series tab (`time-series.html`) links to two studies. The Electricity page
-(`time-series-electricity.html`) defines the models in `#models`. The `#results` tab compares
-[ten models across head counts](../results/exploratory/electricity_linear/README.md), including
-[Poly 8](../results/exploratory/electricity_degree_eight/README.md) and
-[SoS 4 and 8](../results/exploratory/electricity_sos/README.md), then shows the separate
-[fixed head width experiment](../results/exploratory/electricity/README.md).
-The old `#scaling`, `#comparison` and `#gdn` links also open Results.
-The `#horizon` tab defines [forecast-day conditioning](../results/exploratory/electricity_horizon/README.md)
-and compares all 15 variants.
-These tabs compare direct forecasts. Ridge remains a standalone baseline.
-The [preliminary ETTh1 study](../experiments/etth1/results/README.md)
-has its own page (`time-series-etth1.html`). When a refresh is requested, run
-`python3 site/data/time_series.py` to build `data/time-series.json` from the report CSVs
-and copy their figures into `figures/time-series/`.
+The Time series tab (`time-series.html`) links to Electricity and the independent
+[ETTh1 study](../experiments/etth1/results/README.md). Electricity uses split-variance
+sMSE on unseen customers. `#results` shows the 81 model-size and 405 head-count
+runs (54 shared). `#horizon` compares 675 day-conditioned runs with 360 of those
+controls. `#stability` covers 216 paired trials, including 54 primary pairs, plus
+the three additional B1 pairs at 23M. `#training` compares the supervision objectives.
+Forecasts are direct. Ridge is a separate baseline.
+
+[The selection](data/electricity-runs.csv) lists each setting once, with run IDs in seed
+order. `layers_budget` denotes the corresponding Transformer++ depth, including for
+the size-matched GDN. Each row pins the SHA256 of the concatenated binary digests
+of its runs (configuration, completion or numerical failure, and metrics when present).
+The site requires only the generated JSON and static assets to serve its tables.
+
+When a refresh is requested, use `python3 site/data/time_series.py` from the repository
+root with the selected records in `experiments/electricity/runs/`. While the records
+are in separate checkouts, use `python3 site/data/time_series.py --runs` followed
+by the paths to the Electricity runs directories in the canonical, fused B1, grid and
+23M B1 coordinate checkouts. Only the listed run IDs are read. The generator checks
+the earliest validation minimum and reports completed forecasts on the same 336-hour
+test context except for the explicit context comparison. Intervals average differences
+within each seed before calculating the paired Student interval.
 
 The home page, `index.html`, which the site's name in every header links to, introduces the
 project in its text and shows the reference model under it.

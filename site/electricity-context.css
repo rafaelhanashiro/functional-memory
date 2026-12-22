@@ -14,7 +14,7 @@
 }
 .context-controls { flex-wrap: wrap; gap: 8px 16px; margin-bottom: 12px; }
 .table-selector { --every: #315bc0; font-size: 0.9rem; }
-.context-controls [role="radiogroup"] { gap: 3px; }
+.context-controls [role="radiogroup"] { gap: 3px; flex-wrap: wrap; }
 #context-label { margin-right: 6px; font-weight: 600; }
 .context-controls label { position: relative; cursor: pointer; text-align: center; white-space: nowrap; }
 .context-controls input { position: absolute; opacity: 0; }
@@ -94,4 +94,13 @@
   .context-controls [role="radiogroup"] { display: grid; grid-template-columns: repeat(3, 1fr); }
   .table-selector [role="radiogroup"] { grid-template-columns: repeat(2, 1fr); }
   #context-label { grid-column: 1 / -1; }
+}
+
+/* Keep all six Electricity tabs evenly spaced on small screens. */
+@media (max-width: 620px) {
+  .time-series .setting-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .time-series .setting-tab { padding-inline: 4px; }
 }

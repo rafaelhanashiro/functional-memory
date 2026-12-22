@@ -1,0 +1,1 @@
+For each seed we average the paired differences across head counts and, when pooling sizes, across sizes. The 95% Student’s t intervals measure variation across five seeds on the same customers. They do not account for sampling other customers or testing multiple comparisons. An interval spanning zero leaves the direction uncertain.
