@@ -74,23 +74,34 @@ shows on hover, focus or tap.
 
 The Time series tab (`time-series.html`) links to Electricity and the independent
 [ETTh1 study](../experiments/etth1/results/README.md). Electricity uses split-variance
-sMSE on unseen customers. `#results` shows the 81 model-size and 405 head-count
-runs (54 shared). `#horizon` compares 675 day-conditioned runs with 360 of those
+sMSE on unseen customers. `#results` shows 180 model-size and 405 head-count
+runs (90 shared). The original 81 model-size runs are a subset. For each size
+the comparison pairs the same seeds across all nine models (5, 5 and 10 seeds,
+respectively). The interactive chart reports the paired mean difference and
+its two-sided Student interval as percentages of the observed baseline mean.
+`#horizon` compares 675 day-conditioned runs with 360 of those
 controls. `#stability` covers 216 paired trials, including 54 primary pairs, plus
 the three additional TPA (8, 1) pairs at 23M. `#training` compares the supervision objectives.
-Forecasts are direct. Ridge is a separate baseline.
+Forecasts are direct. Ridge is a separate baseline. `#ablations` covers the secondary
+experiments on customer subsets, patch length, supervision, learning rate,
+training duration and attention variants.
 
 [The selection](data/electricity-runs.csv) lists each setting once, with run IDs in seed
 order. `layers_budget` denotes the corresponding Transformer++ depth, including for
 the size-matched GDN. Each row pins the SHA256 of the concatenated binary digests
 of its runs (configuration, completion or numerical failure, and metrics when present).
+The [ablation selection](data/electricity-ablations.csv) groups runs by the training
+settings shown in those tables. Its space-separated seeds and IDs align with the
+outcome letters C (complete), N (numerical failure) and I (interrupted). The two
+selections overlap. Together they identify 4,362 distinct runs including standalone
+Ridge. Incomplete comparisons retain their missing outcomes.
 The site requires only the generated JSON and static assets to serve its tables.
 
 When a refresh is requested, use `python3 site/data/time_series.py` from the repository
 root with the selected records in `experiments/electricity/runs/`. While the records
 are in separate checkouts, use `python3 site/data/time_series.py --runs` followed
 by the paths to the Electricity runs directories in the canonical, fused TPA, grid and
-23M TPA coordinate checkouts. Only the listed run IDs are read. The generator checks
+23M TPA coordinate checkouts, in that order. Only the listed run IDs are read. The generator checks
 the earliest validation minimum and reports completed forecasts on the same 336-hour
 test context except for the explicit context comparison. Intervals average differences
 within each seed before calculating the paired Student interval.

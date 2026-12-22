@@ -1,0 +1,1 @@
+With a loss on **every patch**, all 11 models improved at each increase from 8 to 32, 128 and 241 training customers. This held at both peak learning rates. Switch between every-patch and last-patch supervision to compare them.

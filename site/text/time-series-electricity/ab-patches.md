@@ -1,0 +1,1 @@
+**24-hour patches** gave the lowest mean error in 41 of 44 comparisons across models, supervision choices and learning rates. With a fixed two-week history, the three patch lengths give 84, 42 or 14 tokens.

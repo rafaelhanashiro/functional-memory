@@ -1,0 +1,1 @@
+Query ($m=2$) had lower mean error than fixed linear attention in all nine size and head-count settings. Affine learns a shared slope and intercept for each head. Query ($m=1$) lets them depend on the current token.

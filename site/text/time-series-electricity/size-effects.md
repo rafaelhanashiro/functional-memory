@@ -1,0 +1,1 @@
+The default compares the lowest mean error in each group. Select a model and a baseline to hold the comparison fixed across sizes. **TPA beats both fixed linear attention and GDN in all 20 matched runs**, reducing mean error by 2.9–4.9% depending on the baseline and size.
