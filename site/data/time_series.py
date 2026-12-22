@@ -17,7 +17,8 @@ ETTH1 = SITE.parent / "experiments/etth1/results"
 METHODS = {"softmax": "Softmax", "exp": "exp",
            "static": "Static polynomial", "query": "Query polynomial"}
 MODELS = {"softmax": "Softmax", "exp": "Exp", "linear": "Fixed linear", "gdn": "GDN",
-          "query4": "Poly 4", "query8": "Poly 8", "sos4": "SoS 4", "sos8": "SoS 8", "b1": "TPA (8, 1)"}
+          "query4": "Query (<var>m</var> = 4)", "query8": "Query (<var>m</var> = 8)",
+          "sos4": "SoS 4", "sos8": "SoS 8", "b1": "TPA (8, 1)"}
 DAYS = {m: label for m, label in MODELS.items() if m != "gdn"}
 EXTRA = {m: "temp" if m in ("exp", "softmax") else "coeff" for m in DAYS if m != "linear"}
 RATES_TESTED = (0.0001, 0.001)
@@ -111,8 +112,8 @@ def electricity(data):
                            ["Comparison", "Δ sMSE", "95% interval", "Lower"],
                            [(label, [paired(name + " − Exp", scores(m, sizes=[l]), scores("exp", sizes=[l]))
                                      for m, name in MODELS.items() if m != "exp"] +
-                             [paired(f"{name} 8 − {name} 4", scores(m + "8", sizes=[l]), scores(m + "4", sizes=[l]))
-                              for m, name in (("query", "Poly"), ("sos", "SoS"))])
+                             [paired(f"{MODELS[m + '8']} − {MODELS[m + '4']}", scores(m + "8", sizes=[l]), scores(m + "4", sizes=[l]))
+                              for m in ("query", "sos")])
                             for l, label in SIZES.items()],
                            "First model minus second. Lower counts seeds favoring the first model.")
     return dict(supervision=supervision, scaling=[size], heads=[heads], differences=[intervals],
@@ -152,7 +153,8 @@ def horizon(scores):
         for m, label in DAYS.items():
             for v in ["base", "query"] + ([EXTRA[m]] if m in EXTRA else []):
                 cells = [number(fmean(scores(m, v, [l], [h])), 6) for h in HEADS]
-                rows.append([text(f"{label} · {v}"), *cells])
+                variant = "day in query" if v == "query" else v
+                rows.append([text(f"{label} · {variant}"), *cells])
         for col in range(1, 4):
             bold_lowest([row[col] for row in rows])
         return [dict(cells=row, className="divider") if i and "· base" in row[0]["text"] else row
@@ -163,17 +165,17 @@ def horizon(scores):
         return [text(SIZES[l]), number(base, 6), number(query, 6), change(query, base)]
 
     return {
-        "day-effect": [section("day-effect", "Does the forecast day help?", ["Size", "Base", "Query", "Change"],
+        "day-effect": [section("day-effect", "Does the forecast day help?", ["Size", "Base", "Day in query", "Change"],
                                [query_effect(l) for l in SIZES],
                                "Equal weight for each of eight models, three head counts and five seeds. "
                                "Negative changes mean lower error than base.")],
         "horizon": [selectable("day-models", "Test sMSE by model", "Model size",
-                               ["Model", "Base", "Query", "Query + extra"],
+                               ["Model", "Base", "Day in query", "Day in query + extra"],
                                [(label, by_model(ll)) for label, ll in SCALES],
                                "Extra means temperature for Exp and Softmax, coefficients for the polynomials. "
                                "Bold marks the lowest mean in each row."),
                     selectable("forecast-days", "Error by forecast day", "Model size",
-                               ["Forecast", "Base", "Query", "Change"],
+                               ["Forecast", "Base", "Day in query", "Change"],
                                [(label, by_day(ll)) for label, ll in SCALES],
                                "Each day averages 24 leads with the same test variance used for all 96 hours. "
                                "Change is relative to base.")],
