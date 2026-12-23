@@ -15,7 +15,7 @@ Both variants mix a sharp eighth power with a broader linear term. They differ i
 | Fixed linear | $s_{ij}$ |
 | Query ($m = 4$ or $m = 8$) | $\sum_{r=0}^m a_r(h_i)s_{ij}^r$ |
 | SoS $m$ | $e^{s_{ij}}[U_i(z)^2+V_i(z)^2]$ |
-| TPA (L2) | $\displaystyle\sum_{p\in\{8,1\}}a_{i,p}\frac{u_{ij}^p}{\sqrt{\sum_{k\le i}u_{ik}^{2p}+10^{-6}}}$ |
+| TPA (L2) | $\displaystyle\sum_{p\in\{8,1\}}a_{i,p}\frac{u_{ij}^p}{\sqrt{\sum_{k\le i}u_{ik}^{2p}}}$ |
 | TPA (L1) | $\displaystyle\sum_{p\in\{8,1\}}a_{i,p}\frac{u_{ij}^p}{\sum_{k\le i}u_{ik}^p}$ |
 
 **Query** is a polynomial of degree $m$ whose signed coefficients depend on the current token $h_i$. **SoS** uses $z=\operatorname{softplus}(s_{ij})$ and two query-dependent polynomials of degrees $m/2$ and $m/2-1$. We test $m=4$ and $8$ for both families in the main comparisons.
