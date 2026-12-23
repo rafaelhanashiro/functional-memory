@@ -87,7 +87,7 @@ def load(run: Path, *, paused: bool = False, queued: bool = False) -> Run:
           and model["attention_degree"] is None):
         label = "Softmax"
     elif model["attention_degree"] == 8 and model["attention_coefficient_conditioning"] == "query":
-        label = "Query polynomial (8)"
+        label = "Query (<var>m</var> = 8)"
     else:
         raise ValueError(f"Unknown attention for {run.name}")
 
