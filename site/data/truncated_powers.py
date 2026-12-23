@@ -24,13 +24,15 @@ STEPS = 7570
 # Select each run explicitly, including the two completed reference models.
 SELECTED = {
     "learned": "re7c7490c2f7d", "r8": "r7f4297012a73", "base": "r8ce4d75dd495",
-    "query": "r25fffc16c2f3", "sm1": "r9040f12f3d80", "sm2": "r2a732460bb4f",
-    "sm3": "r0c8ff0604fc6", "sm4": "rb419927015bc",
-    "l1": "r8a6b77ca5bd0", "l1_r4": "r1ff77fb7a8da",
+    "l1": "r8a6b77ca5bd0", "l1_r4": "r1ff77fb7a8da", "l1_r3": "r8f9d4e9a3682", "l1_r2": "rb6f04a966852",
+    "query": "r25fffc16c2f3",
+    "sm1": "r9040f12f3d80", "sm2": "r2a732460bb4f", "sm3": "r0c8ff0604fc6",
+    "sm4": "rb419927015bc", "sm5": "r0b49a68c245c", "sm6": "rd2e360c25bd4",
     "r2": "r40be3b2983f7", "r4": "r74775f35e644",
     "r6": "rb1f5a5c6168a", "degree8": "ra4cd853c76ed", "gated": "r72b0a52d95c0",
 }
-LR_RUNS = ("sm1", "sm2", "sm3", "sm4", "base", "learned", "l1", "r4", "l1_r4")
+LR_RUNS = ("sm1", "sm2", "sm3", "sm4", "sm5", "sm6",
+           "base", "learned", "r4", "r2", "l1", "l1_r4", "l1_r3", "l1_r2")
 HEAD = ["Attention", "Cutoff <var>R</var>", "LR"]
 
 
@@ -86,7 +88,7 @@ def load(run: Path, *, paused: bool = False, queued: bool = False) -> Run:
         raise ValueError(f"Unknown attention for {run.name}")
 
     rate = optim["learning_rate"] * 1000
-    if rate not in (1, 2, 3, 4) or not math.isclose(optim["min_learning_rate"], rate / 10000):
+    if rate not in (1, 2, 3, 4, 5, 6) or not math.isclose(optim["min_learning_rate"], rate / 10000):
         raise ValueError(f"Unexpected LR for {run.name}")
     status = record["status"]
     if paused or queued:

@@ -86,9 +86,9 @@ While the runs are in separate worktrees, run from the repository root.
 
 ```bash
 python3 site/data/truncated_powers.py --runs experiments/transformer_pp/runs \
-  worktrees/{b1,b1-canonical,tpa-cutoffs-softmax,tpa-l1,tpa-l1-r4,softmax-lr4}/experiments/transformer_pp/runs \
+  worktrees/{b1,b1-canonical,tpa-cutoffs-softmax,tpa-l1,tpa-l1-r4,tpa-l1-r2-r3,softmax-lr4,softmax-lr5,softmax-lr6}/experiments/transformer_pp/runs \
   --paused r72b0a52d95c0 ra4cd853c76ed r74775f35e644 r40be3b2983f7 \
-  --queued rb1f5a5c6168a
+  --queued rb1f5a5c6168a rb6f04a966852 r8f9d4e9a3682
 ```
 
 The Time series tab (`time-series.html`) links to Electricity and the independent

@@ -18,8 +18,8 @@ class TruncatedPowersTest(unittest.TestCase):
                                 "qk_head_dim": 64, "attention_backend": "cudnn",
                                 "attention_normalization": True, "attention_degree": None},
                       "data": {"batch_size": 256, "sequence_length": 2049}, "train": {"seed": 42},
-                      "optim": {"total_steps": 7570, "warmup_steps": 455, "learning_rate": 0.004,
-                                "min_learning_rate": 0.0004}}
+                      "optim": {"total_steps": 7570, "warmup_steps": 455, "learning_rate": 0.006,
+                                "min_learning_rate": 0.0006}}
             raw = json.dumps(config).encode()
             (run / "config.yaml").write_bytes(raw)
             record = {"run_id": run.name, "status": "acceptance",
@@ -28,7 +28,7 @@ class TruncatedPowersTest(unittest.TestCase):
             (run / "record.json").write_text(json.dumps(record))
             pending = load(run, queued=True)
             self.assertEqual((pending.model, pending.rate, pending.status, pending.scores),
-                             ("Softmax", 4, "queued", {}))
+                             ("Softmax", 6, "queued", {}))
             (run / "record.json").write_text(json.dumps(dict(record, step=100)))
             with self.assertRaisesRegex(ValueError, "Missing validation metrics"):
                 load(run)
@@ -81,6 +81,23 @@ class TruncatedPowersTest(unittest.TestCase):
                     self.assertEqual(row[-1]["run_id"], score["run_id"])
                     self.assertLessEqual(score["value"], row[-1]["value"])
         self.assertCountEqual(seen, SELECTED.values())
+
+    def test_cutoffs_and_softmax_rates(self):
+        data = json.loads(Path(__file__).with_name("truncated_powers.json").read_text())
+        labels = {row[len(HEAD)]["run_id"]: tuple(c["text"] for c in row[:len(HEAD)])
+                  for section in data["truncated_powers"] for row in section["tables"][0]["rows"]}
+        for rate in range(1, 7):
+            key = f"sm{rate}"
+            self.assertIn(key, LR_RUNS)
+            self.assertEqual(labels[SELECTED[key]], ("Softmax", "—", f"{rate}×"))
+        for radius in (2, 3, 4):
+            key = f"l1_r{radius}"
+            self.assertIn(key, LR_RUNS)
+            self.assertEqual(labels[SELECTED[key]], ("TPA (L1)", f"Fixed at {radius}", "2×"))
+        for radius in (2, 4):
+            key = f"r{radius}"
+            self.assertIn(key, LR_RUNS)
+            self.assertEqual(labels[SELECTED[key]], ("TPA", f"Fixed at {radius}", "2×"))
 
     def test_learning_rate_snapshot(self):
         data = json.loads(Path(__file__).with_name("truncated_powers.json").read_text())
