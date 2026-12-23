@@ -123,33 +123,7 @@
         <summary data-title="dimensions">Model sizes and head dimensions</summary>
         <div class="collapsible-body text-block" data-text="dimensions"></div>
       </details>
-      <section class="result">
-        <h2 data-title="size-effects">How large are the differences?</h2>
-        <div class="text-block intro" data-text="size-effects"></div>
-        <figure class="size-effects">
-          <div class="effect-controls">
-            <label>Polynomial model
-              <select data-model><option value="">Lowest mean at each size</option></select>
-            </label>
-            <label>Reference
-              <select data-baseline><option value="">Lowest baseline mean at each size</option></select>
-            </label>
-          </div>
-          <div data-effects aria-live="polite" aria-atomic="true"></div>
-          <figcaption class="table-caption">
-            Positive values favor the selected polynomial model. The dot shows the reduction in test sMSE.
-            The line shows its 95% interval. Wins count seeds with lower error.
-          </figcaption>
-        </figure>
-      </section>
       <div data-source="data/time-series.json" data-key="heads"></div>
-      <details class="collapsible-section">
-        <summary>Paired differences by attention mechanism, degree and TPA normalization</summary>
-        <div class="collapsible-body">
-          <div class="text-block" data-text="seed-intervals"></div>
-          <div data-source="data/time-series.json" data-key="differences"></div>
-        </div>
-      </details>
     </div>
     <div class="tab-panel" role="tabpanel" id="panel-horizon" aria-labelledby="tab-horizon" data-panel="horizon" hidden>
       <div data-source="data/time-series.json" data-key="day-effect"></div>

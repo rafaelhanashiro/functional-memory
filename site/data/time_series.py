@@ -25,8 +25,6 @@ DAY_POOL = tuple(m for m in DAYS if m != "b1_l1")
 EXTRA = {m: "temp" if m in ("exp", "softmax") else "coeff" for m in DAYS if m != "linear"}
 RATES_TESTED = (0.0001, 0.001)
 SCALES = [("All sizes", tuple(SIZES)), *((label, (l,)) for l, label in SIZES.items())]
-POLYNOMIALS = (*TPA, "sos4", "sos8", "query4", "query8")
-BASELINES = ("softmax", "exp", "linear", "gdn")
 
 
 def read(path):
@@ -77,43 +75,19 @@ def paired(label, left, right):
             text(f"{sum(d < 0 for d in differences)}/{len(differences)}")]
 
 
-def reduction(model, reference):
-    """Express the mean and both endpoints as percentages of the same baseline mean."""
-    differences = [b - a for a, b in zip(model, reference, strict=True)]
-    mean, radius = paired_interval(differences)
-    scale = 100 / fmean(reference)
-    return dict(gain=scale * mean, low=scale * (mean - radius), high=scale * (mean + radius),
-                wins=sum(d > 0 for d in differences))
+def size_scores(runs, models=MODELS):
+    """Collect the matched test scores in seed order for each size and model."""
+    return {l: {m: [s.mse for s in runs(m, l, l // 2, n=len(seeds))] for m in models}
+            for l, seeds in SIZE_SEEDS.items()}
 
 
-def size_results(runs, ridge, models=MODELS):
-    """Compare exactly the models included in the caller's pinned selection."""
-    polynomials = [m for m in POLYNOMIALS if m in models]
-    references = (*BASELINES, "b1")
-    errors = {l: {m: [s.mse for s in runs(m, l, l // 2, n=len(seeds))] for m in models}
-              for l, seeds in SIZE_SEEDS.items()}
+def size_table(errors, ridge, models=MODELS):
     rows = matrix(models, lambda m: [fmean(errors[l][m]) for l in SIZES])
     heads = ["Model", *(f'{label}<span class="sub">{len(SIZE_SEEDS[l])} seeds</span>'
                         for l, label in SIZES.items())]
-    scaling = section("size-results", "Scaling model size", heads, rows,
-                      "Mean test sMSE on 40 unseen customers. Bold marks the lowest mean in each column. "
-                      f"Standalone Ridge scores {ridge[336]:.6f} with the same 336 hours of history.")
-
-    def group(members):
-        return {m: MODELS[m] for m in members}
-
-    comparisons = []
-    for l, label in SIZES.items():
-        values = errors[l]
-        comparisons.append(dict(
-            size=label, seeds=len(SIZE_SEEDS[l]),
-            polynomial=min(polynomials, key=lambda m: fmean(values[m])),
-            baseline=min(BASELINES, key=lambda m: fmean(values[m])),
-            pairs={m: {b: reduction(values[m], values[b]) for b in references} for m in polynomials},
-        ))
-    return dict(scaling=[scaling],
-                reductions=dict(models=group(polynomials), baselines=group(BASELINES),
-                                references=group(references), sizes=comparisons))
+    return section("size-results", "Scaling model size", heads, rows,
+                   "Mean test sMSE on 40 unseen customers. Bold marks the lowest mean in each column. "
+                   f"Standalone Ridge scores {ridge[336]:.6f} with the same 336 hours of history.")
 
 
 def matrix(models, values):
@@ -155,16 +129,7 @@ def electricity(data):
                        [(label, matrix(MODELS, lambda m: [fmean(scores(m, sizes=[l], heads=[h])) for h in HEADS]))
                         for l, label in SIZES.items()],
                        "Five paired seeds per setting. Bold marks the lowest mean in each column.")
-    intervals = selectable("base-pairs", "Paired differences", "Model size",
-                           ["Comparison", "Δ sMSE", "95% interval", "Lower"],
-                           [(label, [paired(name + " − Exp", scores(m, sizes=[l]), scores("exp", sizes=[l]))
-                                     for m, name in MODELS.items() if m != "exp"] +
-                             [paired(f"{MODELS[m + '8']} − {MODELS[m + '4']}", scores(m + "8", sizes=[l]), scores(m + "4", sizes=[l]))
-                              for m in ("query", "sos")] +
-                             [paired("TPA (L1) − TPA (L2)", scores("b1_l1", sizes=[l]), scores("b1", sizes=[l]))])
-                            for l, label in SIZES.items()],
-                           "First model minus second. Lower counts seeds favoring the first model.")
-    return dict(supervision=supervision, **size_results(runs, ridge), heads=[heads], differences=[intervals],
+    return dict(supervision=supervision, scaling=[size_table(size_scores(runs), ridge)], heads=[heads],
                 **horizon(scores), **coordinate(runs))
 
 

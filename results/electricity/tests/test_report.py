@@ -2,7 +2,9 @@
 
 import csv
 import json
+from statistics import fmean
 
+import pytest
 import yaml
 
 from results.electricity import report
@@ -31,21 +33,41 @@ def test_selected_runs_match_the_site():
     assert {(run["role"], run["layers_budget"], run["seed"]): run["run_id"] for run in runs} == selected
 
 
+def test_paired_reduction():
+    # Differences of 1, 0, 2, 0, 2 have sample variance 1. Pair before averaging.
+    baseline = [10, 20, 30, 40, 50]
+    result = report.reduction([9, 20, 28, 40, 48], baseline)
+    assert result["wins"] == 3
+    radius = 2.7764451052 / 5**0.5
+    for key, value in [("gain", 1), ("low", 1 - radius), ("high", 1 + radius)]:
+        assert result[key] == pytest.approx(100 * value / fmean(baseline))
+    assert result["low"] < 0
+    assert report.reduction([2] * 10, [1] * 10)["high"] == -100
+    with pytest.raises(ValueError):
+        report.reduction([2] * 5, [1] * 4)
+
+
 def test_report_numbers_and_regeneration():
     data, ridge = report.comparison()
     site = json.loads((report.SITE_DATA / "time-series.json").read_text())
-    # Remove only the additional L1 series. The leaders and every other pair must agree.
-    effects = site["reductions"]
-    label = effects["models"].pop("b1_l1")
-    assert label == "TPA (L1)"
-    for item in effects["sizes"]:
-        item["pairs"].pop("b1_l1")
+    # The website includes one additional model outside this selection.
     table = site["scaling"][0]["tables"][0]
-    table["rows"] = [row for row in table["rows"] if row[0]["text"] != label]
-    for key, value in data.items():
-        assert value == site[key]
+    table["rows"] = [row for row in table["rows"] if row[0]["text"] != report.MODELS["b1_l1"]]
+    assert data["scaling"] == site["scaling"]
     assert round(ridge, 6) == 0.146361
-    for item in data["reductions"]["sizes"]:
+    for i, (layers, item) in enumerate(zip(report.SIZES, data["comparisons"], strict=True), 1):
+        assert item["size"] == report.SIZES[layers]
+        assert item["seeds"] == len(report.SIZE_SEEDS[layers])
+        means = {row[0]["text"]: row[i]["value"] for row in table["rows"]}
+        for group, key in [(report.POLYNOMIALS, "polynomial"), (report.BASELINES, "baseline")]:
+            assert item[key] == min(group, key=lambda m: means[report.MODELS[m]])
+        for model in report.POLYNOMIALS:
+            for baseline in report.BASELINES:
+                pair = item["pairs"][model][baseline]
+                gain = 100 * (1 - means[report.MODELS[model]] / means[report.MODELS[baseline]])
+                assert pair["gain"] == pytest.approx(gain)
+                assert (pair["low"] + pair["high"]) / 2 == pytest.approx(gain)
+                assert 0 <= pair["wins"] <= item["seeds"]
         pair = item["pairs"][item["polynomial"]][item["baseline"]]
         assert abs(pair["gain"]) < 0.4 and pair["low"] < 0 < pair["high"]
         for baseline in ("linear", "gdn"):

@@ -87,67 +87,10 @@ function mountContexts(contexts) {
   }
 }
 
-// Each plotted value uses the matched seeds at that size. The generator computes
-// the interval before rounding and supplies the lowest-mean choices in each group.
-function mountEffects({models, references, sizes}) {
-  const model = document.querySelector("[data-model]");
-  const baseline = document.querySelector("[data-baseline]");
-  for (const [select, names] of [[model, models], [baseline, references]]) {
-    for (const [key, name] of Object.entries(names)) {
-      select.add(new Option(html("span", "", name).textContent, key));
-    }
-  }
-  const percent = new Intl.NumberFormat("en", {
-    minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero",
-  });
-  const fmt = x => percent.format(x).replace("-", "−") + "%";
-
-  function show() {
-    const points = sizes.map(item => {
-      const left = model.value || item.polynomial;
-      const right = baseline.value || item.baseline;
-      return {...item.pairs[left][right], size: item.size, seeds: item.seeds,
-              pair: models[left] + " vs. " + references[right]};
-    });
-    const limit = Math.ceil(Math.max(1, ...points.flatMap(p => [Math.abs(p.low), Math.abs(p.high)])));
-    const position = x => `${50 + 50 * x / limit}%`;
-    const axis = `<span class="effect-axis" aria-hidden="true"><span>−${limit}%</span><span>0</span><span>+${limit}%</span></span>`;
-    const rows = points.map(p => [
-      {text: `<strong>${p.size}</strong><span class="effect-pair">${p.pair}</span>`},
-      {text: fmt(p.gain)}, {text: ""}, {text: `${fmt(p.low)} to ${fmt(p.high)}`},
-      {text: `${p.wins}/${p.seeds}`},
-    ]);
-    const grid = table(["Comparison", "Reduction", axis, "95% interval", "Wins"], rows);
-    const element = grid.querySelector("table");
-    element.setAttribute("aria-label", "Paired reduction in test sMSE by model size");
-    for (const [i, point] of points.entries()) {
-      const plot = html("div", "effect-range");
-      plot.setAttribute("aria-hidden", "true");
-      plot.style.setProperty("--low", position(point.low));
-      plot.style.setProperty("--high", position(point.high));
-      plot.style.setProperty("--mean", position(point.gain));
-      element.tBodies[0].rows[i].cells[2].append(plot);
-    }
-    effects.replaceChildren(grid);
-  }
-  // The default polynomial can itself be L2. Keep the two sides distinct.
-  model.addEventListener("change", () => {
-    if (baseline.value === "b1" && (!model.value || model.value === "b1")) baseline.value = "";
-    show();
-  });
-  baseline.addEventListener("change", () => {
-    if (baseline.value === "b1" && (!model.value || model.value === "b1")) model.value = "b1_l1";
-    show();
-  });
-  show();
-}
-
-const effects = document.querySelector("[data-effects]");
-const data = fetch("data/time-series.json", {cache: "no-store"}).then((response) => {
-  if (!response.ok) throw new Error(response.statusText);
-  return response.json();
-});
-data.then(({supervision}) => mountContexts(supervision))
+fetch("data/time-series.json", {cache: "no-store"})
+  .then((response) => {
+    if (!response.ok) throw new Error(response.statusText);
+    return response.json();
+  })
+  .then(({supervision}) => mountContexts(supervision))
   .catch(() => chart.replaceChildren(html("p", "empty", "Could not load the context comparison.")));
-data.then(({reductions}) => mountEffects(reductions))
-  .catch(() => effects.replaceChildren(html("p", "empty", "Could not load the paired comparisons.")));
