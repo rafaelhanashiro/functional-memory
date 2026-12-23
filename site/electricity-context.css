@@ -96,26 +96,38 @@
   #context-label { grid-column: 1 / -1; }
 }
 
-/* Keep each input with its weight when both formulas need the same column. */
-#panel-models [data-text="direct-attention"] :is(th, td) { font-size: clamp(0.875rem, 1.75vw, 1rem); }
+/* The asterisks distinguish output RMSNorm from the shared Q/K RMSNorm. */
+#panel-models [data-text="direct-attention"] sup {
+  color: #1d4ed8;
+  font-weight: 700;
+  line-height: 0;
+}
+#panel-models [data-text="direct-attention"] table + p {
+  color: #475569;
+  font-size: 0.9rem;
+}
+#panel-models [data-text="direct-attention"] :is(th, td):not(:first-child) {
+  border-left: 1px solid #cbd5e1;
+  padding-left: clamp(8px, 1.4vw, 14px);
+}
+#panel-models [data-text="direct-attention"] :is(th, td) { font-size: clamp(0.825rem, 1.65vw, 1rem); }
 #panel-models [data-text="direct-attention"] :is(th, td):first-child { width: 23%; }
 @media (max-width: 800px) {
   #panel-models [data-text="direct-attention"] tr {
     display: grid;
-    grid-template-columns: 27% 73%;
-    align-items: center;
+    grid-template-columns: 26.5% 73.5%;
     border-bottom: 1px solid var(--rule);
-    padding-block: 5px;
   }
   #panel-models [data-text="direct-attention"] :is(th, td) {
     font-size: clamp(0.75rem, 3.6vw - 2px, 1rem);
     border: 0;
-    padding: 3px 0;
+    padding: 6px 0;
   }
   #panel-models [data-text="direct-attention"] :is(th, td):first-child {
     grid-row: span 2;
+    align-self: center;
     width: auto;
-    padding-right: 6px;
+    padding-right: 4px;
   }
 }
 
