@@ -40,9 +40,8 @@ def test_report_numbers_and_regeneration():
     assert label == "TPA (L1)"
     for item in effects["sizes"]:
         item["pairs"].pop("b1_l1")
-    for panel in ("scaling", "original"):
-        table = site[panel][0]["tables"][0]
-        table["rows"] = [row for row in table["rows"] if row[0]["text"] != label]
+    table = site["scaling"][0]["tables"][0]
+    table["rows"] = [row for row in table["rows"] if row[0]["text"] != label]
     for key, value in data.items():
         assert value == site[key]
     assert round(ridge, 6) == 0.146361
