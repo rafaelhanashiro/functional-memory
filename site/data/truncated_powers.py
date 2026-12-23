@@ -32,8 +32,8 @@ SELECTED = {
     "r6": "rb1f5a5c6168a", "degree8": "ra4cd853c76ed", "gated": "r72b0a52d95c0",
 }
 LR_RUNS = ("sm1", "sm2", "sm3", "sm4", "sm5", "sm6",
-           "base", "learned", "r4", "r2", "l1", "l1_r4", "l1_r3", "l1_r2")
-MODEL_HEAD = ["Attention", "Cutoff <var>R</var>"]
+           "base", "learned", "r8", "r6", "r4", "r2", "l1", "l1_r4", "l1_r3", "l1_r2")
+MODEL_HEAD = ["Attention", "Radius <var>R</var>"]
 HEAD = MODEL_HEAD + ["LR"]
 
 
@@ -160,23 +160,23 @@ def progress_table(runs: list[Run]) -> dict:
 
 
 def best_completed(runs: dict[str, Run]) -> list[Run]:
-    """Keep one rate per model and cutoff, breaking exact ties by selection order."""
+    """Select radius and LR together per model, breaking exact ties by selection order."""
     winners = {}
     for run in runs.values():
         if run.status != "complete":
             continue
-        key = run.model, run.cutoff
+        key = run.model
         if key not in winners or min(run.scores.values()) < min(winners[key].scores.values()):
             winners[key] = run
     return list(winners.values())
 
 
 def tables(runs: dict[str, Run]) -> dict:
-    completed, rates, pending = [], [], []
+    completed, configs, pending = [], [], []
     for run in best_completed(runs):
         best = run.best()
-        completed.append(run.model_cells() + [best, text(f"{best['step']:,}"), number(run.scores[STEPS], 4, run.run_id)])
-        rates.append(run.model_cells() + [dict(text(f"{run.rate}×"), run_id=run.run_id)])
+        completed.append([text(run.model), best, text(f"{best['step']:,}"), number(run.scores[STEPS], 4, run.run_id)])
+        configs.append(run.model_cells() + [dict(text(f"{run.rate}×"), run_id=run.run_id)])
     for run in runs.values():
         if run.status == "complete":
             continue
@@ -188,19 +188,19 @@ def tables(runs: dict[str, Run]) -> dict:
         last = text(f"{max(run.scores):,}") if run.scores else text("—", muted=True)
         status = "Preflight" if run.status == "acceptance" else run.status.replace("_", " ").capitalize()
         pending.append(row + [last, text(status)])
-    bold_lowest([row[len(MODEL_HEAD)] for row in completed])
+    bold_lowest([row[1] for row in completed])
     bold_lowest([row[-1] for row in completed])
-    header = MODEL_HEAD + ["Best PPL", "Best step"]
+    metrics = ["Best PPL", "Best step"]
     sections = [{"key": "completed", "title": "Completed runs", "tables": [
-        {"head": header + ["Final PPL"], "rows": completed,
+        {"head": ["Attention", *metrics, "Final PPL"], "rows": completed,
          "caption": "Transformer++ · 15 layers · width 896 · 7,570 steps · seed 42."},
-        {"summary": "Best learning rates", "head": MODEL_HEAD + ["Best LR"], "rows": rates,
+        {"summary": "Best configurations", "head": HEAD, "rows": configs,
          "caption": "The 1× learning rate peaks at 0.001 and decays to 0.0001."}]}]
     stamp = max(run.updated for run in runs.values()).astimezone(ZoneInfo("America/New_York"))
     snapshot = f"Latest run update on {stamp:%d %B %Y at %H:%M %Z}."
     if pending:
         sections.append({"key": "progress", "title": "Unfinished runs", "tables": [
-            {"head": header + ["Last eval", "Status"], "rows": pending,
+            {"head": MODEL_HEAD + metrics + ["Last eval", "Status"], "rows": pending,
              "caption": snapshot}]})
     lr = [runs[key] for key in LR_RUNS]
     finished = learning_rate_table([run for run in lr if run.status == "complete"])

@@ -1,5 +1,5 @@
 > [!info] Truncated Power Attention (TPA)
-> For $s\le t$, let $z_{ts}=q_t^\top k_s/\sqrt{d_K}$. Each head drops scores at least $R$ below the maximum.
+> For $s\le t$, let $z_{ts}=q_t^\top k_s/\sqrt{d_K}$. Each head has a fixed or learned radius $R>0$. Scores at least $R$ below the maximum get zero weight.
 > $$u_{ts}=\left[1+\frac{z_{ts}-\max_{j\le t}z_{tj}}{R}\right]_+.$$
 > TPA divides each power $u_t^k=(u_{tj}^k)_{j\le t}$ by its norm over the visible keys before mixing.
 > $$p_{ts}=a_1(x_t)\frac{u_{ts}^8}{\lVert u_t^8\rVert}+a_2(x_t)\frac{u_{ts}}{\lVert u_t\rVert}.$$
@@ -10,8 +10,6 @@
 > - **TPA (L2)** uses $\lVert y\rVert_2=\sqrt{\sum_{j\le t}y_j^2}$.
 > - **TPA (8 only)** uses L2 and omits the linear term.
 >
-> **Radius.** Either fixed or learned via $R=\operatorname{softplus}(b_R)$.
->
-> **Initialization.** $w_1=w_2=0$, $(b_1,b_2)=(1,0)$, and $R=6$ when learned.
+> **Initialization.** $w_1=w_2=0$ and $(b_1,b_2)=(1,0)$.
 
-For each model and cutoff, we show the completed run with the lowest validation PPL. Final PPL is from the same run at step 7,570. [Compare learning rates](runs-learning-rate.html#softmax-tpa).
+For each model, we show the completed run with the lowest validation PPL across the radii and learning rates tested. Final PPL is from the same run at step 7,570. [Compare configurations](runs-learning-rate.html#softmax-tpa).

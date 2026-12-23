@@ -65,50 +65,52 @@ class TruncatedPowersTest(unittest.TestCase):
         self.assertEqual([[cell["value"] for cell in row[len(HEAD):]] for row in table["rows"]],
                          [[128., 159.], [123., 124.]])
 
-    def test_selects_by_best_validation_within_model_and_cutoff(self):
+    def test_selects_by_best_validation_across_radii_and_rates(self):
         now = datetime.now(timezone.utc)
         def trial(name, rate, scores, cutoff="Fixed at 4", model="TPA (L2)", status="complete"):
             return Run(name, model, cutoff, rate, status, now, scores)
 
         runs = [
             trial("lower_final", 1, {7500: 14.00004, 7570: 14.01}),
-            trial("lower_best", 2, {7500: 14.00001, 7570: 14.05}),
+            trial("lower_best", 2, {7500: 14.00001, 7570: 14.05}, cutoff="Learned from 6"),
             trial("tie", 3, {7500: 14.00001, 7570: 14.03}),
             trial("unfinished", 4, {500: 13.}, status="running"),
             trial("other_cutoff", 2, {7570: 15.}, cutoff="Learned from 6"),
             trial("other_norm", 2, {7570: 15.}, model="TPA (L1)"),
         ]
         winners = best_completed({r.run_id: r for r in runs})
-        self.assertEqual([r.run_id for r in winners], ["lower_best", "other_cutoff", "other_norm"])
+        self.assertEqual([r.run_id for r in winners], ["lower_best", "other_norm"])
 
     def test_snapshot(self):
         data = json.loads(Path(__file__).with_name("truncated_powers.json").read_text())
         sections = {part["key"]: part for part in data["truncated_powers"]}
         self.assertIn([part["key"] for part in data["truncated_powers"]],
                       (["completed"], ["completed", "progress"]))
-        completed, rates = sections["completed"]["tables"]
-        self.assertEqual(rates["summary"], "Best learning rates")
-        self.assertEqual(rates["head"], MODEL_HEAD + ["Best LR"])
-        self.assertEqual(len(completed["rows"]), len({tuple(c["text"] for c in row[:2])
-                                                      for row in completed["rows"]}))
-        for result, rate in zip(completed["rows"], rates["rows"], strict=True):
-            self.assertEqual(result[:2], rate[:2])
-            self.assertEqual(result[-1]["run_id"], rate[-1]["run_id"])
+        completed, configs = sections["completed"]["tables"]
+        self.assertEqual(completed["head"], ["Attention", "Best PPL", "Best step", "Final PPL"])
+        self.assertEqual(configs["summary"], "Best configurations")
+        self.assertEqual(configs["head"], HEAD)
+        self.assertEqual(len(completed["rows"]), len({row[0]["text"] for row in completed["rows"]}))
+        for result, config in zip(completed["rows"], configs["rows"], strict=True):
+            self.assertEqual(result[0], config[0])
+            self.assertEqual(result[-1]["run_id"], config[-1]["run_id"])
         seen = []
         for key in ("completed", "progress"):
             if key not in sections:
                 continue
-            self.assertNotIn("LR", sections[key]["tables"][0]["head"])
-            for row in sections[key]["tables"][0]["rows"]:
-                score = row[len(MODEL_HEAD)]
+            table = sections[key]["tables"][0]
+            self.assertNotIn("LR", table["head"])
+            score_index = table["head"].index("Best PPL")
+            for row in table["rows"]:
+                score = row[score_index]
                 seen.append(score["run_id"])
                 l1 = {rid for key, rid in SELECTED.items() if key.startswith("l1")}
                 self.assertEqual(row[0]["text"] == "TPA (L1)", score["run_id"] in l1)
                 if "value" not in score:
                     self.assertEqual(key, "progress")
-                    self.assertEqual([cell["text"] for cell in row[len(MODEL_HEAD):-1]], ["—", "—", "—"])
+                    self.assertEqual([cell["text"] for cell in row[score_index:-1]], ["—", "—", "—"])
                     continue
-                self.assertEqual(row[len(MODEL_HEAD) + 1]["text"], f"{score['step']:,}")
+                self.assertEqual(row[score_index + 1]["text"], f"{score['step']:,}")
                 if key == "progress":
                     self.assertLessEqual(score["step"], int(row[-2]["text"].replace(",", "")))
                     self.assertNotIn("best", score)
@@ -117,12 +119,13 @@ class TruncatedPowersTest(unittest.TestCase):
                     self.assertLessEqual(score["value"], row[-1]["value"])
         sweep = data["softmax_tpa"][0]["tables"][0]["rows"]
         self.assertEqual(set(seen) | {r[-1]["run_id"] for r in sweep}, set(SELECTED.values()))
-        for row in sweep:
-            rate, = [r for r in rates["rows"] if r[:2] == row[:2]]
-            candidates = [r for r in sweep if r[:2] == row[:2]]
+        for model in {row[0]["text"] for row in sweep}:
+            config, = [r for r in configs["rows"] if r[0]["text"] == model]
+            candidates = [r for r in sweep if r[0]["text"] == model]
             winner = min(candidates, key=lambda r: r[-1]["value"])
-            self.assertEqual(rate[-1]["text"], winner[2]["text"])
-            self.assertEqual(rate[-1]["run_id"], winner[-1]["run_id"])
+            self.assertEqual(config[:2], winner[:2])
+            self.assertEqual(config[-1]["text"], winner[2]["text"])
+            self.assertEqual(config[-1]["run_id"], winner[-1]["run_id"])
 
     def test_cutoffs_and_softmax_rates(self):
         data = json.loads(Path(__file__).with_name("truncated_powers.json").read_text())
@@ -139,7 +142,7 @@ class TruncatedPowersTest(unittest.TestCase):
             key = f"l1_r{radius}"
             self.assertIn(key, LR_RUNS)
             self.assertEqual(labels[SELECTED[key]][:2], ("TPA (L1)", f"Fixed at {radius}"))
-        for radius in (2, 4):
+        for radius in (2, 4, 6, 8):
             key = f"r{radius}"
             self.assertIn(key, LR_RUNS)
             self.assertEqual(labels[SELECTED[key]][:2], ("TPA (L2)", f"Fixed at {radius}"))

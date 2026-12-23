@@ -74,11 +74,12 @@ first two from cells the generators format. A cell or page text can carry an inl
 shows on hover, focus or tap.
 
 Truncated powers and the softmax comparison on Global learning-rate sweeps share
-`data/truncated_powers.json`. For each attention variant and cutoff, Truncated
-powers selects the completed run with the lowest validation perplexity, keeping
-selection order on exact ties. Best and final perplexity come from that run.
-Its learning rate appears in the expandable table below. Unfinished runs appear
-last and do not enter the selection. The learning-rate page keeps all rates and shows
+`data/truncated_powers.json`. For each attention variant, Truncated powers selects
+the completed run with the lowest validation perplexity across radii and learning
+rates, keeping selection order on exact ties. Best and final perplexity come from
+that run. Its radius and learning rate appear together in the expandable table.
+Unfinished runs appear last and do not enter the selection. The learning-rate
+page keeps all tested radii and learning rates for softmax and full TPA and shows
 the best values through each milestone for completed runs and the actual
 evaluations at the latest steps reached by unfinished runs. Dashes mark
 evaluations that have yet to happen.
