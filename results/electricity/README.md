@@ -20,7 +20,7 @@ favors the polynomial. The last column counts seeds on which it scores lower.
 | --- | --- | ---: | --- | ---: | ---: | ---: | ---: |
 | 0.87M | TPA (L2) | 0.141139 | Softmax | 0.141656 | +0.37% | [-0.77%, +1.51%] | 2/5 |
 | 6.9M | Query (<var>m</var> = 8) | 0.139712 | Exp | 0.139269 | -0.32% | [-1.10%, +0.46%] | 2/5 |
-| 23M | SoS 4 | 0.139416 | Exp | 0.139892 | +0.34% | [-0.60%, +1.29%] | 5/10 |
+| 23M | SoS (<var>m</var> = 4) | 0.139416 | Exp | 0.139892 | +0.34% | [-0.60%, +1.29%] | 5/10 |
 
 Standalone Ridge scores 0.146361 with the same 336 hours of history.
 <!-- /comparison -->

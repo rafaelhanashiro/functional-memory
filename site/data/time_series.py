@@ -10,15 +10,14 @@ from pathlib import Path
 from statistics import fmean, stdev
 
 from cells import bold_lowest, number, text
-from electricity_runs import HEADS, HISTORIES, RATES, SEEDS, SIZES, SIZE_SEEDS, TPA, load
+from electricity_runs import DEGREE_LABELS, HEADS, HISTORIES, RATES, SEEDS, SIZES, SIZE_SEEDS, TPA, load
 
 SITE = Path(__file__).resolve().parents[1]
 ETTH1 = SITE.parent / "experiments/etth1/results"
 METHODS = {"softmax": "Softmax", "exp": "exp",
            "static": "Static polynomial", "query": "Query polynomial"}
 MODELS = {"softmax": "Softmax", "exp": "Exp", "linear": "Fixed linear", "gdn": "GDN",
-          "query4": "Query (<var>m</var> = 4)", "query8": "Query (<var>m</var> = 8)",
-          "sos4": "SoS 4", "sos8": "SoS 8", **TPA}
+          **DEGREE_LABELS, **TPA}
 DAYS = {m: label for m, label in MODELS.items() if m != "gdn"}
 # Keep the pooled day effect on the same eight models across every size and day.
 DAY_POOL = tuple(m for m in DAYS if m != "b1_l1")
