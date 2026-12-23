@@ -24,7 +24,7 @@ $$
 \end{aligned}
 $$
 
-For split $S$, $\mathcal C_S$ is the set of customers with nonzero target variance and $y_{c,S}$ contains customer $c$’s scored targets. Under this protocol, **an sMSE of 0.12 corresponds to an average $R^2$ of 0.88**.
+For split $S$, $\mathcal C_S$ is the set of customers with nonzero target variance and $y_{c,S}$ contains customer $c$’s scored targets.
 
 > [!note]- What if a customer’s demand is constant?
 > The standardized score is undefined when the target variance is zero. We report raw MSE separately for that customer and omit them from $\mathcal C_S$. All 40 unseen test customers qualify. In the separate test on training customers, T183 had zero demand throughout 2014, so 240 of 241 customers qualify.
