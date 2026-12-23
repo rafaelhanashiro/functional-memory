@@ -96,9 +96,8 @@ The Time series tab (`time-series.html`) links to Electricity and the independen
 sMSE on unseen customers. `#results` shows 200 model-size and 450 head-count
 runs (100 shared). At each size the comparison pairs the same seeds across all ten
 models (5, 5 and 10 seeds, respectively).
-`#horizon` pools 675 day-conditioned runs and 360 controls across the eight models
-with complete comparisons. A TPA (L1) day score requires all five paired seeds
-for each size and head count in the cell. `#stability` covers 240 paired trials,
+`#horizon` pools 765 day-conditioned runs and 405 controls across nine models.
+Each size and head count has five paired seeds. `#stability` covers 240 paired trials,
 including 60 primary pairs, plus six additional TPA pairs at 23M.
 `#training` compares the supervision objectives.
 Forecasts are direct. Ridge is a separate baseline. `#ablations` covers the secondary
@@ -112,12 +111,12 @@ of its runs (configuration, completion or numerical failure, and metrics when pr
 The [ablation selection](data/electricity-ablations.csv) groups runs by the training
 settings shown in those tables. Its space-separated seeds and IDs align with the
 outcome letters C (complete) and N (numerical failure). The two selections overlap.
-Together they identify 4,462 distinct runs, including standalone Ridge. Of these,
-4,350 completed and 112 stopped on numerical checks. A numerical failure leaves
+Together they identify 4,804 distinct runs, including standalone Ridge. Of these,
+4,692 completed and 112 stopped on numerical checks. A numerical failure leaves
 the corresponding mean undefined.
 The site requires only the generated JSON and static assets to serve its tables.
 
-The generator reads only the pinned runs. While the L1 sweep is active, supply
+The generator reads only the pinned runs. While the L1 runs reside in a separate worktree, supply
 both run directories from the repository root on Kennel.
 
 ```sh

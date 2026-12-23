@@ -5,6 +5,7 @@ import re
 import unittest
 from collections import Counter
 from pathlib import Path
+from statistics import fmean
 
 from electricity_runs import SIZE_SEEDS, SIZES, check_tpa
 from time_series import MODELS
@@ -70,20 +71,23 @@ class ElectricityTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             check_tpa("b1_l1", lines, record)
 
-    def test_pending_day_cells(self):
+    def test_complete_day_comparisons(self):
         data = json.loads((ROOT / "time-series.json").read_bytes())
-        with (ROOT / "electricity-runs.csv").open() as source:
-            groups = {(int(r["layers_budget"]), int(r["heads"]), r["variant"])
-                      for r in csv.DictReader(source) if r["model"] == "b1_l1"}
-        for layers, table in zip(SIZES, data["variants"][0]["tables"], strict=True):
+        self.assertNotIn('"Pending"', json.dumps(data))
+        for table in data["variants"][0]["tables"]:
             rows = [r["cells"] if isinstance(r, dict) else r for r in table["rows"]]
-            for variant, label in (("query", "day in query"), ("coeff", "coeff")):
+            for label in ("base", "day in query", "coeff"):
                 row, = [r for r in rows if r[0]["text"] == f"TPA (L1) · {label}"]
-                for heads, cell in zip((1, 2, 4), row[1:], strict=True):
-                    if (layers, heads, variant) in groups:
-                        self.assertIn("value", cell)
-                    else:
-                        self.assertEqual(cell, {"text": "Pending", "muted": True})
+                self.assertEqual(len(row[1:]), 3)
+                for cell in row[1:]:
+                    self.assertIn("value", cell)
+        effects = data["day-effect"][0]["tables"][0]["rows"]
+        by_size = data["horizon"][0]["tables"][1:]
+        for effect, table in zip(effects, by_size, strict=True):
+            self.assertEqual(effect[0]["text"], table["choice"])
+            self.assertEqual(len(table["rows"]), 9)
+            for col in (1, 2):
+                self.assertAlmostEqual(effect[col]["value"], fmean(r[col]["value"] for r in table["rows"]))
 
     def test_direct_run_coverage(self):
         with (ROOT / "electricity-runs.csv").open() as source:
@@ -92,12 +96,15 @@ class ElectricityTest(unittest.TestCase):
         l1 = {v for row in settings if row["model"] == "b1_l1"
               for k, v in row.items() if k.isdigit() and v}
         with (ROOT / "electricity-ablations.csv").open() as source:
-            outcomes = {r: status for row in csv.DictReader(source)
+            ablations = list(csv.DictReader(source))
+            outcomes = {r: status for row in ablations
                         for r, status in zip(row["run_ids"].split(), row["status"], strict=True)}
-        self.assertEqual(len(l1), 100)
+        ablation_l1 = {r for row in ablations if row["model"] == "b1_l1" for r in row["run_ids"].split()}
+        self.assertEqual(len(l1), 190)
+        self.assertEqual(len(l1 | ablation_l1), 442)
         self.assertEqual(len(l1 & outcomes.keys()), 97)
-        self.assertEqual(len(main | outcomes.keys()), 4462)
+        self.assertEqual(len(main | outcomes.keys()), 4804)
         counts = Counter(outcomes.values())
         counts["C"] += len(main - outcomes.keys())
-        self.assertEqual(counts, {"C": 4350, "N": 112})
+        self.assertEqual(counts, {"C": 4692, "N": 112})
         self.assertEqual(outcomes["r3ee6b43eebce"], "C")

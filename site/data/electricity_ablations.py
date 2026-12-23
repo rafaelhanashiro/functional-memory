@@ -141,16 +141,13 @@ def tables(scores):
             # The head sweep repeated twelve original controls. Use them here only for head comparisons.
             repeat = variants and model in ("query4", "exp") and layers in (4, 8) and h == layers // 2 and seed in PRIMARY
             key = (model, layers, h, objective, rate, int(constant), customers, offset, patch, steps, int(repeat), seed)
-            if model == "b1_l1" and key not in scores:
-                # A partial replication never enters an average.
-                return text("Pending", muted=True)
             values.append(scores[key])
             used.add(key)
         return cell(values)
 
     def row(model, values):
         cells = list(values)
-        if any("value" in x for x in cells) and all(x["text"] != "Pending" for x in cells):
+        if any("value" in x for x in cells):
             bold_lowest(cells)
         return [text(LABELS[model]), *cells]
 

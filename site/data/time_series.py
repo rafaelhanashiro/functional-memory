@@ -19,8 +19,6 @@ METHODS = {"softmax": "Softmax", "exp": "exp",
 MODELS = {"softmax": "Softmax", "exp": "Exp", "linear": "Fixed linear", "gdn": "GDN",
           **DEGREE_LABELS, **TPA}
 DAYS = {m: label for m, label in MODELS.items() if m != "gdn"}
-# Keep the pooled day effect on the same eight models across every size and day.
-DAY_POOL = tuple(m for m in DAYS if m != "b1_l1")
 EXTRA = {m: "temp" if m in ("exp", "softmax") else "coeff" for m in DAYS if m != "linear"}
 RATES_TESTED = (0.0001, 0.001)
 SCALES = [("All sizes", tuple(SIZES)), *((label, (l,)) for l, label in SIZES.items())]
@@ -107,9 +105,6 @@ def electricity(data):
         return group
 
     def scores(m, v="base", sizes=SIZES, heads=HEADS, day=None):
-        if m == "b1_l1" and v != "base" and any(
-                (m, l, h, v, "all", RATES[l], True) not in data for l in sizes for h in heads):
-            return None
         return average([[s.mse if day is None else s.days[day] for s in runs(m, l, h, v)]
                         for l in sizes for h in heads])
 
@@ -135,15 +130,14 @@ def electricity(data):
 
 def horizon(scores):
     def mean_cell(group):
-        return number(fmean(group), 6) if group is not None else text("Pending", muted=True)
+        return number(fmean(group), 6)
 
     def by_model(sizes):
         rows = []
         for m, label in DAYS.items():
             variants = ["base", "query"] + ([EXTRA[m]] if m in EXTRA else [])
             cells = [mean_cell(scores(m, v, sizes)) for v in variants]
-            if all("value" in cell for cell in cells):
-                bold_lowest(cells)
+            bold_lowest(cells)
             if m not in EXTRA:
                 cells.append(text("—", muted=True))
             rows.append([text(label), *cells])
@@ -152,7 +146,7 @@ def horizon(scores):
     def by_day(sizes):
         rows = []
         for day in range(4):
-            base, query = [fmean(average([scores(m, v, sizes, day=day) for m in DAY_POOL]))
+            base, query = [fmean(average([scores(m, v, sizes, day=day) for m in DAYS]))
                            for v in ("base", "query")]
             rows.append([text(f"Day {day + 1}"), number(base, 6), number(query, 6), change(query, base)])
         return rows
@@ -160,8 +154,6 @@ def horizon(scores):
     def comparisons(sizes):
         def difference(label, m, v, other, control):
             left, right = scores(m, v, sizes), scores(other, control, sizes)
-            if left is None or right is None:
-                return [text(label), text("Pending", muted=True), text("—", muted=True), text("—", muted=True)]
             return paired(label, left, right)
         rows = [difference(MODELS[m] + " · " + v, m, v, m, "query") for m, v in EXTRA.items()]
         for m, name in TPA.items():
@@ -182,13 +174,13 @@ def horizon(scores):
                 for i, row in enumerate(rows)]
 
     def query_effect(l):
-        base, query = [fmean(average([scores(m, v, [l]) for m in DAY_POOL])) for v in ("base", "query")]
+        base, query = [fmean(average([scores(m, v, [l]) for m in DAYS])) for v in ("base", "query")]
         return [text(SIZES[l]), number(base, 6), number(query, 6), change(query, base)]
 
     return {
         "day-effect": [section("day-effect", "Does the forecast day help?", ["Size", "Base", "Day in query", "Change"],
                                [query_effect(l) for l in SIZES],
-                               "Equal weight for each of eight models, three head counts and five seeds. "
+                               "Equal weight for each of nine models, three head counts and five seeds. "
                                "Negative changes mean lower error than base.")],
         "horizon": [selectable("day-models", "Test sMSE by model", "Model size",
                                ["Model", "Base", "Day in query", "Day in query + extra"],

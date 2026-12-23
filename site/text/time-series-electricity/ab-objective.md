@@ -1,1 +1,1 @@
-At both learning rates, supervising **every patch** gave the lowest mean error for 9 of the 10 models with complete results across all three objectives. A single random patch tests whether varying the location of the loss can recover the benefit of training on every patch.
+At both learning rates, supervising **every patch** gave the lowest mean error for 10 of the 11 models with complete results across all three objectives. A single random patch tests whether varying the location of the loss can recover the benefit of training on every patch.
