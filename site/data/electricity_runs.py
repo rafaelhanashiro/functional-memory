@@ -81,7 +81,7 @@ def read_run(roots, rid, key, seed):
           and c.get("forecast_mode", "direct") == "direct" and day == f"{family}_{variant}"
           and c["objective"] == objective and c["peak_rate"] == rate, "matched forecast")
     if model == "b1":
-        check(record["runtime"]["attention_implementation"] == "triton_b1", "fused TPA (8, 1)")
+        check(record["runtime"]["attention_implementation"] == "triton_b1", "fused TPA")
     panel = c["scores"]["unseen_336"]
     check(panel["standardized_customers"] == 40 and panel["standardized_windows"] == 3600
           and panel["mse"] == c["test_mse"] and math.isfinite(panel["mse"]), "unseen test panel")

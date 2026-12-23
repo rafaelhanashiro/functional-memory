@@ -18,7 +18,7 @@ OFFSETS = (0, 32, 64, 96, 128, 160, 192)
 RATES_TESTED = (0.001, 0.0001)
 MODELS = ("softmax", "exp", "linear", "gdn", "query4", "query8", "sos4", "sos8", "b1", "static4", "static8")
 LABELS = {"softmax": "Softmax", "exp": "Exp", "linear": "Fixed linear", "gdn": "GDN",
-          "affine": "Affine", "sos4": "SoS 4", "sos8": "SoS 8", "b1": "TPA (8, 1)"}
+          "affine": "Affine", "sos4": "SoS 4", "sos8": "SoS 8", "b1": "TPA"}
 for name in ("Query", "Static"):
     for degree in (1, 2, 4, 8):
         LABELS[f"{name.lower()}{degree}"] = f"{name} (<var>m</var> = {degree})"

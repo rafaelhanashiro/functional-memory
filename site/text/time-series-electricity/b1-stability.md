@@ -1,1 +1,1 @@
-All nine TPA (8, 1) pairs finished, including a separate three-seed check at 23M. At 6.9M, removing the constant lowered test error on all three seeds despite much larger early gradients. At 23M, keeping the constant improved every seed and kept peak gradient norms below eight.
+All nine TPA pairs finished, including a separate three-seed check at 23M. At 6.9M, removing the constant lowered test error on all three seeds despite much larger early gradients. At 23M, keeping the constant improved every seed and kept peak gradient norms below eight.

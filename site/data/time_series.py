@@ -18,7 +18,7 @@ METHODS = {"softmax": "Softmax", "exp": "exp",
            "static": "Static polynomial", "query": "Query polynomial"}
 MODELS = {"softmax": "Softmax", "exp": "Exp", "linear": "Fixed linear", "gdn": "GDN",
           "query4": "Query (<var>m</var> = 4)", "query8": "Query (<var>m</var> = 8)",
-          "sos4": "SoS 4", "sos8": "SoS 8", "b1": "TPA (8, 1)"}
+          "sos4": "SoS 4", "sos8": "SoS 8", "b1": "TPA"}
 DAYS = {m: label for m, label in MODELS.items() if m != "gdn"}
 EXTRA = {m: "temp" if m in ("exp", "softmax") else "coeff" for m in DAYS if m != "linear"}
 RATES_TESTED = (0.0001, 0.001)
