@@ -54,11 +54,13 @@ def test_report_numbers_and_regeneration():
     table = site["scaling"][0]["tables"][0]
     table["rows"] = [row for row in table["rows"] if row[0]["text"] != report.MODELS["b1_l1"]]
     assert data["scaling"] == site["scaling"]
+    *neural, baseline_row = table["rows"]
+    assert baseline_row[1]["value"] == ridge
     assert round(ridge, 6) == 0.146361
     for i, (layers, item) in enumerate(zip(report.SIZES, data["comparisons"], strict=True), 1):
         assert item["size"] == report.SIZES[layers]
         assert item["seeds"] == len(report.SIZE_SEEDS[layers])
-        means = {row[0]["text"]: row[i]["value"] for row in table["rows"]}
+        means = {row[0]["text"]: row[i]["value"] for row in neural}
         for group, key in [(report.POLYNOMIALS, "polynomial"), (report.BASELINES, "baseline")]:
             assert item[key] == min(group, key=lambda m: means[report.MODELS[m]])
         for model in report.POLYNOMIALS:

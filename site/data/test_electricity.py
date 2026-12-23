@@ -30,11 +30,16 @@ class ElectricityTest(unittest.TestCase):
         self.assertNotIn("reductions", data)
         self.assertNotIn("differences", data)
         table = data["scaling"][0]["tables"][0]
-        self.assertEqual([row[0]["text"] for row in table["rows"]], list(MODELS.values()))
+        *neural, ridge = table["rows"]
+        self.assertEqual([row[0]["text"] for row in neural], list(MODELS.values()))
+        self.assertEqual(len(ridge), 2)
+        self.assertEqual(ridge[0]["text"], "Ridge (all sizes)")
+        self.assertEqual(ridge[1]["colspan"], len(SIZES))
+        self.assertEqual(ridge[1]["text"], "0.146361")
         for index, (layers, label) in enumerate(SIZES.items(), 1):
             self.assertIn(label, table["head"][index])
             self.assertIn(f">{len(SIZE_SEEDS[layers])} seeds<", table["head"][index])
-            cells = [row[index] for row in table["rows"]]
+            cells = [row[index] for row in neural]
             best = min(float(c["text"]) for c in cells)
             for cell in cells:
                 self.assertEqual(cell.get("best", False), float(cell["text"]) == best)
