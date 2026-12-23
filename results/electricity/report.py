@@ -2,6 +2,7 @@
 
 import sys
 from pathlib import Path
+from statistics import fmean
 
 import yaml
 
@@ -14,10 +15,23 @@ SITE_DATA = ROOT / "site/data"
 # Reuse the same run checks, seed pairing and interval calculation as the web tables.
 sys.path.insert(0, str(SITE_DATA))
 try:
-    from electricity_runs import RATES, SIZE_SEEDS, read_run
-    from time_series import MODELS, size_results
+    from electricity_runs import RATES, SIZES, SIZE_SEEDS, read_run
+    from time_series import MODELS, paired_interval, size_scores, size_table
 finally:
     sys.path.pop(0)
+
+
+POLYNOMIALS = ("b1", "sos4", "sos8", "query4", "query8")
+BASELINES = ("softmax", "exp", "linear", "gdn")
+
+
+def reduction(model, reference):
+    """Express the mean and both endpoints as percentages of the same baseline mean."""
+    differences = [b - a for a, b in zip(model, reference, strict=True)]
+    mean, radius = paired_interval(differences)
+    scale = 100 / fmean(reference)
+    return dict(gain=scale * mean, low=scale * (mean - radius), high=scale * (mean + radius),
+                wins=sum(d > 0 for d in differences))
 
 
 def comparison():
@@ -43,10 +57,19 @@ def comparison():
     # The web tables can include additional models from an active sweep.
     roles = {entry["role"] for entry in entries}
     models = {key: label for key, label in MODELS.items() if key in roles}
-    data = size_results(runs, ridge, models=models)
+    scores = size_scores(runs, models)
     if ids:
         raise ValueError(f"Unused model-size runs: {ids}")
-    return data, ridge[336]
+    comparisons = []
+    for layers, label in SIZES.items():
+        values = scores[layers]
+        comparisons.append(dict(
+            size=label, seeds=len(SIZE_SEEDS[layers]),
+            polynomial=min(POLYNOMIALS, key=lambda m: fmean(values[m])),
+            baseline=min(BASELINES, key=lambda m: fmean(values[m])),
+            pairs={m: {b: reduction(values[m], values[b]) for b in BASELINES} for m in POLYNOMIALS},
+        ))
+    return dict(scaling=[size_table(scores, ridge, models)], comparisons=comparisons), ridge[336]
 
 
 def table(data, ridge):
@@ -56,7 +79,7 @@ def table(data, ridge):
         "| Budget | Best polynomial | sMSE | Best baseline | sMSE | Reduction | 95% interval | Seeds won |",
         "| --- | --- | ---: | --- | ---: | ---: | ---: | ---: |",
     ]
-    for i, item in enumerate(data["reductions"]["sizes"]):
+    for i, item in enumerate(data["comparisons"]):
         model, baseline = item["polynomial"], item["baseline"]
         pair = item["pairs"][model][baseline]
         a, b = MODELS[model], MODELS[baseline]

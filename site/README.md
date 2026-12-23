@@ -95,9 +95,7 @@ The Time series tab (`time-series.html`) links to Electricity and the independen
 [ETTh1 study](../experiments/etth1/results/README.md). Electricity uses split-variance
 sMSE on unseen customers. `#results` shows 200 model-size and 450 head-count
 runs (100 shared). At each size the comparison pairs the same seeds across all ten
-models (5, 5 and 10 seeds, respectively). The interactive chart reports the
-paired mean difference and its two-sided Student interval as percentages of the
-reference mean. TPA (L2) is also available as the reference for TPA (L1).
+models (5, 5 and 10 seeds, respectively).
 `#horizon` pools 675 day-conditioned runs and 360 controls across the eight models
 with complete comparisons. A TPA (L1) day score requires all five paired seeds
 for each size and head count in the cell. `#stability` covers 240 paired trials,

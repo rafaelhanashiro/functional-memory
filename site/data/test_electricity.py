@@ -5,10 +5,9 @@ import re
 import unittest
 from collections import Counter
 from pathlib import Path
-from statistics import fmean
 
 from electricity_runs import SIZE_SEEDS, SIZES, check_tpa
-from time_series import reduction
+from time_series import MODELS
 
 
 ROOT = Path(__file__).resolve().parent
@@ -26,53 +25,26 @@ class ElectricityTest(unittest.TestCase):
         folder = ROOT.parent / "text/time-series-electricity"
         self.assertEqual({p.stem for p in folder.glob("*.md")} - slots, set())
 
-    def test_paired_reduction(self):
-        # Differences of 1, 0, 2, 0, 2 have sample variance 1. Pair before averaging.
-        baseline = [10, 20, 30, 40, 50]
-        result = reduction([9, 20, 28, 40, 48], baseline)
-        self.assertEqual(result["wins"], 3)
-        radius = 2.7764451052 / 5**0.5
-        for key, value in [("gain", 1), ("low", 1 - radius), ("high", 1 + radius)]:
-            self.assertAlmostEqual(result[key], 100 * value / fmean(baseline))
-        self.assertLess(result["low"], 0)
-        self.assertEqual(reduction([2] * 10, [1] * 10)["high"], -100)
-        with self.assertRaises(ValueError):
-            reduction([2] * 5, [1] * 4)
-
     def test_size_panel(self):
         data = json.loads((ROOT / "time-series.json").read_bytes())
-        rows = data["scaling"][0]["tables"][0]["rows"]
-        effects = data["reductions"]
-        names = {**effects["models"], **effects["baselines"]}
-        self.assertEqual(len(rows), len(names))
-        for index, (layers, item) in enumerate(zip(SIZES, effects["sizes"], strict=True), 1):
-            self.assertEqual(item["size"], SIZES[layers])
-            self.assertEqual(item["seeds"], len(SIZE_SEEDS[layers]))
-            means = {row[0]["text"]: row[index]["value"] for row in rows}
-            for group, key in [("models", "polynomial"), ("baselines", "baseline")]:
-                self.assertEqual(item[key], min(effects[group], key=lambda m: means[names[m]]))
-            for model in effects["models"]:
-                for baseline in effects["references"]:
-                    pair = item["pairs"][model][baseline]
-                    gain = 100 * (1 - means[names[model]] / means[names[baseline]])
-                    self.assertAlmostEqual(pair["gain"], gain)
-                    self.assertAlmostEqual((pair["low"] + pair["high"]) / 2, gain)
-                    self.assertTrue(0 <= pair["wins"] <= item["seeds"])
+        self.assertNotIn("reductions", data)
+        self.assertNotIn("differences", data)
+        table = data["scaling"][0]["tables"][0]
+        self.assertEqual([row[0]["text"] for row in table["rows"]], list(MODELS.values()))
+        for index, (layers, label) in enumerate(SIZES.items(), 1):
+            self.assertIn(label, table["head"][index])
+            self.assertIn(f">{len(SIZE_SEEDS[layers])} seeds<", table["head"][index])
+            cells = [row[index] for row in table["rows"]]
+            best = min(float(c["text"]) for c in cells)
+            for cell in cells:
+                self.assertEqual(cell.get("best", False), float(cell["text"]) == best)
 
-    def test_tpa_pairing(self):
+    def test_tpa_scores(self):
         data = json.loads((ROOT / "time-series.json").read_bytes())
-        effects = data["reductions"]
-        self.assertEqual(effects["references"]["b1"], "TPA (L2)")
-        self.assertNotIn("b1", effects["baselines"])
         rows = data["scaling"][0]["tables"][0]["rows"]
         scores = {row[0]["text"]: [c["text"] for c in row[1:]] for row in rows}
         self.assertEqual(scores["TPA (L1)"], ["0.141400", "0.140129", "0.140383"])
         self.assertEqual(scores["TPA (L2)"], ["0.141139", "0.140756", "0.140144"])
-        for item, wins in zip(effects["sizes"], (3, 3, 5), strict=True):
-            pair = item["pairs"]["b1_l1"]["b1"]
-            self.assertEqual(pair["wins"], wins)
-            self.assertLess(pair["low"], 0)
-            self.assertGreater(pair["high"], 0)
 
     def test_tpa_requires_matching_normalization_and_fused_kernel(self):
         lines = {"attention_b1: full", "attention_backend: fused", "attention_b1_learn_cutoff: true",
