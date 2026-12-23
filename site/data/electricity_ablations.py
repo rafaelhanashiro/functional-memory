@@ -9,16 +9,17 @@ from pathlib import Path
 from statistics import fmean
 
 from cells import bold_lowest, number, text
-from electricity_runs import RATES, SEEDS, SIZE_SEEDS, SIZES
+from electricity_runs import RATES, SEEDS, SIZE_SEEDS, SIZES, TPA, check_tpa
 
 PRIMARY = SEEDS[:3]
 REPLICATION = (41, 53, 67, 79, 83, 97)
 EXTENDED = SIZE_SEEDS[12]
 OFFSETS = (0, 32, 64, 96, 128, 160, 192)
 RATES_TESTED = (0.001, 0.0001)
-MODELS = ("softmax", "exp", "linear", "gdn", "query4", "query8", "sos4", "sos8", "b1", "static4", "static8")
+OFFSET_MODELS = ("softmax", "exp", "linear", "gdn", "query4", "query8", "sos4", "sos8", *TPA)
+MODELS = (*OFFSET_MODELS, "static4", "static8")
 LABELS = {"softmax": "Softmax", "exp": "Exp", "linear": "Fixed linear", "gdn": "GDN",
-          "affine": "Affine", "sos4": "SoS 4", "sos8": "SoS 8", "b1": "TPA"}
+          "affine": "Affine", "sos4": "SoS 4", "sos8": "SoS 8", **TPA}
 for name in ("Query", "Static"):
     for degree in (1, 2, 4, 8):
         LABELS[f"{name.lower()}{degree}"] = f"{name} (<var>m</var> = {degree})"
@@ -41,6 +42,7 @@ def read_score(roots, run_id, key, expected):
     check(rec["run_id"] == run_id and rec["seed"] == seed and digest.hexdigest() == rec["config"]["sha256"],
           "identity and configuration")
     lines = {line.strip() for line in cfg.decode().splitlines()}
+    check_tpa(model, lines, rec)
     depth = 16 if model == "gdn" and layers == 12 else layers
     fields = {"context": 336, "horizon": 96, "patch": patch, "customers": customers, "total_steps": steps,
               "objective": obj, "learning_rate": rate, "num_heads": heads, "num_layers": depth, "seed": seed,
@@ -138,13 +140,16 @@ def tables(scores):
             # The head sweep repeated twelve original controls. Use them here only for head comparisons.
             repeat = variants and model in ("query4", "exp") and layers in (4, 8) and h == layers // 2 and seed in PRIMARY
             key = (model, layers, h, objective, rate, int(constant), customers, offset, patch, steps, int(repeat), seed)
+            if model == "b1_l1" and key not in scores:
+                # A partial replication never enters an average.
+                return text("Pending", muted=True)
             values.append(scores[key])
             used.add(key)
         return cell(values)
 
     def row(model, values):
         cells = list(values)
-        if any("value" in x for x in cells):
+        if any("value" in x for x in cells) and all(x["text"] != "Pending" for x in cells):
             bold_lowest(cells)
         return [text(LABELS[model]), *cells]
 
@@ -166,7 +171,7 @@ def tables(scores):
                 "Bold marks the lowest error in each row."))
             by_offset = []
             for n in (8, 32):
-                for model in MODELS[:9]:
+                for model in OFFSET_MODELS:
                     cells = [score(model, customers=n, offset=i, **settings) for i in OFFSETS]
                     by_offset.append([text(f"{LABELS[model]} · {n}"), *cells])
             offsets.append(table(choice, [str(i) for i in OFFSETS], by_offset,
@@ -203,8 +208,12 @@ def tables(scores):
     budgets = []
     for m in MODELS:
         short, long = [large(m, steps=n) for n in (10000, 40000)]
-        delta = long["value"] / short["value"] - 1
-        budgets.append([*row(m, [short, long]), text(f"{delta:+.2%}".replace("-", "−"))])
+        if "value" in long and "value" in short:
+            delta = long["value"] / short["value"] - 1
+            change = text(f"{delta:+.2%}".replace("-", "−"))
+        else:
+            change = text("—", muted=True)
+        budgets.append([*row(m, [short, long]), change])
     budget = [
         table("Training length", ["10k", "40k", "Change"], budgets,
               "Three matched seeds at 23M with every patch supervised and peak rate 0.0001. "
@@ -216,7 +225,7 @@ def tables(scores):
     variants = []
     for layers, label in SIZES.items():
         models = ("linear", "affine", "query1", "query2", "static8", "query4", "query8", "sos4", "sos8",
-                  "b1", "exp", "softmax", "gdn")
+                  *TPA, "exp", "softmax", "gdn")
         variants.append(table(label, ["1 head", "2 heads", "4 heads"],
             [row(m, (score(m, layers=layers, heads=h, constant=True, rate=RATES[layers], seeds=SEEDS, variants=True)
                      for h in (1, 2, 4))) for m in models],

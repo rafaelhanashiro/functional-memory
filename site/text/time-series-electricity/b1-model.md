@@ -1,13 +1,12 @@
-In Truncated Power Attention (TPA), each head learns a positive radius $R$, initialized to 6. Subtracting the largest visible score anchors the highest weight at one before scaling.
+Suppose $n$ keys tie for the best score and all others fall outside the radius. Before mixing, each of those keys gets weight $1/n$ under **L1** and approximately $1/\sqrt n$ under **L2**. With four tied keys that is $0.25$ versus $0.5$.
+
+L1 makes each power sum to one. The mixed weights sum to $a_{i,8}+a_{i,1}$, which can be negative. L2 gives each power approximately unit Euclidean norm.
+
+For a token of width $d$, each head learns
 
 $$
-u_{ij}=\max\!\left(0,1+\frac{s_{ij}-\max_{k\le i}s_{ik}}{R}\right)
+a_{i,p}=b_p+\frac{\theta_p^\top h_i}{\sqrt d},
+\qquad R=\operatorname{softplus}(\rho)+10^{-6}.
 $$
 
-$$
-v_{ij}^{(p)}=\frac{u_{ij}^{p}}{\sqrt{\sum_{k\le i}u_{ik}^{2p}+10^{-6}}}
-\qquad
-w_{ij}=a_i v_{ij}^{(8)}+b_i v_{ij}^{(1)}
-$$
-
-The two signed coefficients are affine functions of $h_i$ and start at $(1,0)$. TPA keeps RMSNorm on queries and keys and omits RMSNorm on the head output. We use the fused Triton implementation.
+We initialize $R=6$, both $\theta_p$ vectors at zero and $(b_8,b_1)=(1,0)$. Both variants start with the eighth power alone and use fused Triton kernels.

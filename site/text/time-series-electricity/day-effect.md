@@ -1,1 +1,1 @@
-Giving the last attention block a separate query for each of the four forecast days lowers mean error by **2.09% at 0.87M**. At 6.9M and 23M the gains are below 0.2% and are small relative to seed variation.
+Across the eight models with complete day comparisons, giving the last attention block a separate query for each of the four forecast days lowers mean error by **2.09% at 0.87M**. At 6.9M and 23M the gains are below 0.2% and are small relative to seed variation.

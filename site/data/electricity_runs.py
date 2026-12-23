@@ -15,6 +15,24 @@ SIZES = {4: "0.87M", 8: "6.9M", 12: "23M"}
 HEADS = (1, 2, 4)
 RATES = {4: 0.001, 8: 0.0001, 12: 0.0001}
 HISTORIES = (96, 192, 336)
+TPA = {"b1": "TPA (L2)", "b1_l1": "TPA (L1)"}
+
+
+def check_tpa(model, lines, record):
+    """Both variants share the full B1 kernel. Older L2 recipes predate the explicit norm."""
+    norms = [line.split(": ", 1)[1] for line in lines if line.startswith("attention_b1_normalization: ")]
+    if model not in TPA:
+        if "attention_b1: full" in lines:
+            raise ValueError(f"Unexpected TPA run for {model}")
+        return
+    expected = "l1" if model == "b1_l1" else "l2"
+    runtime = record["runtime"]
+    if (not {"attention_b1: full", "attention_backend: fused", "attention_b1_learn_cutoff: true",
+             "attention_b1_cutoff: 6.0", "initialization: transformer_reference"} <= lines
+            or (norms or ["l2"]) != [expected]
+            or runtime.get("attention_b1_normalization", "l2") != expected
+            or runtime.get("attention_implementation") != "triton_b1"):
+        raise ValueError(f"{record['run_id']} does not match {TPA[model]}")
 
 
 @dataclass(frozen=True)
@@ -50,6 +68,7 @@ def read_run(roots, rid, key, seed):
                "customers: 241", "total_steps: 10000", "batch_size: 64", f"seed: {seed}",
                f"num_heads: {heads}", f"objective: {objective}", f"learning_rate: {rate}"} <= lines
               and ("constant_feature: true" in lines) == constant, "recipe")
+        check_tpa(model, lines, record)
     if record["status"] == "numerical_failure":
         failure = record["numerical_failure"]
         evidence = (path / f"numerical_failure_step_{failure['step']}.json").read_bytes()
@@ -75,13 +94,14 @@ def read_run(roots, rid, key, seed):
     best = min(rows, key=lambda r: r["val_mse"])
     check((best["step"], best["val_mse"]) == (c["best_step"], c["best_val_mse"]), "validation selection")
     family = "poly" if model.startswith(("query", "sos")) else model
+    if model in TPA:
+        family = "b1"
+        check(c["mechanism"] == family, "TPA mechanism")
     day = c.get("horizon_variant") or f"{family}_base"
     check(record["acceptance"]["status"] == "passed" and c["step"] == 10000 and c["seed"] == seed
           and c.get("comparison_layers", c["layers"]) == layers and c.get("heads", heads) == heads
           and c.get("forecast_mode", "direct") == "direct" and day == f"{family}_{variant}"
           and c["objective"] == objective and c["peak_rate"] == rate, "matched forecast")
-    if model == "b1":
-        check(record["runtime"]["attention_implementation"] == "triton_b1", "fused TPA")
     panel = c["scores"]["unseen_336"]
     check(panel["standardized_customers"] == 40 and panel["standardized_windows"] == 3600
           and panel["mse"] == c["test_mse"] and math.isfinite(panel["mse"]), "unseen test panel")

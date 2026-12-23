@@ -10,7 +10,7 @@ from pathlib import Path
 from statistics import fmean, stdev
 
 from cells import bold_lowest, number, text
-from electricity_runs import HEADS, HISTORIES, RATES, SEEDS, SIZES, SIZE_SEEDS, load
+from electricity_runs import HEADS, HISTORIES, RATES, SEEDS, SIZES, SIZE_SEEDS, TPA, load
 
 SITE = Path(__file__).resolve().parents[1]
 ETTH1 = SITE.parent / "experiments/etth1/results"
@@ -18,12 +18,14 @@ METHODS = {"softmax": "Softmax", "exp": "exp",
            "static": "Static polynomial", "query": "Query polynomial"}
 MODELS = {"softmax": "Softmax", "exp": "Exp", "linear": "Fixed linear", "gdn": "GDN",
           "query4": "Query (<var>m</var> = 4)", "query8": "Query (<var>m</var> = 8)",
-          "sos4": "SoS 4", "sos8": "SoS 8", "b1": "TPA"}
+          "sos4": "SoS 4", "sos8": "SoS 8", **TPA}
 DAYS = {m: label for m, label in MODELS.items() if m != "gdn"}
+# Keep the pooled day effect on the same eight models across every size and day.
+DAY_POOL = tuple(m for m in DAYS if m != "b1_l1")
 EXTRA = {m: "temp" if m in ("exp", "softmax") else "coeff" for m in DAYS if m != "linear"}
 RATES_TESTED = (0.0001, 0.001)
 SCALES = [("All sizes", tuple(SIZES)), *((label, (l,)) for l, label in SIZES.items())]
-POLYNOMIALS = ("b1", "sos4", "sos8", "query4", "query8")
+POLYNOMIALS = (*TPA, "sos4", "sos8", "query4", "query8")
 BASELINES = ("softmax", "exp", "linear", "gdn")
 
 
@@ -84,17 +86,20 @@ def reduction(model, reference):
                 wins=sum(d > 0 for d in differences))
 
 
-def size_results(runs, ridge):
-    errors = {l: {m: [s.mse for s in runs(m, l, l // 2, n=len(seeds))] for m in MODELS}
+def size_results(runs, ridge, models=MODELS):
+    """Compare exactly the models included in the caller's pinned selection."""
+    polynomials = [m for m in POLYNOMIALS if m in models]
+    references = (*BASELINES, "b1")
+    errors = {l: {m: [s.mse for s in runs(m, l, l // 2, n=len(seeds))] for m in models}
               for l, seeds in SIZE_SEEDS.items()}
-    rows = matrix(MODELS, lambda m: [fmean(errors[l][m]) for l in SIZES])
+    rows = matrix(models, lambda m: [fmean(errors[l][m]) for l in SIZES])
     heads = ["Model", *(f'{label}<span class="sub">{len(SIZE_SEEDS[l])} seeds</span>'
                         for l, label in SIZES.items())]
     scaling = section("size-results", "Scaling model size", heads, rows,
                       "Mean test sMSE on 40 unseen customers. Bold marks the lowest mean in each column. "
                       f"Standalone Ridge scores {ridge[336]:.6f} with the same 336 hours of history.")
     original = section("model-size", "Three seeds shared across sizes", ["Model", *SIZES.values()],
-                       matrix(MODELS, lambda m: [fmean(errors[l][m][:3]) for l in SIZES]),
+                       matrix(models, lambda m: [fmean(errors[l][m][:3]) for l in SIZES]),
                        "Test sMSE for seeds 11, 23 and 37. These runs also enter the expanded comparison.")
 
     def group(members):
@@ -105,12 +110,13 @@ def size_results(runs, ridge):
         values = errors[l]
         comparisons.append(dict(
             size=label, seeds=len(SIZE_SEEDS[l]),
-            polynomial=min(POLYNOMIALS, key=lambda m: fmean(values[m])),
+            polynomial=min(polynomials, key=lambda m: fmean(values[m])),
             baseline=min(BASELINES, key=lambda m: fmean(values[m])),
-            pairs={m: {b: reduction(values[m], values[b]) for b in BASELINES} for m in POLYNOMIALS},
+            pairs={m: {b: reduction(values[m], values[b]) for b in references} for m in polynomials},
         ))
     return dict(scaling=[scaling], original=[original],
-                reductions=dict(models=group(POLYNOMIALS), baselines=group(BASELINES), sizes=comparisons))
+                reductions=dict(models=group(polynomials), baselines=group(BASELINES),
+                                references=group(references), sizes=comparisons))
 
 
 def matrix(models, values):
@@ -130,6 +136,9 @@ def electricity(data):
         return group
 
     def scores(m, v="base", sizes=SIZES, heads=HEADS, day=None):
+        if m == "b1_l1" and v != "base" and any(
+                (m, l, h, v, "all", RATES[l], True) not in data for l in sizes for h in heads):
+            return None
         return average([[s.mse if day is None else s.days[day] for s in runs(m, l, h, v)]
                         for l in sizes for h in heads])
 
@@ -154,7 +163,8 @@ def electricity(data):
                            [(label, [paired(name + " − Exp", scores(m, sizes=[l]), scores("exp", sizes=[l]))
                                      for m, name in MODELS.items() if m != "exp"] +
                              [paired(f"{MODELS[m + '8']} − {MODELS[m + '4']}", scores(m + "8", sizes=[l]), scores(m + "4", sizes=[l]))
-                              for m in ("query", "sos")])
+                              for m in ("query", "sos")] +
+                             [paired("TPA (L1) − TPA (L2)", scores("b1_l1", sizes=[l]), scores("b1", sizes=[l]))])
                             for l, label in SIZES.items()],
                            "First model minus second. Lower counts seeds favoring the first model.")
     return dict(supervision=supervision, **size_results(runs, ridge), heads=[heads], differences=[intervals],
@@ -162,12 +172,16 @@ def electricity(data):
 
 
 def horizon(scores):
+    def mean_cell(group):
+        return number(fmean(group), 6) if group is not None else text("Pending", muted=True)
+
     def by_model(sizes):
         rows = []
         for m, label in DAYS.items():
             variants = ["base", "query"] + ([EXTRA[m]] if m in EXTRA else [])
-            cells = [number(fmean(scores(m, v, sizes)), 6) for v in variants]
-            bold_lowest(cells)
+            cells = [mean_cell(scores(m, v, sizes)) for v in variants]
+            if all("value" in cell for cell in cells):
+                bold_lowest(cells)
             if m not in EXTRA:
                 cells.append(text("—", muted=True))
             rows.append([text(label), *cells])
@@ -176,24 +190,28 @@ def horizon(scores):
     def by_day(sizes):
         rows = []
         for day in range(4):
-            base, query = [fmean(average([scores(m, v, sizes, day=day) for m in DAYS]))
+            base, query = [fmean(average([scores(m, v, sizes, day=day) for m in DAY_POOL]))
                            for v in ("base", "query")]
             rows.append([text(f"Day {day + 1}"), number(base, 6), number(query, 6), change(query, base)])
         return rows
 
     def comparisons(sizes):
         def difference(label, m, v, other, control):
-            return paired(label, scores(m, v, sizes), scores(other, control, sizes))
+            left, right = scores(m, v, sizes), scores(other, control, sizes)
+            if left is None or right is None:
+                return [text(label), text("Pending", muted=True), text("—", muted=True), text("—", muted=True)]
+            return paired(label, left, right)
         rows = [difference(MODELS[m] + " · " + v, m, v, m, "query") for m, v in EXTRA.items()]
-        rows += [difference(f"{MODELS['b1']} coeff − Exp temp", "b1", "coeff", "exp", "temp"),
-                 difference(f"{MODELS['b1']} query − Exp query", "b1", "query", "exp", "query")]
+        for m, name in TPA.items():
+            rows += [difference(f"{name} coeff − Exp temp", m, "coeff", "exp", "temp"),
+                     difference(f"{name} query − Exp query", m, "query", "exp", "query")]
         return rows
 
     def variants(l):
         rows = []
         for m, label in DAYS.items():
             for v in ["base", "query"] + ([EXTRA[m]] if m in EXTRA else []):
-                cells = [number(fmean(scores(m, v, [l], [h])), 6) for h in HEADS]
+                cells = [mean_cell(scores(m, v, [l], [h])) for h in HEADS]
                 variant = "day in query" if v == "query" else v
                 rows.append([text(f"{label} · {variant}"), *cells])
         for col in range(1, 4):
@@ -202,7 +220,7 @@ def horizon(scores):
                 for i, row in enumerate(rows)]
 
     def query_effect(l):
-        base, query = [fmean(average([scores(m, v, [l]) for m in DAYS])) for v in ("base", "query")]
+        base, query = [fmean(average([scores(m, v, [l]) for m in DAY_POOL])) for v in ("base", "query")]
         return [text(SIZES[l]), number(base, 6), number(query, 6), change(query, base)]
 
     return {
@@ -223,8 +241,8 @@ def horizon(scores):
         "day-pairs": [selectable("day-pairs", "Paired effects of day conditioning", "Model size",
                                  ["Comparison", "Δ sMSE", "95% interval", "Lower"],
                                  [(label, comparisons(ll)) for label, ll in SCALES],
-                                 "The first seven rows subtract query alone from query plus the extra input. "
-                                 "The final two compare TPA with Exp. Lower counts seeds with a negative difference.")],
+                                 "Within each model, we subtract query alone from query plus the extra input. "
+                                 "The final four rows compare the two TPA variants with Exp. Lower counts seeds with a negative difference.")],
         "variants": [selectable("day-heads", "All variants by head count", "Model size",
                                 ["Variant", "1 head", "2 heads", "4 heads"],
                                 [(label, variants(l)) for l, label in SIZES.items()],
@@ -254,11 +272,14 @@ def coordinate(runs):
             rows.append([text(label), *[text(f"{count}/24") for count in counts]])
         return rows
 
-    def b1(l):
-        off, on = pair("b1", l)
-        return [[text(str(s)), number(a.mse, 6), number(b.mse, 6),
-                 text(f"{a.gradient:.4g}"), text(f"{b.gradient:.4g}")]
-                for s, a, b in zip(SEEDS[:3], off, on, strict=True)]
+    def tpa_rows(l):
+        rows = []
+        for model, label in TPA.items():
+            off, on = pair(model, l)
+            for s, a, b in zip(SEEDS[:3], off, on, strict=True):
+                rows.append([text(label), text(str(s)), number(a.mse, 6), number(b.mse, 6),
+                             text(f"{a.gradient:.4g}"), text(f"{b.gradient:.4g}")])
+        return rows
 
     return {
         "coordinate": [selectable("coordinate", "The constant input coordinate", "Model size",
@@ -266,9 +287,9 @@ def coordinate(runs):
                                   [(SIZES[l], primary(l)) for l in (4, 8)],
                                   "Mean test sMSE over three seeds. A dash marks an incomplete mean. "
                                   "All runs with the constant succeeded."),
-                       selectable("b1-stability", f"{MODELS['b1']} gradients and test error", "Model size",
-                                  ["Seed", "sMSE off", "sMSE on", "Peak off", "Peak on"],
-                                  [(label, b1(l)) for l, label in SIZES.items()],
+                       selectable("b1-stability", "TPA gradients and test error", "Model size",
+                                  ["Model", "Seed", "sMSE off", "sMSE on", "Peak off", "Peak on"],
+                                  [(label, tpa_rows(l)) for l, label in SIZES.items()],
                                   "Peak is the largest gradient norm before clipping in the first 500 updates. "
                                   "Off omits the constant. On includes it.")],
         "failures": [section("stability", "Numerical failures across both training objectives",

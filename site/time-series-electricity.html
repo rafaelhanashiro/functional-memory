@@ -108,7 +108,7 @@
         <h2 data-title="attention">Attention mechanisms</h2>
         <div class="text-block" data-text="direct-attention"></div>
         <details class="collapsible-section">
-          <summary>How TPA works</summary>
+          <summary>How L1 and L2 scale the two powers</summary>
           <div class="collapsible-body text-block" data-text="b1-model"></div>
         </details>
       </section>
@@ -135,13 +135,13 @@
             <label>Polynomial model
               <select data-model><option value="">Lowest mean at each size</option></select>
             </label>
-            <label>Baseline
-              <select data-baseline><option value="">Lowest mean at each size</option></select>
+            <label>Reference
+              <select data-baseline><option value="">Lowest baseline mean at each size</option></select>
             </label>
           </div>
           <div data-effects aria-live="polite" aria-atomic="true"></div>
           <figcaption class="table-caption">
-            Positive values favor the polynomial model. The dot shows the reduction in test sMSE.
+            Positive values favor the selected polynomial model. The dot shows the reduction in test sMSE.
             The line shows its 95% interval. Wins count seeds with lower error.
           </figcaption>
         </figure>
@@ -152,7 +152,7 @@
       </section>
       <div data-source="data/time-series.json" data-key="heads"></div>
       <details class="collapsible-section">
-        <summary>Paired differences from Exp and the effect of polynomial degree</summary>
+        <summary>Paired differences by attention mechanism, degree and TPA normalization</summary>
         <div class="collapsible-body">
           <div class="text-block" data-text="seed-intervals"></div>
           <div data-source="data/time-series.json" data-key="differences"></div>
@@ -174,14 +174,14 @@
         </div>
       </details>
       <details class="collapsible-section">
-        <summary>All 15 day-conditioned variants and eight controls by head count</summary>
+        <summary>All day-conditioned variants and controls by head count</summary>
         <div class="collapsible-body" data-source="data/time-series.json" data-key="variants"></div>
       </details>
     </div>
     <div class="tab-panel" role="tabpanel" id="panel-stability" aria-labelledby="tab-stability" data-panel="stability" hidden>
       <div data-source="data/time-series.json" data-key="coordinate"></div>
       <details class="collapsible-section">
-        <summary>All 216 pairs across objectives and learning rates</summary>
+        <summary>All 240 pairs across objectives and learning rates</summary>
         <div class="collapsible-body" data-source="data/time-series.json" data-key="failures"></div>
       </details>
     </div>

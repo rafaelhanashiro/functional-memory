@@ -1,4 +1,4 @@
-"""The report and web tables compare the same runs and seed pairs."""
+"""Every pinned model uses the same runs and seed pairs in the report and web tables."""
 
 import csv
 import json
@@ -14,6 +14,8 @@ def test_selected_runs_match_the_site():
         for row in csv.DictReader(stream):
             model = row["model"]
             budget = int(row["layers_budget"])
+            if model == "b1_l1":  # Additional website model outside this report's selection.
+                continue
             if model == "ridge":
                 seeds = (11,)
             elif (model in report.MODELS and int(row["heads"]) == budget // 2
@@ -32,6 +34,15 @@ def test_selected_runs_match_the_site():
 def test_report_numbers_and_regeneration():
     data, ridge = report.comparison()
     site = json.loads((report.SITE_DATA / "time-series.json").read_text())
+    # Remove only the additional L1 series. The leaders and every other pair must agree.
+    effects = site["reductions"]
+    label = effects["models"].pop("b1_l1")
+    assert label == "TPA (L1)"
+    for item in effects["sizes"]:
+        item["pairs"].pop("b1_l1")
+    for panel in ("scaling", "original"):
+        table = site[panel][0]["tables"][0]
+        table["rows"] = [row for row in table["rows"] if row[0]["text"] != label]
     for key, value in data.items():
         assert value == site[key]
     assert round(ridge, 6) == 0.146361

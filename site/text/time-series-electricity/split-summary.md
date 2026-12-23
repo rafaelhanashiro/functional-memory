@@ -1,1 +1,0 @@
-We predict four days of hourly demand from two weeks of history. [Results](#results) compare nine models on 40 unseen customers. We also test whether attention benefits from knowing the [forecast day](#horizon) and whether a [constant input](#stability) stabilizes training.

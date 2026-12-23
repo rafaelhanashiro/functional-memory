@@ -12,11 +12,12 @@ at http://127.0.0.1:8765. Elsewhere, such as a laptop with Python 3.9 or later, 
 `python3 site/serve.py --port 8766` from the repository root and open http://127.0.0.1:8766
 (another port while a tunnel holds 8765); edits there are saved in that checkout.
 
-A read-only copy is public at https://rafaelhanashiro.github.io/functional-memory/, served by
-GitHub Pages from the `gh-pages` branch. Pushing `main` does not change it: after pushing, run
-`python3 site/publish.py` from any checkout to publish the committed site there (`--build DIR`
-only builds it, to look at first). It leaves out Literature, Meetings, Plan, Notes and
-every editing control; `public/` holds the read-only modules it uses instead.
+After each website edit, commit and push the website source to `main`, then run
+`python3 site/publish.py` from that revision to update `gh-pages`. Verify the changes at
+[the public site](https://rafaelhanashiro.github.io/functional-memory/). Use
+`python3 site/publish.py --build DIR` to preview the committed snapshot or compare it
+with the deployment. The read-only site excludes Literature, Meetings, Plan, Notes
+and editing controls. Its replacement modules live in `public/`.
 
 The Literature, Meetings and Notes tabs are the user's own and are kept only in the checkout that
 holds their folders, `literature/`, `meeting/` and `notes/`, on the user's laptop. The repository
@@ -92,14 +93,17 @@ python3 site/data/truncated_powers.py --runs experiments/transformer_pp/runs \
 
 The Time series tab (`time-series.html`) links to Electricity and the independent
 [ETTh1 study](../experiments/etth1/results/README.md). Electricity uses split-variance
-sMSE on unseen customers. `#results` shows 180 model-size and 405 head-count
-runs (90 shared). The original 81 model-size runs are a subset. For each size
-the comparison pairs the same seeds across all nine models (5, 5 and 10 seeds,
-respectively). The interactive chart reports the paired mean difference and
-its two-sided Student interval as percentages of the observed baseline mean.
-`#horizon` compares 675 day-conditioned runs with 360 of those
-controls. `#stability` covers 216 paired trials, including 54 primary pairs, plus
-the three additional TPA (8, 1) pairs at 23M. `#training` compares the supervision objectives.
+sMSE on unseen customers. `#results` shows 200 model-size and 450 head-count
+runs (100 shared). The 90 runs with the three shared seeds are a subset of the
+model-size runs. At each size the comparison pairs the same seeds across all ten
+models (5, 5 and 10 seeds, respectively). The interactive chart reports the
+paired mean difference and its two-sided Student interval as percentages of the
+reference mean. TPA (L2) is also available as the reference for TPA (L1).
+`#horizon` pools 675 day-conditioned runs and 360 controls across the eight models
+with complete comparisons. A TPA (L1) day score requires all five paired seeds
+for each size and head count in the cell. `#stability` covers 240 paired trials,
+including 60 primary pairs, plus six additional TPA pairs at 23M.
+`#training` compares the supervision objectives.
 Forecasts are direct. Ridge is a separate baseline. `#ablations` covers the secondary
 experiments on customer subsets, patch length, supervision, learning rate,
 training duration and attention variants.
@@ -111,13 +115,21 @@ of its runs (configuration, completion or numerical failure, and metrics when pr
 The [ablation selection](data/electricity-ablations.csv) groups runs by the training
 settings shown in those tables. Its space-separated seeds and IDs align with the
 outcome letters C (complete) and N (numerical failure). The two selections overlap.
-Together they identify 4,362 distinct runs, including standalone Ridge. Of these,
-4,250 completed and 112 stopped on numerical checks. A numerical failure leaves
+Together they identify 4,462 distinct runs, including standalone Ridge. Of these,
+4,350 completed and 112 stopped on numerical checks. A numerical failure leaves
 the corresponding mean undefined.
 The site requires only the generated JSON and static assets to serve its tables.
 
-To refresh the page, run `python3 site/data/time_series.py` from the repository
-root. It reads the listed IDs from `experiments/electricity/runs/`. The generator checks
+The generator reads only the pinned runs. While the L1 sweep is active, supply
+both run directories from the repository root on Kennel.
+
+```sh
+python3 site/data/time_series.py --runs experiments/electricity/runs \
+  "$HOME/.codex/worktrees/electricity-tpa-l1/functional-memory/experiments/electricity/runs"
+```
+
+Once all listed IDs are in `experiments/electricity/runs/`, use
+`python3 site/data/time_series.py`. The generator checks
 the earliest validation minimum and reports completed forecasts on the same 336-hour
 test context except for the explicit context comparison. Intervals average differences
 within each seed before calculating the paired Student interval.
@@ -152,7 +164,7 @@ an active run's checkbox closes it out after asking, and its arrow sends it back
 the group of the same name on the other side. Every change saves both lists through `serve.py`
 (`/api/queue`), which refuses a save made against an older revision. The file is the user's: never
 write, reset, or regenerate it, and commit it only when asked.
-A teal box under both lists tracks the six B1 attention runs (`text/queue/b1.md`).
+A teal box under both lists tracks TPA and softmax (`text/queue/b1.md`) and links to their comparisons.
 A blue box below it holds another of the user's texts (`text/queue/running.md`), hidden
 while empty, a violet box under it does the same for ORCD's runs (`text/queue/running-orcd.md`),
 and an orange box under that does the same for Gemini's runs (`text/queue/running-gemini.md`).

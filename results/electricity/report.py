@@ -40,7 +40,10 @@ def comparison():
         return scores
 
     ridge, _ = read_run(roots, ids.pop(("ridge", 0, 11)), ("ridge", 0, 0, "base", "fit", 0, False), 11)
-    data = size_results(runs, ridge)
+    # The web tables can include additional models from an active sweep.
+    roles = {entry["role"] for entry in entries}
+    models = {key: label for key, label in MODELS.items() if key in roles}
+    data = size_results(runs, ridge, models=models)
     if ids:
         raise ValueError(f"Unused model-size runs: {ids}")
     return data, ridge[336]
