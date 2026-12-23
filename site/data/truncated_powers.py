@@ -33,7 +33,8 @@ SELECTED = {
 }
 LR_RUNS = ("sm1", "sm2", "sm3", "sm4", "sm5", "sm6",
            "base", "learned", "r4", "r2", "l1", "l1_r4", "l1_r3", "l1_r2")
-HEAD = ["Attention", "Cutoff <var>R</var>", "LR"]
+MODEL_HEAD = ["Attention", "Cutoff <var>R</var>"]
+HEAD = MODEL_HEAD + ["LR"]
 
 
 @dataclass
@@ -46,8 +47,11 @@ class Run:
     updated: datetime
     scores: dict[int, float]
 
+    def model_cells(self):
+        return [text(self.model), text(self.cutoff, muted=self.cutoff == "—")]
+
     def label(self):
-        return [text(self.model), text(self.cutoff, muted=self.cutoff == "—"), text(f"{self.rate}×")]
+        return self.model_cells() + [text(f"{self.rate}×")]
 
     def best(self, through=STEPS):
         value, step = min((v, s) for s, v in self.scores.items() if s <= through)
@@ -69,7 +73,7 @@ def load(run: Path, *, paused: bool = False, queued: bool = False) -> Run:
     mode = model.get("attention_b1", "none")
     cutoff = "—"
     if mode in ("full", "degree8"):
-        label = "TPA" if mode == "full" else "TPA (8 only)"
+        label = "TPA (L2)" if mode == "full" else "TPA (8 only)"
         normalization = model.get("attention_b1_normalization", "l2")
         if normalization == "l1" and mode == "full":
             label = "TPA (L1)"
@@ -155,34 +159,49 @@ def progress_table(runs: list[Run]) -> dict:
                        "A dash marks a step the run has yet to reach."}
 
 
-def tables(runs: dict[str, Run]) -> dict:
-    completed, pending = [], []
+def best_completed(runs: dict[str, Run]) -> list[Run]:
+    """Keep one rate per model and cutoff, breaking exact ties by selection order."""
+    winners = {}
     for run in runs.values():
+        if run.status != "complete":
+            continue
+        key = run.model, run.cutoff
+        if key not in winners or min(run.scores.values()) < min(winners[key].scores.values()):
+            winners[key] = run
+    return list(winners.values())
+
+
+def tables(runs: dict[str, Run]) -> dict:
+    completed, rates, pending = [], [], []
+    for run in best_completed(runs):
+        best = run.best()
+        completed.append(run.model_cells() + [best, text(f"{best['step']:,}"), number(run.scores[STEPS], 4, run.run_id)])
+        rates.append(run.model_cells() + [dict(text(f"{run.rate}×"), run_id=run.run_id)])
+    for run in runs.values():
+        if run.status == "complete":
+            continue
         if run.scores:
             best = run.best()
-            row = run.label() + [best, text(f"{best['step']:,}")]
+            row = run.model_cells() + [best, text(f"{best['step']:,}")]
         else:
-            row = run.label() + [dict(text("—", muted=True), run_id=run.run_id), text("—", muted=True)]
-        if run.status == "complete":
-            completed.append(row + [number(run.scores[STEPS], 4, run.run_id)])
-        else:
-            last = text(f"{max(run.scores):,}") if run.scores else text("—", muted=True)
-            status = "Preflight" if run.status == "acceptance" else run.status.replace("_", " ").capitalize()
-            pending.append(row + [last, text(status)])
-    bold_lowest([row[len(HEAD)] for row in completed])
+            row = run.model_cells() + [dict(text("—", muted=True), run_id=run.run_id), text("—", muted=True)]
+        last = text(f"{max(run.scores):,}") if run.scores else text("—", muted=True)
+        status = "Preflight" if run.status == "acceptance" else run.status.replace("_", " ").capitalize()
+        pending.append(row + [last, text(status)])
+    bold_lowest([row[len(MODEL_HEAD)] for row in completed])
     bold_lowest([row[-1] for row in completed])
-    header = HEAD + ["Best PPL", "Best step"]
+    header = MODEL_HEAD + ["Best PPL", "Best step"]
     sections = [{"key": "completed", "title": "Completed runs", "tables": [
         {"head": header + ["Final PPL"], "rows": completed,
-         "caption": "Transformer++ · 15 layers · width 896 · 7,570 steps · seed 42. "
-                    "The 1× learning rate peaks at 0.001 and decays to 0.0001. "
-                    "TPA divides each power by its L2 norm, or by its sum for TPA (L1)."}]}]
+         "caption": "Transformer++ · 15 layers · width 896 · 7,570 steps · seed 42."},
+        {"summary": "Best learning rates", "head": MODEL_HEAD + ["Best LR"], "rows": rates,
+         "caption": "The 1× learning rate peaks at 0.001 and decays to 0.0001."}]}]
     stamp = max(run.updated for run in runs.values()).astimezone(ZoneInfo("America/New_York"))
     snapshot = f"Latest run update on {stamp:%d %B %Y at %H:%M %Z}."
     if pending:
         sections.append({"key": "progress", "title": "Unfinished runs", "tables": [
-            {"head": header + ["Last evaluation", "Status"], "rows": pending,
-             "caption": f"{snapshot} A dash in a score column means the first evaluation is pending."}]})
+            {"head": header + ["Last eval", "Status"], "rows": pending,
+             "caption": snapshot}]})
     lr = [runs[key] for key in LR_RUNS]
     finished = learning_rate_table([run for run in lr if run.status == "complete"])
     comparisons = [dict(finished, title="Completed runs")]
