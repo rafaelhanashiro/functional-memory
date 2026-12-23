@@ -96,6 +96,36 @@
   #context-label { grid-column: 1 / -1; }
 }
 
+/* Keep each input with its weight when both formulas need the same column. */
+#panel-models [data-text="direct-attention"] :is(th, td) { font-size: clamp(0.875rem, 1.75vw, 1rem); }
+#panel-models [data-text="direct-attention"] :is(th, td):first-child { width: 23%; }
+@media (max-width: 800px) {
+  #panel-models [data-text="direct-attention"] tr {
+    display: grid;
+    grid-template-columns: 27% 73%;
+    align-items: center;
+    border-bottom: 1px solid var(--rule);
+    padding-block: 5px;
+  }
+  #panel-models [data-text="direct-attention"] :is(th, td) {
+    font-size: clamp(0.75rem, 3.6vw - 2px, 1rem);
+    border: 0;
+    padding: 3px 0;
+  }
+  #panel-models [data-text="direct-attention"] :is(th, td):first-child {
+    grid-row: span 2;
+    width: auto;
+    padding-right: 6px;
+  }
+}
+
+/* Ridge has a single score spanning all model sizes. */
+#comparison tr:has(> td[colspan]) {
+  background: #ffedcf;
+  color: #713b12;
+}
+#comparison tr:has(> td[colspan]) td { border-top: 1px solid #e8bf85; }
+
 /* Keep the model visible when the offset columns need horizontal scrolling. */
 #panel-ablations .results-table :is(th, td) { padding-inline: clamp(6px, 1vw, 14px); }
 #panel-ablations .results-table :is(th, td):first-child {

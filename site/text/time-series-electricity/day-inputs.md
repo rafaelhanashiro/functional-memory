@@ -1,6 +1,6 @@
-**Base** predicts all 96 hours from one final hidden state. For day $b\in\{1,2,3,4\}$, the conditioned models add a learned offset $e_b$ to the normalized token $h_i$ before the final query projection. We keep the 24 outputs for that day. Keys and values stay shared.
+**Base** predicts all 96 hours from one final hidden state. For day $b\in\{1,2,3,4\}$, the conditioned models add a learned offset $e_b$ to the normalized residual stream $x_i$ before the final query projection. We keep the 24 outputs for that day. Keys and values stay shared.
 
-| Variant | Inputs using $h_i+e_b$ |
+| Variant | Inputs using $x_i+e_b$ |
 | --- | --- |
 | Day in query | The query projection alone |
 | Day in query + temperature | The query and a learned per-head score multiplier for Exp or Softmax |

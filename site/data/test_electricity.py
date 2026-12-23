@@ -33,7 +33,7 @@ class ElectricityTest(unittest.TestCase):
         *neural, ridge = table["rows"]
         self.assertEqual([row[0]["text"] for row in neural], list(MODELS.values()))
         self.assertEqual(len(ridge), 2)
-        self.assertEqual(ridge[0]["text"], "Ridge (all sizes)")
+        self.assertEqual(ridge[0]["text"], "Ridge")
         self.assertEqual(ridge[1]["colspan"], len(SIZES))
         self.assertEqual(ridge[1]["text"], "0.146361")
         for index, (layers, label) in enumerate(SIZES.items(), 1):
