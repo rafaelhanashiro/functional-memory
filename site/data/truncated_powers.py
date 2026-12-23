@@ -1,7 +1,7 @@
 """Build the Truncated powers page and the softmax comparison on Learning-rate sweeps.
 
 Run python3 site/data/truncated_powers.py only when asked to refresh the results.
-Report validation-best perplexity separately for completed and unfinished runs.
+Report validation-best and final perplexity separately. Keep unfinished runs visible.
 """
 from __future__ import annotations
 
@@ -25,11 +25,12 @@ STEPS = 7570
 SELECTED = {
     "learned": "re7c7490c2f7d", "r8": "r7f4297012a73", "base": "r8ce4d75dd495",
     "query": "r25fffc16c2f3", "sm1": "r9040f12f3d80", "sm2": "r2a732460bb4f",
-    "sm3": "r0c8ff0604fc6", "l1": "r8a6b77ca5bd0",
+    "sm3": "r0c8ff0604fc6", "sm4": "rb419927015bc",
+    "l1": "r8a6b77ca5bd0", "l1_r4": "r1ff77fb7a8da",
     "r2": "r40be3b2983f7", "r4": "r74775f35e644",
     "r6": "rb1f5a5c6168a", "degree8": "ra4cd853c76ed", "gated": "r72b0a52d95c0",
 }
-LR_RUNS = ("sm1", "sm2", "sm3", "base", "learned")
+LR_RUNS = ("sm1", "sm2", "sm3", "sm4", "base", "learned", "l1", "r4", "l1_r4")
 HEAD = ["Attention", "Cutoff <var>R</var>", "LR"]
 
 
@@ -76,7 +77,8 @@ def load(run: Path, *, paused: bool = False, queued: bool = False) -> Run:
         cutoff = f"{prefix} {model['attention_b1_cutoff']:g}"
     elif mode == "gated_softmax":
         label = "Gated softmax"
-    elif model["attention_backend"] == "cudnn" and model["attention_normalization"]:
+    elif (model["attention_backend"] == "cudnn" and model["attention_normalization"]
+          and model["attention_degree"] is None):
         label = "Softmax"
     elif model["attention_degree"] == 8 and model["attention_coefficient_conditioning"] == "query":
         label = "Query polynomial (8)"
@@ -84,28 +86,42 @@ def load(run: Path, *, paused: bool = False, queued: bool = False) -> Run:
         raise ValueError(f"Unknown attention for {run.name}")
 
     rate = optim["learning_rate"] * 1000
-    if rate not in (1, 2, 3) or not math.isclose(optim["min_learning_rate"], rate / 10000):
+    if rate not in (1, 2, 3, 4) or not math.isclose(optim["min_learning_rate"], rate / 10000):
         raise ValueError(f"Unexpected LR for {run.name}")
-    scores = {}
-    with (run / "metrics.jsonl").open() as source:
-        for line in source:
-            row = json.loads(line)
-            step, ppl = row["step"], row["validation_perplexity"]
-            if step <= max(scores, default=0) or not math.isfinite(ppl) or ppl < 1:
-                raise ValueError(f"Invalid validation at {run.name} step {step}")
-            scores[step] = ppl
     status = record["status"]
     if paused or queued:
         # A requeued job can still have the previous attempt's status.
-        if (paused and queued) or status not in ("submitted", "acceptance", "running"):
+        if (paused and queued) or status not in ("submitted", "acceptance", "running", "paused"):
             raise ValueError(f"Invalid queue status for {run.name} with record status {status}")
         status = "paused" if paused else "queued"
-    result = Run(run.name, label, cutoff, int(rate),
-                 status, datetime.fromisoformat(record["updated_utc"]), scores)
+    updated = (record.get("updated_utc") or (record.get("attempts") or [{}])[-1].get("started_utc")
+               or record.get("submission", {}).get("submitted_utc"))
+    if not updated:
+        raise ValueError(f"Missing run timestamp for {run.name}")
+    scores = {}
+    metrics = run / "metrics.jsonl"
+    if metrics.exists():
+        with metrics.open() as source:
+            for line in source:
+                row = json.loads(line)
+                step, ppl = row["step"], row["validation_perplexity"]
+                if step <= max(scores, default=0) or not math.isfinite(ppl) or ppl < 1:
+                    raise ValueError(f"Invalid validation at {run.name} step {step}")
+                scores[step] = ppl
+    result = Run(run.name, label, cutoff, int(rate), status, datetime.fromisoformat(updated), scores)
+    if not scores:
+        # An allocation or pilot is not a production evaluation.
+        if status == "complete" or record.get("step") or (run / "best_validation.json").exists():
+            raise ValueError(f"Missing validation metrics for {run.name}")
+        return result
     best = json.loads((run / "best_validation.json").read_bytes())
     if (max(scores) != record["step"] or (status == "complete" and max(scores) != STEPS)
             or result.best()["step"] != best["step"] or result.best()["value"] != best["validation_perplexity"]):
         raise ValueError(f"Validation files disagree for {run.name}. Check for a save in progress.")
+    if status == "complete":
+        completion = json.loads((run / "completion.json").read_bytes())
+        if completion["final_step"] != STEPS or completion["validation_perplexity"] != scores[STEPS]:
+            raise ValueError(f"Terminal evaluation disagrees for {run.name}")
     return result
 
 
@@ -123,32 +139,58 @@ def learning_rate_table(runs: list[Run]) -> dict:
             "caption": caption}
 
 
+def progress_table(runs: list[Run]) -> dict:
+    # Show each unfinished run's latest evaluation alongside the same steps of
+    # the controls, without truncating the separate table of completed runs.
+    latest = {max(run.scores) for run in runs if run.status != "complete" and run.scores}
+    steps = sorted(latest)
+    rows = [run.label() + [number(run.scores[s], 4, run.run_id) if s in run.scores
+                           else text("—", muted=True) for s in steps] for run in runs]
+    for column in range(len(HEAD), len(HEAD) + len(steps)):
+        bold_lowest([row[column] for row in rows])
+    return {"head": HEAD + [f"Step {s:,}" for s in steps], "rows": rows,
+            "title": "Matched evaluations",
+            "caption": "Validation PPL at each unfinished run’s latest evaluation. "
+                       "A dash marks a step the run has yet to reach."}
+
+
 def tables(runs: dict[str, Run]) -> dict:
     completed, pending = [], []
     for run in runs.values():
-        best = run.best()
-        row = run.label() + [best, text(f"{best['step']:,}")]
-        if run.status == "complete":
-            completed.append(row)
+        if run.scores:
+            best = run.best()
+            row = run.label() + [best, text(f"{best['step']:,}")]
         else:
-            pending.append(row + [text(f"{max(run.scores):,}"), text(run.status.replace("_", " ").capitalize())])
+            row = run.label() + [dict(text("—", muted=True), run_id=run.run_id), text("—", muted=True)]
+        if run.status == "complete":
+            completed.append(row + [number(run.scores[STEPS], 4, run.run_id)])
+        else:
+            last = text(f"{max(run.scores):,}") if run.scores else text("—", muted=True)
+            status = "Preflight" if run.status == "acceptance" else run.status.replace("_", " ").capitalize()
+            pending.append(row + [last, text(status)])
     bold_lowest([row[len(HEAD)] for row in completed])
+    bold_lowest([row[-1] for row in completed])
     header = HEAD + ["Best PPL", "Best step"]
     sections = [{"key": "completed", "title": "Completed runs", "tables": [
-        {"head": header, "rows": completed,
+        {"head": header + ["Final PPL"], "rows": completed,
          "caption": "Transformer++ · 15 layers · width 896 · 7,570 steps · seed 42. "
                     "The 1× learning rate peaks at 0.001 and decays to 0.0001. "
                     "TPA divides each power by its L2 norm, or by its sum for TPA (L1)."}]}]
     stamp = max(run.updated for run in runs.values()).astimezone(ZoneInfo("America/New_York"))
-    snapshot = f"Measurements through {stamp:%d %B %Y, %H:%M %Z}."
+    snapshot = f"Latest run update on {stamp:%d %B %Y at %H:%M %Z}."
     if pending:
         sections.append({"key": "progress", "title": "Unfinished runs", "tables": [
             {"head": header + ["Last evaluation", "Status"], "rows": pending,
-             "caption": snapshot}]})
-    lr = learning_rate_table([runs[key] for key in LR_RUNS])
+             "caption": f"{snapshot} A dash in a score column means the first evaluation is pending."}]})
+    lr = [runs[key] for key in LR_RUNS]
+    finished = learning_rate_table([run for run in lr if run.status == "complete"])
+    comparisons = [dict(finished, title="Completed runs")]
+    if any(run.status != "complete" and run.scores for run in lr):
+        progress = progress_table(lr)
+        comparisons.append(dict(progress, caption=f"{snapshot} {progress['caption']}"))
     return {"truncated_powers": sections,
             "softmax_tpa": [{"key": "softmax-tpa", "title": "Softmax and truncated powers",
-                             "tables": [dict(lr, caption=f"{snapshot} {lr['caption']}")]}]}
+                             "tables": comparisons}]}
 
 
 def main():

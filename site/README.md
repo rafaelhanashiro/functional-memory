@@ -72,6 +72,24 @@ first two from cells the generators format. A cell or page text can carry an inl
 `.definition-term` button whose `popovertarget` names a `.definition-popup`, which `definitions.js`
 shows on hover, focus or tap.
 
+Truncated powers and the softmax comparison on Global learning-rate sweeps share
+`data/truncated_powers.json`. Truncated powers shows the best and final validation
+perplexities of completed Transformer++ runs, then the latest results for
+unfinished ones. Only the learning-rate page compares shared steps. It shows
+the best values through each milestone for completed runs and the actual
+evaluations at the latest steps reached by unfinished runs. Dashes mark
+evaluations that have yet to happen.
+For a requested refresh, check Slurm and pass held run IDs with `--paused` and
+runs waiting for resources with `--queued`. Update or omit those flags as needed.
+While the runs are in separate worktrees, run from the repository root.
+
+```bash
+python3 site/data/truncated_powers.py --runs experiments/transformer_pp/runs \
+  worktrees/{b1,b1-canonical,tpa-cutoffs-softmax,tpa-l1,tpa-l1-r4,softmax-lr4}/experiments/transformer_pp/runs \
+  --paused r72b0a52d95c0 ra4cd853c76ed r74775f35e644 r40be3b2983f7 \
+  --queued rb1f5a5c6168a
+```
+
 The Time series tab (`time-series.html`) links to Electricity and the independent
 [ETTh1 study](../experiments/etth1/results/README.md). Electricity uses split-variance
 sMSE on unseen customers. `#results` shows 180 model-size and 405 head-count
