@@ -89,10 +89,10 @@ function mountContexts(contexts) {
 
 // Each plotted value uses the matched seeds at that size. The generator computes
 // the interval before rounding and supplies the lowest-mean choices in each group.
-function mountEffects({models, baselines, sizes}) {
+function mountEffects({models, references, sizes}) {
   const model = document.querySelector("[data-model]");
   const baseline = document.querySelector("[data-baseline]");
-  for (const [select, names] of [[model, models], [baseline, baselines]]) {
+  for (const [select, names] of [[model, models], [baseline, references]]) {
     for (const [key, name] of Object.entries(names)) {
       select.add(new Option(html("span", "", name).textContent, key));
     }
@@ -107,7 +107,7 @@ function mountEffects({models, baselines, sizes}) {
       const left = model.value || item.polynomial;
       const right = baseline.value || item.baseline;
       return {...item.pairs[left][right], size: item.size, seeds: item.seeds,
-              pair: models[left] + " vs. " + baselines[right]};
+              pair: models[left] + " vs. " + references[right]};
     });
     const limit = Math.ceil(Math.max(1, ...points.flatMap(p => [Math.abs(p.low), Math.abs(p.high)])));
     const position = x => `${50 + 50 * x / limit}%`;
@@ -130,8 +130,15 @@ function mountEffects({models, baselines, sizes}) {
     }
     effects.replaceChildren(grid);
   }
-  model.addEventListener("change", show);
-  baseline.addEventListener("change", show);
+  // The default polynomial can itself be L2. Keep the two sides distinct.
+  model.addEventListener("change", () => {
+    if (baseline.value === "b1" && (!model.value || model.value === "b1")) baseline.value = "";
+    show();
+  });
+  baseline.addEventListener("change", () => {
+    if (baseline.value === "b1" && (!model.value || model.value === "b1")) model.value = "b1_l1";
+    show();
+  });
   show();
 }
 

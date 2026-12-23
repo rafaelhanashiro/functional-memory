@@ -1,4 +1,4 @@
-For each training seed $s$, we subtract the polynomial model’s test sMSE from the baseline’s, giving $d_s$. We report the mean difference and its two-sided 95% Student interval as percentages of the observed baseline mean $\bar b$.
+For each training seed $s$, we subtract the polynomial model’s test sMSE from the reference model’s, giving $d_s$. We report the mean difference and its two-sided 95% Student interval as percentages of the observed reference mean $\bar b$.
 
 $$
 \frac{100}{\bar b}\left(\bar d \pm t_{0.975,n-1}\frac{\mathrm{SD}(d)}{\sqrt{n}}\right)

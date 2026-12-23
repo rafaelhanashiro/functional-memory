@@ -1,1 +1,1 @@
-With the constant coordinate on and every patch supervised, the higher peak rate ($10^{-3}$) gave lower mean error for **11 of 11** models at 0.87M, **10 of 11** at 6.9M and **8 of 11** at 23M. The [scaling comparison](#results) keeps the original rate for each size.
+With the constant coordinate on and every patch supervised, the higher peak rate ($10^{-3}$) gave lower mean error for **12 of 12** models at 0.87M, **11 of 12** at 6.9M and **8 of 11** with both rates available at 23M. The [scaling comparison](#results) keeps the original rate for each size.
