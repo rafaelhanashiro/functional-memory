@@ -1201,6 +1201,21 @@ header { position: relative; }
 .time-series .collapsible-section > summary { line-height: 1.65; cursor: pointer; }
 .time-series .collapsible-section > summary + * { margin-top: 6px; }
 .collapsible-section .result:first-child { margin-top: 0; }
+@media (max-width: 880px) {
+  .truncated-powers .results-table :is(th, td) {
+    white-space: normal;
+    padding: 10px clamp(2px, 3vw - 9px, 12px);
+    font-size: clamp(0.75rem, 3.2vw, 0.9375rem);
+  }
+}
+@media (max-width: 440px) {
+  .truncated-powers .table-item .table-wrap { margin-inline: -14px; }
+  .truncated-powers .callout .katex { font-size: 1.05em; }
+}
+@media (max-width: 340px) {
+  .truncated-powers .table-item .table-wrap { margin-inline: -17px; }
+  .truncated-powers .results-table :is(th, td) { padding-inline: 1px; }
+}
 @media (max-width: 360px) {
   .collapsible-section .writeup-view li .katex { font-size: 1em; }
 }
