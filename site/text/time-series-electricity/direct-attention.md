@@ -1,6 +1,4 @@
-Let $x_i\in\mathbb R^d$ be the residual stream at patch $i$ after RMSNorm. Every model in the table applies RMSNorm to queries and keys. Each layer learns a score scale $e^{\gamma_h}$ per head $h$.
-
-For $j\le i$, the score is $s_{ij}=e^{\gamma_h}q_i^\top k_j/\sqrt{d_K}$. Each head computes $\sum_{j\le i}w_{ij}v_j$.
+$x_i$ is the residual stream after pre-norm. All models in the table use QK RMSNorm. The score for head $h$ is $s_{ij}=e^{\gamma_h}q_i^\top k_j/\sqrt{d_K}$ for $j\le i$.
 
 | Model | Input | Weight $w_{ij}$ |
 | --- | --- | --- |
