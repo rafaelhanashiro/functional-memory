@@ -96,6 +96,13 @@
   #context-label { grid-column: 1 / -1; }
 }
 
+/* Ridge has a single score spanning all model sizes. */
+#comparison tr:has(> td[colspan]) {
+  background: #ffedcf;
+  color: #713b12;
+}
+#comparison tr:has(> td[colspan]) td { border-top: 1px solid #e8bf85; }
+
 /* Keep the model visible when the offset columns need horizontal scrolling. */
 #panel-ablations .results-table :is(th, td) { padding-inline: clamp(6px, 1vw, 14px); }
 #panel-ablations .results-table :is(th, td):first-child {

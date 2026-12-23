@@ -85,7 +85,7 @@ def size_table(errors, ridge, models=MODELS):
     rows = matrix(models, lambda m: [fmean(errors[l][m]) for l in SIZES])
     heads = ["Model", *(f'{label}<span class="sub">{len(SIZE_SEEDS[l])} seeds</span>'
                         for l, label in SIZES.items())]
-    rows.append([text("Ridge (all sizes)"), dict(number(ridge[336], 6), colspan=len(SIZES))])
+    rows.append([text("Ridge"), dict(number(ridge[336], 6), colspan=len(SIZES))])
     return section("size-results", "Scaling model size", heads, rows,
                    "Test sMSE on 40 unseen customers. Bold marks the lowest mean in each column. "
                    "Ridge uses one fit with the same 336 hours of history for all three comparisons.")
