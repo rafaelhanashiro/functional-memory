@@ -13,7 +13,7 @@ $$
 
 $$
 \begin{aligned}
-y_i &= (x_{iP+1},\ldots,x_{iP+H})\in\mathbb R^H
+y_i &= (X_{iP+1},\ldots,X_{iP+H})\in\mathbb R^H
 \end{aligned}
 $$
 
