@@ -94,8 +94,7 @@ python3 site/data/truncated_powers.py --runs experiments/transformer_pp/runs \
 The Time series tab (`time-series.html`) links to Electricity and the independent
 [ETTh1 study](../experiments/etth1/results/README.md). Electricity uses split-variance
 sMSE on unseen customers. `#results` shows 200 model-size and 450 head-count
-runs (100 shared). The 90 runs with the three shared seeds are a subset of the
-model-size runs. At each size the comparison pairs the same seeds across all ten
+runs (100 shared). At each size the comparison pairs the same seeds across all ten
 models (5, 5 and 10 seeds, respectively). The interactive chart reports the
 paired mean difference and its two-sided Student interval as percentages of the
 reference mean. TPA (L2) is also available as the reference for TPA (L1).

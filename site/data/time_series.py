@@ -98,9 +98,6 @@ def size_results(runs, ridge, models=MODELS):
     scaling = section("size-results", "Scaling model size", heads, rows,
                       "Mean test sMSE on 40 unseen customers. Bold marks the lowest mean in each column. "
                       f"Standalone Ridge scores {ridge[336]:.6f} with the same 336 hours of history.")
-    original = section("model-size", "Three seeds shared across sizes", ["Model", *SIZES.values()],
-                       matrix(models, lambda m: [fmean(errors[l][m][:3]) for l in SIZES]),
-                       "Test sMSE for seeds 11, 23 and 37. These runs also enter the expanded comparison.")
 
     def group(members):
         return {m: MODELS[m] for m in members}
@@ -114,7 +111,7 @@ def size_results(runs, ridge, models=MODELS):
             baseline=min(BASELINES, key=lambda m: fmean(values[m])),
             pairs={m: {b: reduction(values[m], values[b]) for b in references} for m in polynomials},
         ))
-    return dict(scaling=[scaling], original=[original],
+    return dict(scaling=[scaling],
                 reductions=dict(models=group(polynomials), baselines=group(BASELINES),
                                 references=group(references), sizes=comparisons))
 
