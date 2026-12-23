@@ -13,18 +13,22 @@ The model sees only the history available at each patch. We use the full trainin
 
 **Training schedule.** For each of 10,000 updates, we sample 64 windows uniformly at random with replacement. In the [main comparisons](#results), the peak learning rate is $10^{-3}$ at 0.87M and $10^{-4}$ at 6.9M and 23M. We validate every 500 updates and select the earliest checkpoint with the lowest validation sMSE. The [ablations](#ablations) also test other rates and a longer schedule.
 
-**Standardized mean squared error (sMSE).** On validation and test, we score only the final patch’s forecast. For each customer we pool all 96 leads across the [windows in that split](#data). We divide the MSE by the population variance of the observed targets over exactly those same hours, then average the ratios equally across customers.
+**Standardized mean squared error (sMSE).** For each window in the [validation or test split](#data) $S$, we score only the final patch’s 96-hour forecast.
+
+For customer $c$, we collect all hourly predictions in $\hat y_c$ and the corresponding readings in $y_c$. The 22 validation windows give $22\times 96=2{,}112$ entries per vector. We divide the customer’s MSE by the population variance of those readings.
 
 $$
-\begin{aligned}
+\mathrm{sMSE}_c
+=\frac{\mathrm{MSE}(\hat y_c,y_c)}{\operatorname{Var}(y_c)}
+=1-R_c^2
+$$
+
+Let $\mathcal C_S$ be the set of customers in $S$ with nonzero target variance. The split score is the average of their scores.
+
+$$
 \mathrm{sMSE}_S
-&= \frac{1}{|\mathcal C_S|}\sum_{c\in\mathcal C_S}
-\frac{\mathrm{MSE}_{c,S}}{\operatorname{Var}(y_{c,S})} \\
-&= 1-\frac{1}{|\mathcal C_S|}\sum_{c\in\mathcal C_S}R^2_{c,S}
-\end{aligned}
+=\frac{1}{|\mathcal C_S|}\sum_{c\in\mathcal C_S}\mathrm{sMSE}_c
 $$
-
-For split $S$, $\mathcal C_S$ is the set of customers with nonzero target variance and $y_{c,S}$ contains customer $c$’s scored targets.
 
 > [!note]- What if a customer’s demand is constant?
 > The standardized score is undefined when the target variance is zero. We report raw MSE separately for that customer and omit them from $\mathcal C_S$. All 40 unseen test customers qualify. In the separate test on training customers, T183 had zero demand throughout 2014, so 240 of 241 customers qualify.
