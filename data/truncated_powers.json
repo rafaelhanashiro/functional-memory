@@ -10,7 +10,8 @@
             "Cutoff <var>R</var>",
             "LR",
             "Best PPL",
-            "Best step"
+            "Best step",
+            "Final PPL"
           ],
           "rows": [
             [
@@ -32,6 +33,11 @@
               },
               {
                 "text": "7,500"
+              },
+              {
+                "text": "13.7564",
+                "value": 13.756402227359045,
+                "run_id": "re7c7490c2f7d"
               }
             ],
             [
@@ -52,6 +58,12 @@
               },
               {
                 "text": "7,500"
+              },
+              {
+                "text": "13.7556",
+                "value": 13.755583493019184,
+                "run_id": "r7f4297012a73",
+                "best": true
               }
             ],
             [
@@ -72,6 +84,11 @@
               },
               {
                 "text": "7,500"
+              },
+              {
+                "text": "13.9886",
+                "value": 13.988648271262981,
+                "run_id": "r8ce4d75dd495"
               }
             ],
             [
@@ -93,6 +110,11 @@
               },
               {
                 "text": "7,500"
+              },
+              {
+                "text": "14.3278",
+                "value": 14.32776335302089,
+                "run_id": "r25fffc16c2f3"
               }
             ],
             [
@@ -114,6 +136,11 @@
               },
               {
                 "text": "7,500"
+              },
+              {
+                "text": "14.5462",
+                "value": 14.546208751487343,
+                "run_id": "r9040f12f3d80"
               }
             ],
             [
@@ -135,6 +162,11 @@
               },
               {
                 "text": "7,500"
+              },
+              {
+                "text": "14.5514",
+                "value": 14.551446504754916,
+                "run_id": "r2a732460bb4f"
               }
             ],
             [
@@ -156,6 +188,11 @@
               },
               {
                 "text": "7,500"
+              },
+              {
+                "text": "14.2843",
+                "value": 14.284274950603692,
+                "run_id": "r0c8ff0604fc6"
               }
             ]
           ],
@@ -180,6 +217,34 @@
           "rows": [
             [
               {
+                "text": "Softmax"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "4×"
+              },
+              {
+                "text": "—",
+                "muted": true,
+                "run_id": "rb419927015bc"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "Preflight"
+              }
+            ],
+            [
+              {
                 "text": "TPA (L1)"
               },
               {
@@ -189,19 +254,46 @@
                 "text": "2×"
               },
               {
-                "text": "19.7000",
-                "value": 19.699973331850014,
+                "text": "18.3980",
+                "value": 18.39802236008602,
                 "run_id": "r8a6b77ca5bd0",
-                "step": 1500
+                "step": 2000
               },
               {
-                "text": "1,500"
+                "text": "2,000"
               },
               {
-                "text": "1,500"
+                "text": "2,000"
               },
               {
                 "text": "Running"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1)"
+              },
+              {
+                "text": "Fixed at 4"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "—",
+                "muted": true,
+                "run_id": "r1ff77fb7a8da"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "Preflight"
               }
             ],
             [
@@ -215,19 +307,19 @@
                 "text": "2×"
               },
               {
-                "text": "15.6592",
-                "value": 15.65915092948608,
+                "text": "15.2501",
+                "value": 15.250063123079185,
                 "run_id": "r40be3b2983f7",
-                "step": 4500
+                "step": 5000
               },
               {
-                "text": "4,500"
+                "text": "5,000"
               },
               {
-                "text": "4,500"
+                "text": "5,000"
               },
               {
-                "text": "Running"
+                "text": "Paused"
               }
             ],
             [
@@ -241,19 +333,19 @@
                 "text": "2×"
               },
               {
-                "text": "15.3433",
-                "value": 15.343325000772005,
+                "text": "14.9531",
+                "value": 14.953123538228947,
                 "run_id": "r74775f35e644",
-                "step": 4500
+                "step": 5000
               },
               {
-                "text": "4,500"
+                "text": "5,000"
               },
               {
-                "text": "4,500"
+                "text": "5,000"
               },
               {
-                "text": "Running"
+                "text": "Paused"
               }
             ],
             [
@@ -305,7 +397,7 @@
                 "text": "5,500"
               },
               {
-                "text": "Queued"
+                "text": "Paused"
               }
             ],
             [
@@ -336,7 +428,7 @@
               }
             ]
           ],
-          "caption": "Measurements through 22 December 2026, 19:05 EST."
+          "caption": "Latest run update on 22 December 2026 at 19:46 EST. A dash in a score column means the first evaluation is pending."
         }
       ]
     }
@@ -540,7 +632,211 @@
               }
             ]
           ],
-          "caption": "Measurements through 22 December 2026, 19:05 EST. Best validation PPL through each step. The lowest value in each column is bold."
+          "caption": "Best validation PPL through each step. The lowest value in each column is bold.",
+          "title": "Completed runs"
+        },
+        {
+          "head": [
+            "Attention",
+            "Cutoff <var>R</var>",
+            "LR",
+            "Step 2,000",
+            "Step 5,000"
+          ],
+          "rows": [
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "1×"
+              },
+              {
+                "text": "19.9810",
+                "value": 19.980959851102686,
+                "run_id": "r9040f12f3d80"
+              },
+              {
+                "text": "15.7612",
+                "value": 15.76115691193127,
+                "run_id": "r9040f12f3d80"
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "20.2281",
+                "value": 20.2280726559682,
+                "run_id": "r2a732460bb4f"
+              },
+              {
+                "text": "15.9101",
+                "value": 15.910076694754823,
+                "run_id": "r2a732460bb4f"
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "3×"
+              },
+              {
+                "text": "19.9240",
+                "value": 19.923973819922097,
+                "run_id": "r0c8ff0604fc6"
+              },
+              {
+                "text": "15.7161",
+                "value": 15.716085148009332,
+                "run_id": "r0c8ff0604fc6"
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "4×"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "—",
+                "muted": true
+              }
+            ],
+            [
+              {
+                "text": "TPA"
+              },
+              {
+                "text": "Learned from 6"
+              },
+              {
+                "text": "1×"
+              },
+              {
+                "text": "18.9703",
+                "value": 18.970301755628324,
+                "run_id": "r8ce4d75dd495"
+              },
+              {
+                "text": "15.1159",
+                "value": 15.115889499395943,
+                "run_id": "r8ce4d75dd495"
+              }
+            ],
+            [
+              {
+                "text": "TPA"
+              },
+              {
+                "text": "Learned from 6"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "18.7082",
+                "value": 18.708193087213886,
+                "run_id": "re7c7490c2f7d"
+              },
+              {
+                "text": "14.9973",
+                "value": 14.997326495073711,
+                "run_id": "re7c7490c2f7d"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1)"
+              },
+              {
+                "text": "Learned from 6"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "18.3980",
+                "value": 18.39802236008602,
+                "run_id": "r8a6b77ca5bd0",
+                "best": true
+              },
+              {
+                "text": "—",
+                "muted": true
+              }
+            ],
+            [
+              {
+                "text": "TPA"
+              },
+              {
+                "text": "Fixed at 4"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "18.6339",
+                "value": 18.633878520819,
+                "run_id": "r74775f35e644"
+              },
+              {
+                "text": "14.9531",
+                "value": 14.953123538228947,
+                "run_id": "r74775f35e644",
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1)"
+              },
+              {
+                "text": "Fixed at 4"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "—",
+                "muted": true
+              }
+            ]
+          ],
+          "title": "Matched evaluations",
+          "caption": "Latest run update on 22 December 2026 at 19:46 EST. Validation PPL at each unfinished run’s latest evaluation. A dash marks a step the run has yet to reach."
         }
       ]
     }
