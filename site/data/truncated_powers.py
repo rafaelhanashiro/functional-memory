@@ -142,17 +142,16 @@ def learning_rate_table(runs: list[Run]) -> dict:
 
 
 def progress_table(runs: list[Run]) -> dict:
-    # Show each unfinished run's latest evaluation alongside the same steps of
-    # the controls, without truncating the separate table of completed runs.
-    latest = {max(run.scores) for run in runs if run.status != "complete" and run.scores}
-    steps = sorted(latest)
+    # Keep the best step visible if validation worsens at the latest evaluation.
+    unfinished = [run for run in runs if run.status != "complete" and run.scores]
+    steps = sorted({step for run in unfinished for step in (run.best()["step"], max(run.scores))})
     rows = [run.label() + [number(run.scores[s], 4, run.run_id) if s in run.scores
                            else text("—", muted=True) for s in steps] for run in runs]
     for column in range(len(HEAD), len(HEAD) + len(steps)):
         bold_lowest([row[column] for row in rows])
     return {"head": HEAD + [f"Step {s:,}" for s in steps], "rows": rows,
             "title": "Matched evaluations",
-            "caption": "Validation PPL at each unfinished run’s latest evaluation. "
+            "caption": "Validation PPL at the best and latest steps of each unfinished run. "
                        "A dash marks a step the run has yet to reach."}
 
 

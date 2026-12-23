@@ -55,6 +55,15 @@ class TruncatedPowersTest(unittest.TestCase):
         self.assertEqual([[cell["text"] for cell in row[len(HEAD):]] for row in table["rows"]],
                          [["21.0000", "—"], ["19.0000", "20.0000"], ["—", "—"]])
 
+    def test_best_step_stays_visible_when_latest_score_worsens(self):
+        now = datetime.now(timezone.utc)
+        live = Run("live", "Softmax", "—", 6, "running", now, {100: 242., 200: 128., 300: 159.})
+        control = Run("control", "Softmax", "—", 5, "complete", now, {200: 123., 300: 124., 7570: 14.})
+        table = progress_table([live, control])
+        self.assertEqual(table["head"][len(HEAD):], ["Step 200", "Step 300"])
+        self.assertEqual([[cell["value"] for cell in row[len(HEAD):]] for row in table["rows"]],
+                         [[128., 159.], [123., 124.]])
+
     def test_snapshot(self):
         data = json.loads(Path(__file__).with_name("truncated_powers.json").read_text())
         sections = {part["key"]: part for part in data["truncated_powers"]}
