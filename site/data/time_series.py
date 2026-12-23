@@ -260,6 +260,7 @@ def coordinate(runs):
             failures = off.count(None)
             means = [number(fmean(r.mse for r in group), 6)
                      if None not in group else text("—", muted=True) for group in (off, on)]
+            bold_lowest(means)
             rows.append([text(label), *means, text(f"{failures}/3")])
         return rows
 
