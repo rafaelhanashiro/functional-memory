@@ -1,7 +1,7 @@
 """Build the Truncated powers page and the softmax comparison on Learning-rate sweeps.
 
 Run python3 site/data/truncated_powers.py only when asked to refresh the results.
-The snapshot reports the best validation perplexity through each stated budget.
+Report validation-best perplexity separately for completed and unfinished runs.
 """
 from __future__ import annotations
 
@@ -25,17 +25,11 @@ STEPS = 7570
 SELECTED = {
     "learned": "re7c7490c2f7d", "r8": "r7f4297012a73", "base": "r8ce4d75dd495",
     "query": "r25fffc16c2f3", "sm1": "r9040f12f3d80", "sm2": "r2a732460bb4f",
-    "sm3": "r0c8ff0604fc6", "r2": "r40be3b2983f7", "r4": "r74775f35e644",
+    "sm3": "r0c8ff0604fc6", "l1": "r8a6b77ca5bd0",
+    "r2": "r40be3b2983f7", "r4": "r74775f35e644",
     "r6": "rb1f5a5c6168a", "degree8": "ra4cd853c76ed", "gated": "r72b0a52d95c0",
 }
-CHOICES = {
-    "Cutoff": ("r2", "r4", "r6", "r8", "learned", "sm2"),
-    "Learning rate": ("sm1", "sm2", "sm3", "base", "learned"),
-    "Linear term": ("degree8", "learned"),
-    "Learning R": ("r6", "learned"),
-    "Gated softmax": ("sm1", "gated", "base"),
-    "Reference models": ("sm1", "query", "base", "learned"),
-}
+LR_RUNS = ("sm1", "sm2", "sm3", "base", "learned")
 HEAD = ["Attention", "Cutoff <var>R</var>", "LR"]
 
 
@@ -57,7 +51,7 @@ class Run:
         return dict(number(value, 4, self.run_id), step=step)
 
 
-def load(run: Path, paused: bool = False) -> Run:
+def load(run: Path, *, paused: bool = False, queued: bool = False) -> Run:
     record = json.loads((run / "record.json").read_bytes())
     raw = (run / "config.yaml").read_bytes()
     cfg = yaml.safe_load(raw)
@@ -73,6 +67,11 @@ def load(run: Path, paused: bool = False) -> Run:
     cutoff = "—"
     if mode in ("full", "degree8"):
         label = "TPA" if mode == "full" else "TPA (8 only)"
+        normalization = model.get("attention_b1_normalization", "l2")
+        if normalization == "l1" and mode == "full":
+            label = "TPA (L1)"
+        elif normalization != "l2":
+            raise ValueError(f"Unexpected TPA normalization for {run.name}")
         prefix = "Learned from" if model["attention_b1_learn_cutoff"] else "Fixed at"
         cutoff = f"{prefix} {model['attention_b1_cutoff']:g}"
     elif mode == "gated_softmax":
@@ -96,11 +95,11 @@ def load(run: Path, paused: bool = False) -> Run:
                 raise ValueError(f"Invalid validation at {run.name} step {step}")
             scores[step] = ppl
     status = record["status"]
-    if paused:
-        # Slurm can hold a requeued job whose record still says submitted.
-        if status != "submitted":
-            raise ValueError(f"Cannot mark {run.name} paused with status {status}")
-        status = "paused"
+    if paused or queued:
+        # A requeued job can still have the previous attempt's status.
+        if (paused and queued) or status not in ("submitted", "acceptance", "running"):
+            raise ValueError(f"Invalid queue status for {run.name} with record status {status}")
+        status = "paused" if paused else "queued"
     result = Run(run.name, label, cutoff, int(rate),
                  status, datetime.fromisoformat(record["updated_utc"]), scores)
     best = json.loads((run / "best_validation.json").read_bytes())
@@ -110,7 +109,7 @@ def load(run: Path, paused: bool = False) -> Run:
     return result
 
 
-def matched(choice: str, runs: list[Run]) -> dict:
+def learning_rate_table(runs: list[Run]) -> dict:
     # Use only shared evaluations. In particular, do not carry an unfinished
     # run's last score forward to a later step reached by another run.
     shared = sorted(set.intersection(*(set(run.scores) for run in runs)))
@@ -120,9 +119,7 @@ def matched(choice: str, runs: list[Run]) -> dict:
     for column in range(len(HEAD), len(HEAD) + len(steps)):
         bold_lowest([row[column] for row in rows])
     caption = "Best validation PPL through each step. The lowest value in each column is bold."
-    if choice == "Cutoff":
-        caption += " Fixed cutoffs 2, 4 and 8 use fused Triton. Both runs starting at 6 use blocked attention."
-    return {"choice": choice, "head": HEAD + [f"Step {s:,}" for s in steps], "rows": rows,
+    return {"head": HEAD + [f"Step {s:,}" for s in steps], "rows": rows,
             "caption": caption}
 
 
@@ -140,17 +137,15 @@ def tables(runs: dict[str, Run]) -> dict:
     sections = [{"key": "completed", "title": "Completed runs", "tables": [
         {"head": header, "rows": completed,
          "caption": "Transformer++ · 15 layers · width 896 · 7,570 steps · seed 42. "
-                    "The 1× learning rate peaks at 0.001 and decays to 0.0001."}]}]
-    comparisons = [matched(name, [runs[key] for key in keys]) for name, keys in CHOICES.items()]
-    sections.append({"key": "comparisons", "title": "Equal training budgets",
-                     "selector": "Compare runs by", "tables": comparisons})
+                    "The 1× learning rate peaks at 0.001 and decays to 0.0001. "
+                    "TPA divides each power by its L2 norm, or by its sum for TPA (L1)."}]}]
     stamp = max(run.updated for run in runs.values()).astimezone(ZoneInfo("America/New_York"))
     snapshot = f"Measurements through {stamp:%d %B %Y, %H:%M %Z}."
     if pending:
         sections.append({"key": "progress", "title": "Unfinished runs", "tables": [
             {"head": header + ["Last evaluation", "Status"], "rows": pending,
-             "caption": f"{snapshot} These runs have trained for different lengths. Compare them at equal steps above."}]})
-    lr = next(t for t in comparisons if t["choice"] == "Learning rate")
+             "caption": snapshot}]})
+    lr = learning_rate_table([runs[key] for key in LR_RUNS])
     return {"truncated_powers": sections,
             "softmax_tpa": [{"key": "softmax-tpa", "title": "Softmax and truncated powers",
                              "tables": [dict(lr, caption=f"{snapshot} {lr['caption']}")]}]}
@@ -162,13 +157,15 @@ def main():
                         help="Transformer++ runs directories containing the selected IDs")
     parser.add_argument("--paused", nargs="+", choices=SELECTED.values(), default=[],
                         help="run IDs verified to be on hold in Slurm")
+    parser.add_argument("--queued", nargs="+", choices=SELECTED.values(), default=[],
+                        help="run IDs waiting for resources in Slurm")
     args = parser.parse_args()
     runs = {}
     for key, run_id in SELECTED.items():
         path = next((root / run_id for root in args.runs if (root / run_id / "record.json").is_file()), None)
         if path is None:
             parser.error(f"Missing {run_id}. Supply the study's active runs directories with --runs.")
-        runs[key] = load(path, run_id in args.paused)
+        runs[key] = load(path, paused=run_id in args.paused, queued=run_id in args.queued)
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(tables(runs), indent=2, ensure_ascii=False, allow_nan=False) + "\n")
     print(f"wrote {output.relative_to(ROOT)}")
