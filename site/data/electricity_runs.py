@@ -15,6 +15,8 @@ SIZES = {4: "0.87M", 8: "6.9M", 12: "23M"}
 HEADS = (1, 2, 4)
 RATES = {4: 0.001, 8: 0.0001, 12: 0.0001}
 HISTORIES = (96, 192, 336)
+DEGREE_LABELS = {f"{name.lower()}{m}": f"{name} (<var>m</var> = {m})"
+                 for name in ("Query", "SoS") for m in (4, 8)}
 TPA = {"b1": "TPA (L2)", "b1_l1": "TPA (L1)"}
 
 

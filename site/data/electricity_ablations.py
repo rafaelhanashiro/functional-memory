@@ -9,7 +9,7 @@ from pathlib import Path
 from statistics import fmean
 
 from cells import bold_lowest, number, text
-from electricity_runs import RATES, SEEDS, SIZE_SEEDS, SIZES, TPA, check_tpa
+from electricity_runs import DEGREE_LABELS, RATES, SEEDS, SIZE_SEEDS, SIZES, TPA, check_tpa
 
 PRIMARY = SEEDS[:3]
 REPLICATION = (41, 53, 67, 79, 83, 97)
@@ -19,10 +19,11 @@ RATES_TESTED = (0.001, 0.0001)
 OFFSET_MODELS = ("softmax", "exp", "linear", "gdn", "query4", "query8", "sos4", "sos8", *TPA)
 MODELS = (*OFFSET_MODELS, "static4", "static8")
 LABELS = {"softmax": "Softmax", "exp": "Exp", "linear": "Fixed linear", "gdn": "GDN",
-          "affine": "Affine", "sos4": "SoS 4", "sos8": "SoS 8", **TPA}
-for name in ("Query", "Static"):
-    for degree in (1, 2, 4, 8):
-        LABELS[f"{name.lower()}{degree}"] = f"{name} (<var>m</var> = {degree})"
+          "affine": "Affine", **DEGREE_LABELS, **TPA}
+for degree in (1, 2, 4, 8):
+    LABELS[f"static{degree}"] = f"Static (<var>m</var> = {degree})"
+for degree in (1, 2):
+    LABELS[f"query{degree}"] = f"Query (<var>m</var> = {degree})"
 
 
 def read_score(roots, run_id, key, expected):
