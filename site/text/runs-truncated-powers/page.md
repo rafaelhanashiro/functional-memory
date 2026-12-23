@@ -8,7 +8,7 @@
 > Here, $x_t$ is the residual stream after RMSNorm, and we parametrize the coefficients via $a_i(x)=b_i+w_i^\top x/\sqrt d$. The attention output is
 > $$o_t=\sum_{s\le t}p_{ts}v_s$$
 >
-> **Radius.** Either fixed or learned via $R=\operatorname{softplus}(b_R)+\epsilon$.
+> **Radius.** Either fixed or learned via $R=\operatorname{softplus}(b_R)$.
 >
 > **Initialization.** $w_1=w_2=0$, $(b_1,b_2)=(1,0)$, and $R=6$ when learned.
 
