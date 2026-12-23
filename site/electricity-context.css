@@ -96,6 +96,27 @@
   #context-label { grid-column: 1 / -1; }
 }
 
+/* Keep each input with its weight when both formulas need the same column. */
+#panel-models [data-text="direct-attention"] :is(th, td):first-child { width: 23%; }
+@media (max-width: 800px) {
+  #panel-models [data-text="direct-attention"] tr {
+    display: grid;
+    grid-template-columns: 27% 73%;
+    align-items: center;
+    border-bottom: 1px solid var(--rule);
+    padding-block: 5px;
+  }
+  #panel-models [data-text="direct-attention"] :is(th, td) {
+    border: 0;
+    padding: 3px 0;
+  }
+  #panel-models [data-text="direct-attention"] :is(th, td):first-child {
+    grid-row: span 2;
+    width: auto;
+    padding-right: 6px;
+  }
+}
+
 /* Ridge has a single score spanning all model sizes. */
 #comparison tr:has(> td[colspan]) {
   background: #ffedcf;
