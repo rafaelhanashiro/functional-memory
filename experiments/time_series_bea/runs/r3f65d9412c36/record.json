@@ -36,12 +36,41 @@
     "resume_prediction_max_abs": 0.0,
     "status": "passed"
   },
+  "artifacts": [
+    {
+      "path": "experiments/time_series_bea/runs/r3f65d9412c36/metadata.json",
+      "sha256": "75d4ba0a56b50a3948940e62d37a5f9e3672920ccbdf62504c20dc527e59b1ef",
+      "size_bytes": 488
+    },
+    {
+      "path": "experiments/time_series_bea/runs/r3f65d9412c36/metrics.jsonl",
+      "sha256": "b9deb8b83e3cb4a6f1a204979af43c16fd2ef695d678e3178ba4e9b3daea876d",
+      "size_bytes": 2046
+    },
+    {
+      "path": "experiments/time_series_bea/runs/r3f65d9412c36/numerical_failure_step_786.json",
+      "sha256": "9bc256b05aca6368473d9000cdfd97c1f7e99b334821fe6dfc98bb0c4caea712",
+      "size_bytes": 417
+    },
+    {
+      "path": "experiments/time_series_bea/runs/r3f65d9412c36/wandb_run.json",
+      "sha256": "bcd95e552cb044f78ca6547bf52bd701ceff6ae10b91f86cee689def04e6bac5",
+      "size_bytes": 51
+    },
+    {
+      "path": "experiments/time_series_bea/runs/r3f65d9412c36/training.log",
+      "sha256": "8a639106d7ebb6a1523a1422bbf17c6bedb36d48fe54d307e9d47cfcf540d38c",
+      "size_bytes": 4013
+    }
+  ],
   "attempts": [
     {
       "attention_backend": "triton_bea",
       "cluster": "kennel",
       "cuda": "cuda12",
       "dependency_lock_sha256": "256008b2d3befbf5328fa249edcacc7981784e385705111bd55abcb7188b6fb5",
+      "exit_code": 0,
+      "finished_utc": "2026-12-26T07:36:22.550010+00:00",
       "gpu_count": 1,
       "gpu_type": "NVIDIA H100 80GB HBM3",
       "jax": "0.10.0",
@@ -73,7 +102,35 @@
     "state": "active"
   },
   "label": "softmax",
+  "log": {
+    "path": "experiments/time_series_bea/runs/r3f65d9412c36/training.log",
+    "sha256": "8a639106d7ebb6a1523a1422bbf17c6bedb36d48fe54d307e9d47cfcf540d38c",
+    "size_bytes": 4013
+  },
+  "metadata": {
+    "path": "experiments/time_series_bea/runs/r3f65d9412c36/metadata.json",
+    "sha256": "75d4ba0a56b50a3948940e62d37a5f9e3672920ccbdf62504c20dc527e59b1ef",
+    "size_bytes": 488
+  },
+  "metrics": {
+    "path": "experiments/time_series_bea/runs/r3f65d9412c36/metrics.jsonl",
+    "sha256": "b9deb8b83e3cb4a6f1a204979af43c16fd2ef695d678e3178ba4e9b3daea876d",
+    "size_bytes": 2046
+  },
   "name": "softmax",
+  "numerical_failure": {
+    "last_valid_row": {
+      "checkpoint_sha256": "cced4708e2993ce6bb7b630cec50b851e2cd6ebd5ef50f7763e4ebf83d0c5177",
+      "grad_norm_max": 2.6389968395233154,
+      "learning_rate": 5.987999611534178e-05,
+      "loss": 0.6238811016082764,
+      "parameter_norm": 242.95083618164062,
+      "seconds": 14.832491158973426,
+      "step": 500
+    },
+    "reason": "Nonfinite ['loss', 'gradient_norm', 'parameter_norm']",
+    "step": 786
+  },
   "parameter_count": 107361480,
   "receipt": {
     "arrays_count": 34,
@@ -97,7 +154,7 @@
     "slurm_restart_count": 0
   },
   "source_commit": "2c360c12044b9ea2ca212ecb1b46bffe91c2b1c0",
-  "status": "running",
+  "status": "numerical_failure",
   "submission": {
     "command": [
       "sbatch",
@@ -118,6 +175,11 @@
     "job_id": "55114",
     "partition": "standard"
   },
-  "wandb_mirror_status": "external",
+  "wandb_mirror_status": "finished",
+  "wandb_run": {
+    "path": "experiments/time_series_bea/runs/r3f65d9412c36/wandb_run.json",
+    "sha256": "bcd95e552cb044f78ca6547bf52bd701ceff6ae10b91f86cee689def04e6bac5",
+    "size_bytes": 51
+  },
   "wandb_run_id": "fd8b346b901841e1bf2442ba76f30eaa"
 }
