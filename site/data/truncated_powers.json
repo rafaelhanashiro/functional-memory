@@ -313,7 +313,7 @@
           "caption": "The 1× learning rate peaks at 0.001 and decays to 0.0001. With two gains, TPA fixes <var>R</var> at 1 and starts each gain at 0.25, equivalent to an initial radius of 4. Both softmax mixtures start with score multipliers of 2 and 0.25."
         },
         {
-          "summary": "All 22 completed runs",
+          "summary": "All 23 completed runs",
           "head": [
             "Attention",
             "Radius <var>R</var>",
@@ -568,6 +568,28 @@
             ],
             [
               {
+                "text": "TPA (L2)"
+              },
+              {
+                "text": "Fixed at 6"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.7661",
+                "value": 13.766082412306426,
+                "run_id": "rb1f5a5c6168a",
+                "step": 7500
+              },
+              {
+                "text": "13.7728",
+                "value": 13.772796195212257,
+                "run_id": "rb1f5a5c6168a"
+              }
+            ],
+            [
+              {
                 "text": "TPA (8 only)"
               },
               {
@@ -818,48 +840,6 @@
             ]
           ],
           "caption": "Sorted by best validation PPL. Final PPL is measured at step 7,570. The two-gain TPA run starts at an effective radius of 4."
-        }
-      ]
-    },
-    {
-      "key": "progress",
-      "title": "Unfinished runs",
-      "tables": [
-        {
-          "head": [
-            "Attention",
-            "Radius <var>R</var>",
-            "Best PPL",
-            "Best step",
-            "Last eval",
-            "Status"
-          ],
-          "rows": [
-            [
-              {
-                "text": "TPA (L2)"
-              },
-              {
-                "text": "Fixed at 6"
-              },
-              {
-                "text": "13.8934",
-                "value": 13.893381416194172,
-                "run_id": "rb1f5a5c6168a",
-                "step": 7000
-              },
-              {
-                "text": "7,000"
-              },
-              {
-                "text": "7,000"
-              },
-              {
-                "text": "Interrupted"
-              }
-            ]
-          ],
-          "caption": "Latest run update on 24 December 2026 at 21:58 EST."
         }
       ]
     }
@@ -1198,6 +1178,41 @@
                 "text": "13.7519",
                 "value": 13.751860986275599,
                 "run_id": "r7f4297012a73",
+                "step": 7500
+              }
+            ],
+            [
+              {
+                "text": "TPA (L2)"
+              },
+              {
+                "text": "Fixed at 6"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "14.1131",
+                "value": 14.11305766390281,
+                "run_id": "rb1f5a5c6168a",
+                "step": 6500
+              },
+              {
+                "text": "13.8934",
+                "value": 13.893381416194172,
+                "run_id": "rb1f5a5c6168a",
+                "step": 7000
+              },
+              {
+                "text": "13.7661",
+                "value": 13.766082412306426,
+                "run_id": "rb1f5a5c6168a",
+                "step": 7500
+              },
+              {
+                "text": "13.7661",
+                "value": 13.766082412306426,
+                "run_id": "rb1f5a5c6168a",
                 "step": 7500
               }
             ],
@@ -1560,347 +1575,6 @@
           ],
           "caption": "Best validation PPL through each step. The lowest value in each column is bold. With two gains, TPA fixes <var>R</var> at 1 and starts each gain at 0.25, equivalent to an initial radius of 4. Both softmax mixtures start with score multipliers of 2 and 0.25.",
           "title": "Completed runs"
-        },
-        {
-          "head": [
-            "Attention",
-            "Radius <var>R</var>",
-            "LR",
-            "Step 7,000"
-          ],
-          "rows": [
-            [
-              {
-                "text": "Softmax"
-              },
-              {
-                "text": "—",
-                "muted": true
-              },
-              {
-                "text": "1×"
-              },
-              {
-                "text": "14.6649",
-                "value": 14.664901741105256,
-                "run_id": "r9040f12f3d80"
-              }
-            ],
-            [
-              {
-                "text": "Softmax"
-              },
-              {
-                "text": "—",
-                "muted": true
-              },
-              {
-                "text": "2×"
-              },
-              {
-                "text": "14.6791",
-                "value": 14.679146003346258,
-                "run_id": "r2a732460bb4f"
-              }
-            ],
-            [
-              {
-                "text": "Softmax"
-              },
-              {
-                "text": "—",
-                "muted": true
-              },
-              {
-                "text": "3×"
-              },
-              {
-                "text": "14.4239",
-                "value": 14.423879348346158,
-                "run_id": "r0c8ff0604fc6"
-              }
-            ],
-            [
-              {
-                "text": "Softmax"
-              },
-              {
-                "text": "—",
-                "muted": true
-              },
-              {
-                "text": "4×"
-              },
-              {
-                "text": "14.4518",
-                "value": 14.451768571027133,
-                "run_id": "rb419927015bc"
-              }
-            ],
-            [
-              {
-                "text": "Softmax"
-              },
-              {
-                "text": "—",
-                "muted": true
-              },
-              {
-                "text": "5×"
-              },
-              {
-                "text": "14.2564",
-                "value": 14.256413702316213,
-                "run_id": "r0b49a68c245c"
-              }
-            ],
-            [
-              {
-                "text": "Softmax"
-              },
-              {
-                "text": "—",
-                "muted": true
-              },
-              {
-                "text": "6×"
-              },
-              {
-                "text": "14.5661",
-                "value": 14.566071619380308,
-                "run_id": "rd2e360c25bd4"
-              }
-            ],
-            [
-              {
-                "text": "TPA (L2)"
-              },
-              {
-                "text": "Learned from 6"
-              },
-              {
-                "text": "1×"
-              },
-              {
-                "text": "14.0999",
-                "value": 14.09994949870488,
-                "run_id": "r8ce4d75dd495"
-              }
-            ],
-            [
-              {
-                "text": "TPA (L2)"
-              },
-              {
-                "text": "Learned from 6"
-              },
-              {
-                "text": "2×"
-              },
-              {
-                "text": "13.8757",
-                "value": 13.875658779685265,
-                "run_id": "re7c7490c2f7d"
-              }
-            ],
-            [
-              {
-                "text": "TPA (L2)"
-              },
-              {
-                "text": "Fixed at 8"
-              },
-              {
-                "text": "2×"
-              },
-              {
-                "text": "13.8772",
-                "value": 13.87716986188615,
-                "run_id": "r7f4297012a73"
-              }
-            ],
-            [
-              {
-                "text": "TPA (L2)"
-              },
-              {
-                "text": "Fixed at 6"
-              },
-              {
-                "text": "2×"
-              },
-              {
-                "text": "13.8934",
-                "value": 13.893381416194172,
-                "run_id": "rb1f5a5c6168a"
-              }
-            ],
-            [
-              {
-                "text": "TPA (L2)"
-              },
-              {
-                "text": "Fixed at 4"
-              },
-              {
-                "text": "2×"
-              },
-              {
-                "text": "13.8386",
-                "value": 13.838600207239349,
-                "run_id": "r74775f35e644"
-              }
-            ],
-            [
-              {
-                "text": "TPA (L2)"
-              },
-              {
-                "text": "Fixed at 2"
-              },
-              {
-                "text": "2×"
-              },
-              {
-                "text": "14.1076",
-                "value": 14.107603613857906,
-                "run_id": "r40be3b2983f7"
-              }
-            ],
-            [
-              {
-                "text": "TPA (L1)"
-              },
-              {
-                "text": "Learned from 6"
-              },
-              {
-                "text": "2×"
-              },
-              {
-                "text": "13.8076",
-                "value": 13.807638652391956,
-                "run_id": "r8a6b77ca5bd0"
-              }
-            ],
-            [
-              {
-                "text": "TPA (L1)"
-              },
-              {
-                "text": "Fixed at 4"
-              },
-              {
-                "text": "2×"
-              },
-              {
-                "text": "13.6327",
-                "value": 13.63266688538627,
-                "run_id": "r1ff77fb7a8da"
-              }
-            ],
-            [
-              {
-                "text": "TPA (L1)"
-              },
-              {
-                "text": "Fixed at 3"
-              },
-              {
-                "text": "2×"
-              },
-              {
-                "text": "13.6345",
-                "value": 13.634542902413166,
-                "run_id": "r8f9d4e9a3682"
-              }
-            ],
-            [
-              {
-                "text": "TPA (L1)"
-              },
-              {
-                "text": "Fixed at 2"
-              },
-              {
-                "text": "2×"
-              },
-              {
-                "text": "13.8853",
-                "value": 13.885272638761654,
-                "run_id": "rb6f04a966852"
-              }
-            ],
-            [
-              {
-                "text": "TPA (L1)"
-              },
-              {
-                "text": "Fixed at 4"
-              },
-              {
-                "text": "5×"
-              },
-              {
-                "text": "13.6948",
-                "value": 13.694774076120705,
-                "run_id": "r4ead87192347"
-              }
-            ],
-            [
-              {
-                "text": "TPA (L1, two gains)"
-              },
-              {
-                "text": "Fixed at 1"
-              },
-              {
-                "text": "2×"
-              },
-              {
-                "text": "13.6313",
-                "value": 13.631273190134872,
-                "run_id": "r007c51bf6328",
-                "best": true
-              }
-            ],
-            [
-              {
-                "text": "Softmax mixture"
-              },
-              {
-                "text": "—",
-                "muted": true
-              },
-              {
-                "text": "2×"
-              },
-              {
-                "text": "13.7226",
-                "value": 13.722580056106647,
-                "run_id": "r30614466ffc2"
-              }
-            ],
-            [
-              {
-                "text": "Softmax mixture (two gains)"
-              },
-              {
-                "text": "—",
-                "muted": true
-              },
-              {
-                "text": "2×"
-              },
-              {
-                "text": "13.7046",
-                "value": 13.70460801091205,
-                "run_id": "rbb9c9587520b"
-              }
-            ]
-          ],
-          "title": "Matched evaluations",
-          "caption": "Latest run update on 24 December 2026 at 21:58 EST. Validation PPL at the best and latest steps of each unfinished run. A dash marks a step the run has yet to reach."
         }
       ]
     }
