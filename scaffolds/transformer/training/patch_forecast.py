@@ -11,13 +11,31 @@ from scaffolds.transformer.training.forecast import make_update
 from scaffolds.transformer.training.state import TrainState
 
 
+# FP32 can store the Bitcoin readings (~2e20) and their standard deviation,
+# but squaring them overflows. Store every sum of squares in the same binary
+# units, independent of the data, so merging prefixes stays strictly causal.
+_SD_UNIT = 2.0**32
+
+
+def _square(delta):
+    # Without the barrier XLA can square delta first and apply the scale
+    # afterwards, overflowing even when the scaled result is representable.
+    scaled = jax.lax.optimization_barrier(delta * (1.0 / _SD_UNIT))
+    return jnp.square(scaled)
+
+
+def _population_sd(scaled_ss, n):
+    var = scaled_ss / jnp.maximum(n, 1)
+    return _SD_UNIT * jnp.sqrt(jnp.maximum(var, 1e-12 / _SD_UNIT**2))
+
+
 def _combine(left, right):
     """Parallel Welford merge of disjoint sets of observed readings."""
     n, mu, ss = left
     m, other, tt = right
     delta = other - mu
     fraction = m / jnp.maximum(n + m, 1)
-    return n + m, mu + fraction * delta, ss + tt + (n * fraction) * delta**2
+    return n + m, mu + fraction * delta, ss + tt + (n * fraction) * _square(delta)
 
 
 def inputs(values, observed, patch):
@@ -30,9 +48,9 @@ def inputs(values, observed, patch):
     # Center before summation so a large constant offset does not destroy small fluctuations.
     anchor = jnp.take_along_axis(x, jnp.argmax(mask, axis=-1, keepdims=True), axis=-1)
     mu = anchor + jnp.where(mask, x - anchor, 0.).sum(-1, keepdims=True) / jnp.maximum(n, 1.)
-    ss = jnp.where(mask, (x - mu)**2, 0.).sum(-1, keepdims=True)
+    ss = jnp.where(mask, _square(x - mu), 0.).sum(-1, keepdims=True)
     count, mean, m2 = jax.lax.associative_scan(_combine, (n, mu, ss), axis=1)
-    sigma = jnp.sqrt(jnp.maximum(m2 / jnp.maximum(count, 1.), 1e-12))
+    sigma = _population_sd(m2, count)
     z = jnp.where(mask, jnp.clip((x - mean) / sigma, -100., 100.), 0.)
     features = jnp.concatenate((z, ~mask, mask), axis=-1)
     return features, n[..., 0] > 0, mean, sigma, count
@@ -55,8 +73,8 @@ def objective(raw, values, observed, mean, sigma, count, patch):
     origin = mean[:, -1, :]
     centered = jnp.where(observed, window - origin, 0.)
     shift = centered.sum(axis=1, keepdims=True) / jnp.maximum(n, 1)
-    ss = jnp.where(observed, (centered - shift)**2, 0.).sum(axis=1, keepdims=True)
-    window_sd = jnp.sqrt(jnp.maximum(ss / jnp.maximum(n, 1), 1e-12))
+    ss = jnp.where(observed, _square(centered - shift), 0.).sum(axis=1, keepdims=True)
+    window_sd = _population_sd(ss, n)
     divisor = jnp.maximum(jax.lax.stop_gradient(window_sd[:, None, :]), sigma)
     errors = ((y - mean)[..., None] - sigma[..., None] * raw) / divisor[..., None]
     point = optax.huber_loss(errors[..., 0], delta=5.)

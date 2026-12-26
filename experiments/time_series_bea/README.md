@@ -20,7 +20,11 @@ observed patches. No LR or initial score scale search is part of this comparison
   unknown. The pinned reconstruction defines this experiment.
 - Each patch contributes its normalized observations, missing indicators
   and observed indicators. Parallel Welford statistics use the observed
-  prefix through that patch. The population SD has a floor of 1e-6, the
+  prefix through that patch. Both prefix and loss statistics divide centered
+  differences by 2³² before squaring in FP32, including the Welford merge.
+  Restoring the original units after the square root keeps large readings
+  finite without selecting a scale from later observations.
+  The population SD has a floor of 1e-6, the
   normalized observations are clipped to ±100 and missing readings are
   set to zero after normalization. Fully missing patches are masked as keys.
 - The decoder predicts 128 steps at every patch with at least two observed
@@ -100,15 +104,6 @@ time according to available capacity.
 ```bash
 commit=$(git rev-parse HEAD)
 run_id=r3f65d9412c36
-# Provision the W&B ID once. The locked SDK omits wandb.util.generate_id.
-identity="$study/runs/$run_id/wandb_run.json"
-if [ ! -e "$identity" ]; then
-  "$py" - "$identity" <<'PYTHON'
-import json, sys, uuid
-with open(sys.argv[1], "x") as stream:
-    print(json.dumps({"run_id": uuid.uuid4().hex}), file=stream)
-PYTHON
-fi
 partition=standard
 walltime=23:50:00
 sbatch --partition="$partition" --time="$walltime" --exclude=akita,collie,doodle,mastiff,samoyed,terrier --nodes=1 --gres=gpu:1 --job-name="ts-$run_id" --output="$study/runs/$run_id/training.log" "$study/kennel.sbatch" "$run_id" "$commit" "$data"
@@ -118,8 +113,8 @@ sbatch --partition="$partition" --time="$walltime" --exclude=akita,collie,doodle
 For long allocations use `--partition=long --time=2-00:00:00`. One GPU per run.
 Every allocation checks the launch commit, recipe and dataset identities,
 compares fused forward and backward passes against FP32, then verifies a
-full-batch update and exact checkpoint reload with replay. The pilot does
-not advance training. Shared scratch stores the restart state at update 50
+full-batch update and exact checkpoint reload with replay on the high-magnitude
+Bitcoin batch from step 786. The pilot does not advance training. Shared scratch stores the restart state at update 50
 and every 500 updates thereafter. Each new checkpoint and its committed
 cursor supersede the previous one. A requeue uses the same ID and launch
 commit. Each finished benchmark configuration is resumable on the same
