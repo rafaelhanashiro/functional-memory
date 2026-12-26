@@ -5287,3 +5287,25 @@ JAX_PLATFORMS=cuda,cpu JAX_DEFAULT_MATMUL_PRECISION=highest NVIDIA_TF32_OVERRIDE
   scaffolds/transformer/.venv/bin/python -m pytest -q -c scaffolds/transformer/pyproject.toml -m gpu \
   scaffolds/transformer/tests/test_fused_b1{,_forecast}.py experiments/electricity/tests/test_b1_forecast.py
 ```
+
+## Masked Basis Expansion Attention for continuous patches
+
+On 2026-12-26, Kennel jobs 55111 (B200, CUDA 13) and 55113 (H100, CUDA 12)
+passed the BF16 masked forward and vector-Jacobian checks in
+`scaffolds.transformer.attention.bea.check_fused` for softmax, unnormalized
+exponential, TPA with L1, L2 and learned geometric normalization, and signed MoS.
+The test compares with the FP32 JAX strip reference on two sequences of 128
+positions with two heads of width 64, including a fully padded sequence, interior
+missing keys and ties. The relative L2 thresholds are 0.004 for BF16 outputs and
+gradients and 0.0002 for FP32 coefficient and interpolation derivatives. The
+relative peak thresholds are four times those limits. Empty sequences must be zero.
+
+Both devices also completed a six-update shape check on the three-corpus test
+input with the 20-layer width-640 geometric model, 32 × 2,048 patches, and a
+32 × 128 × 10 output. Timings from the last four updates, including sampling,
+were 0.445–0.457 seconds on B200 and 0.373–0.376 seconds on H100. These were
+kernel and shape checks before finalizing the training loss denominator. All
+production allocations repeat the kernel checks and test the complete training
+recipe with a checkpoint replay. Run the shared attention tests with
+`python -m pytest -q scaffolds/transformer/tests/test_bea_attention.py`
+in the CUDA environment matching the GPU.

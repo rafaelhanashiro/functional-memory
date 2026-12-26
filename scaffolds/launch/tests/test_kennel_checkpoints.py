@@ -222,3 +222,28 @@ def test_concurrent_submission_cannot_prepare(tmp_path):
         result = subprocess.run(["bash", "-ec", command, "lock", str(tmp_path)],
                                 text=True, capture_output=True)
     assert result.returncode and "Another job owns" in result.stderr
+
+
+@pytest.mark.parametrize("count", [96, 97])
+def test_held_out_forecasts_require_full_benchmark(tmp_path, scratch, count):
+    run = create_run(tmp_path / "repo" / "experiments" / "time_series_bea",
+                     {"experiment_kind": "zero_shot_forecast", "train": {}, "optim": {"total_steps": 20}})
+    assert policy.prepare(run)
+    (run / "metrics.jsonl").write_text('{"step": 20}\n')
+    (run / "metadata.json").write_text("{}")
+    metrics = dict(point_mase_ratio=.8, median_mase_ratio=.81, wql=.15)
+    scores = {"aggregate": dict(count=count, **metrics), "configs": {str(i): metrics for i in range(count)}}
+    (run / "completion.json").write_text(json.dumps({"step": 20, "status": "complete", "scores": scores}))
+    folder = run / "checkpoints/20"
+    folder.mkdir()
+    (folder / "weights").write_bytes(b"terminal")
+    record = capture_artifacts(run, folder)
+    record["selected_checkpoint"].update(step=20, role="terminal")
+    update_record(run, {"status": "complete", **record})
+    if count == 97:
+        policy.finish(run)
+        assert not folder.exists() and load_run(run)["checkpoint_retention"] == "none"
+    else:
+        with pytest.raises(ValueError, match="Incomplete terminal"):
+            policy.finish(run)
+        assert folder.exists()

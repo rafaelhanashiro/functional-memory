@@ -70,6 +70,11 @@ def compute(model, *, arrays: bool = False) -> dict:
     for kind, state in (("param", nnx.state(network, nnx.Param)), ("grad", gradients)):
         for path, leaf in jax.tree_util.tree_leaves_with_path(state):
             named[f"{kind}{jax.tree_util.keystr(path)}"] = np.asarray(leaf)
+    return _summarize(value, named, arrays)
+
+
+def _summarize(value, named, arrays):
+    import numpy as np
     digest = hashlib.sha256()
     loss_value = np.asarray(value)
     digest.update(f"loss {loss_value.dtype} {loss_value.tobytes().hex()}\n".encode())
@@ -86,6 +91,27 @@ def compute(model, *, arrays: bool = False) -> dict:
     if arrays:
         receipt["arrays"] = per_array
     return receipt
+
+
+def _forecast_receipt(config, arrays):
+    """Fingerprint the actual continuous model, patch masks and dense forecast loss."""
+    import jax
+    import jax.numpy as jnp
+    from flax import nnx
+    from scaffolds.transformer.models.architectures.patch_decoder import Decoder, PatchDecoder
+    from scaffolds.transformer.training.patch_forecast import functions
+
+    data = config["data"]["dataset_config"]
+    tiny = Decoder(config["model"]["attention_kernel"], layers=2, width=128, heads=2,
+                   patch=data["patch"], horizon=data["horizon"], dtype="float32")
+    graph, params = nnx.split(PatchDecoder(tiny, SEED), nnx.Param)
+    _, _, loss = functions(graph, tiny)
+    t = jnp.arange(2 * (tiny.patch * 16 + tiny.horizon)).reshape(2, -1)
+    value, grads = jax.jit(jax.value_and_grad(loss))(params, jnp.sin(.17 * t), (t > 16) & (t % 11 != 0))
+    named = {kind + jax.tree_util.keystr(path): array
+             for kind, state in (("param", params), ("grad", grads))
+             for path, array in jax.tree_util.tree_leaves_with_path(state)}
+    return _summarize(value, named, arrays)
 
 
 def _configure_cpu() -> None:
@@ -117,12 +143,25 @@ def main(argv: list[str]) -> int:
     for recipe in recipes:
         line = dict(recipe=recipe)
         try:
-            model = load_config(recipe).model
-            key = model_key(model)
+            try:
+                model = load_config(recipe).model
+            except ValueError:
+                # Continuous recipes have a different output space and loss.
+                import yaml
+                with open(recipe) as stream:
+                    config = yaml.safe_load(stream)
+                if not isinstance(config, dict) or config.get("experiment_kind") != "zero_shot_forecast":
+                    raise
+                settings = config["model"], config["data"]["dataset_config"]
+                key = hashlib.sha256(json.dumps(settings, sort_keys=True).encode()).hexdigest()
+                if not keys_only and key not in computed:
+                    computed[key] = _forecast_receipt(config, arrays)
+            else:
+                key = model_key(model)
+                if not keys_only and key not in computed:
+                    computed[key] = compute(model, arrays=arrays)
             line["key"] = key
             if not keys_only:
-                if key not in computed:
-                    computed[key] = compute(model, arrays=arrays)
                 line.update(computed[key])
         except Exception as error:  # A recipe the code rejects has that rejection as its receipt.
             message = str(error).splitlines()[0] if str(error) else ""

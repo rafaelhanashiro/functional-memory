@@ -159,16 +159,31 @@ def finish(run: Path) -> None:
     # finalized evidence here, before the launcher's EXIT trap seals the log.
     if _tree_descriptor(directory)["sha256"] != selected["sha256"]:
         raise ValueError("Checkpoint checksum mismatch")
-    for key, filename in (("metrics", "metrics.jsonl"), ("metadata", "metadata.json"),
-                          ("best_validation", "best_validation.json"), ("completion", "completion.json")):
+    recipe = yaml.safe_load((run / "config.yaml").read_text())
+    zero_shot = recipe.get("experiment_kind") == "zero_shot_forecast"
+    required = [("metrics", "metrics.jsonl"), ("metadata", "metadata.json"), ("completion", "completion.json")]
+    if not zero_shot:
+        required.append(("best_validation", "best_validation.json"))
+    for key, filename in required:
         if record[key]["sha256"] != _sha256(run / filename):
             raise ValueError(f"Invalid {key} before checkpoint retirement")
-    best = json.loads((run / "best_validation.json").read_text())
+    best = None if zero_shot else json.loads((run / "best_validation.json").read_text())
     done = json.loads((run / "completion.json").read_text())
-    total = yaml.safe_load((run / "config.yaml").read_text())["optim"]["total_steps"]
-    if best["step"] != step or step > total or not (run / "metrics.jsonl").stat().st_size:
+    total = recipe["optim"]["total_steps"]
+    if (not zero_shot and best["step"] != step) or step > total or not (run / "metrics.jsonl").stat().st_size:
         raise ValueError("Missing metrics or inconsistent validation selection")
-    if "final_step" in done:
+    if zero_shot:
+        # The held-out benchmark is evaluated once on the terminal forecast model.
+        rows = (run / "metrics.jsonl").read_text().splitlines()
+        scores = done["scores"]
+        if (done["status"] != "complete" or step != total or done["step"] != step
+                or selected["role"] != "terminal" or json.loads(rows[-1])["step"] != step
+                or scores["aggregate"]["count"] != 97 or len(scores["configs"]) != 97
+                or not all(math.isfinite(row[k]) and row[k] >= 0
+                           for row in [*scores["configs"].values(), scores["aggregate"]]
+                           for k in ("point_mase_ratio", "median_mase_ratio", "wql"))):
+            raise ValueError("Incomplete terminal zero-shot evaluation")
+    elif "final_step" in done:
         # Transformer retention already checked terminal metrics and selected the best step.
         retention = json.loads((run / "retention.json").read_text())
         if (done["final_step"] != total or done["retained_best_checkpoint_step"] != step
