@@ -25,6 +25,8 @@ STEPS = 7570
 SELECTED = {
     "learned": "re7c7490c2f7d", "r8": "r7f4297012a73", "base": "r8ce4d75dd495",
     "l1": "r8a6b77ca5bd0", "l1_r4": "r1ff77fb7a8da", "l1_r3": "r8f9d4e9a3682", "l1_r2": "rb6f04a966852",
+    "l1_r4_lr5": "r4ead87192347", "l1_separate": "r007c51bf6328",
+    "mixture": "r30614466ffc2", "mixture_separate": "rbb9c9587520b",
     "query": "r25fffc16c2f3",
     "sm1": "r9040f12f3d80", "sm2": "r2a732460bb4f", "sm3": "r0c8ff0604fc6",
     "sm4": "rb419927015bc", "sm5": "r0b49a68c245c", "sm6": "rd2e360c25bd4",
@@ -32,9 +34,14 @@ SELECTED = {
     "r6": "rb1f5a5c6168a", "degree8": "ra4cd853c76ed", "gated": "r72b0a52d95c0",
 }
 LR_RUNS = ("sm1", "sm2", "sm3", "sm4", "sm5", "sm6",
-           "base", "learned", "r8", "r6", "r4", "r2", "l1", "l1_r4", "l1_r3", "l1_r2")
+           "base", "learned", "r8", "r6", "r4", "r2",
+           "l1", "l1_r4", "l1_r3", "l1_r2", "l1_r4_lr5", "l1_separate", "mixture", "mixture_separate")
 MODEL_HEAD = ["Attention", "Radius <var>R</var>"]
 HEAD = MODEL_HEAD + ["LR"]
+GAINS = ("The softmax mixture applies TPA’s signed coefficients to two softmax distributions. "
+         "In models with two gains, each head learns a separate QK scale for each term.")
+RADIUS = ("With two gains, TPA fixes <var>R</var> at 1 and starts each gain at 0.25, "
+          "equivalent to an initial radius of 4. Both softmax mixtures start with score multipliers of 2 and 0.25.")
 
 
 @dataclass
@@ -58,7 +65,7 @@ class Run:
         return dict(number(value, 4, self.run_id), step=step)
 
 
-def load(run: Path, *, paused: bool = False, queued: bool = False) -> Run:
+def load(run: Path, *, paused: bool = False, queued: bool = False, interrupted: bool = False) -> Run:
     record = json.loads((run / "record.json").read_bytes())
     raw = (run / "config.yaml").read_bytes()
     cfg = yaml.safe_load(raw)
@@ -71,16 +78,25 @@ def load(run: Path, *, paused: bool = False, queued: bool = False) -> Run:
         raise ValueError(f"Unexpected recipe for {run.name}")
 
     mode = model.get("attention_b1", "none")
+    separate = model.get("attention_b1_per_degree_scale", False)
+    if separate or mode == "softmax_mixture":
+        expected_radius = 1.0 if mode == "full" else None
+        if (mode not in ("full", "softmax_mixture") or model["attention_b1_normalization"] != "l1"
+                or model["attention_b1_learn_cutoff"] or model["attention_b1_cutoff"] != expected_radius
+                or model["qk_norm_head_scale_initial"] != 0.25):
+            raise ValueError(f"Unexpected gain comparison for {run.name}")
     cutoff = "—"
     if mode in ("full", "degree8"):
         label = "TPA (L2)" if mode == "full" else "TPA (8 only)"
         normalization = model.get("attention_b1_normalization", "l2")
         if normalization == "l1" and mode == "full":
-            label = "TPA (L1)"
+            label = "TPA (L1, two gains)" if separate else "TPA (L1)"
         elif normalization != "l2":
             raise ValueError(f"Unexpected TPA normalization for {run.name}")
         prefix = "Learned from" if model["attention_b1_learn_cutoff"] else "Fixed at"
         cutoff = f"{prefix} {model['attention_b1_cutoff']:g}"
+    elif mode == "softmax_mixture":
+        label = "Softmax mixture (two gains)" if separate else "Softmax mixture"
     elif mode == "gated_softmax":
         label = "Gated softmax"
     elif (model["attention_backend"] == "cudnn" and model["attention_normalization"]
@@ -95,11 +111,11 @@ def load(run: Path, *, paused: bool = False, queued: bool = False) -> Run:
     if rate not in (1, 2, 3, 4, 5, 6) or not math.isclose(optim["min_learning_rate"], rate / 10000):
         raise ValueError(f"Unexpected LR for {run.name}")
     status = record["status"]
-    if paused or queued:
-        # A requeued job can still have the previous attempt's status.
-        if (paused and queued) or status not in ("submitted", "acceptance", "running", "paused"):
+    if paused or queued or interrupted:
+        # A requeue or interruption may leave the previous attempt's live status on disk.
+        if sum((paused, queued, interrupted)) != 1 or status not in ("submitted", "acceptance", "running", "paused"):
             raise ValueError(f"Invalid queue status for {run.name} with record status {status}")
-        status = "paused" if paused else "queued"
+        status = "interrupted" if interrupted else "paused" if paused else "queued"
     updated = (record.get("updated_utc") or (record.get("attempts") or [{}])[-1].get("started_utc")
                or record.get("submission", {}).get("submitted_utc"))
     if not updated:
@@ -140,7 +156,7 @@ def learning_rate_table(runs: list[Run]) -> dict:
     rows = [run.label() + [run.best(s) for s in steps] for run in runs]
     for column in range(len(HEAD), len(HEAD) + len(steps)):
         bold_lowest([row[column] for row in rows])
-    caption = "Best validation PPL through each step. The lowest value in each column is bold."
+    caption = "Best validation PPL through each step. The lowest value in each column is bold. " + RADIUS
     return {"head": HEAD + [f"Step {s:,}" for s in steps], "rows": rows,
             "caption": caption}
 
@@ -172,13 +188,14 @@ def best_completed(runs: dict[str, Run]) -> list[Run]:
 
 
 def tables(runs: dict[str, Run]) -> dict:
-    completed, configs, pending = [], [], []
+    completed, configs, all_results, pending = [], [], [], []
     for run in best_completed(runs):
         best = run.best()
         completed.append([text(run.model), best, text(f"{best['step']:,}"), number(run.scores[STEPS], 4, run.run_id)])
         configs.append(run.model_cells() + [dict(text(f"{run.rate}×"), run_id=run.run_id)])
     for run in runs.values():
         if run.status == "complete":
+            all_results.append(run.label() + [run.best(), number(run.scores[STEPS], 4, run.run_id)])
             continue
         if run.scores:
             best = run.best()
@@ -190,12 +207,16 @@ def tables(runs: dict[str, Run]) -> dict:
         pending.append(row + [last, text(status)])
     bold_lowest([row[1] for row in completed])
     bold_lowest([row[-1] for row in completed])
+    all_results.sort(key=lambda row: row[-2]["value"])
     metrics = ["Best PPL", "Best step"]
     sections = [{"key": "completed", "title": "Completed runs", "tables": [
         {"head": ["Attention", *metrics, "Final PPL"], "rows": completed,
-         "caption": "Transformer++ · 15 layers · width 896 · 7,570 steps · seed 42."},
+         "caption": "Transformer++ · 15 layers · width 896 · 7,570 steps · seed 42. " + GAINS},
         {"summary": "Best configurations", "head": HEAD, "rows": configs,
-         "caption": "The 1× learning rate peaks at 0.001 and decays to 0.0001."}]}]
+         "caption": "The 1× learning rate peaks at 0.001 and decays to 0.0001. " + RADIUS},
+        {"summary": f"All {len(all_results)} completed runs", "head": HEAD + ["Best PPL", "Final PPL"],
+         "rows": all_results, "caption": "Sorted by best validation PPL. Final PPL is measured at step 7,570. "
+         "The two-gain TPA run starts at an effective radius of 4."}]}]
     stamp = max(run.updated for run in runs.values()).astimezone(ZoneInfo("America/New_York"))
     snapshot = f"Latest run update on {stamp:%d %B %Y at %H:%M %Z}."
     if pending:
@@ -221,13 +242,16 @@ def main():
                         help="run IDs verified to be on hold in Slurm")
     parser.add_argument("--queued", nargs="+", choices=SELECTED.values(), default=[],
                         help="run IDs waiting for resources in Slurm")
+    parser.add_argument("--interrupted", nargs="+", choices=SELECTED.values(), default=[],
+                        help="unfinished IDs whose Slurm jobs ended while the record still showed a live run")
     args = parser.parse_args()
     runs = {}
     for key, run_id in SELECTED.items():
         path = next((root / run_id for root in args.runs if (root / run_id / "record.json").is_file()), None)
         if path is None:
             parser.error(f"Missing {run_id}. Supply the study's active runs directories with --runs.")
-        runs[key] = load(path, paused=run_id in args.paused, queued=run_id in args.queued)
+        runs[key] = load(path, paused=run_id in args.paused, queued=run_id in args.queued,
+                         interrupted=run_id in args.interrupted)
     output = Path(__file__).with_suffix(".json")
     output.write_text(json.dumps(tables(runs), indent=2, ensure_ascii=False, allow_nan=False) + "\n")
     print(f"wrote {output.relative_to(ROOT)}")

@@ -30,6 +30,9 @@ class TruncatedPowersTest(unittest.TestCase):
             pending = load(run, queued=True)
             self.assertEqual((pending.model, pending.rate, pending.status, pending.scores),
                              ("Softmax", 6, "queued", {}))
+            self.assertEqual(load(run, interrupted=True).status, "interrupted")
+            with self.assertRaisesRegex(ValueError, "Invalid queue status"):
+                load(run, queued=True, interrupted=True)
             (run / "record.json").write_text(json.dumps(dict(record, step=100)))
             with self.assertRaisesRegex(ValueError, "Missing validation metrics"):
                 load(run)
@@ -86,15 +89,26 @@ class TruncatedPowersTest(unittest.TestCase):
         sections = {part["key"]: part for part in data["truncated_powers"]}
         self.assertIn([part["key"] for part in data["truncated_powers"]],
                       (["completed"], ["completed", "progress"]))
-        completed, configs = sections["completed"]["tables"]
+        completed, configs, all_runs = sections["completed"]["tables"]
         self.assertEqual(completed["head"], ["Attention", "Best PPL", "Best step", "Final PPL"])
         self.assertEqual(configs["summary"], "Best configurations")
         self.assertEqual(configs["head"], HEAD)
+        self.assertEqual(all_runs["head"], HEAD + ["Best PPL", "Final PPL"])
+        self.assertEqual(all_runs["summary"], f"All {len(all_runs['rows'])} completed runs")
+        entries = {row[-1]["run_id"]: row for row in all_runs["rows"]}
+        self.assertEqual(len(entries), len(all_runs["rows"]))
+        self.assertEqual(list(entries.values()), sorted(entries.values(), key=lambda r: r[-2]["value"]))
+        for rid, row in entries.items():
+            self.assertEqual(row[-2]["run_id"], rid)
+            self.assertLessEqual(row[-2]["value"], row[-1]["value"])
         self.assertEqual(len(completed["rows"]), len({row[0]["text"] for row in completed["rows"]}))
         for result, config in zip(completed["rows"], configs["rows"], strict=True):
             self.assertEqual(result[0], config[0])
             self.assertEqual(result[-1]["run_id"], config[-1]["run_id"])
-        seen = []
+            entry = entries[result[-1]["run_id"]]
+            self.assertEqual([c["text"] for c in config], [c["text"] for c in entry[:len(HEAD)]])
+            self.assertEqual((result[1]["value"], result[-1]["value"]), (entry[-2]["value"], entry[-1]["value"]))
+        seen, unfinished = set(), set()
         for key in ("completed", "progress"):
             if key not in sections:
                 continue
@@ -103,9 +117,11 @@ class TruncatedPowersTest(unittest.TestCase):
             score_index = table["head"].index("Best PPL")
             for row in table["rows"]:
                 score = row[score_index]
-                seen.append(score["run_id"])
+                seen.add(score["run_id"])
+                if key == "progress":
+                    unfinished.add(score["run_id"])
                 l1 = {rid for key, rid in SELECTED.items() if key.startswith("l1")}
-                self.assertEqual(row[0]["text"] == "TPA (L1)", score["run_id"] in l1)
+                self.assertEqual(row[0]["text"].startswith("TPA (L1"), score["run_id"] in l1)
                 if "value" not in score:
                     self.assertEqual(key, "progress")
                     self.assertEqual([cell["text"] for cell in row[score_index:-1]], ["—", "—", "—"])
@@ -118,7 +134,8 @@ class TruncatedPowersTest(unittest.TestCase):
                     self.assertEqual(row[-1]["run_id"], score["run_id"])
                     self.assertLessEqual(score["value"], row[-1]["value"])
         sweep = data["softmax_tpa"][0]["tables"][0]["rows"]
-        self.assertEqual(set(seen) | {r[-1]["run_id"] for r in sweep}, set(SELECTED.values()))
+        self.assertEqual(set(entries), set(SELECTED.values()) - unfinished)
+        self.assertEqual(seen | {r[-1]["run_id"] for r in sweep}, set(SELECTED.values()))
         for model in {row[0]["text"] for row in sweep}:
             config, = [r for r in configs["rows"] if r[0]["text"] == model]
             candidates = [r for r in sweep if r[0]["text"] == model]
@@ -126,6 +143,23 @@ class TruncatedPowersTest(unittest.TestCase):
             self.assertEqual(config[:2], winner[:2])
             self.assertEqual(config[-1]["text"], winner[2]["text"])
             self.assertEqual(config[-1]["run_id"], winner[-1]["run_id"])
+
+    def test_finished_gain_and_rate_comparisons(self):
+        data = json.loads(Path(__file__).with_name("truncated_powers.json").read_text())
+        completed, _, all_runs = data["truncated_powers"][0]["tables"]
+        rows = {r[-1]["run_id"]: tuple(c["text"] for c in r) for r in all_runs["rows"]}
+        for key, expected in {
+            "l1_r4_lr5": ("TPA (L1)", "Fixed at 4", "5×", "13.5309", "13.5388"),
+            "l1_separate": ("TPA (L1, two gains)", "Fixed at 1", "2×", "13.5112", "13.5141"),
+            "mixture": ("Softmax mixture", "—", "2×", "13.5986", "13.6039"),
+            "mixture_separate": ("Softmax mixture (two gains)", "—", "2×", "13.5866", "13.5900"),
+        }.items():
+            self.assertEqual(rows[SELECTED[key]], expected)
+        for key in ("gated", "degree8", "r2", "r4"):
+            self.assertIn(SELECTED[key], rows)
+        winners = {r[0]["text"]: r[1]["run_id"] for r in completed["rows"]}
+        self.assertEqual(winners["TPA (L1)"], SELECTED["l1_r4"])
+        self.assertEqual(winners["TPA (L2)"], SELECTED["r4"])
 
     def test_cutoffs_and_softmax_rates(self):
         data = json.loads(Path(__file__).with_name("truncated_powers.json").read_text())

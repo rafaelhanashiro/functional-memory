@@ -17,18 +17,18 @@
                 "text": "TPA (L2)"
               },
               {
-                "text": "13.7508",
-                "value": 13.750828463990782,
-                "run_id": "re7c7490c2f7d",
+                "text": "13.7128",
+                "value": 13.712807377752533,
+                "run_id": "r74775f35e644",
                 "step": 7500
               },
               {
                 "text": "7,500"
               },
               {
-                "text": "13.7564",
-                "value": 13.756402227359045,
-                "run_id": "re7c7490c2f7d"
+                "text": "13.7184",
+                "value": 13.718386201206853,
+                "run_id": "r74775f35e644"
               }
             ],
             [
@@ -39,8 +39,7 @@
                 "text": "13.5120",
                 "value": 13.512003949804683,
                 "run_id": "r1ff77fb7a8da",
-                "step": 7500,
-                "best": true
+                "step": 7500
               },
               {
                 "text": "7,500"
@@ -48,8 +47,66 @@
               {
                 "text": "13.5165",
                 "value": 13.516539660415035,
-                "run_id": "r1ff77fb7a8da",
+                "run_id": "r1ff77fb7a8da"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1, two gains)"
+              },
+              {
+                "text": "13.5112",
+                "value": 13.511192248338716,
+                "run_id": "r007c51bf6328",
+                "step": 7500,
                 "best": true
+              },
+              {
+                "text": "7,500"
+              },
+              {
+                "text": "13.5141",
+                "value": 13.514137729362327,
+                "run_id": "r007c51bf6328",
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Softmax mixture"
+              },
+              {
+                "text": "13.5986",
+                "value": 13.598601917226972,
+                "run_id": "r30614466ffc2",
+                "step": 7500
+              },
+              {
+                "text": "7,500"
+              },
+              {
+                "text": "13.6039",
+                "value": 13.603905654830145,
+                "run_id": "r30614466ffc2"
+              }
+            ],
+            [
+              {
+                "text": "Softmax mixture (two gains)"
+              },
+              {
+                "text": "13.5866",
+                "value": 13.586566807432757,
+                "run_id": "rbb9c9587520b",
+                "step": 7500
+              },
+              {
+                "text": "7,500"
+              },
+              {
+                "text": "13.5900",
+                "value": 13.590007515471603,
+                "run_id": "rbb9c9587520b"
               }
             ],
             [
@@ -89,9 +146,47 @@
                 "value": 14.091678027298485,
                 "run_id": "r0b49a68c245c"
               }
+            ],
+            [
+              {
+                "text": "TPA (8 only)"
+              },
+              {
+                "text": "13.9046",
+                "value": 13.904624707854564,
+                "run_id": "ra4cd853c76ed",
+                "step": 7500
+              },
+              {
+                "text": "7,500"
+              },
+              {
+                "text": "13.9100",
+                "value": 13.909974417067058,
+                "run_id": "ra4cd853c76ed"
+              }
+            ],
+            [
+              {
+                "text": "Gated softmax"
+              },
+              {
+                "text": "14.3574",
+                "value": 14.35740839136867,
+                "run_id": "r72b0a52d95c0",
+                "step": 7500
+              },
+              {
+                "text": "7,500"
+              },
+              {
+                "text": "14.3623",
+                "value": 14.362274942381715,
+                "run_id": "r72b0a52d95c0"
+              }
             ]
           ],
-          "caption": "Transformer++ · 15 layers · width 896 · 7,570 steps · seed 42."
+          "caption": "Transformer++ · 15 layers · width 896 · 7,570 steps · seed 42. The softmax mixture applies TPA’s signed coefficients to two softmax distributions. In models with two gains, each head learns a separate QK scale for each term."
         },
         {
           "summary": "Best configurations",
@@ -106,11 +201,11 @@
                 "text": "TPA (L2)"
               },
               {
-                "text": "Learned from 6"
+                "text": "Fixed at 4"
               },
               {
                 "text": "2×",
-                "run_id": "re7c7490c2f7d"
+                "run_id": "r74775f35e644"
               }
             ],
             [
@@ -123,6 +218,44 @@
               {
                 "text": "2×",
                 "run_id": "r1ff77fb7a8da"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1, two gains)"
+              },
+              {
+                "text": "Fixed at 1"
+              },
+              {
+                "text": "2×",
+                "run_id": "r007c51bf6328"
+              }
+            ],
+            [
+              {
+                "text": "Softmax mixture"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "2×",
+                "run_id": "r30614466ffc2"
+              }
+            ],
+            [
+              {
+                "text": "Softmax mixture (two gains)"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "2×",
+                "run_id": "rbb9c9587520b"
               }
             ],
             [
@@ -150,9 +283,541 @@
                 "text": "5×",
                 "run_id": "r0b49a68c245c"
               }
+            ],
+            [
+              {
+                "text": "TPA (8 only)"
+              },
+              {
+                "text": "Learned from 6"
+              },
+              {
+                "text": "2×",
+                "run_id": "ra4cd853c76ed"
+              }
+            ],
+            [
+              {
+                "text": "Gated softmax"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "1×",
+                "run_id": "r72b0a52d95c0"
+              }
             ]
           ],
-          "caption": "The 1× learning rate peaks at 0.001 and decays to 0.0001."
+          "caption": "The 1× learning rate peaks at 0.001 and decays to 0.0001. With two gains, TPA fixes <var>R</var> at 1 and starts each gain at 0.25, equivalent to an initial radius of 4. Both softmax mixtures start with score multipliers of 2 and 0.25."
+        },
+        {
+          "summary": "All 22 completed runs",
+          "head": [
+            "Attention",
+            "Radius <var>R</var>",
+            "LR",
+            "Best PPL",
+            "Final PPL"
+          ],
+          "rows": [
+            [
+              {
+                "text": "TPA (L1, two gains)"
+              },
+              {
+                "text": "Fixed at 1"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.5112",
+                "value": 13.511192248338716,
+                "run_id": "r007c51bf6328",
+                "step": 7500
+              },
+              {
+                "text": "13.5141",
+                "value": 13.514137729362327,
+                "run_id": "r007c51bf6328"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1)"
+              },
+              {
+                "text": "Fixed at 4"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.5120",
+                "value": 13.512003949804683,
+                "run_id": "r1ff77fb7a8da",
+                "step": 7500
+              },
+              {
+                "text": "13.5165",
+                "value": 13.516539660415035,
+                "run_id": "r1ff77fb7a8da"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1)"
+              },
+              {
+                "text": "Fixed at 3"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.5140",
+                "value": 13.514011787593379,
+                "run_id": "r8f9d4e9a3682",
+                "step": 7500
+              },
+              {
+                "text": "13.5183",
+                "value": 13.518348237122353,
+                "run_id": "r8f9d4e9a3682"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1)"
+              },
+              {
+                "text": "Fixed at 4"
+              },
+              {
+                "text": "5×"
+              },
+              {
+                "text": "13.5309",
+                "value": 13.530898986272573,
+                "run_id": "r4ead87192347",
+                "step": 7500
+              },
+              {
+                "text": "13.5388",
+                "value": 13.538812072995027,
+                "run_id": "r4ead87192347"
+              }
+            ],
+            [
+              {
+                "text": "Softmax mixture (two gains)"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.5866",
+                "value": 13.586566807432757,
+                "run_id": "rbb9c9587520b",
+                "step": 7500
+              },
+              {
+                "text": "13.5900",
+                "value": 13.590007515471603,
+                "run_id": "rbb9c9587520b"
+              }
+            ],
+            [
+              {
+                "text": "Softmax mixture"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.5986",
+                "value": 13.598601917226972,
+                "run_id": "r30614466ffc2",
+                "step": 7500
+              },
+              {
+                "text": "13.6039",
+                "value": 13.603905654830145,
+                "run_id": "r30614466ffc2"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1)"
+              },
+              {
+                "text": "Learned from 6"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.6854",
+                "value": 13.68535151592528,
+                "run_id": "r8a6b77ca5bd0",
+                "step": 7500
+              },
+              {
+                "text": "13.6892",
+                "value": 13.689235305123406,
+                "run_id": "r8a6b77ca5bd0"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L2)"
+              },
+              {
+                "text": "Fixed at 4"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.7128",
+                "value": 13.712807377752533,
+                "run_id": "r74775f35e644",
+                "step": 7500
+              },
+              {
+                "text": "13.7184",
+                "value": 13.718386201206853,
+                "run_id": "r74775f35e644"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L2)"
+              },
+              {
+                "text": "Learned from 6"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.7508",
+                "value": 13.750828463990782,
+                "run_id": "re7c7490c2f7d",
+                "step": 7500
+              },
+              {
+                "text": "13.7564",
+                "value": 13.756402227359045,
+                "run_id": "re7c7490c2f7d"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L2)"
+              },
+              {
+                "text": "Fixed at 8"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.7519",
+                "value": 13.751860986275599,
+                "run_id": "r7f4297012a73",
+                "step": 7500
+              },
+              {
+                "text": "13.7556",
+                "value": 13.755583493019184,
+                "run_id": "r7f4297012a73"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1)"
+              },
+              {
+                "text": "Fixed at 2"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.7603",
+                "value": 13.760330877256967,
+                "run_id": "rb6f04a966852",
+                "step": 7500
+              },
+              {
+                "text": "13.7623",
+                "value": 13.762307447076061,
+                "run_id": "rb6f04a966852"
+              }
+            ],
+            [
+              {
+                "text": "TPA (8 only)"
+              },
+              {
+                "text": "Learned from 6"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.9046",
+                "value": 13.904624707854564,
+                "run_id": "ra4cd853c76ed",
+                "step": 7500
+              },
+              {
+                "text": "13.9100",
+                "value": 13.909974417067058,
+                "run_id": "ra4cd853c76ed"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L2)"
+              },
+              {
+                "text": "Fixed at 2"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.9779",
+                "value": 13.977857365951394,
+                "run_id": "r40be3b2983f7",
+                "step": 7500
+              },
+              {
+                "text": "13.9846",
+                "value": 13.984640967084978,
+                "run_id": "r40be3b2983f7"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L2)"
+              },
+              {
+                "text": "Learned from 6"
+              },
+              {
+                "text": "1×"
+              },
+              {
+                "text": "13.9871",
+                "value": 13.987085183605302,
+                "run_id": "r8ce4d75dd495",
+                "step": 7500
+              },
+              {
+                "text": "13.9886",
+                "value": 13.988648271262981,
+                "run_id": "r8ce4d75dd495"
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "5×"
+              },
+              {
+                "text": "14.0818",
+                "value": 14.081775137319239,
+                "run_id": "r0b49a68c245c",
+                "step": 7500
+              },
+              {
+                "text": "14.0917",
+                "value": 14.091678027298485,
+                "run_id": "r0b49a68c245c"
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "3×"
+              },
+              {
+                "text": "14.2778",
+                "value": 14.277768496726264,
+                "run_id": "r0c8ff0604fc6",
+                "step": 7500
+              },
+              {
+                "text": "14.2843",
+                "value": 14.284274950603692,
+                "run_id": "r0c8ff0604fc6"
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "4×"
+              },
+              {
+                "text": "14.2893",
+                "value": 14.289253783249892,
+                "run_id": "rb419927015bc",
+                "step": 7500
+              },
+              {
+                "text": "14.3012",
+                "value": 14.301159492377472,
+                "run_id": "rb419927015bc"
+              }
+            ],
+            [
+              {
+                "text": "Query (<var>m</var> = 8)"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "1×"
+              },
+              {
+                "text": "14.3228",
+                "value": 14.322804520454994,
+                "run_id": "r25fffc16c2f3",
+                "step": 7500
+              },
+              {
+                "text": "14.3278",
+                "value": 14.32776335302089,
+                "run_id": "r25fffc16c2f3"
+              }
+            ],
+            [
+              {
+                "text": "Gated softmax"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "1×"
+              },
+              {
+                "text": "14.3574",
+                "value": 14.35740839136867,
+                "run_id": "r72b0a52d95c0",
+                "step": 7500
+              },
+              {
+                "text": "14.3623",
+                "value": 14.362274942381715,
+                "run_id": "r72b0a52d95c0"
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "6×"
+              },
+              {
+                "text": "14.3778",
+                "value": 14.377808500010865,
+                "run_id": "rd2e360c25bd4",
+                "step": 7500
+              },
+              {
+                "text": "14.3895",
+                "value": 14.389462567251817,
+                "run_id": "rd2e360c25bd4"
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "1×"
+              },
+              {
+                "text": "14.5428",
+                "value": 14.542792482957227,
+                "run_id": "r9040f12f3d80",
+                "step": 7500
+              },
+              {
+                "text": "14.5462",
+                "value": 14.546208751487343,
+                "run_id": "r9040f12f3d80"
+              }
+            ],
+            [
+              {
+                "text": "Softmax"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "14.5441",
+                "value": 14.544080426204744,
+                "run_id": "r2a732460bb4f",
+                "step": 7500
+              },
+              {
+                "text": "14.5514",
+                "value": 14.551446504754916,
+                "run_id": "r2a732460bb4f"
+              }
+            ]
+          ],
+          "caption": "Sorted by best validation PPL. Final PPL is measured at step 7,570. The two-gain TPA run starts at an effective radius of 4."
         }
       ]
     },
@@ -170,122 +835,6 @@
             "Status"
           ],
           "rows": [
-            [
-              {
-                "text": "TPA (L1)"
-              },
-              {
-                "text": "Fixed at 3"
-              },
-              {
-                "text": "41.4036",
-                "value": 41.40361057801619,
-                "run_id": "r8f9d4e9a3682",
-                "step": 400
-              },
-              {
-                "text": "400"
-              },
-              {
-                "text": "400"
-              },
-              {
-                "text": "Running"
-              }
-            ],
-            [
-              {
-                "text": "TPA (L1)"
-              },
-              {
-                "text": "Fixed at 2"
-              },
-              {
-                "text": "48.8994",
-                "value": 48.89935145161576,
-                "run_id": "rb6f04a966852",
-                "step": 400
-              },
-              {
-                "text": "400"
-              },
-              {
-                "text": "400"
-              },
-              {
-                "text": "Running"
-              }
-            ],
-            [
-              {
-                "text": "Softmax"
-              },
-              {
-                "text": "—",
-                "muted": true
-              },
-              {
-                "text": "33.9540",
-                "value": 33.9540108706525,
-                "run_id": "rd2e360c25bd4",
-                "step": 700
-              },
-              {
-                "text": "700"
-              },
-              {
-                "text": "700"
-              },
-              {
-                "text": "Running"
-              }
-            ],
-            [
-              {
-                "text": "TPA (L2)"
-              },
-              {
-                "text": "Fixed at 2"
-              },
-              {
-                "text": "15.2501",
-                "value": 15.250063123079185,
-                "run_id": "r40be3b2983f7",
-                "step": 5000
-              },
-              {
-                "text": "5,000"
-              },
-              {
-                "text": "5,000"
-              },
-              {
-                "text": "Paused"
-              }
-            ],
-            [
-              {
-                "text": "TPA (L2)"
-              },
-              {
-                "text": "Fixed at 4"
-              },
-              {
-                "text": "14.9531",
-                "value": 14.953123538228947,
-                "run_id": "r74775f35e644",
-                "step": 5000
-              },
-              {
-                "text": "5,000"
-              },
-              {
-                "text": "5,000"
-              },
-              {
-                "text": "Paused"
-              }
-            ],
             [
               {
                 "text": "TPA (L2)"
@@ -306,58 +855,11 @@
                 "text": "7,000"
               },
               {
-                "text": "Queued"
-              }
-            ],
-            [
-              {
-                "text": "TPA (8 only)"
-              },
-              {
-                "text": "Learned from 6"
-              },
-              {
-                "text": "14.8002",
-                "value": 14.800190126386564,
-                "run_id": "ra4cd853c76ed",
-                "step": 5500
-              },
-              {
-                "text": "5,500"
-              },
-              {
-                "text": "5,500"
-              },
-              {
-                "text": "Paused"
-              }
-            ],
-            [
-              {
-                "text": "Gated softmax"
-              },
-              {
-                "text": "—",
-                "muted": true
-              },
-              {
-                "text": "15.1669",
-                "value": 15.166859399220707,
-                "run_id": "r72b0a52d95c0",
-                "step": 5500
-              },
-              {
-                "text": "5,500"
-              },
-              {
-                "text": "5,500"
-              },
-              {
-                "text": "Paused"
+                "text": "Interrupted"
               }
             ]
           ],
-          "caption": "Latest run update on 23 December 2026 at 12:15 EST."
+          "caption": "Latest run update on 24 December 2026 at 21:58 EST."
         }
       ]
     }
@@ -560,6 +1062,42 @@
             ],
             [
               {
+                "text": "Softmax"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "6×"
+              },
+              {
+                "text": "14.8916",
+                "value": 14.891625464741473,
+                "run_id": "rd2e360c25bd4",
+                "step": 6500
+              },
+              {
+                "text": "14.5661",
+                "value": 14.566071619380308,
+                "run_id": "rd2e360c25bd4",
+                "step": 7000
+              },
+              {
+                "text": "14.3778",
+                "value": 14.377808500010865,
+                "run_id": "rd2e360c25bd4",
+                "step": 7500
+              },
+              {
+                "text": "14.3778",
+                "value": 14.377808500010865,
+                "run_id": "rd2e360c25bd4",
+                "step": 7500
+              }
+            ],
+            [
+              {
                 "text": "TPA (L2)"
               },
               {
@@ -665,6 +1203,76 @@
             ],
             [
               {
+                "text": "TPA (L2)"
+              },
+              {
+                "text": "Fixed at 4"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "14.0570",
+                "value": 14.057029198685068,
+                "run_id": "r74775f35e644",
+                "step": 6500
+              },
+              {
+                "text": "13.8386",
+                "value": 13.838600207239349,
+                "run_id": "r74775f35e644",
+                "step": 7000
+              },
+              {
+                "text": "13.7128",
+                "value": 13.712807377752533,
+                "run_id": "r74775f35e644",
+                "step": 7500
+              },
+              {
+                "text": "13.7128",
+                "value": 13.712807377752533,
+                "run_id": "r74775f35e644",
+                "step": 7500
+              }
+            ],
+            [
+              {
+                "text": "TPA (L2)"
+              },
+              {
+                "text": "Fixed at 2"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "14.3298",
+                "value": 14.329786540525225,
+                "run_id": "r40be3b2983f7",
+                "step": 6500
+              },
+              {
+                "text": "14.1076",
+                "value": 14.107603613857906,
+                "run_id": "r40be3b2983f7",
+                "step": 7000
+              },
+              {
+                "text": "13.9779",
+                "value": 13.977857365951394,
+                "run_id": "r40be3b2983f7",
+                "step": 7500
+              },
+              {
+                "text": "13.9779",
+                "value": 13.977857365951394,
+                "run_id": "r40be3b2983f7",
+                "step": 7500
+              }
+            ],
+            [
+              {
                 "text": "TPA (L1)"
               },
               {
@@ -712,33 +1320,245 @@
                 "text": "13.8463",
                 "value": 13.846275826040122,
                 "run_id": "r1ff77fb7a8da",
-                "step": 6500,
-                "best": true
+                "step": 6500
               },
               {
                 "text": "13.6327",
                 "value": 13.63266688538627,
                 "run_id": "r1ff77fb7a8da",
+                "step": 7000
+              },
+              {
+                "text": "13.5120",
+                "value": 13.512003949804683,
+                "run_id": "r1ff77fb7a8da",
+                "step": 7500
+              },
+              {
+                "text": "13.5120",
+                "value": 13.512003949804683,
+                "run_id": "r1ff77fb7a8da",
+                "step": 7500
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1)"
+              },
+              {
+                "text": "Fixed at 3"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.8477",
+                "value": 13.847739256744388,
+                "run_id": "r8f9d4e9a3682",
+                "step": 6500
+              },
+              {
+                "text": "13.6345",
+                "value": 13.634542902413166,
+                "run_id": "r8f9d4e9a3682",
+                "step": 7000
+              },
+              {
+                "text": "13.5140",
+                "value": 13.514011787593379,
+                "run_id": "r8f9d4e9a3682",
+                "step": 7500
+              },
+              {
+                "text": "13.5140",
+                "value": 13.514011787593379,
+                "run_id": "r8f9d4e9a3682",
+                "step": 7500
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1)"
+              },
+              {
+                "text": "Fixed at 2"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "14.1033",
+                "value": 14.10333267412415,
+                "run_id": "rb6f04a966852",
+                "step": 6500
+              },
+              {
+                "text": "13.8853",
+                "value": 13.885272638761654,
+                "run_id": "rb6f04a966852",
+                "step": 7000
+              },
+              {
+                "text": "13.7603",
+                "value": 13.760330877256967,
+                "run_id": "rb6f04a966852",
+                "step": 7500
+              },
+              {
+                "text": "13.7603",
+                "value": 13.760330877256967,
+                "run_id": "rb6f04a966852",
+                "step": 7500
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1)"
+              },
+              {
+                "text": "Fixed at 4"
+              },
+              {
+                "text": "5×"
+              },
+              {
+                "text": "13.9639",
+                "value": 13.96392297095541,
+                "run_id": "r4ead87192347",
+                "step": 6500
+              },
+              {
+                "text": "13.6948",
+                "value": 13.694774076120705,
+                "run_id": "r4ead87192347",
+                "step": 7000
+              },
+              {
+                "text": "13.5309",
+                "value": 13.530898986272573,
+                "run_id": "r4ead87192347",
+                "step": 7500
+              },
+              {
+                "text": "13.5309",
+                "value": 13.530898986272573,
+                "run_id": "r4ead87192347",
+                "step": 7500
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1, two gains)"
+              },
+              {
+                "text": "Fixed at 1"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.8420",
+                "value": 13.841967720403249,
+                "run_id": "r007c51bf6328",
+                "step": 6500,
+                "best": true
+              },
+              {
+                "text": "13.6313",
+                "value": 13.631273190134872,
+                "run_id": "r007c51bf6328",
                 "step": 7000,
                 "best": true
               },
               {
-                "text": "13.5120",
-                "value": 13.512003949804683,
-                "run_id": "r1ff77fb7a8da",
+                "text": "13.5112",
+                "value": 13.511192248338716,
+                "run_id": "r007c51bf6328",
                 "step": 7500,
                 "best": true
               },
               {
-                "text": "13.5120",
-                "value": 13.512003949804683,
-                "run_id": "r1ff77fb7a8da",
+                "text": "13.5112",
+                "value": 13.511192248338716,
+                "run_id": "r007c51bf6328",
                 "step": 7500,
                 "best": true
               }
+            ],
+            [
+              {
+                "text": "Softmax mixture"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.9316",
+                "value": 13.931649501498661,
+                "run_id": "r30614466ffc2",
+                "step": 6500
+              },
+              {
+                "text": "13.7226",
+                "value": 13.722580056106647,
+                "run_id": "r30614466ffc2",
+                "step": 7000
+              },
+              {
+                "text": "13.5986",
+                "value": 13.598601917226972,
+                "run_id": "r30614466ffc2",
+                "step": 7500
+              },
+              {
+                "text": "13.5986",
+                "value": 13.598601917226972,
+                "run_id": "r30614466ffc2",
+                "step": 7500
+              }
+            ],
+            [
+              {
+                "text": "Softmax mixture (two gains)"
+              },
+              {
+                "text": "—",
+                "muted": true
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.9207",
+                "value": 13.920699591795612,
+                "run_id": "rbb9c9587520b",
+                "step": 6500
+              },
+              {
+                "text": "13.7046",
+                "value": 13.70460801091205,
+                "run_id": "rbb9c9587520b",
+                "step": 7000
+              },
+              {
+                "text": "13.5866",
+                "value": 13.586566807432757,
+                "run_id": "rbb9c9587520b",
+                "step": 7500
+              },
+              {
+                "text": "13.5866",
+                "value": 13.586566807432757,
+                "run_id": "rbb9c9587520b",
+                "step": 7500
+              }
             ]
           ],
-          "caption": "Best validation PPL through each step. The lowest value in each column is bold.",
+          "caption": "Best validation PPL through each step. The lowest value in each column is bold. With two gains, TPA fixes <var>R</var> at 1 and starts each gain at 0.25, equivalent to an initial radius of 4. Both softmax mixtures start with score multipliers of 2 and 0.25.",
           "title": "Completed runs"
         },
         {
@@ -746,9 +1566,6 @@
             "Attention",
             "Radius <var>R</var>",
             "LR",
-            "Step 400",
-            "Step 700",
-            "Step 5,000",
             "Step 7,000"
           ],
           "rows": [
@@ -762,21 +1579,6 @@
               },
               {
                 "text": "1×"
-              },
-              {
-                "text": "60.6949",
-                "value": 60.6948965811584,
-                "run_id": "r9040f12f3d80"
-              },
-              {
-                "text": "31.0237",
-                "value": 31.023676902157224,
-                "run_id": "r9040f12f3d80"
-              },
-              {
-                "text": "15.7612",
-                "value": 15.76115691193127,
-                "run_id": "r9040f12f3d80"
               },
               {
                 "text": "14.6649",
@@ -796,21 +1598,6 @@
                 "text": "2×"
               },
               {
-                "text": "68.6481",
-                "value": 68.64813519927553,
-                "run_id": "r2a732460bb4f"
-              },
-              {
-                "text": "32.1434",
-                "value": 32.14337540574325,
-                "run_id": "r2a732460bb4f"
-              },
-              {
-                "text": "15.9101",
-                "value": 15.910076694754823,
-                "run_id": "r2a732460bb4f"
-              },
-              {
                 "text": "14.6791",
                 "value": 14.679146003346258,
                 "run_id": "r2a732460bb4f"
@@ -826,21 +1613,6 @@
               },
               {
                 "text": "3×"
-              },
-              {
-                "text": "55.0695",
-                "value": 55.06952601939841,
-                "run_id": "r0c8ff0604fc6"
-              },
-              {
-                "text": "31.0772",
-                "value": 31.077178897716628,
-                "run_id": "r0c8ff0604fc6"
-              },
-              {
-                "text": "15.7161",
-                "value": 15.716085148009332,
-                "run_id": "r0c8ff0604fc6"
               },
               {
                 "text": "14.4239",
@@ -860,21 +1632,6 @@
                 "text": "4×"
               },
               {
-                "text": "55.0818",
-                "value": 55.08178602324638,
-                "run_id": "rb419927015bc"
-              },
-              {
-                "text": "31.7192",
-                "value": 31.719153632999113,
-                "run_id": "rb419927015bc"
-              },
-              {
-                "text": "15.8651",
-                "value": 15.865114400947938,
-                "run_id": "rb419927015bc"
-              },
-              {
                 "text": "14.4518",
                 "value": 14.451768571027133,
                 "run_id": "rb419927015bc"
@@ -890,21 +1647,6 @@
               },
               {
                 "text": "5×"
-              },
-              {
-                "text": "63.5537",
-                "value": 63.55368519199356,
-                "run_id": "r0b49a68c245c"
-              },
-              {
-                "text": "31.5047",
-                "value": 31.50471266557545,
-                "run_id": "r0b49a68c245c"
-              },
-              {
-                "text": "15.7708",
-                "value": 15.770762601659115,
-                "run_id": "r0b49a68c245c"
               },
               {
                 "text": "14.2564",
@@ -924,22 +1666,9 @@
                 "text": "6×"
               },
               {
-                "text": "83.4918",
-                "value": 83.491768472816,
+                "text": "14.5661",
+                "value": 14.566071619380308,
                 "run_id": "rd2e360c25bd4"
-              },
-              {
-                "text": "33.9540",
-                "value": 33.9540108706525,
-                "run_id": "rd2e360c25bd4"
-              },
-              {
-                "text": "—",
-                "muted": true
-              },
-              {
-                "text": "—",
-                "muted": true
               }
             ],
             [
@@ -951,21 +1680,6 @@
               },
               {
                 "text": "1×"
-              },
-              {
-                "text": "57.3308",
-                "value": 57.33080988141203,
-                "run_id": "r8ce4d75dd495"
-              },
-              {
-                "text": "29.1590",
-                "value": 29.159027978119834,
-                "run_id": "r8ce4d75dd495"
-              },
-              {
-                "text": "15.1159",
-                "value": 15.115889499395943,
-                "run_id": "r8ce4d75dd495"
               },
               {
                 "text": "14.0999",
@@ -984,21 +1698,6 @@
                 "text": "2×"
               },
               {
-                "text": "43.3233",
-                "value": 43.323336940245426,
-                "run_id": "re7c7490c2f7d"
-              },
-              {
-                "text": "27.2755",
-                "value": 27.27553703251968,
-                "run_id": "re7c7490c2f7d"
-              },
-              {
-                "text": "14.9973",
-                "value": 14.997326495073711,
-                "run_id": "re7c7490c2f7d"
-              },
-              {
                 "text": "13.8757",
                 "value": 13.875658779685265,
                 "run_id": "re7c7490c2f7d"
@@ -1013,21 +1712,6 @@
               },
               {
                 "text": "2×"
-              },
-              {
-                "text": "45.6155",
-                "value": 45.61549806318549,
-                "run_id": "r7f4297012a73"
-              },
-              {
-                "text": "27.5820",
-                "value": 27.581962441485423,
-                "run_id": "r7f4297012a73"
-              },
-              {
-                "text": "14.9982",
-                "value": 14.998152632104873,
-                "run_id": "r7f4297012a73"
               },
               {
                 "text": "13.8772",
@@ -1046,21 +1730,6 @@
                 "text": "2×"
               },
               {
-                "text": "43.5137",
-                "value": 43.51368147503939,
-                "run_id": "rb1f5a5c6168a"
-              },
-              {
-                "text": "27.2308",
-                "value": 27.230833561965603,
-                "run_id": "rb1f5a5c6168a"
-              },
-              {
-                "text": "15.0168",
-                "value": 15.016782376915486,
-                "run_id": "rb1f5a5c6168a"
-              },
-              {
                 "text": "13.8934",
                 "value": 13.893381416194172,
                 "run_id": "rb1f5a5c6168a"
@@ -1077,23 +1746,9 @@
                 "text": "2×"
               },
               {
-                "text": "43.1855",
-                "value": 43.18551170199765,
+                "text": "13.8386",
+                "value": 13.838600207239349,
                 "run_id": "r74775f35e644"
-              },
-              {
-                "text": "27.0654",
-                "value": 27.065440368903218,
-                "run_id": "r74775f35e644"
-              },
-              {
-                "text": "14.9531",
-                "value": 14.953123538228947,
-                "run_id": "r74775f35e644"
-              },
-              {
-                "text": "—",
-                "muted": true
               }
             ],
             [
@@ -1107,23 +1762,9 @@
                 "text": "2×"
               },
               {
-                "text": "51.9040",
-                "value": 51.90398467609472,
+                "text": "14.1076",
+                "value": 14.107603613857906,
                 "run_id": "r40be3b2983f7"
-              },
-              {
-                "text": "28.9355",
-                "value": 28.935462188825436,
-                "run_id": "r40be3b2983f7"
-              },
-              {
-                "text": "15.2501",
-                "value": 15.250063123079185,
-                "run_id": "r40be3b2983f7"
-              },
-              {
-                "text": "—",
-                "muted": true
               }
             ],
             [
@@ -1135,21 +1776,6 @@
               },
               {
                 "text": "2×"
-              },
-              {
-                "text": "39.8218",
-                "value": 39.82181364126747,
-                "run_id": "r8a6b77ca5bd0"
-              },
-              {
-                "text": "26.0086",
-                "value": 26.008587994401474,
-                "run_id": "r8a6b77ca5bd0"
-              },
-              {
-                "text": "14.8951",
-                "value": 14.895090694543605,
-                "run_id": "r8a6b77ca5bd0"
               },
               {
                 "text": "13.8076",
@@ -1168,28 +1794,9 @@
                 "text": "2×"
               },
               {
-                "text": "37.8885",
-                "value": 37.88849628837317,
-                "run_id": "r1ff77fb7a8da",
-                "best": true
-              },
-              {
-                "text": "25.7275",
-                "value": 25.727491475582408,
-                "run_id": "r1ff77fb7a8da",
-                "best": true
-              },
-              {
-                "text": "14.7078",
-                "value": 14.707777589642923,
-                "run_id": "r1ff77fb7a8da",
-                "best": true
-              },
-              {
                 "text": "13.6327",
                 "value": 13.63266688538627,
-                "run_id": "r1ff77fb7a8da",
-                "best": true
+                "run_id": "r1ff77fb7a8da"
               }
             ],
             [
@@ -1203,21 +1810,9 @@
                 "text": "2×"
               },
               {
-                "text": "41.4036",
-                "value": 41.40361057801619,
+                "text": "13.6345",
+                "value": 13.634542902413166,
                 "run_id": "r8f9d4e9a3682"
-              },
-              {
-                "text": "—",
-                "muted": true
-              },
-              {
-                "text": "—",
-                "muted": true
-              },
-              {
-                "text": "—",
-                "muted": true
               }
             ],
             [
@@ -1231,26 +1826,81 @@
                 "text": "2×"
               },
               {
-                "text": "48.8994",
-                "value": 48.89935145161576,
+                "text": "13.8853",
+                "value": 13.885272638761654,
                 "run_id": "rb6f04a966852"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1)"
+              },
+              {
+                "text": "Fixed at 4"
+              },
+              {
+                "text": "5×"
+              },
+              {
+                "text": "13.6948",
+                "value": 13.694774076120705,
+                "run_id": "r4ead87192347"
+              }
+            ],
+            [
+              {
+                "text": "TPA (L1, two gains)"
+              },
+              {
+                "text": "Fixed at 1"
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.6313",
+                "value": 13.631273190134872,
+                "run_id": "r007c51bf6328",
+                "best": true
+              }
+            ],
+            [
+              {
+                "text": "Softmax mixture"
               },
               {
                 "text": "—",
                 "muted": true
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "2×"
+              },
+              {
+                "text": "13.7226",
+                "value": 13.722580056106647,
+                "run_id": "r30614466ffc2"
+              }
+            ],
+            [
+              {
+                "text": "Softmax mixture (two gains)"
               },
               {
                 "text": "—",
                 "muted": true
+              },
+              {
+                "text": "2×"
+              },
+              {
+                "text": "13.7046",
+                "value": 13.70460801091205,
+                "run_id": "rbb9c9587520b"
               }
             ]
           ],
           "title": "Matched evaluations",
-          "caption": "Latest run update on 23 December 2026 at 12:15 EST. Validation PPL at the best and latest steps of each unfinished run. A dash marks a step the run has yet to reach."
+          "caption": "Latest run update on 24 December 2026 at 21:58 EST. Validation PPL at the best and latest steps of each unfinished run. A dash marks a step the run has yet to reach."
         }
       ]
     }

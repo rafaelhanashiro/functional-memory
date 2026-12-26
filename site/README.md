@@ -78,20 +78,24 @@ Truncated powers and the softmax comparison on Global learning-rate sweeps share
 the completed run with the lowest validation perplexity across radii and learning
 rates, keeping selection order on exact ties. Best and final perplexity come from
 that run. Its radius and learning rate appear together in the expandable table.
+The second expandable table lists all completed configurations by best validation PPL.
+Shared and per-degree gains are separate variants for L1 TPA and the softmax mixture.
 Unfinished runs appear last and do not enter the selection. The learning-rate
 page keeps all tested radii and learning rates for softmax and full TPA and shows
 the best values through each milestone for completed runs and the actual
 evaluations at the latest steps reached by unfinished runs. Dashes mark
 evaluations that have yet to happen.
 For a requested refresh, check Slurm and pass held run IDs with `--paused` and
-runs waiting for resources with `--queued`. Update or omit those flags as needed.
+runs waiting for resources with `--queued`. Use `--interrupted` when the scheduler
+job ended and the incomplete run's record still shows it as active. Update or omit
+these flags as needed.
 While the runs are in separate worktrees, run from the repository root.
 
 ```bash
 python3 site/data/truncated_powers.py --runs experiments/transformer_pp/runs \
   worktrees/{b1,b1-canonical,tpa-cutoffs-softmax,tpa-l1,tpa-l1-r4,tpa-l1-r2-r3,softmax-lr4,softmax-lr5,softmax-lr6}/experiments/transformer_pp/runs \
-  --paused r72b0a52d95c0 ra4cd853c76ed r74775f35e644 r40be3b2983f7 \
-  --queued rb1f5a5c6168a
+  worktrees/{tpa-softmax-mixture,tpa-degree-gains,tpa-l1-r4-lr5}/experiments/transformer_pp/runs \
+  --interrupted rb1f5a5c6168a
 ```
 
 The Time series tab (`time-series.html`) links to Electricity and the independent
