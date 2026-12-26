@@ -1,12 +1,80 @@
 {
+  "acceptance": {
+    "checkpoint_roundtrip": "exact",
+    "kernel": {
+      "checks": {
+        "dk": {
+          "relative_l2": 0.0016503957615442667,
+          "relative_peak": 0.0024999741064520202,
+          "tolerance": 0.004
+        },
+        "dq": {
+          "relative_l2": 0.0016375170034454343,
+          "relative_peak": 0.0026568614550136083,
+          "tolerance": 0.004
+        },
+        "dv": {
+          "relative_l2": 0.0016596487886290639,
+          "relative_peak": 0.0027907492397119794,
+          "tolerance": 0.004
+        },
+        "out": {
+          "relative_l2": 0.0016397264815349946,
+          "relative_peak": 0.003202214672404068,
+          "tolerance": 0.004
+        }
+      },
+      "mechanism": "exp_hrms",
+      "shape": [
+        2,
+        128,
+        2,
+        64
+      ]
+    },
+    "pilot_loss": 1.415567398071289,
+    "resume_prediction_max_abs": 0.0,
+    "status": "passed"
+  },
+  "attempts": [
+    {
+      "attention_backend": "triton_bea",
+      "cluster": "kennel",
+      "cuda": "cuda13",
+      "dependency_lock_sha256": "256008b2d3befbf5328fa249edcacc7981784e385705111bd55abcb7188b6fb5",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA B200",
+      "jax": "0.10.0",
+      "launch_commit": "2c360c12044b9ea2ca212ecb1b46bffe91c2b1c0",
+      "node": "shiba.csail.mit.edu",
+      "slurm_job_id": "55118",
+      "slurm_partition": "long",
+      "slurm_restart_count": 0,
+      "started_utc": "2026-12-26T07:33:27.258534+00:00"
+    }
+  ],
   "attention_family": "exponential",
   "config": {
     "path": "experiments/time_series_bea/runs/re3f625846a54/config.yaml",
     "sha256": "beffbb805b5b0d78697e75e6fae1d484d521cfaeb57a9a6c75dc263da82d7109"
   },
+  "dataset": {
+    "manifests": {
+      "gift_eval": "69883dfdff3a7368facdf8dbed6eb2bb0676d05d7ddfb2af7288e35bd7ca36c3",
+      "lotsa": "85bcaf7ba0975843ab3206c53aca21e167cc8c9a7e78d26efb4e93495bc52cb8"
+    },
+    "root": "/data/cl/u/rafah/home/datasets/time_series_bea"
+  },
+  "frozen_execution_sha256": "31998eb5a06bf8c68b753a5bf33c65513a612d9fa72915a2a68c142ab4bf0a14",
   "home_cluster": "kennel",
+  "kennel_scratch": {
+    "keep": false,
+    "root": "/data/cl/scratch/rafah/functional-memory/time_series_bea/re3f625846a54",
+    "state": "active"
+  },
   "label": "exp_hrms",
   "name": "exp_hrms",
+  "parameter_count": 107374280,
   "receipt": {
     "arrays_count": 36,
     "digest": "0841d6524b946a0dc65be82f7fd095d7ad77362901576d8561aabd0206533e24",
@@ -15,5 +83,41 @@
   },
   "record_schema_version": 1,
   "run_id": "re3f625846a54",
-  "status": "planned"
+  "runtime": {
+    "attention_backend": "triton_bea",
+    "cluster": "kennel",
+    "cuda": "cuda13",
+    "dependency_lock_sha256": "256008b2d3befbf5328fa249edcacc7981784e385705111bd55abcb7188b6fb5",
+    "gpu_count": 1,
+    "gpu_type": "NVIDIA B200",
+    "jax": "0.10.0",
+    "node": "shiba.csail.mit.edu",
+    "slurm_job_id": "55118",
+    "slurm_partition": "long",
+    "slurm_restart_count": 0
+  },
+  "source_commit": "2c360c12044b9ea2ca212ecb1b46bffe91c2b1c0",
+  "status": "running",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=long",
+      "--time=2-00:00:00",
+      "--exclude=akita,collie,doodle,mastiff,samoyed,terrier",
+      "--nodes=1",
+      "--gres=gpu:1",
+      "--job-name=ts-re3f625846a54",
+      "--output=experiments/time_series_bea/runs/re3f625846a54/training.log",
+      "experiments/time_series_bea/kennel.sbatch",
+      "re3f625846a54",
+      "2c360c12044b9ea2ca212ecb1b46bffe91c2b1c0",
+      "/data/cl/u/rafah/home/datasets/time_series_bea"
+    ],
+    "commit": "2c360c12044b9ea2ca212ecb1b46bffe91c2b1c0",
+    "job_id": "55118",
+    "partition": "long"
+  },
+  "wandb_mirror_status": "active",
+  "wandb_run_id": "d3e581c0a9df49b78d991fc2b58dc46e"
 }

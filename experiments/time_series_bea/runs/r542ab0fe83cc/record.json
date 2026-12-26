@@ -15,5 +15,25 @@
   },
   "record_schema_version": 1,
   "run_id": "r542ab0fe83cc",
-  "status": "planned"
+  "status": "submitted",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=long",
+      "--time=2-00:00:00",
+      "--exclude=akita,collie,doodle,mastiff,samoyed,terrier",
+      "--nodes=1",
+      "--gres=gpu:1",
+      "--job-name=ts-r542ab0fe83cc",
+      "--output=experiments/time_series_bea/runs/r542ab0fe83cc/training.log",
+      "experiments/time_series_bea/kennel.sbatch",
+      "r542ab0fe83cc",
+      "2c360c12044b9ea2ca212ecb1b46bffe91c2b1c0",
+      "/data/cl/u/rafah/home/datasets/time_series_bea"
+    ],
+    "commit": "2c360c12044b9ea2ca212ecb1b46bffe91c2b1c0",
+    "job_id": "55119",
+    "partition": "long"
+  }
 }
