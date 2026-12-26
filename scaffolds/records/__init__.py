@@ -736,6 +736,8 @@ def _index_row(study: Path, record: Mapping[str, Any]) -> dict[str, Any]:
             coefficient_initialization="unit_gate" if gated else "degree8_only",
             coefficient_orders=None if gated else "[8,1]" if variant == "full" else "[8]",
         )
+    if config.get("experiment_kind") == "zero_shot_forecast":
+        row.update({key: get(key) for key in ("point_mase_ratio", "median_mase_ratio", "wql")})
     return row
 
 
@@ -853,6 +855,8 @@ def regenerate_index(study: str | Path) -> Path:
         columns = INDEX_COLUMNS
         if any("attention_b1_cutoff" in row for row in rows):
             columns += ("attention_b1_cutoff", "attention_b1_learn_cutoff")
+        if any("point_mase_ratio" in row for row in rows):
+            columns += ("point_mase_ratio", "median_mase_ratio", "wql")
         writer = csv.DictWriter(output, fieldnames=columns, lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)

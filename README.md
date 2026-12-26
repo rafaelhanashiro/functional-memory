@@ -16,6 +16,7 @@ a result collection can combine runs from several studies.
 | Transformer++: attention variants under its recipe, with model shape and token budget per run | [Pretraining comparisons and diagnostics, grouped as on the results site](experiments/transformer_pp/results/README.md) | [Recipe and runs](experiments/transformer_pp/README.md) |
 | State rank | [Figures and findings](results/state_rank/README.md) | [Runs and execution](experiments/state_rank/README.md) |
 | Bottom-up attention experiments | [Synthetic tasks and findings](results/bottom_up/README.md) | [Study and runs](experiments/bottom_up/README.md) |
+| Zero-shot forecasting with Basis Expansion Attention | GIFT-Eval, 97 configurations | [Study and runs](experiments/time_series_bea/README.md) |
 | Forecasting unseen electricity customers | [Electricity Hourly](results/electricity/README.md) · [All comparisons](https://rafaelhanashiro.github.io/functional-memory/time-series-electricity.html) | [Study and runs](experiments/electricity/README.md) |
 | Time series forecasting | [ETTh1 oil temperature (exploratory)](experiments/etth1/results/README.md) | [Study and runs](experiments/etth1/README.md) |
 
