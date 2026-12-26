@@ -1,68 +1,4 @@
 {
-  "acceptance": {
-    "checkpoint_roundtrip": "exact",
-    "kernel": {
-      "checks": {
-        "dk": {
-          "relative_l2": 0.0016503957615442667,
-          "relative_peak": 0.0024999741064520202,
-          "tolerance": 0.004
-        },
-        "dq": {
-          "relative_l2": 0.0016375170034454343,
-          "relative_peak": 0.0026568614550136083,
-          "tolerance": 0.004
-        },
-        "dv": {
-          "relative_l2": 0.0016596487886290639,
-          "relative_peak": 0.0027907492397119794,
-          "tolerance": 0.004
-        },
-        "out": {
-          "relative_l2": 0.0016397264815349946,
-          "relative_peak": 0.003202214672404068,
-          "tolerance": 0.004
-        }
-      },
-      "mechanism": "exp_hrms",
-      "shape": [
-        2,
-        128,
-        2,
-        64
-      ]
-    },
-    "pilot_loss": 1.4155672788619995,
-    "resume_prediction_max_abs": 0.0,
-    "status": "passed"
-  },
-  "artifacts": [
-    {
-      "path": "experiments/time_series_bea/runs/re3f625846a54/metadata.json",
-      "sha256": "1750979b30776c665c2e5b912cfbd27ccf961d636e5ca0b75f58047d094d9325",
-      "size_bytes": 485
-    },
-    {
-      "path": "experiments/time_series_bea/runs/re3f625846a54/metrics.jsonl",
-      "sha256": "15e126c496e981ed6d358bd780172da0ffd3fdff79a2de5b6e41f8cc06194a00",
-      "size_bytes": 2039
-    },
-    {
-      "path": "experiments/time_series_bea/runs/re3f625846a54/numerical_failure_step_786.json",
-      "sha256": "88e0e50d96f3d1229490dbaf898f4fe2ebcfed2cc752eab6b41b716927ef7475",
-      "size_bytes": 415
-    },
-    {
-      "path": "experiments/time_series_bea/runs/re3f625846a54/wandb_run.json",
-      "sha256": "cb8987bcfb185e2d0e148340c54bb5bb3c875b0e6d4b5c6b29475c934ae39ed1",
-      "size_bytes": 51
-    },
-    {
-      "path": "experiments/time_series_bea/runs/re3f625846a54/training.log",
-      "sha256": "3bd1ab8a68a31643cfd95567f2bd64fc77e438832876eba572a1caade147a4ae",
-      "size_bytes": 8710
-    }
-  ],
   "attempts": [
     {
       "attention_backend": "triton_bea",
@@ -111,7 +47,7 @@
     },
     "root": "/data/cl/u/rafah/home/datasets/time_series_bea"
   },
-  "frozen_execution_sha256": "31998eb5a06bf8c68b753a5bf33c65513a612d9fa72915a2a68c142ab4bf0a14",
+  "frozen_execution_sha256": "36951ab2cf2862dac0a3a4ed04ec7daa4ca434d51c97a5e32eb17b21ab3c794e",
   "home_cluster": "kennel",
   "kennel_scratch": {
     "keep": false,
@@ -119,35 +55,7 @@
     "state": "active"
   },
   "label": "exp_hrms",
-  "log": {
-    "path": "experiments/time_series_bea/runs/re3f625846a54/training.log",
-    "sha256": "3bd1ab8a68a31643cfd95567f2bd64fc77e438832876eba572a1caade147a4ae",
-    "size_bytes": 8710
-  },
-  "metadata": {
-    "path": "experiments/time_series_bea/runs/re3f625846a54/metadata.json",
-    "sha256": "1750979b30776c665c2e5b912cfbd27ccf961d636e5ca0b75f58047d094d9325",
-    "size_bytes": 485
-  },
-  "metrics": {
-    "path": "experiments/time_series_bea/runs/re3f625846a54/metrics.jsonl",
-    "sha256": "15e126c496e981ed6d358bd780172da0ffd3fdff79a2de5b6e41f8cc06194a00",
-    "size_bytes": 2039
-  },
   "name": "exp_hrms",
-  "numerical_failure": {
-    "last_valid_row": {
-      "checkpoint_sha256": "44b37fea62fb28b6f05de2b5b514d5054402e5557473122a5003d5c965ba8b77",
-      "grad_norm_max": 3.8198516368865967,
-      "learning_rate": 5.987999611534178e-05,
-      "loss": 0.633407473564148,
-      "parameter_norm": 268.0553894042969,
-      "seconds": 15.328551148995757,
-      "step": 500
-    },
-    "reason": "Nonfinite ['loss', 'gradient_norm', 'parameter_norm']",
-    "step": 786
-  },
   "parameter_count": 107374280,
   "receipt": {
     "arrays_count": 36,
@@ -157,25 +65,13 @@
   },
   "record_schema_version": 1,
   "run_id": "re3f625846a54",
-  "runtime": {
-    "attention_backend": "triton_bea",
-    "cluster": "kennel",
-    "cuda": "cuda12",
-    "dependency_lock_sha256": "256008b2d3befbf5328fa249edcacc7981784e385705111bd55abcb7188b6fb5",
-    "gpu_count": 1,
-    "gpu_type": "NVIDIA H100 80GB HBM3",
-    "jax": "0.10.0",
-    "node": "dogo.csail.mit.edu",
-    "slurm_job_id": "55118",
-    "slurm_partition": "long",
-    "slurm_restart_count": 1
-  },
-  "source_commit": "2c360c12044b9ea2ca212ecb1b46bffe91c2b1c0",
-  "status": "numerical_failure",
+  "source_commit": "b9eed5c79526a8be9fdf5d6772dc93a31c7cb946",
+  "status": "submitted",
   "submission": {
     "command": [
       "sbatch",
       "--parsable",
+      "--hold",
       "--partition=long",
       "--time=2-00:00:00",
       "--exclude=akita,collie,doodle,mastiff,samoyed,terrier",
@@ -185,14 +81,13 @@
       "--output=experiments/time_series_bea/runs/re3f625846a54/training.log",
       "experiments/time_series_bea/kennel.sbatch",
       "re3f625846a54",
-      "2c360c12044b9ea2ca212ecb1b46bffe91c2b1c0",
+      "b9eed5c79526a8be9fdf5d6772dc93a31c7cb946",
       "/data/cl/u/rafah/home/datasets/time_series_bea"
     ],
-    "commit": "2c360c12044b9ea2ca212ecb1b46bffe91c2b1c0",
-    "job_id": "55118",
+    "commit": "b9eed5c79526a8be9fdf5d6772dc93a31c7cb946",
+    "job_id": "55359",
     "partition": "long"
   },
-  "wandb_mirror_status": "finished",
   "wandb_run": {
     "path": "experiments/time_series_bea/runs/re3f625846a54/wandb_run.json",
     "sha256": "cb8987bcfb185e2d0e148340c54bb5bb3c875b0e6d4b5c6b29475c934ae39ed1",
