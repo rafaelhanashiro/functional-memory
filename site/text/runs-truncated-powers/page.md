@@ -12,8 +12,6 @@
 > - **TPA (L2)** divides by $\sqrt{\sum_{j\le t}y_j^2+10^{-6}}$ in these runs.
 > - **TPA (8 only)** uses L2 and omits the linear term.
 >
-> **Initialization.** $w_1=w_2=0$ and $(b_1,b_2)=(1,0)$. Both powers share one gain by default. In the two-gain models, each term starts at the listed $\gamma_h(0)$ and learns independently.
->
-> **Reading earlier runs.** We absorb the old radius into the log gain, $\gamma_h=\gamma_h^{\mathrm{old}}-\ln R_h$. With the original unit QK multiplier, $R_h=4$ gives $\gamma_h(0)=-\ln 4$ and scales scores by $1/4$.
+> **Initialization.** $w_1=w_2=0$ and $(b_1,b_2)=(1,0)$. For example, $\gamma_h(0)=-\ln 4$ scales scores by $1/4$ at initialization. Both powers share one gain by default. In two-gain models, both terms start at the listed value and learn independently.
 
 For each model, we show the completed run with the lowest validation PPL across the initial log gains and learning rates tested. Final PPL is from the same run at step 7,570. [Compare configurations](runs-learning-rate.html#softmax-tpa).

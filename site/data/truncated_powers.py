@@ -41,7 +41,7 @@ HEAD = MODEL_HEAD + ["LR"]
 GAINS = ("The softmax mixture applies TPA’s signed coefficients to two softmax distributions. "
          "In models with two gains, each head learns a separate QK scale for each term.")
 GAMMA = ("The initial score multiplier is exp(<var>γ</var>), so −ln 4 gives ¼. "
-         "† These runs learned both a QK scale and a divisor for one effective gain per head.")
+         "† Two parameters jointly determine one <var>γ</var> per head.")
 MIXTURE = ("The softmax branches use 8 and 1 times the scaled scores, "
            "so their initial multipliers are 2 and 0.25.")
 

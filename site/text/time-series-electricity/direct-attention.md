@@ -1,4 +1,4 @@
-$x_i$ is the residual stream after pre-norm. All models in the table use QK RMSNorm. The score for head $h$ is $s_{ij}=e^{\gamma_h}q_i^\top k_j/\sqrt{d_K}$ for $j\le i$. Both TPA variants started at $\gamma_h(0)=-\ln 6$, a score multiplier of $1/6$. These runs learned both the QK scale and a divisor. The formula combines them into one effective gain.
+$x_i$ is the residual stream after pre-norm. All models in the table use QK RMSNorm. The score for head $h$ is $s_{ij}=e^{\gamma_h}q_i^\top k_j/\sqrt{d_K}$ for $j\le i$. Both TPA variants started at $\gamma_h(0)=-\ln 6$, a score multiplier of $1/6$.
 
 | Model | Input | Weight $w_{ij}$ |
 | --- | --- | --- |

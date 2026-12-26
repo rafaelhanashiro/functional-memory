@@ -80,9 +80,9 @@ rates, keeping selection order on exact ties. Best and final perplexity come fro
 that run. Its initial log gain and learning rate appear together in the expandable table.
 The second expandable table lists all completed configurations by best validation PPL.
 Shared and per-degree gains are separate variants for L1 TPA and the softmax mixture.
-The canonical TPA score multiplier is exp(γ). For a frozen recipe with initial QK
-multiplier g and divisor R, report γ(0) = ln(g/R). A dagger marks runs that learned
-both parameters for one effective gain. A two-gain model learns one gain per term.
+The tables report the initial log gain γ(0) for each head. For example, −ln 4
+gives an initial score multiplier of ¼. A dagger marks runs with two parameters
+for one gain. A two-gain model learns one gain per term.
 Unfinished runs appear last and do not enter the selection. The learning-rate
 page keeps all tested initial log gains and learning rates for softmax and full TPA and shows
 the best values through each milestone for completed runs and the actual
