@@ -115,3 +115,42 @@ def test_flat_history_jump_uses_window_scale_only_for_loss():
     loss = patch.objective(raw, values, obs, mean, sigma, count, 2)
     err = 3000 / np.std([0., 0., 0., 0., 3000., 3000.])
     np.testing.assert_allclose(loss, (.5 * err**2 + err) / 2, rtol=1e-6)
+
+
+def test_extreme_prefix_and_window_match_binary_change_of_units():
+    # Mimic the Bitcoin series at step 786. Each patch and the merge of
+    # patch means would overflow if the original units were squared in FP32.
+    values = jnp.array([[0., 0., 1., 3., 4., 8., 13., 17., 6., 10.]], jnp.float32)
+    mask = jnp.arange(values.shape[1])[None, :] >= 2
+    raw = jnp.linspace(-1., 1., 80).reshape(1, 4, 2, 10)
+
+    @jax.jit
+    def evaluate(x):
+        feats, _, mean, sigma, count = patch.inputs(x[:, :-2], mask[:, :-2], 2)
+        loss, grad = jax.value_and_grad(patch.objective)(
+            raw, x, mask, mean, sigma, count, 2)
+        return feats, mean, sigma, loss, grad
+
+    unit = 2.0**63
+    f, mu, sd, loss, grad = evaluate(values * unit)
+    ref = evaluate(values)
+    for actual, expected in zip((f, mu / unit, sd[:, 1:] / unit, loss, grad),
+                                (ref[0], ref[1], ref[2][:, 1:], ref[3], ref[4])):
+        assert np.isfinite(actual).all()
+        np.testing.assert_allclose(actual, expected, rtol=2e-6)
+    np.testing.assert_allclose(sd[0, 0], 1e-6)
+    np.testing.assert_allclose(sd[0, -1], np.std(np.array(values[0, 2:-2], np.float64) * unit),
+                               rtol=2e-6)
+    np.testing.assert_array_equal(f[:, :2], evaluate((values * unit).at[:, 4:].set(0.))[0][:, :2])
+
+
+def test_extreme_future_only_preserves_floor_and_loss():
+    x = jnp.array([[0., 0., 0., 0., 2e20, 2e20]])
+    obs = jnp.ones_like(x, dtype=bool)
+    _, _, mu, sd, count = patch.inputs(x[:, :-2], obs[:, :-2], 2)
+    np.testing.assert_allclose(sd, 1e-6)
+    raw = jnp.zeros((1, 2, 2, 10))
+    loss, grad = jax.value_and_grad(patch.objective)(raw, x, obs, mu, sd, count, 2)
+    err = 2e20 / np.std(np.array(x, np.float64))
+    np.testing.assert_allclose(loss, (.5 * err**2 + err) / 2, rtol=1e-6)
+    assert np.isfinite(grad).all()

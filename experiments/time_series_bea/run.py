@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import socket
 import time
+import uuid
 
 import jax
 import numpy as np
@@ -31,7 +32,7 @@ def _mirror(run, config, runtime):
     try:
         import wandb
         identity = run / "wandb_run.json"
-        run_id = json.loads(identity.read_text())["run_id"] if identity.exists() else wandb.util.generate_id()
+        run_id = json.loads(identity.read_text())["run_id"] if identity.exists() else uuid.uuid4().hex
         write_json_atomic(identity, {"run_id": run_id})
         mechanism = config["model"]["attention_kernel"]
         mirror = wandb.init(entity="rafah-massachusetts-institute-of-technology",
@@ -153,12 +154,16 @@ def train(run, root, config, runtime):
     state, rate = patch_forecast.initialize(cfg, train["seed"], config["optim"])
     update, predict, _ = patch_forecast.functions(state.graphdef, cfg)
     count = parameter_count(state.params)
-    values, observed = sample(0)
+    # Exercise the high-variance Bitcoin window during the disposable pilot.
+    # The real sampler cursor comes exclusively from the checkpoint.
+    values, observed = sample(785)
     pilot = forecast.pilot(state, update, lambda p, x: predict(p, x[:, :-cfg.horizon], observed[:, :-cfg.horizon]),
                            (values, observed), run / ".runtime")
     print("Pilot passed", count, pilot)
     update_record(run, {"acceptance": {**pilot, "kernel": parity}, "parameter_count": count, "status": "running"})
     state, rows = resume(run, state)
+    if rows:
+        print("Restored verified checkpoint at step", int(state.step))
     write_json_atomic(run / "metadata.json", dict(parameter_count=count, runtime=runtime,
                                                   mechanism=cfg.mechanism, seed=train["seed"]))
     mirror = _mirror(run, config, runtime)
