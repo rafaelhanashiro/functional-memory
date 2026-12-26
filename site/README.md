@@ -75,13 +75,16 @@ shows on hover, focus or tap.
 
 Truncated powers and the softmax comparison on Global learning-rate sweeps share
 `data/truncated_powers.json`. For each attention variant, Truncated powers selects
-the completed run with the lowest validation perplexity across radii and learning
+the completed run with the lowest validation perplexity across initial log gains and learning
 rates, keeping selection order on exact ties. Best and final perplexity come from
-that run. Its radius and learning rate appear together in the expandable table.
+that run. Its initial log gain and learning rate appear together in the expandable table.
 The second expandable table lists all completed configurations by best validation PPL.
 Shared and per-degree gains are separate variants for L1 TPA and the softmax mixture.
+The canonical TPA score multiplier is exp(γ). For a frozen recipe with initial QK
+multiplier g and divisor R, report γ(0) = ln(g/R). A dagger marks runs that learned
+both parameters for one effective gain. A two-gain model learns one gain per term.
 Unfinished runs appear last and do not enter the selection. The learning-rate
-page keeps all tested radii and learning rates for softmax and full TPA and shows
+page keeps all tested initial log gains and learning rates for softmax and full TPA and shows
 the best values through each milestone for completed runs and the actual
 evaluations at the latest steps reached by unfinished runs. Dashes mark
 evaluations that have yet to happen.

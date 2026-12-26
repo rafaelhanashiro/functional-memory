@@ -192,7 +192,7 @@
           "summary": "Best configurations",
           "head": [
             "Attention",
-            "Radius <var>R</var>",
+            "Initial <var>γ</var>",
             "LR"
           ],
           "rows": [
@@ -201,7 +201,7 @@
                 "text": "TPA (L2)"
               },
               {
-                "text": "Fixed at 4"
+                "text": "−ln 4"
               },
               {
                 "text": "2×",
@@ -213,7 +213,7 @@
                 "text": "TPA (L1)"
               },
               {
-                "text": "Fixed at 4"
+                "text": "−ln 4"
               },
               {
                 "text": "2×",
@@ -225,7 +225,7 @@
                 "text": "TPA (L1, two gains)"
               },
               {
-                "text": "Fixed at 1"
+                "text": "−ln 4"
               },
               {
                 "text": "2×",
@@ -237,8 +237,7 @@
                 "text": "Softmax mixture"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "−ln 4"
               },
               {
                 "text": "2×",
@@ -250,8 +249,7 @@
                 "text": "Softmax mixture (two gains)"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "−ln 4"
               },
               {
                 "text": "2×",
@@ -263,8 +261,7 @@
                 "text": "Query (<var>m</var> = 8)"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "1×",
@@ -276,8 +273,7 @@
                 "text": "Softmax"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "5×",
@@ -289,7 +285,7 @@
                 "text": "TPA (8 only)"
               },
               {
-                "text": "Learned from 6"
+                "text": "−ln 6†"
               },
               {
                 "text": "2×",
@@ -301,8 +297,7 @@
                 "text": "Gated softmax"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "1×",
@@ -310,13 +305,13 @@
               }
             ]
           ],
-          "caption": "The 1× learning rate peaks at 0.001 and decays to 0.0001. With two gains, TPA fixes <var>R</var> at 1 and starts each gain at 0.25, equivalent to an initial radius of 4. Both softmax mixtures start with score multipliers of 2 and 0.25."
+          "caption": "The 1× learning rate peaks at 0.001 and decays to 0.0001. The initial score multiplier is exp(<var>γ</var>), so −ln 4 gives ¼. † These runs learned both a QK scale and a divisor for one effective gain per head. The softmax branches use 8 and 1 times the scaled scores, so their initial multipliers are 2 and 0.25."
         },
         {
           "summary": "All 23 completed runs",
           "head": [
             "Attention",
-            "Radius <var>R</var>",
+            "Initial <var>γ</var>",
             "LR",
             "Best PPL",
             "Final PPL"
@@ -327,7 +322,7 @@
                 "text": "TPA (L1, two gains)"
               },
               {
-                "text": "Fixed at 1"
+                "text": "−ln 4"
               },
               {
                 "text": "2×"
@@ -349,7 +344,7 @@
                 "text": "TPA (L1)"
               },
               {
-                "text": "Fixed at 4"
+                "text": "−ln 4"
               },
               {
                 "text": "2×"
@@ -371,7 +366,7 @@
                 "text": "TPA (L1)"
               },
               {
-                "text": "Fixed at 3"
+                "text": "−ln 3"
               },
               {
                 "text": "2×"
@@ -393,7 +388,7 @@
                 "text": "TPA (L1)"
               },
               {
-                "text": "Fixed at 4"
+                "text": "−ln 4"
               },
               {
                 "text": "5×"
@@ -415,8 +410,7 @@
                 "text": "Softmax mixture (two gains)"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "−ln 4"
               },
               {
                 "text": "2×"
@@ -438,8 +432,7 @@
                 "text": "Softmax mixture"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "−ln 4"
               },
               {
                 "text": "2×"
@@ -461,7 +454,7 @@
                 "text": "TPA (L1)"
               },
               {
-                "text": "Learned from 6"
+                "text": "−ln 6†"
               },
               {
                 "text": "2×"
@@ -483,7 +476,7 @@
                 "text": "TPA (L2)"
               },
               {
-                "text": "Fixed at 4"
+                "text": "−ln 4"
               },
               {
                 "text": "2×"
@@ -505,7 +498,7 @@
                 "text": "TPA (L2)"
               },
               {
-                "text": "Learned from 6"
+                "text": "−ln 6†"
               },
               {
                 "text": "2×"
@@ -527,7 +520,7 @@
                 "text": "TPA (L2)"
               },
               {
-                "text": "Fixed at 8"
+                "text": "−ln 8"
               },
               {
                 "text": "2×"
@@ -549,7 +542,7 @@
                 "text": "TPA (L1)"
               },
               {
-                "text": "Fixed at 2"
+                "text": "−ln 2"
               },
               {
                 "text": "2×"
@@ -571,7 +564,7 @@
                 "text": "TPA (L2)"
               },
               {
-                "text": "Fixed at 6"
+                "text": "−ln 6"
               },
               {
                 "text": "2×"
@@ -593,7 +586,7 @@
                 "text": "TPA (8 only)"
               },
               {
-                "text": "Learned from 6"
+                "text": "−ln 6†"
               },
               {
                 "text": "2×"
@@ -615,7 +608,7 @@
                 "text": "TPA (L2)"
               },
               {
-                "text": "Fixed at 2"
+                "text": "−ln 2"
               },
               {
                 "text": "2×"
@@ -637,7 +630,7 @@
                 "text": "TPA (L2)"
               },
               {
-                "text": "Learned from 6"
+                "text": "−ln 6†"
               },
               {
                 "text": "1×"
@@ -659,8 +652,7 @@
                 "text": "Softmax"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "5×"
@@ -682,8 +674,7 @@
                 "text": "Softmax"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "3×"
@@ -705,8 +696,7 @@
                 "text": "Softmax"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "4×"
@@ -728,8 +718,7 @@
                 "text": "Query (<var>m</var> = 8)"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "1×"
@@ -751,8 +740,7 @@
                 "text": "Gated softmax"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "1×"
@@ -774,8 +762,7 @@
                 "text": "Softmax"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "6×"
@@ -797,8 +784,7 @@
                 "text": "Softmax"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "1×"
@@ -820,8 +806,7 @@
                 "text": "Softmax"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "2×"
@@ -839,7 +824,7 @@
               }
             ]
           ],
-          "caption": "Sorted by best validation PPL. Final PPL is measured at step 7,570. The two-gain TPA run starts at an effective radius of 4."
+          "caption": "Sorted by best validation PPL. Final PPL is measured at step 7,570. The initial score multiplier is exp(<var>γ</var>), so −ln 4 gives ¼. † These runs learned both a QK scale and a divisor for one effective gain per head."
         }
       ]
     }
@@ -852,7 +837,7 @@
         {
           "head": [
             "Attention",
-            "Radius <var>R</var>",
+            "Initial <var>γ</var>",
             "LR",
             "Step 6,500",
             "Step 7,000",
@@ -865,8 +850,7 @@
                 "text": "Softmax"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "1×"
@@ -901,8 +885,7 @@
                 "text": "Softmax"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "2×"
@@ -937,8 +920,7 @@
                 "text": "Softmax"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "3×"
@@ -973,8 +955,7 @@
                 "text": "Softmax"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "4×"
@@ -1009,8 +990,7 @@
                 "text": "Softmax"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "5×"
@@ -1045,8 +1025,7 @@
                 "text": "Softmax"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "0"
               },
               {
                 "text": "6×"
@@ -1081,7 +1060,7 @@
                 "text": "TPA (L2)"
               },
               {
-                "text": "Learned from 6"
+                "text": "−ln 6†"
               },
               {
                 "text": "1×"
@@ -1116,7 +1095,7 @@
                 "text": "TPA (L2)"
               },
               {
-                "text": "Learned from 6"
+                "text": "−ln 6†"
               },
               {
                 "text": "2×"
@@ -1151,7 +1130,7 @@
                 "text": "TPA (L2)"
               },
               {
-                "text": "Fixed at 8"
+                "text": "−ln 8"
               },
               {
                 "text": "2×"
@@ -1186,7 +1165,7 @@
                 "text": "TPA (L2)"
               },
               {
-                "text": "Fixed at 6"
+                "text": "−ln 6"
               },
               {
                 "text": "2×"
@@ -1221,7 +1200,7 @@
                 "text": "TPA (L2)"
               },
               {
-                "text": "Fixed at 4"
+                "text": "−ln 4"
               },
               {
                 "text": "2×"
@@ -1256,7 +1235,7 @@
                 "text": "TPA (L2)"
               },
               {
-                "text": "Fixed at 2"
+                "text": "−ln 2"
               },
               {
                 "text": "2×"
@@ -1291,7 +1270,7 @@
                 "text": "TPA (L1)"
               },
               {
-                "text": "Learned from 6"
+                "text": "−ln 6†"
               },
               {
                 "text": "2×"
@@ -1326,7 +1305,7 @@
                 "text": "TPA (L1)"
               },
               {
-                "text": "Fixed at 4"
+                "text": "−ln 4"
               },
               {
                 "text": "2×"
@@ -1361,7 +1340,7 @@
                 "text": "TPA (L1)"
               },
               {
-                "text": "Fixed at 3"
+                "text": "−ln 3"
               },
               {
                 "text": "2×"
@@ -1396,7 +1375,7 @@
                 "text": "TPA (L1)"
               },
               {
-                "text": "Fixed at 2"
+                "text": "−ln 2"
               },
               {
                 "text": "2×"
@@ -1431,7 +1410,7 @@
                 "text": "TPA (L1)"
               },
               {
-                "text": "Fixed at 4"
+                "text": "−ln 4"
               },
               {
                 "text": "5×"
@@ -1466,7 +1445,7 @@
                 "text": "TPA (L1, two gains)"
               },
               {
-                "text": "Fixed at 1"
+                "text": "−ln 4"
               },
               {
                 "text": "2×"
@@ -1505,8 +1484,7 @@
                 "text": "Softmax mixture"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "−ln 4"
               },
               {
                 "text": "2×"
@@ -1541,8 +1519,7 @@
                 "text": "Softmax mixture (two gains)"
               },
               {
-                "text": "—",
-                "muted": true
+                "text": "−ln 4"
               },
               {
                 "text": "2×"
@@ -1573,7 +1550,7 @@
               }
             ]
           ],
-          "caption": "Best validation PPL through each step. The lowest value in each column is bold. With two gains, TPA fixes <var>R</var> at 1 and starts each gain at 0.25, equivalent to an initial radius of 4. Both softmax mixtures start with score multipliers of 2 and 0.25.",
+          "caption": "Best validation PPL through each step. The lowest value in each column is bold. The initial score multiplier is exp(<var>γ</var>), so −ln 4 gives ¼. † These runs learned both a QK scale and a divisor for one effective gain per head. The softmax branches use 8 and 1 times the scaled scores, so their initial multipliers are 2 and 0.25.",
           "title": "Completed runs"
         }
       ]

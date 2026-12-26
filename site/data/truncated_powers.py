@@ -36,26 +36,50 @@ SELECTED = {
 LR_RUNS = ("sm1", "sm2", "sm3", "sm4", "sm5", "sm6",
            "base", "learned", "r8", "r6", "r4", "r2",
            "l1", "l1_r4", "l1_r3", "l1_r2", "l1_r4_lr5", "l1_separate", "mixture", "mixture_separate")
-MODEL_HEAD = ["Attention", "Radius <var>R</var>"]
+MODEL_HEAD = ["Attention", "Initial <var>γ</var>"]
 HEAD = MODEL_HEAD + ["LR"]
 GAINS = ("The softmax mixture applies TPA’s signed coefficients to two softmax distributions. "
          "In models with two gains, each head learns a separate QK scale for each term.")
-RADIUS = ("With two gains, TPA fixes <var>R</var> at 1 and starts each gain at 0.25, "
-          "equivalent to an initial radius of 4. Both softmax mixtures start with score multipliers of 2 and 0.25.")
+GAMMA = ("The initial score multiplier is exp(<var>γ</var>), so −ln 4 gives ¼. "
+         "† These runs learned both a QK scale and a divisor for one effective gain per head.")
+MIXTURE = ("The softmax branches use 8 and 1 times the scaled scores, "
+           "so their initial multipliers are 2 and 0.25.")
+
+
+def initial_gamma(model: dict) -> str:
+    """Combine the recorded QK gain and any TPA divisor before taking the logarithm."""
+    gain = model.get("qk_norm_head_scale_initial", 1.0)
+    tpa = model.get("attention_b1") in ("full", "degree8")
+    learned = tpa and model.get("attention_b1_learn_cutoff", False)
+    divisor = model.get("attention_b1_cutoff") if tpa else None
+    if divisor is None and not learned:
+        divisor = 1.0
+    if divisor is None or not math.isfinite(divisor) or divisor <= 0:
+        raise ValueError("Expected a finite positive initial TPA divisor")
+    gain /= divisor
+    if not math.isfinite(gain) or gain <= 0:
+        raise ValueError("Expected a finite positive initial score multiplier")
+    if gain == 1:
+        label = "0"
+    elif gain < 1 and (1 / gain).is_integer():
+        label = f"−ln {1 / gain:g}"
+    else:
+        label = f"ln {gain:g}"
+    return label + ("†" if learned else "")
 
 
 @dataclass
 class Run:
     run_id: str
     model: str
-    cutoff: str
+    gamma: str
     rate: int
     status: str
     updated: datetime
     scores: dict[int, float]
 
     def model_cells(self):
-        return [text(self.model), text(self.cutoff, muted=self.cutoff == "—")]
+        return [text(self.model), text(self.gamma)]
 
     def label(self):
         return self.model_cells() + [text(f"{self.rate}×")]
@@ -80,12 +104,11 @@ def load(run: Path, *, paused: bool = False, queued: bool = False, interrupted: 
     mode = model.get("attention_b1", "none")
     separate = model.get("attention_b1_per_degree_scale", False)
     if separate or mode == "softmax_mixture":
-        expected_radius = 1.0 if mode == "full" else None
+        expected_divisor = 1.0 if mode == "full" else None
         if (mode not in ("full", "softmax_mixture") or model["attention_b1_normalization"] != "l1"
-                or model["attention_b1_learn_cutoff"] or model["attention_b1_cutoff"] != expected_radius
+                or model["attention_b1_learn_cutoff"] or model["attention_b1_cutoff"] != expected_divisor
                 or model["qk_norm_head_scale_initial"] != 0.25):
             raise ValueError(f"Unexpected gain comparison for {run.name}")
-    cutoff = "—"
     if mode in ("full", "degree8"):
         label = "TPA (L2)" if mode == "full" else "TPA (8 only)"
         normalization = model.get("attention_b1_normalization", "l2")
@@ -93,8 +116,6 @@ def load(run: Path, *, paused: bool = False, queued: bool = False, interrupted: 
             label = "TPA (L1, two gains)" if separate else "TPA (L1)"
         elif normalization != "l2":
             raise ValueError(f"Unexpected TPA normalization for {run.name}")
-        prefix = "Learned from" if model["attention_b1_learn_cutoff"] else "Fixed at"
-        cutoff = f"{prefix} {model['attention_b1_cutoff']:g}"
     elif mode == "softmax_mixture":
         label = "Softmax mixture (two gains)" if separate else "Softmax mixture"
     elif mode == "gated_softmax":
@@ -130,7 +151,7 @@ def load(run: Path, *, paused: bool = False, queued: bool = False, interrupted: 
                 if step <= max(scores, default=0) or not math.isfinite(ppl) or ppl < 1:
                     raise ValueError(f"Invalid validation at {run.name} step {step}")
                 scores[step] = ppl
-    result = Run(run.name, label, cutoff, int(rate), status, datetime.fromisoformat(updated), scores)
+    result = Run(run.name, label, initial_gamma(model), int(rate), status, datetime.fromisoformat(updated), scores)
     if not scores:
         # An allocation or pilot is not a production evaluation.
         if status == "complete" or record.get("step") or (run / "best_validation.json").exists():
@@ -156,7 +177,7 @@ def learning_rate_table(runs: list[Run]) -> dict:
     rows = [run.label() + [run.best(s) for s in steps] for run in runs]
     for column in range(len(HEAD), len(HEAD) + len(steps)):
         bold_lowest([row[column] for row in rows])
-    caption = "Best validation PPL through each step. The lowest value in each column is bold. " + RADIUS
+    caption = "Best validation PPL through each step. The lowest value in each column is bold. " + GAMMA + " " + MIXTURE
     return {"head": HEAD + [f"Step {s:,}" for s in steps], "rows": rows,
             "caption": caption}
 
@@ -176,7 +197,7 @@ def progress_table(runs: list[Run]) -> dict:
 
 
 def best_completed(runs: dict[str, Run]) -> list[Run]:
-    """Select radius and LR together per model, breaking exact ties by selection order."""
+    """Select initial log gain and LR together per model, breaking exact ties by selection order."""
     winners = {}
     for run in runs.values():
         if run.status != "complete":
@@ -213,22 +234,21 @@ def tables(runs: dict[str, Run]) -> dict:
         {"head": ["Attention", *metrics, "Final PPL"], "rows": completed,
          "caption": "Transformer++ · 15 layers · width 896 · 7,570 steps · seed 42. " + GAINS},
         {"summary": "Best configurations", "head": HEAD, "rows": configs,
-         "caption": "The 1× learning rate peaks at 0.001 and decays to 0.0001. " + RADIUS},
+         "caption": "The 1× learning rate peaks at 0.001 and decays to 0.0001. " + GAMMA + " " + MIXTURE},
         {"summary": f"All {len(all_results)} completed runs", "head": HEAD + ["Best PPL", "Final PPL"],
-         "rows": all_results, "caption": "Sorted by best validation PPL. Final PPL is measured at step 7,570. "
-         "The two-gain TPA run starts at an effective radius of 4."}]}]
+         "rows": all_results, "caption": "Sorted by best validation PPL. Final PPL is measured at step 7,570. " + GAMMA}]}]
     stamp = max(run.updated for run in runs.values()).astimezone(ZoneInfo("America/New_York"))
     snapshot = f"Latest run update on {stamp:%d %B %Y at %H:%M %Z}."
     if pending:
         sections.append({"key": "progress", "title": "Unfinished runs", "tables": [
             {"head": MODEL_HEAD + metrics + ["Last eval", "Status"], "rows": pending,
-             "caption": snapshot}]})
+             "caption": snapshot + " " + GAMMA}]})
     lr = [runs[key] for key in LR_RUNS]
     finished = learning_rate_table([run for run in lr if run.status == "complete"])
     comparisons = [dict(finished, title="Completed runs")]
     if any(run.status != "complete" and run.scores for run in lr):
         progress = progress_table(lr)
-        comparisons.append(dict(progress, caption=f"{snapshot} {progress['caption']}"))
+        comparisons.append(dict(progress, caption=f"{snapshot} {progress['caption']} {GAMMA}"))
     return {"truncated_powers": sections,
             "softmax_tpa": [{"key": "softmax-tpa", "title": "Softmax and truncated powers",
                              "tables": comparisons}]}
