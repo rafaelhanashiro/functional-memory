@@ -1,12 +1,80 @@
 {
+  "acceptance": {
+    "checkpoint_roundtrip": "exact",
+    "kernel": {
+      "checks": {
+        "dk": {
+          "relative_l2": 0.0016715917373101897,
+          "relative_peak": 0.00157605755735746,
+          "tolerance": 0.004
+        },
+        "dq": {
+          "relative_l2": 0.0016645456693913296,
+          "relative_peak": 0.0021250653683232545,
+          "tolerance": 0.004
+        },
+        "dv": {
+          "relative_l2": 0.0017061046149125718,
+          "relative_peak": 0.0023253335985054754,
+          "tolerance": 0.004
+        },
+        "out": {
+          "relative_l2": 0.0015623904427176886,
+          "relative_peak": 0.0019903977711995444,
+          "tolerance": 0.004
+        }
+      },
+      "mechanism": "softmax",
+      "shape": [
+        2,
+        128,
+        2,
+        64
+      ]
+    },
+    "pilot_loss": 1.4162235260009766,
+    "resume_prediction_max_abs": 0.0,
+    "status": "passed"
+  },
+  "attempts": [
+    {
+      "attention_backend": "triton_bea",
+      "cluster": "kennel",
+      "cuda": "cuda12",
+      "dependency_lock_sha256": "256008b2d3befbf5328fa249edcacc7981784e385705111bd55abcb7188b6fb5",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "jax": "0.10.0",
+      "launch_commit": "2c360c12044b9ea2ca212ecb1b46bffe91c2b1c0",
+      "node": "dogo.csail.mit.edu",
+      "slurm_job_id": "55114",
+      "slurm_partition": "standard",
+      "slurm_restart_count": 0,
+      "started_utc": "2026-12-26T07:28:41.057118+00:00"
+    }
+  ],
   "attention_family": "softmax",
   "config": {
     "path": "experiments/time_series_bea/runs/r3f65d9412c36/config.yaml",
     "sha256": "32920d9593188c9bab728301c81c796a40b85ac7695c9639b3bb8e7f0ad4155a"
   },
+  "dataset": {
+    "manifests": {
+      "gift_eval": "69883dfdff3a7368facdf8dbed6eb2bb0676d05d7ddfb2af7288e35bd7ca36c3",
+      "lotsa": "85bcaf7ba0975843ab3206c53aca21e167cc8c9a7e78d26efb4e93495bc52cb8"
+    },
+    "root": "/data/cl/u/rafah/home/datasets/time_series_bea"
+  },
+  "frozen_execution_sha256": "31998eb5a06bf8c68b753a5bf33c65513a612d9fa72915a2a68c142ab4bf0a14",
   "home_cluster": "kennel",
+  "kennel_scratch": {
+    "keep": false,
+    "root": "/data/cl/scratch/rafah/functional-memory/time_series_bea/r3f65d9412c36",
+    "state": "active"
+  },
   "label": "softmax",
   "name": "softmax",
+  "parameter_count": 107361480,
   "receipt": {
     "arrays_count": 34,
     "digest": "d70edbf18617e5202f3e6a97863cabdd82d2b944b6d228428b994050a3971d26",
@@ -15,5 +83,41 @@
   },
   "record_schema_version": 1,
   "run_id": "r3f65d9412c36",
-  "status": "planned"
+  "runtime": {
+    "attention_backend": "triton_bea",
+    "cluster": "kennel",
+    "cuda": "cuda12",
+    "dependency_lock_sha256": "256008b2d3befbf5328fa249edcacc7981784e385705111bd55abcb7188b6fb5",
+    "gpu_count": 1,
+    "gpu_type": "NVIDIA H100 80GB HBM3",
+    "jax": "0.10.0",
+    "node": "dogo.csail.mit.edu",
+    "slurm_job_id": "55114",
+    "slurm_partition": "standard",
+    "slurm_restart_count": 0
+  },
+  "source_commit": "2c360c12044b9ea2ca212ecb1b46bffe91c2b1c0",
+  "status": "running",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--partition=standard",
+      "--time=23:50:00",
+      "--exclude=akita,collie,doodle,mastiff,samoyed,terrier",
+      "--nodes=1",
+      "--gres=gpu:1",
+      "--job-name=ts-r3f65d9412c36",
+      "--output=experiments/time_series_bea/runs/r3f65d9412c36/training.log",
+      "experiments/time_series_bea/kennel.sbatch",
+      "r3f65d9412c36",
+      "2c360c12044b9ea2ca212ecb1b46bffe91c2b1c0",
+      "/data/cl/u/rafah/home/datasets/time_series_bea"
+    ],
+    "commit": "2c360c12044b9ea2ca212ecb1b46bffe91c2b1c0",
+    "job_id": "55114",
+    "partition": "standard"
+  },
+  "wandb_mirror_status": "external",
+  "wandb_run_id": "fd8b346b901841e1bf2442ba76f30eaa"
 }

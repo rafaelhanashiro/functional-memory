@@ -100,6 +100,15 @@ time according to available capacity.
 ```bash
 commit=$(git rev-parse HEAD)
 run_id=r3f65d9412c36
+# Provision the W&B ID once. The locked SDK omits wandb.util.generate_id.
+identity="$study/runs/$run_id/wandb_run.json"
+if [ ! -e "$identity" ]; then
+  "$py" - "$identity" <<'PYTHON'
+import json, sys, uuid
+with open(sys.argv[1], "x") as stream:
+    print(json.dumps({"run_id": uuid.uuid4().hex}), file=stream)
+PYTHON
+fi
 partition=standard
 walltime=23:50:00
 sbatch --partition="$partition" --time="$walltime" --exclude=akita,collie,doodle,mastiff,samoyed,terrier --nodes=1 --gres=gpu:1 --job-name="ts-$run_id" --output="$study/runs/$run_id/training.log" "$study/kennel.sbatch" "$run_id" "$commit" "$data"
