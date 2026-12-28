@@ -100,8 +100,16 @@ python3 site/data/truncated_powers.py --runs experiments/transformer_pp/runs \
   worktrees/{tpa-softmax-mixture,tpa-degree-gains,tpa-l1-r4-lr5}/experiments/transformer_pp/runs
 ```
 
-The Time series tab (`time-series.html`) links to Electricity and the independent
-[ETTh1 study](../experiments/etth1/results/README.md). Electricity uses split-variance
+The Time series tab (`time-series.html`) links to [GIFT-Eval](time-series-bea.html),
+[Electricity](time-series-electricity.html) and the [ETTh1 study](../experiments/etth1/results/README.md).
+
+GIFT-Eval compares six pretrained models across 97 configurations. Its results,
+data, training, models and metrics tabs share the text in `text/time-series-bea/`.
+From the repository root, run `python -m results.time_series_bea.report` to
+regenerate `site/data/time-series-bea.json` and the [comparison table](../results/time_series_bea/README.md)
+from the six [selected runs](../results/time_series_bea/selection.yaml).
+
+Electricity uses split-variance
 sMSE on unseen customers. `#results` shows 200 model-size and 450 head-count
 runs (100 shared). At each size the comparison pairs the same seeds across all ten
 models (5, 5 and 10 seeds, respectively).
