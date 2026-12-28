@@ -4,15 +4,18 @@ Can a signed combination of truncated powers improve on softmax and matched
 exponential bands across held-out forecasting tasks? This is the seed 11
 comparison at 20 layers and width 640 on **Kennel**. Electricity and ETTh1
 have separate datasets, objectives and results.
-See the [six-run comparison](../../results/time_series_bea/README.md) and the
+See the [P = 8 comparison](../../results/time_series_bea/README.md) and the
 [interactive results](https://rafaelhanashiro.github.io/functional-memory/time-series-bea.html).
 
 ## Protocol
 
-The target is the selected 107M, P = 8, T = 2048 setting in the supplied
-experiment. All six models receive the same deterministic per-step batches.
-There are 50,000 updates of 32 series, 16,384 context positions, 2,048 patches
-per series and 3,276,800,000 patch slots per model. Padding means fewer
+Both 107M panels use the same deterministic per-step batches of 32 series,
+16,384 context positions and 50,000 updates. At P = 8, the six models
+have 2,048 patches per series and 3,276,800,000 patch slots per model.
+At P = 4, eight models have 4,096 patches and 6,553,600,000 patch slots.
+This matches the input windows and optimizer steps across patch sizes.
+Finer patches increase the number of supervised forecast origins and the
+compute cost. Padding means fewer
 observed patches. No LR or initial score scale search is part of this comparison.
 
 - [LOTSA](../../scaffolds/transformer/data/corpora/lotsa/README.md) supplies
@@ -41,7 +44,7 @@ observed patches. No LR or initial score scale search is part of this comparison
 - Use a pre-norm Transformer++ decoder with 10 heads of width 64, RoPE base
   10,000, SwiGLU intermediate width 1,920, linear input and output projections,
   reference initialization, per-layer QK RMSNorm and learned per-head score
-  scales. The six arms share identical initial backbone weights. Use BF16 with
+  scales. Models within each panel share initial backbone weights. Use BF16 with
   FP32 score accumulation, norms, residual stream, optimizer and loss. Rematerialize
   each layer during backpropagation. Single-group AdamW has betas (0.9, 0.95),
   epsilon 1e-8, weight decay 0.01, global gradient clipping at 1, 2,500 steps of
@@ -55,14 +58,21 @@ observed patches. No LR or initial score scale search is part of this comparison
 | tpa_l1 | Truncated Power Attention with L1 normalization | 1/6 |
 | tpa_l2 | Truncated Power Attention with L2 normalization | 1/6 |
 | tpa_geom | Truncated Power Attention with learned geometric L1–L2 normalization | 1/6 |
+| exp_l2 | Exponential BEA with L2 normalization (P = 4 only) | 1/6 |
+| exp_geom | Exponential BEA with learned geometric L1–L2 normalization (P = 4 only) | 1/6 |
 
 For each BEA head, let Δ be the score minus the maximum over valid causal keys.
-TPA uses u = max(0, 1 + Δ) and MoS uses u = exp(Δ). Normalize each band
+TPA uses u = max(0, 1 + Δ). The exponential variants use u = exp(Δ),
+with MoS corresponding to L1. Normalize each band
 (u⁸ and u) independently over keys. The geometric denominator is
 L1^(1−α) L2^α with α = sigmoid(4θ), initially 0.5 per layer, head and band.
 The signed affine readout from the pre-normalized residual x is
 b + xᵀW / √640, with b = (1, 0) and W = 0 initially. The cutoff is fixed
 at one in scaled score units. The maximum participates in the TPA gradient.
+Compare each TPA to softmax, MoS and the exponential variant using the
+same denominator. Only compare the six shared mechanisms across patch sizes.
+The P = 4 run labels carry a `p4_` prefix. All production attention uses
+the masked Triton kernels, with a hard error on unsupported inputs.
 
 ## Evaluation and interpretation
 
@@ -93,6 +103,7 @@ study=experiments/time_series_bea
 "$py" -m experiments.time_series_bea.gift --root "$data/gift_eval"
 GIFT_EVAL="$data/gift_eval" JAX_PLATFORMS=cpu "$py" -m pytest -q "$study/tests" scaffolds/transformer/tests/test_lotsa.py scaffolds/transformer/tests/test_bea_attention.py scaffolds/launch/tests/test_kennel_checkpoints.py
 "$py" -m experiments.time_series_bea.prepare --root "$data"
+"$py" -m experiments.time_series_bea.prepare --root "$data" --patch 4
 "$py" -m scaffolds.records receipts "$study" --jobs 3
 "$py" -m scaffolds.records validate "$study"
 ```
@@ -110,6 +121,7 @@ partition=standard
 walltime=23:50:00
 sbatch --partition="$partition" --time="$walltime" --exclude=akita,collie,doodle,mastiff,samoyed,terrier --nodes=1 --gres=gpu:1 --job-name="ts-$run_id" --output="$study/runs/$run_id/training.log" "$study/kennel.sbatch" "$run_id" "$commit" "$data"
 "$py" -m experiments.time_series_bea.status
+"$py" -m experiments.time_series_bea.status --patch 4
 ```
 
 For long allocations use `--partition=long --time=2-00:00:00`. One GPU per run.

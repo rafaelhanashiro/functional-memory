@@ -16,7 +16,7 @@ from scaffolds.transformer.models.components.normalization import RMSNorm
 from scaffolds.transformer.models.initialization import apply_initialization
 
 BASELINES = ("softmax", "exp_hrms")
-VARIANTS = BASELINES + ("tpa_geom", "tpa_l1", "mos", "tpa_l2")
+VARIANTS = bea.MECHANISMS
 
 
 @dataclass(frozen=True)
@@ -29,6 +29,7 @@ class Decoder:
     horizon: int = 128
     dtype: str = "bfloat16"
     remat: bool = True
+    require_fused: bool = False
 
     def __post_init__(self):
         if self.mechanism not in VARIANTS or self.dtype not in ("bfloat16", "float32"):
@@ -56,7 +57,7 @@ class MaskedAttention(nnx.Module):
         if cfg.mechanism not in BASELINES:
             self.kernel = nnx.Param(jnp.zeros((width, heads, 2)))
             self.bias = nnx.Param(jnp.tile(jnp.array([1., 0.]), (heads, 1)))
-            if cfg.mechanism == "tpa_geom":
+            if cfg.mechanism.endswith("_geom"):
                 self.theta = nnx.Param(jnp.zeros((heads, 2)))
 
     def __call__(self, x, valid):
@@ -71,9 +72,10 @@ class MaskedAttention(nnx.Module):
         coeff = theta = None
         if cfg.mechanism not in BASELINES:
             coeff = self.bias[...] + jnp.einsum("btd,dhr->bthr", x, self.kernel[...]) / math.sqrt(cfg.width)
-            if cfg.mechanism == "tpa_geom":
+            if cfg.mechanism.endswith("_geom"):
                 theta = self.theta[...]
-        y = bea.attend(q, k, v, valid, cfg.mechanism, coefficients=coeff, theta=theta)
+        y = bea.attend(q, k, v, valid, cfg.mechanism, coefficients=coeff, theta=theta,
+                       require_fused=cfg.require_fused)
         if cfg.mechanism == "exp_hrms":
             y = scale_attention_output(y.astype(jnp.float32), "head_rms_norm",
                                        output_norm_scale=self.gain[...], head_rms_prescale="max_abs")

@@ -1,4 +1,4 @@
-"""Allocate the matched six-model comparison only against explicitly prepared datasets."""
+"""Allocate the requested patch panel against the pinned datasets."""
 from __future__ import annotations
 
 import argparse
@@ -7,27 +7,32 @@ from pathlib import Path
 import yaml
 
 from scaffolds.records import (create_run, load_run, recipe_receipt, regenerate_index, update_record)
+from scaffolds.transformer.attention import bea
 from scaffolds.transformer.data.lotsa import BatchSampler, digest, names
 from scaffolds.transformer.models.architectures.patch_decoder import Decoder
 
 STUDY = Path(__file__).resolve().parent
 ROOT = STUDY.parents[1]
 MODELS = ("softmax", "tpa_geom", "tpa_l1", "mos", "exp_hrms", "tpa_l2")
+PANELS = {8: MODELS, 4: MODELS + ("exp_l2", "exp_geom")}
 
 
-def recipe(mechanism):
-    cfg = Decoder(mechanism)
-    basis = mechanism.startswith("tpa") or mechanism == "mos"
+def recipe(mechanism, patch=8):
+    if mechanism not in PANELS[patch]:
+        raise ValueError("Mechanism outside this patch panel")
+    cfg = Decoder(mechanism, patch=patch)
+    tokens = 16384 // patch
+    basis = mechanism in bea.TWO_BAND
     output_rms = mechanism == "exp_hrms"
     model = dict(
         attention_mechanism="dot_product", attention_kernel=mechanism,
         num_layers=cfg.layers, hidden_size=cfg.width, num_heads=cfg.heads, qk_head_dim=64,
-        value_head_dim=64, intermediate_size=3*cfg.width, max_seq_len=2048,
+        value_head_dim=64, intermediate_size=3*cfg.width, max_seq_len=tokens,
         initialization="transformer_reference", qk_norm=True, qk_norm_type="rms_norm",
         qk_norm_sharing="per_layer", qk_norm_initial_scale=None, qk_norm_head_scale=True,
         qk_norm_head_scale_initial=cfg.scale, rms_norm_eps=1e-6, rope_theta=10000.,
-        attention_normalization={"tpa_l2":"l2", "tpa_geom":"geometric_l1_l2",
-                                 "exp_hrms":"none"}.get(mechanism, "l1"),
+        attention_normalization=("none" if output_rms else "l2" if mechanism.endswith("_l2")
+                                 else "geometric_l1_l2" if mechanism.endswith("_geom") else "l1"),
         attention_output_scaling="head_rms_norm" if output_rms else "none",
         attention_head_rms_prescale="max_abs" if output_rms else "none",
         attention_exp_shift="row_max" if output_rms else "none",
@@ -41,11 +46,11 @@ def recipe(mechanism):
                      attention_coefficient_readout_scale=cfg.width**-.5,
                      attention_coefficient_input_source="post_rmsnorm", attention_coefficient_kernel_weight_decay=True,
                      attention_degree=8, radius=1.)
-    if mechanism == "tpa_geom":
+    if mechanism.endswith("_geom"):
         model.update(alpha="sigmoid(4*theta)", theta_initial=0.)
     return dict(
         experiment_kind="zero_shot_forecast", model=model,
-        data=dict(source="lotsa_synthetic", batch_size=32, sequence_length=2048,
+        data=dict(source="lotsa_synthetic", batch_size=32, sequence_length=tokens,
                   dataset_config=dict(context=16384, patch=cfg.patch, horizon=cfg.horizon,
                                       scale="causal_prefix", sigma_floor=1e-6, clip=100.,
                                       synthetic=0.2, frequencies=[0.70, 0.20, 0.10],
@@ -63,14 +68,14 @@ def decoder(config):
     task = config["data"]["dataset_config"]
     return Decoder(m["attention_kernel"], m["num_layers"], m["hidden_size"], m["num_heads"],
                    task["patch"], task["horizon"], config["train"]["dtype"],
-                   config["train"]["gradient_checkpointing"])
+                   config["train"]["gradient_checkpointing"], require_fused=m["attention_backend"] == "fused")
 
 
 def identities(root):
     return {name: digest(root / name / "manifest.json") for name in ("lotsa", "gift_eval")}
 
 
-def allocate(root):
+def allocate(root, patch=8):
     manifest = BatchSampler(root / "lotsa").manifest
     if manifest["profile"] != "full" or sorted(c["name"] for c in manifest["corpora"]) != names("full"):
         raise ValueError("Production requires the pinned full LOTSA profile")
@@ -81,13 +86,21 @@ def allocate(root):
         raise ValueError("Inputs differ from allocated recipes")
     if not sweep["run_ids"]:
         path.write_text(yaml.safe_dump({**sweep, **checksums}, sort_keys=False))
-    for i, mechanism in enumerate(MODELS):
-        if i < len(sweep["run_ids"]):
-            run = STUDY / "runs" / sweep["run_ids"][i]
-            if load_run(run)["label"] != mechanism:
-                raise ValueError("Unexpected sweep order")
+    existing = {}
+    for rid in sweep["run_ids"]:
+        run = STUDY / "runs" / rid
+        cfg = yaml.safe_load((run / "config.yaml").read_text())
+        if cfg["data"]["dataset_config"]["patch"] == patch:
+            key = cfg["model"]["attention_kernel"]
+            if key in existing or key not in PANELS[patch]:
+                raise ValueError("Unexpected or duplicate panel entry")
+            existing[key] = run
+    for i, mechanism in enumerate(PANELS[patch]):
+        if mechanism in existing:
+            run = existing[mechanism]
         else:
-            run = create_run(STUDY, recipe(mechanism), label=mechanism, defer_index=True)
+            label = mechanism if patch == 8 else f"p{patch}_{mechanism}"
+            run = create_run(STUDY, recipe(mechanism, patch), label=label, defer_index=True)
         if "receipt" not in load_run(run):
             family = {"exp_hrms": "exponential", "softmax": "softmax"}.get(mechanism, "bea")
             update_record(run, dict(home_cluster="kennel", attention_family=family,
@@ -99,4 +112,6 @@ def allocate(root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
-    allocate(parser.parse_args().root)
+    parser.add_argument("--patch", type=int, choices=PANELS, default=8)
+    args = parser.parse_args()
+    allocate(args.root, args.patch)

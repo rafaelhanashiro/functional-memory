@@ -9,8 +9,8 @@ import math
 import jax
 import jax.numpy as jnp
 
-MECHANISMS = ("softmax", "exp_hrms", "tpa_l1", "tpa_l2", "tpa_geom", "mos")
-TWO_BAND = ("tpa_l1", "tpa_l2", "tpa_geom", "mos")
+TWO_BAND = ("tpa_l1", "tpa_l2", "tpa_geom", "mos", "exp_l2", "exp_geom")
+MECHANISMS = ("softmax", "exp_hrms") + TWO_BAND
 
 
 def _validate(q, k, v, valid, mechanism, coefficients, theta):
@@ -25,7 +25,7 @@ def _validate(q, k, v, valid, mechanism, coefficients, theta):
             raise ValueError("Two-band BEA needs signed coefficients [batch,time,heads,2]")
     elif coefficients is not None:
         raise ValueError("Baselines have no signed coefficients")
-    if mechanism == "tpa_geom":
+    if mechanism.endswith("_geom"):
         if theta is None or theta.shape != (q.shape[2], 2):
             raise ValueError("Geometric normalization needs theta [heads,2]")
     elif theta is not None:
@@ -40,7 +40,7 @@ def _strip(q, k, v, valid, mechanism, coefficients, theta, start, end):
     maximum = jnp.max(jnp.where(visible, score, -jnp.inf), axis=-1, keepdims=True)
     # No finite sentinel may contribute to a max tie or advance the cutoff.
     maximum = jnp.where(jnp.any(visible, axis=-1, keepdims=True), maximum, 0.)
-    if mechanism in ("softmax", "exp_hrms", "mos"):
+    if not mechanism.startswith("tpa_"):
         maximum = jax.lax.stop_gradient(maximum)
     gap = jnp.where(visible, score - maximum, -jnp.inf)
     def total(x):
@@ -51,9 +51,9 @@ def _strip(q, k, v, valid, mechanism, coefficients, theta, start, end):
         # Every nonempty row has a unit maximum. Guard only empty rows, before
         # applying sqrt/log, so their outputs and derivatives are exactly zero.
         l1 = total(phi)
-        if mechanism == "tpa_l2":
+        if mechanism.endswith("_l2"):
             return phi * jax.lax.rsqrt(total(phi**2))
-        if mechanism == "tpa_geom":
+        if mechanism.endswith("_geom"):
             alpha = jax.nn.sigmoid(4. * theta[:, band].astype(jnp.float32))[None, :, None, None]
             l2 = jnp.sqrt(total(phi**2))
             return phi / (l1 ** (1. - alpha) * l2 ** alpha)
@@ -61,7 +61,7 @@ def _strip(q, k, v, valid, mechanism, coefficients, theta, start, end):
 
     if mechanism in TWO_BAND:
         a = jnp.swapaxes(coefficients[:, start:end].astype(jnp.float32), 1, 2)
-        if mechanism == "mos":
+        if not mechanism.startswith("tpa_"):
             sharp, broad = jnp.exp(8. * gap), jnp.exp(gap)
         else:
             broad = jax.nn.relu(1. + gap)
@@ -87,7 +87,7 @@ def attend_reference(q, k, v, valid, mechanism, coefficients=None, theta=None):
                             for i in range(0, time, 128)], axis=1).astype(dtype)
 
 
-def attend(q, k, v, valid, mechanism, coefficients=None, theta=None):
+def attend(q, k, v, valid, mechanism, coefficients=None, theta=None, *, require_fused=False):
     """[B,T,H,D] attention. The two coefficient channels multiply powers (8, 1)."""
     if (q.dtype == k.dtype == v.dtype == jnp.bfloat16 and q.shape[-1] == 64
             and q.shape[1] % 64 == 0 and jax.default_backend() == "gpu"):
@@ -95,6 +95,8 @@ def attend(q, k, v, valid, mechanism, coefficients=None, theta=None):
         from scaffolds.transformer.attention.backends import fused_bea
 
         return fused_bea.attention(q, k, v, valid, mechanism, coefficients, theta)
+    if require_fused:
+        raise RuntimeError(f"Fused BEA required for {mechanism}, got {q.shape} {q.dtype} on {jax.default_backend()}")
     return attend_reference(q, k, v, valid, mechanism, coefficients, theta)
 
 
@@ -116,7 +118,7 @@ def check_fused(mechanism):
     valid = jnp.zeros(shape[:2], bool).at[0, 11:].set(True).at[0, 45:58].set(False)
     a = (jnp.asarray(rng.standard_normal((*shape[:3], 2)), jnp.float32)
          if mechanism in TWO_BAND else None)
-    theta = jnp.asarray([[.14, -.21], [.33, -.4]], jnp.float32) if mechanism == "tpa_geom" else None
+    theta = jnp.asarray([[.14, -.21], [.33, -.4]], jnp.float32) if mechanism.endswith("_geom") else None
 
     def evaluate(fn, operands, cotangent):
         def apply(q, k, v, a, theta):

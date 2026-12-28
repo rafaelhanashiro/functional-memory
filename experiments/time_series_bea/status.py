@@ -1,21 +1,24 @@
 """Show matched terminal outcomes and paired improvements over softmax."""
+import argparse
 import json
 
 import yaml
 
-from experiments.time_series_bea.prepare import MODELS, STUDY
+from experiments.time_series_bea.prepare import PANELS, STUDY
 from scaffolds.records import load_run, validate_record
 
 
-def progress():
+def progress(patch=8):
     sweep = yaml.safe_load((STUDY / "sweep.yaml").read_text())
     rows = {}
     for rid in sweep["run_ids"]:
         folder = STUDY / "runs" / rid
         record = load_run(folder)
-        name = record["label"]
         config = yaml.safe_load((folder / "config.yaml").read_text())
-        if name in rows or name not in MODELS or config["model"]["attention_kernel"] != name:
+        if config["data"]["dataset_config"]["patch"] != patch:
+            continue
+        name = config["model"]["attention_kernel"]
+        if name in rows or name not in PANELS[patch]:
             raise ValueError("Expected exactly one recipe per attention variant")
         status = record["status"]
         metrics = folder / "metrics.jsonl"
@@ -43,7 +46,9 @@ def compare(scores, base):
 
 
 if __name__ == "__main__":
-    rows = progress()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--patch", type=int, choices=PANELS, default=8)
+    rows = progress(parser.parse_args().patch)
     base = rows["softmax"][-1] if "softmax" in rows else None
     print("Model       Run            Status             Saved step   Point   Median   WQL      vs softmax")
     for name, (rid, status, step, scores) in rows.items():

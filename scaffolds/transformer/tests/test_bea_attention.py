@@ -20,7 +20,7 @@ def _case(mode, dtype=jnp.float32):
     valid = jnp.zeros(shape[:2], bool).at[0, 4:].set(True).at[0, 63:69].set(False)
     a = (jnp.array(rng.standard_normal((*shape[:3], 2)), jnp.float32)
          if mode in bea.TWO_BAND else None)
-    theta = jnp.array([[.2, -.1], [.7, -.4]], jnp.float32) if mode == "tpa_geom" else None
+    theta = jnp.array([[.2, -.1], [.7, -.4]], jnp.float32) if mode.endswith("_geom") else None
     return (q, k, v, a, theta), valid, g
 
 
@@ -62,7 +62,7 @@ def test_dense_weights_and_padding(mode):
     v = jnp.eye(6)[None, :, None, :]
     mask = jnp.array([[False, True, True, True, False, True]])
     a = jnp.broadcast_to(jnp.array([2., -1.]), (1, 6, 1, 2)) if mode in bea.TWO_BAND else None
-    theta = jnp.zeros((1, 2)) if mode == "tpa_geom" else None
+    theta = jnp.zeros((1, 2)) if mode.endswith("_geom") else None
     out = bea.attend(q, k, v, mask, mode, a, theta)[0, :, 0, :]
     expected = np.zeros((6, 6))
     for t in range(1, 6):
@@ -73,11 +73,18 @@ def test_dense_weights_and_padding(mode):
 
         def normalize(z):
             l1, l2 = np.sum(z), np.linalg.norm(z)
-            norm = {"tpa_l2": l2, "tpa_geom": np.sqrt(l1 * l2), "exp_hrms": 1.}.get(mode, l1)
+            norm = {"tpa_l2": l2, "exp_l2": l2, "tpa_geom": np.sqrt(l1 * l2),
+                    "exp_geom": np.sqrt(l1 * l2), "exp_hrms": 1.}.get(mode, l1)
             return z / norm
         expected[t, keep] = (2. * normalize(u**8) - normalize(u)) if a is not None else normalize(u)
     np.testing.assert_allclose(out, expected, atol=2e-6)
     np.testing.assert_array_equal(out[0], 0.)
+
+
+def test_fused_required_rejects_reference():
+    x = jnp.ones((1, 4, 1, 64))
+    with pytest.raises(RuntimeError, match="Fused BEA required"):
+        bea.attend(x, x, x, jnp.ones((1, 4), bool), "softmax", require_fused=True)
 
 
 @pytest.mark.gpu

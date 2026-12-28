@@ -181,10 +181,10 @@ def _params(q, mode):
 
 def _band(mode, theta, index, s, u):
     s, u = jnp.where(s == 0., 1., s), jnp.where(u == 0., 1., u)
-    if mode == "tpa_geom":
+    if mode.endswith("_geom"):
         alpha = jax.nn.sigmoid(4. * theta[:, index])
         inv = 1. / (s ** (1. - alpha) * jnp.sqrt(u) ** alpha)
-    elif mode == "tpa_l2":
+    elif mode.endswith("_l2"):
         inv, alpha = jax.lax.rsqrt(u), 1.
     elif mode == "exp_hrms":
         return jnp.ones_like(s), jnp.zeros_like(s), jnp.zeros_like(s)
@@ -233,7 +233,7 @@ def _backward_impl(mode, saved, g):
     if params["TWO"]:
         da8, sharp = terms(0, s8, u8, z8)
         da = jnp.stack((da8, da1), axis=-1)
-        if mode == "tpa_geom":
+        if mode.endswith("_geom"):
             s = jnp.maximum(1., jnp.stack((s8, s1), axis=-1))
             u = jnp.maximum(1., jnp.stack((u8, u1), axis=-1))
             alpha = jax.nn.sigmoid(4. * theta)

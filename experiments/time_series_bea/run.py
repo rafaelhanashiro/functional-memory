@@ -198,7 +198,7 @@ def execute(run, commit_id, root):
     if digest(run / "config.yaml") != record["config"]["sha256"]:
         raise ValueError("Run recipe changed")
     config = yaml.safe_load((run / "config.yaml").read_text())
-    expected = recipe(config["model"]["attention_kernel"])
+    expected = recipe(config["model"]["attention_kernel"], config["data"]["dataset_config"]["patch"])
     expected["train"].update(workdir=str(run.relative_to(ROOT)),
                              checkpoint_dir=str((run / "checkpoints").relative_to(ROOT)))
     if config != expected:

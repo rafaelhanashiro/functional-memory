@@ -5,7 +5,7 @@ import jax.numpy as jnp
 import numpy as np
 import pytest
 
-from experiments.time_series_bea.prepare import MODELS, decoder, recipe
+from experiments.time_series_bea.prepare import MODELS, PANELS, decoder, recipe
 from experiments.time_series_bea.run import batches, fit, resume
 from scaffolds.transformer.models.architectures.patch_decoder import Decoder, PatchDecoder
 from scaffolds.transformer.training import forecast, patch_forecast as patch
@@ -22,6 +22,27 @@ def test_protocol():
         assert m.scale == (1 if mode in ("softmax", "exp_hrms") else 1/6)
         assert m.dtype == "bfloat16" and m.remat
     assert list(batches(lambda i: i, 4, 13)) == list(range(4, 13))
+
+
+def test_finer_patches():
+    assert set(PANELS[4]) == set(MODELS) | {"exp_l2", "exp_geom"}
+    for mode in PANELS[4]:
+        c = recipe(mode, patch=4)
+        d = decoder(c)
+        assert d.require_fused and d.patch == 4 and d.horizon == 128
+        assert c["data"]["sequence_length"] == c["model"]["max_seq_len"] == 4096
+        assert c["data"]["dataset_config"]["context"] == 4096 * d.patch
+        assert c["data"]["batch_size"] == 32
+        assert c["optim"] == recipe("softmax")["optim"]
+        if mode in MODELS:
+            old = recipe(mode)
+            old["data"]["sequence_length"] = old["model"]["max_seq_len"] = 4096
+            old["data"]["dataset_config"]["patch"] = 4
+            assert c == old
+        else:
+            matched = recipe(mode.replace("exp_", "tpa_"), patch=4)
+            matched["model"].update(attention_kernel=mode, attention_score_transform="exp")
+            assert c == matched
 
 
 def test_causal_welford():
@@ -56,7 +77,7 @@ def test_dense_loss_masks_and_scale():
     assert (grad[0, 1, 0] < 0).all()
 
 
-@pytest.mark.parametrize("mode", MODELS)
+@pytest.mark.parametrize("mode", PANELS[4])
 def test_causality_and_identical_shared_weights(mode):
     def make(name):
         return PatchDecoder(Decoder(name, 2, 16, 2, patch=2, horizon=3, dtype="float32"), seed=11)
