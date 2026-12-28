@@ -4,6 +4,8 @@ Can a signed combination of truncated powers improve on softmax and matched
 exponential bands across held-out forecasting tasks? This is the seed 11
 comparison at 20 layers and width 640 on **Kennel**. Electricity and ETTh1
 have separate datasets, objectives and results.
+See the [six-run comparison](../../results/time_series_bea/README.md) and the
+[interactive results](https://rafaelhanashiro.github.io/functional-memory/time-series-bea.html).
 
 ## Protocol
 

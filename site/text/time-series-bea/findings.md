@@ -1,0 +1,1 @@
+Across all 97 configurations, **TPA with learned geometric normalization** had the lowest point and median MASE ratios. Its point error was 0.34% below both softmax and the mixture of softmaxes (MoS). **TPA (L2)** had the lowest weighted quantile loss, 0.06% below MoS.
