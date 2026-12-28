@@ -1,12 +1,85 @@
 {
+  "acceptance": {
+    "checkpoint_roundtrip": "exact",
+    "kernel": {
+      "checks": {
+        "da": {
+          "relative_l2": 1.3785842412822246e-07,
+          "relative_peak": 1.3945895642723448e-07,
+          "tolerance": 0.0002
+        },
+        "dk": {
+          "relative_l2": 0.0016483443772049061,
+          "relative_peak": 0.002152658134545208,
+          "tolerance": 0.004
+        },
+        "dq": {
+          "relative_l2": 0.0016691249677514572,
+          "relative_peak": 0.0019993753559867547,
+          "tolerance": 0.004
+        },
+        "dv": {
+          "relative_l2": 0.0016706268039660024,
+          "relative_peak": 0.0022798636306502404,
+          "tolerance": 0.004
+        },
+        "out": {
+          "relative_l2": 0.0016634697243131597,
+          "relative_peak": 0.00284462330350807,
+          "tolerance": 0.004
+        }
+      },
+      "mechanism": "tpa_l2",
+      "shape": [
+        2,
+        128,
+        2,
+        64
+      ]
+    },
+    "pilot_loss": 1.3850709199905396,
+    "resume_prediction_max_abs": 0.0,
+    "status": "passed"
+  },
+  "attempts": [
+    {
+      "attention_backend": "triton_bea",
+      "cluster": "kennel",
+      "cuda": "cuda12",
+      "dependency_lock_sha256": "256008b2d3befbf5328fa249edcacc7981784e385705111bd55abcb7188b6fb5",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "jax": "0.10.0",
+      "launch_commit": "b67c2b3600cbd13ffb23560c7b7bfdbd9e2299e6",
+      "node": "dogo.csail.mit.edu",
+      "slurm_job_id": "59149",
+      "slurm_partition": "long",
+      "slurm_restart_count": 0,
+      "started_utc": "2026-12-28T09:26:18.200928+00:00"
+    }
+  ],
   "attention_family": "bea",
   "config": {
     "path": "experiments/time_series_bea/runs/r1d9ba2f17327/config.yaml",
     "sha256": "f2970d8f672d3bbb0e18741c99ec55ed66d0d16a254157ba8e1a3206d2d3c158"
   },
+  "dataset": {
+    "manifests": {
+      "gift_eval": "69883dfdff3a7368facdf8dbed6eb2bb0676d05d7ddfb2af7288e35bd7ca36c3",
+      "lotsa": "85bcaf7ba0975843ab3206c53aca21e167cc8c9a7e78d26efb4e93495bc52cb8"
+    },
+    "root": "/data/cl/u/rafah/home/datasets/time_series_bea"
+  },
+  "frozen_execution_sha256": "b78be454a2a807077117b977ab764e5e95fb765ad89a64cfd3fa64098ae72cad",
   "home_cluster": "kennel",
+  "kennel_scratch": {
+    "keep": false,
+    "root": "/data/cl/scratch/rafah/functional-memory/time_series_bea/r1d9ba2f17327",
+    "state": "active"
+  },
   "label": "p4_tpa_l2",
   "name": "p4_tpa_l2",
+  "parameter_count": 107610200,
   "receipt": {
     "arrays_count": 38,
     "digest": "90df3d0c3caa936a5f4cf85ba2795dbf939ec3a06ea81a9ff0526ded54f61502",
@@ -15,5 +88,42 @@
   },
   "record_schema_version": 1,
   "run_id": "r1d9ba2f17327",
-  "status": "planned"
+  "runtime": {
+    "attention_backend": "triton_bea",
+    "cluster": "kennel",
+    "cuda": "cuda12",
+    "dependency_lock_sha256": "256008b2d3befbf5328fa249edcacc7981784e385705111bd55abcb7188b6fb5",
+    "gpu_count": 1,
+    "gpu_type": "NVIDIA H100 80GB HBM3",
+    "jax": "0.10.0",
+    "node": "dogo.csail.mit.edu",
+    "slurm_job_id": "59149",
+    "slurm_partition": "long",
+    "slurm_restart_count": 0
+  },
+  "source_commit": "b67c2b3600cbd13ffb23560c7b7bfdbd9e2299e6",
+  "status": "running",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--hold",
+      "--partition=long",
+      "--time=3-00:00:00",
+      "--exclude=akita,collie,doodle,mastiff,samoyed,terrier",
+      "--nodes=1",
+      "--gres=gpu:1",
+      "--job-name=ts4-tpa_l2",
+      "--output=experiments/time_series_bea/runs/r1d9ba2f17327/training.log",
+      "experiments/time_series_bea/kennel.sbatch",
+      "r1d9ba2f17327",
+      "b67c2b3600cbd13ffb23560c7b7bfdbd9e2299e6",
+      "/data/cl/u/rafah/home/datasets/time_series_bea"
+    ],
+    "commit": "b67c2b3600cbd13ffb23560c7b7bfdbd9e2299e6",
+    "job_id": "59149",
+    "partition": "long"
+  },
+  "wandb_mirror_status": "active",
+  "wandb_run_id": "d1dfa6bd089d46daab963ff29ce95f75"
 }

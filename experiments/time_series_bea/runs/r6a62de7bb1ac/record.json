@@ -1,12 +1,80 @@
 {
+  "acceptance": {
+    "checkpoint_roundtrip": "exact",
+    "kernel": {
+      "checks": {
+        "dk": {
+          "relative_l2": 0.0016503942715071504,
+          "relative_peak": 0.002500051019883638,
+          "tolerance": 0.004
+        },
+        "dq": {
+          "relative_l2": 0.0016375137509683359,
+          "relative_peak": 0.0026568609952994063,
+          "tolerance": 0.004
+        },
+        "dv": {
+          "relative_l2": 0.0016596491229941008,
+          "relative_peak": 0.0027907492397119794,
+          "tolerance": 0.004
+        },
+        "out": {
+          "relative_l2": 0.0016397290819516648,
+          "relative_peak": 0.003202214672404068,
+          "tolerance": 0.004
+        }
+      },
+      "mechanism": "exp_hrms",
+      "shape": [
+        2,
+        128,
+        2,
+        64
+      ]
+    },
+    "pilot_loss": 1.3708583116531372,
+    "resume_prediction_max_abs": 0.0,
+    "status": "passed"
+  },
+  "attempts": [
+    {
+      "attention_backend": "triton_bea",
+      "cluster": "kennel",
+      "cuda": "cuda12",
+      "dependency_lock_sha256": "256008b2d3befbf5328fa249edcacc7981784e385705111bd55abcb7188b6fb5",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA A100 80GB PCIe",
+      "jax": "0.10.0",
+      "launch_commit": "b67c2b3600cbd13ffb23560c7b7bfdbd9e2299e6",
+      "node": "samoyed.csail.mit.edu",
+      "slurm_job_id": "59153",
+      "slurm_partition": "long",
+      "slurm_restart_count": 0,
+      "started_utc": "2026-12-28T09:28:33.370022+00:00"
+    }
+  ],
   "attention_family": "exponential",
   "config": {
     "path": "experiments/time_series_bea/runs/r6a62de7bb1ac/config.yaml",
     "sha256": "46d6c4670c6bfad2344af6b43d0a42d5d11700d8f083cbc72117f7fbcd835ee6"
   },
+  "dataset": {
+    "manifests": {
+      "gift_eval": "69883dfdff3a7368facdf8dbed6eb2bb0676d05d7ddfb2af7288e35bd7ca36c3",
+      "lotsa": "85bcaf7ba0975843ab3206c53aca21e167cc8c9a7e78d26efb4e93495bc52cb8"
+    },
+    "root": "/data/cl/u/rafah/home/datasets/time_series_bea"
+  },
+  "frozen_execution_sha256": "b78be454a2a807077117b977ab764e5e95fb765ad89a64cfd3fa64098ae72cad",
   "home_cluster": "kennel",
+  "kennel_scratch": {
+    "keep": false,
+    "root": "/data/cl/scratch/rafah/functional-memory/time_series_bea/r6a62de7bb1ac",
+    "state": "active"
+  },
   "label": "p4_exp_hrms",
   "name": "p4_exp_hrms",
+  "parameter_count": 107366600,
   "receipt": {
     "arrays_count": 36,
     "digest": "9ba38fa26d7b01faa82bc284ea9ed29c06c4828e158f7fcd8ac2b385b7975212",
@@ -15,5 +83,42 @@
   },
   "record_schema_version": 1,
   "run_id": "r6a62de7bb1ac",
-  "status": "planned"
+  "runtime": {
+    "attention_backend": "triton_bea",
+    "cluster": "kennel",
+    "cuda": "cuda12",
+    "dependency_lock_sha256": "256008b2d3befbf5328fa249edcacc7981784e385705111bd55abcb7188b6fb5",
+    "gpu_count": 1,
+    "gpu_type": "NVIDIA A100 80GB PCIe",
+    "jax": "0.10.0",
+    "node": "samoyed.csail.mit.edu",
+    "slurm_job_id": "59153",
+    "slurm_partition": "long",
+    "slurm_restart_count": 0
+  },
+  "source_commit": "b67c2b3600cbd13ffb23560c7b7bfdbd9e2299e6",
+  "status": "running",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--hold",
+      "--partition=long",
+      "--time=3-00:00:00",
+      "--exclude=akita,collie,doodle,mastiff,samoyed,terrier",
+      "--nodes=1",
+      "--gres=gpu:1",
+      "--job-name=ts4-exp_hrms",
+      "--output=experiments/time_series_bea/runs/r6a62de7bb1ac/training.log",
+      "experiments/time_series_bea/kennel.sbatch",
+      "r6a62de7bb1ac",
+      "b67c2b3600cbd13ffb23560c7b7bfdbd9e2299e6",
+      "/data/cl/u/rafah/home/datasets/time_series_bea"
+    ],
+    "commit": "b67c2b3600cbd13ffb23560c7b7bfdbd9e2299e6",
+    "job_id": "59153",
+    "partition": "long"
+  },
+  "wandb_mirror_status": "active",
+  "wandb_run_id": "007a20a5639b426db7d259653e9d8929"
 }

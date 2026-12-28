@@ -1,12 +1,90 @@
 {
+  "acceptance": {
+    "checkpoint_roundtrip": "exact",
+    "kernel": {
+      "checks": {
+        "da": {
+          "relative_l2": 1.4230454445871854e-07,
+          "relative_peak": 2.1909827039443386e-07,
+          "tolerance": 0.0002
+        },
+        "dk": {
+          "relative_l2": 0.0016358600566242173,
+          "relative_peak": 0.0028330449787797992,
+          "tolerance": 0.004
+        },
+        "dq": {
+          "relative_l2": 0.0016294037860264715,
+          "relative_peak": 0.0029858306856328956,
+          "tolerance": 0.004
+        },
+        "dtheta": {
+          "relative_l2": 1.2021480461946608e-07,
+          "relative_peak": 9.916900341895056e-08,
+          "tolerance": 0.0002
+        },
+        "dv": {
+          "relative_l2": 0.0016540987683066016,
+          "relative_peak": 0.0024266677710184665,
+          "tolerance": 0.004
+        },
+        "out": {
+          "relative_l2": 0.001675719596699166,
+          "relative_peak": 0.00284462330350807,
+          "tolerance": 0.004
+        }
+      },
+      "mechanism": "exp_geom",
+      "shape": [
+        2,
+        128,
+        2,
+        64
+      ]
+    },
+    "pilot_loss": 1.3787829875946045,
+    "resume_prediction_max_abs": 0.0,
+    "status": "passed"
+  },
+  "attempts": [
+    {
+      "attention_backend": "triton_bea",
+      "cluster": "kennel",
+      "cuda": "cuda12",
+      "dependency_lock_sha256": "256008b2d3befbf5328fa249edcacc7981784e385705111bd55abcb7188b6fb5",
+      "gpu_count": 1,
+      "gpu_type": "NVIDIA H100 80GB HBM3",
+      "jax": "0.10.0",
+      "launch_commit": "b67c2b3600cbd13ffb23560c7b7bfdbd9e2299e6",
+      "node": "dogo.csail.mit.edu",
+      "slurm_job_id": "59150",
+      "slurm_partition": "long",
+      "slurm_restart_count": 0,
+      "started_utc": "2026-12-28T09:26:21.860934+00:00"
+    }
+  ],
   "attention_family": "bea",
   "config": {
     "path": "experiments/time_series_bea/runs/r62f9dc5c2ea4/config.yaml",
     "sha256": "acc9c092660eb0962956f80b6dc09ec709a2505bfd4178e56a9cac2527cbb077"
   },
+  "dataset": {
+    "manifests": {
+      "gift_eval": "69883dfdff3a7368facdf8dbed6eb2bb0676d05d7ddfb2af7288e35bd7ca36c3",
+      "lotsa": "85bcaf7ba0975843ab3206c53aca21e167cc8c9a7e78d26efb4e93495bc52cb8"
+    },
+    "root": "/data/cl/u/rafah/home/datasets/time_series_bea"
+  },
+  "frozen_execution_sha256": "b78be454a2a807077117b977ab764e5e95fb765ad89a64cfd3fa64098ae72cad",
   "home_cluster": "kennel",
+  "kennel_scratch": {
+    "keep": false,
+    "root": "/data/cl/scratch/rafah/functional-memory/time_series_bea/r62f9dc5c2ea4",
+    "state": "active"
+  },
   "label": "p4_exp_geom",
   "name": "p4_exp_geom",
+  "parameter_count": 107610600,
   "receipt": {
     "arrays_count": 40,
     "digest": "5011aecd714f6c5568b2d5456c69a92347d570e6df02498cfea7a45380051a0d",
@@ -15,5 +93,42 @@
   },
   "record_schema_version": 1,
   "run_id": "r62f9dc5c2ea4",
-  "status": "planned"
+  "runtime": {
+    "attention_backend": "triton_bea",
+    "cluster": "kennel",
+    "cuda": "cuda12",
+    "dependency_lock_sha256": "256008b2d3befbf5328fa249edcacc7981784e385705111bd55abcb7188b6fb5",
+    "gpu_count": 1,
+    "gpu_type": "NVIDIA H100 80GB HBM3",
+    "jax": "0.10.0",
+    "node": "dogo.csail.mit.edu",
+    "slurm_job_id": "59150",
+    "slurm_partition": "long",
+    "slurm_restart_count": 0
+  },
+  "source_commit": "b67c2b3600cbd13ffb23560c7b7bfdbd9e2299e6",
+  "status": "running",
+  "submission": {
+    "command": [
+      "sbatch",
+      "--parsable",
+      "--hold",
+      "--partition=long",
+      "--time=3-00:00:00",
+      "--exclude=akita,collie,doodle,mastiff,samoyed,terrier",
+      "--nodes=1",
+      "--gres=gpu:1",
+      "--job-name=ts4-exp_geom",
+      "--output=experiments/time_series_bea/runs/r62f9dc5c2ea4/training.log",
+      "experiments/time_series_bea/kennel.sbatch",
+      "r62f9dc5c2ea4",
+      "b67c2b3600cbd13ffb23560c7b7bfdbd9e2299e6",
+      "/data/cl/u/rafah/home/datasets/time_series_bea"
+    ],
+    "commit": "b67c2b3600cbd13ffb23560c7b7bfdbd9e2299e6",
+    "job_id": "59150",
+    "partition": "long"
+  },
+  "wandb_mirror_status": "active",
+  "wandb_run_id": "c6238a5a3fec4710a5d175d06efdf940"
 }
