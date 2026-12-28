@@ -3,8 +3,11 @@ Let $x_i$ be the residual stream after pre-attention RMSNorm. Each head uses QK 
 **Basis Expansion Attention (BEA)** combines two functions of the same scores. We normalize each band separately over keys, then mix them with signed coefficients that depend on the query.
 
 $$
-w_{ij} = \sum_{p\in\{8,1\}} a_p(x_i)\frac{u_{ij}^p}{Z_{i,p}},
-\qquad a(x_i)=b+\frac{W^\top x_i}{\sqrt{640}}.
+w_{ij} = \sum_{p\in\{8,1\}} a_p(x_i)\frac{u_{ij}^p}{Z_{i,p}}
+$$
+
+$$
+a(x_i)=b+\frac{W^\top x_i}{\sqrt{640}}.
 $$
 
 Let $L_r=\lVert(u_{ij}^p)_{j\le i}\rVert_r$ for a given query and power. Truncated Power Attention (TPA) and the mixture of softmaxes (MoS) use the following settings.
