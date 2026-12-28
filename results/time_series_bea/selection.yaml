@@ -1,0 +1,117 @@
+question: How do truncated powers compare with matched exponential bands and softmax
+  on GIFT-Eval?
+settings:
+  seed: 11
+  steps: 50000
+  selection: terminal
+  evaluation: gift_eval_97
+  metrics:
+  - point_mase_ratio
+  - median_mase_ratio
+  - wql
+  aggregation: geometric mean across configurations
+  sensitivity: arithmetic mean of WQL across configurations
+  control: softmax
+runs:
+- study: time_series_bea
+  run_id: r3f65d9412c36
+  role: softmax
+  label: Softmax
+  sources:
+    config.yaml:
+      path: experiments/time_series_bea/runs/r3f65d9412c36/config.yaml
+      sha256: 32920d9593188c9bab728301c81c796a40b85ac7695c9639b3bb8e7f0ad4155a
+    metrics.jsonl:
+      path: experiments/time_series_bea/runs/r3f65d9412c36/metrics.jsonl
+      sha256: 5a8107c158980e6dcef40049f1cc0bec179def648248e037bada19d2ed3f6e03
+    completion.json:
+      path: experiments/time_series_bea/runs/r3f65d9412c36/completion.json
+      sha256: e6fc6b0ffb7565e7f3f18d1a3bd950530a880fbd74aa99c7198b43ee6655558f
+    metadata.json:
+      path: experiments/time_series_bea/runs/r3f65d9412c36/metadata.json
+      sha256: 28d6911db48e2673c41044be42353004a25afb260da5e72ad3be354ea1f2e917
+- study: time_series_bea
+  run_id: re3f625846a54
+  role: exp_hrms
+  label: Exponential + HeadRMSNorm
+  sources:
+    config.yaml:
+      path: experiments/time_series_bea/runs/re3f625846a54/config.yaml
+      sha256: beffbb805b5b0d78697e75e6fae1d484d521cfaeb57a9a6c75dc263da82d7109
+    metrics.jsonl:
+      path: experiments/time_series_bea/runs/re3f625846a54/metrics.jsonl
+      sha256: a4f8b280078f240726c3e814f732c614fccb1c80b48ffdbc146caa2790c73622
+    completion.json:
+      path: experiments/time_series_bea/runs/re3f625846a54/completion.json
+      sha256: 79c041442635b07210c1aa097f3363953c2718dbb80083abd05e3d9ef6a3dd40
+    metadata.json:
+      path: experiments/time_series_bea/runs/re3f625846a54/metadata.json
+      sha256: 07a9f9fa9fb4e7692188dc55f0a6612896e480afcd298652e4c4e5b015fbc0f8
+- study: time_series_bea
+  run_id: rd2257160a3d6
+  role: mos
+  label: Mixture of softmaxes (MoS)
+  sources:
+    config.yaml:
+      path: experiments/time_series_bea/runs/rd2257160a3d6/config.yaml
+      sha256: 686fb3ad7d52f9a84f9ed360279bcb1b4b9ba6968e4cc4eaa0db5e452afe196c
+    metrics.jsonl:
+      path: experiments/time_series_bea/runs/rd2257160a3d6/metrics.jsonl
+      sha256: 6b409be7fa564961d6e2b9f762a6e6f084bd8dcc0073ab8d43ce9b047dbb57dd
+    completion.json:
+      path: experiments/time_series_bea/runs/rd2257160a3d6/completion.json
+      sha256: 6158ecb0fa1ea9235dddc9270235ee0376d66cc92aa84b2378598333b6c179ab
+    metadata.json:
+      path: experiments/time_series_bea/runs/rd2257160a3d6/metadata.json
+      sha256: 9747615302b0640f9cff4ed26782e3599a73e54c5ea2c545b3bbef2744619668
+- study: time_series_bea
+  run_id: r8a04eb1ac667
+  role: tpa_l1
+  label: TPA (L1)
+  sources:
+    config.yaml:
+      path: experiments/time_series_bea/runs/r8a04eb1ac667/config.yaml
+      sha256: c434b3d54c7339e71769e0394c4b1b3e73e027658d33e69444de070d23926337
+    metrics.jsonl:
+      path: experiments/time_series_bea/runs/r8a04eb1ac667/metrics.jsonl
+      sha256: c65c2d012dc59f2e9edd555fcbd62cb725b4bc444d35f210e5543e0d0ee0b724
+    completion.json:
+      path: experiments/time_series_bea/runs/r8a04eb1ac667/completion.json
+      sha256: 929dbd6234e353a278dbefa002ab9578f7e409158b6da6620eecf52785f78984
+    metadata.json:
+      path: experiments/time_series_bea/runs/r8a04eb1ac667/metadata.json
+      sha256: c4f2ae0386dfccd6115cce15526ada34f8150febed8436a1de3bae4ce44d86bb
+- study: time_series_bea
+  run_id: r542ab0fe83cc
+  role: tpa_l2
+  label: TPA (L2)
+  sources:
+    config.yaml:
+      path: experiments/time_series_bea/runs/r542ab0fe83cc/config.yaml
+      sha256: ea4fd5ecc31405d44af00aac23d1fdaca755edce1259fdf57bef8211adfe3241
+    metrics.jsonl:
+      path: experiments/time_series_bea/runs/r542ab0fe83cc/metrics.jsonl
+      sha256: 0ed3c0a54b9877e4b62b2568ad9b420c044acf4877c89cc150a55e5f9452081b
+    completion.json:
+      path: experiments/time_series_bea/runs/r542ab0fe83cc/completion.json
+      sha256: d9ff1e1fa4cdb1add4bc9fee62965e9a521e15913874692bc2078d129c703833
+    metadata.json:
+      path: experiments/time_series_bea/runs/r542ab0fe83cc/metadata.json
+      sha256: bbf323212fda46753ead096c9e6d4e95c4cc483e15b7111481c6b9ac04d4c104
+- study: time_series_bea
+  run_id: rd44a39912815
+  role: tpa_geom
+  label: TPA (geometric L1–L2)
+  sources:
+    config.yaml:
+      path: experiments/time_series_bea/runs/rd44a39912815/config.yaml
+      sha256: ff8dba8c44a95d1b2a16f6ccf3fa92b84f7fd86f1ad6e4deec90ef2e63fbb8b1
+    metrics.jsonl:
+      path: experiments/time_series_bea/runs/rd44a39912815/metrics.jsonl
+      sha256: 5125fd1f0e2e571b752e457c8ee64cf2a4558476629d208d61a7c883a203eab8
+    completion.json:
+      path: experiments/time_series_bea/runs/rd44a39912815/completion.json
+      sha256: 3620d3b4a406042262be448ea815da084596e2ec1f5a7aa779454038f29cc768
+    metadata.json:
+      path: experiments/time_series_bea/runs/rd44a39912815/metadata.json
+      sha256: d62a537ddfdd87b2cf40a4ec0a7ba2db11fcf5f77877fa8971133298dda507cc
