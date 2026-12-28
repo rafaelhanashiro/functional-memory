@@ -21,7 +21,20 @@ import triton
 import triton.language as tl
 
 from scaffolds.transformer.attention.backends import triton_port as port
-from scaffolds.transformer.attention.backends.fused_b1 import _dot_transposed, _product
+from scaffolds.transformer.attention.backends.fused_b1 import _dot_transposed, _product as _split_product
+
+
+@triton.jit
+def _product(x, y, TERMS: tl.constexpr):
+    # For BF16 training use one, two or all three terms of the FP32 operand.
+    if TERMS == 1:
+        return tl.dot(x.to(tl.bfloat16), y)
+    elif TERMS == 2:
+        high = x.to(tl.bfloat16)
+        low = (x - high.to(tl.float32)).to(tl.bfloat16)
+        return tl.dot(high, y, tl.dot(low, y))
+    else:
+        return _split_product(x, y, TERMS == 3)
 
 
 @triton.jit
@@ -41,7 +54,7 @@ def _features(score, maximum, visible, COMPACT: tl.constexpr, TWO: tl.constexpr)
 @triton.jit
 def _forward(Q, K, V, VALID, MAXIMUM, S8, U8, S1, U1, Y8, Y1,
              T: tl.constexpr, H: tl.constexpr, BLOCK: tl.constexpr, COMPACT: tl.constexpr,
-             TWO: tl.constexpr, SPLIT: tl.constexpr):
+             TWO: tl.constexpr, TERMS: tl.constexpr):
     bh = tl.program_id(1)
     base = (bh // H) * T * H + bh % H
     mask_base = (bh // H) * T
@@ -83,10 +96,10 @@ def _forward(Q, K, V, VALID, MAXIMUM, S8, U8, S1, U1, Y8, Y1,
         if TWO:
             s8 += tl.sum(a, axis=1)
             u8 += tl.sum(a * a, axis=1)
-            y8 += _product(a, v, SPLIT)
+            y8 += _product(a, v, TERMS)
         s1 += tl.sum(b, axis=1)
         u1 += tl.sum(b * b, axis=1)
-        y1 += _product(b, v, SPLIT)
+        y1 += _product(b, v, TERMS)
 
     stat = base + i * H
     tl.store(MAXIMUM + stat, maximum)
@@ -104,7 +117,7 @@ def _forward(Q, K, V, VALID, MAXIMUM, S8, U8, S1, U1, Y8, Y1,
 @triton.jit
 def _backward(Q, K, V, VALID, G, M, B8, C8, D8, B1, C1, D1, CORRECTION, DX, DY,
               T: tl.constexpr, H: tl.constexpr, BLOCK: tl.constexpr, COMPACT: tl.constexpr,
-              TWO: tl.constexpr, SPLIT: tl.constexpr, QUERY: tl.constexpr):
+              TWO: tl.constexpr, TERMS: tl.constexpr, QUERY: tl.constexpr):
     bh = tl.program_id(1)
     base = (bh // H) * T * H + bh % H
     mask_base = (bh // H) * T
@@ -150,7 +163,7 @@ def _backward(Q, K, V, VALID, G, M, B8, C8, D8, B1, C1, D1, CORRECTION, DX, DY,
             ds = b * db
         ties = visible & (score == maximum[:, None])
         if QUERY:
-            dx += _product(ds, k, SPLIT)
+            dx += _product(ds, k, TERMS)
             if COMPACT:
                 dy += tl.dot(ties.to(k.dtype), k, input_precision="ieee")
                 adj_max -= tl.sum(ds, axis=1)
@@ -158,8 +171,8 @@ def _backward(Q, K, V, VALID, G, M, B8, C8, D8, B1, C1, D1, CORRECTION, DX, DY,
         else:
             if COMPACT:
                 ds = tl.where(ties, ds + tl.load(CORRECTION + row)[:, None], ds)
-            dx += _product(tl.trans(ds), q, SPLIT)
-            dy += _product(tl.trans(weight), g, SPLIT)
+            dx += _product(tl.trans(ds), q, TERMS)
+            dy += _product(tl.trans(weight), g, TERMS)
     dest = base + (tile + lane) * H
     index = dest[:, None] * 64 + d[None, :]
     if QUERY:
@@ -172,10 +185,23 @@ def _backward(Q, K, V, VALID, G, M, B8, C8, D8, B1, C1, D1, CORRECTION, DX, DY,
     tl.store(DX + index, dx * 0.125)
 
 
-def _params(q, mode):
+def _params(q, mode, precision, *, backward=False):
     batch, time, heads, _ = q.shape
+    two = mode not in ("softmax", "exp_hrms")
+    if precision not in ("split", "mixed"):
+        raise ValueError(f"Unknown BEA product precision {precision}")
+    if q.dtype != jnp.bfloat16:
+        if precision != "split":
+            raise ValueError("Mixed BEA products require BF16 tensors")
+        terms = 0
+    elif precision == "split":
+        terms = 3
+    else:
+        # The FP32 coefficient and normalization gradients reuse the two
+        # band outputs. Keep an extra BF16 residual in those products only.
+        terms = 2 if two and not backward else 1
     return dict(T=time, H=heads, BLOCK=64, COMPACT=mode.startswith("tpa_"),
-                TWO=mode not in ("softmax", "exp_hrms"), SPLIT=q.dtype == jnp.bfloat16,
+                TWO=two, TERMS=terms,
                 grid=(time // 64, batch * heads), num_warps=4, num_stages=2)
 
 
@@ -193,8 +219,8 @@ def _band(mode, theta, index, s, u):
     return inv, (1. - alpha) / s, alpha / u
 
 
-def _forward_impl(q, k, v, valid, mode, coefficients, theta):
-    params = _params(q, mode)
+def _forward_impl(q, k, v, valid, mode, coefficients, theta, precision):
+    params = _params(q, mode, precision)
     vector = port.empty(q.shape, jnp.float32)
     stat = port.empty(q.shape[:-1], jnp.float32)
     maximum, s8, u8, s1, u1, y8, y1 = port.launch(
@@ -212,14 +238,14 @@ def _forward_impl(q, k, v, valid, mode, coefficients, theta):
     return out.astype(v.dtype), (q, k, v, valid, coefficients, theta, maximum, s8, u8, s1, u1, z8, z1)
 
 
-@partial(jax.custom_vjp, nondiff_argnums=(4,))
-def _attend(q, k, v, valid, mode, coefficients, theta):
-    return _forward_impl(q, k, v, valid, mode, coefficients, theta)[0]
+@partial(jax.custom_vjp, nondiff_argnums=(4, 7))
+def _attend(q, k, v, valid, mode, coefficients, theta, precision):
+    return _forward_impl(q, k, v, valid, mode, coefficients, theta, precision)[0]
 
 
-def _backward_impl(mode, saved, g):
+def _backward_impl(mode, precision, saved, g):
     q, k, v, valid, coefficients, theta, maximum, s8, u8, s1, u1, z8, z1 = saved
-    params = _params(q, mode)
+    params = _params(q, mode, precision, backward=True)
     dtheta = da = None
 
     def terms(index, s, u, z):
@@ -253,11 +279,11 @@ def _backward_impl(mode, saved, g):
 _attend.defvjp(_forward_impl, _backward_impl)
 
 
-def attention(q, k, v, valid, mode, coefficients, theta):
+def attention(q, k, v, valid, mode, coefficients, theta, precision="split"):
     """Inputs have matching shapes and types. FP32 is used for interpreter tests."""
     if (q.shape[-1] != 64 or q.shape[1] % 64 or q.dtype != k.dtype or q.dtype != v.dtype
             or q.dtype not in (jnp.bfloat16, jnp.float32)):
         raise ValueError("Fused BEA needs 64-channel BF16 or FP32 heads, time divisible by 64")
     return _attend(q, k, v, valid.astype(jnp.int32), mode,
                    None if coefficients is None else coefficients.astype(jnp.float32),
-                   None if theta is None else theta.astype(jnp.float32))
+                   None if theta is None else theta.astype(jnp.float32), precision)

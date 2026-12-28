@@ -17,10 +17,12 @@ MODELS = ("softmax", "tpa_geom", "tpa_l1", "mos", "exp_hrms", "tpa_l2")
 PANELS = {8: MODELS, 4: MODELS + ("exp_l2", "exp_geom")}
 
 
-def recipe(mechanism, patch=8):
+def recipe(mechanism, patch=8, *, dot_precision="mixed", gradient_checkpointing=True):
     if mechanism not in PANELS[patch]:
         raise ValueError("Mechanism outside this patch panel")
-    cfg = Decoder(mechanism, patch=patch)
+    if dot_precision not in ("mixed", "split") or type(gradient_checkpointing) is not bool:
+        raise ValueError("Invalid BEA training options")
+    cfg = Decoder(mechanism, patch=patch, remat=gradient_checkpointing, dot_precision=dot_precision)
     tokens = 16384 // patch
     basis = mechanism in bea.TWO_BAND
     output_rms = mechanism == "exp_hrms"
@@ -38,6 +40,9 @@ def recipe(mechanism, patch=8):
         attention_exp_shift="row_max" if output_rms else "none",
         attention_score_transform="compact_relu" if mechanism.startswith("tpa") else "exp",
         attention_backend="fused")
+    # Omit the new field when reproducing the original three-term recipes.
+    if dot_precision == "mixed":
+        model["attention_dot_precision"] = dot_precision
     if basis:
         model.update(attention_coefficient_orders=[8, 1], attention_coefficients="learned",
                      attention_coefficient_sharing="per_head", attention_coefficient_conditioning="query",
@@ -68,14 +73,15 @@ def decoder(config):
     task = config["data"]["dataset_config"]
     return Decoder(m["attention_kernel"], m["num_layers"], m["hidden_size"], m["num_heads"],
                    task["patch"], task["horizon"], config["train"]["dtype"],
-                   config["train"]["gradient_checkpointing"], require_fused=m["attention_backend"] == "fused")
+                   config["train"]["gradient_checkpointing"], require_fused=m["attention_backend"] == "fused",
+                   dot_precision=m.get("attention_dot_precision", "split"))
 
 
 def identities(root):
     return {name: digest(root / name / "manifest.json") for name in ("lotsa", "gift_eval")}
 
 
-def allocate(root, patch=8):
+def allocate(root, patch=8, *, gradient_checkpointing=None):
     manifest = BatchSampler(root / "lotsa").manifest
     if manifest["profile"] != "full" or sorted(c["name"] for c in manifest["corpora"]) != names("full"):
         raise ValueError("Production requires the pinned full LOTSA profile")
@@ -87,6 +93,7 @@ def allocate(root, patch=8):
     if not sweep["run_ids"]:
         path.write_text(yaml.safe_dump({**sweep, **checksums}, sort_keys=False))
     existing = {}
+    settings = set()
     for rid in sweep["run_ids"]:
         run = STUDY / "runs" / rid
         cfg = yaml.safe_load((run / "config.yaml").read_text())
@@ -95,12 +102,23 @@ def allocate(root, patch=8):
             if key in existing or key not in PANELS[patch]:
                 raise ValueError("Unexpected or duplicate panel entry")
             existing[key] = run
+            settings.add((cfg["model"].get("attention_dot_precision", "split"),
+                          cfg["train"]["gradient_checkpointing"]))
+    # Never change the execution recipe halfway through an allocated panel.
+    if len(settings) > 1:
+        raise ValueError("Inconsistent precision or checkpointing within the patch panel")
+    precision, remat = next(iter(settings), ("mixed", True))
+    if gradient_checkpointing is not None:
+        if settings and remat != gradient_checkpointing:
+            raise ValueError("Cannot change checkpointing on an allocated panel")
+        remat = gradient_checkpointing
     for i, mechanism in enumerate(PANELS[patch]):
         if mechanism in existing:
             run = existing[mechanism]
         else:
             label = mechanism if patch == 8 else f"p{patch}_{mechanism}"
-            run = create_run(STUDY, recipe(mechanism, patch), label=label, defer_index=True)
+            config = recipe(mechanism, patch, dot_precision=precision, gradient_checkpointing=remat)
+            run = create_run(STUDY, config, label=label, defer_index=True)
         if "receipt" not in load_run(run):
             family = {"exp_hrms": "exponential", "softmax": "softmax"}.get(mechanism, "bea")
             update_record(run, dict(home_cluster="kennel", attention_family=family,
@@ -113,5 +131,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--patch", type=int, choices=PANELS, default=8)
+    parser.add_argument("--no-gradient-checkpointing", dest="gradient_checkpointing",
+                        action="store_false", default=None, help="Keep full-batch activations for a new panel")
     args = parser.parse_args()
-    allocate(args.root, args.patch)
+    allocate(args.root, args.patch, gradient_checkpointing=args.gradient_checkpointing)

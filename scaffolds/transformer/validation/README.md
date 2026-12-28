@@ -11,6 +11,24 @@ for these synthetic checks. The authoritative record is
 
 ## Question and method
 
+### Fused BEA products on B300
+
+On 2026-12-28, Kennel jobs 59653, 59658 and 59668 tested all eight P=4
+mechanisms on B300 GPUs. Each pair used the same GPU and identical seed-11
+batches of 32 × 4,096 patches at 20 layers and width 640. After compilation
+and three warmup calls, we timed 40 synchronized optimizer updates from
+initialization with inputs on device. Speedups are geometric means of
+per-mechanism median step time ratios against three-term products with
+block checkpointing. Peak memory is the largest JAX peak across mechanisms.
+
+Mixed products passed the masked forward and gradient checks against FP32
+for all eight mechanisms. With block checkpointing they reached 1.90× at
+16.51 GiB peak. Keeping full-batch activations reached 2.17× (1.88–2.29×)
+at 190.25 GiB peak with `XLA_PYTHON_CLIENT_MEM_FRACTION=0.90`. Using just
+one BF16 term everywhere failed the coefficient gradient check on all six
+two-band mechanisms. These timings exclude input preparation, checkpoint
+I/O and evaluation. They measure neither convergence nor forecasting quality.
+
 ### ORCD H100 acceptance qualification (2026-11-23)
 
 `qualify_acceptance_orcd.sbatch` qualifies a run's kernels on one ORCD GPU before production. It runs the run's

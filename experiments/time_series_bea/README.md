@@ -45,8 +45,8 @@ observed patches. No LR or initial score scale search is part of this comparison
   10,000, SwiGLU intermediate width 1,920, linear input and output projections,
   reference initialization, per-layer QK RMSNorm and learned per-head score
   scales. Models within each panel share initial backbone weights. Use BF16 with
-  FP32 score accumulation, norms, residual stream, optimizer and loss. Rematerialize
-  each layer during backpropagation. Single-group AdamW has betas (0.9, 0.95),
+  FP32 score accumulation, norms, residual stream, optimizer and loss. The original panels
+  rematerialize each layer during backpropagation. Single-group AdamW has betas (0.9, 0.95),
   epsilon 1e-8, weight decay 0.01, global gradient clipping at 1, 2,500 steps of
   linear warmup to 0.0003, then cosine decay to 0.00003.
 
@@ -87,6 +87,22 @@ Compare the paired differences to softmax. With one seed, these cannot establish
 reproducibility across training seeds. The external L2 row was a partial evaluation
 and has no matching full-panel target. The external 18-task monitoring subset and
 significance test were unspecified and are excluded.
+
+## Fused products for new panels
+
+A new panel uses `attention_dot_precision: mixed`. The fused kernel keeps a
+second BF16 term for the two-band weighted value sums because the FP32 mixing
+and normalization gradients reuse them. It uses one BF16 product for the
+other weighted sums and for the backward matrix products, accumulating in FP32.
+Recipes without this field retain the original three-term products. Completing
+a partially allocated panel preserves its precision and checkpointing settings.
+
+Block checkpointing stays on by default. For a new panel on a GPU with
+enough memory, pass `--no-gradient-checkpointing` to `prepare` to keep the
+activations for the entire batch. This leaves restart checkpoints and tiled
+attention recomputation unchanged. See the [B300 memory and throughput
+measurements](../../scaffolds/transformer/validation/README.md#fused-bea-products-on-b300)
+before choosing an allocation.
 
 ## Reproduction on Kennel
 

@@ -85,11 +85,14 @@ def test_fused_required_rejects_reference():
     x = jnp.ones((1, 4, 1, 64))
     with pytest.raises(RuntimeError, match="Fused BEA required"):
         bea.attend(x, x, x, jnp.ones((1, 4), bool), "softmax", require_fused=True)
+    with pytest.raises(RuntimeError, match="Fused BEA required"):
+        bea.attend(x, x, x, jnp.ones((1, 4), bool), "softmax", precision="mixed")
 
 
 @pytest.mark.gpu
 @pytest.mark.parametrize("mode", bea.MECHANISMS)
-def test_gpu_masked_bf16(mode):
+@pytest.mark.parametrize("precision", ["split", "mixed"])
+def test_gpu_masked_bf16(mode, precision):
     if jax.default_backend() != "gpu":
         pytest.skip("Needs a CUDA allocation")
-    assert bea.check_fused(mode)["checks"]
+    assert bea.check_fused(mode, precision=precision)["checks"]

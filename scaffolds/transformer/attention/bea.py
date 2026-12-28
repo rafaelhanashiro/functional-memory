@@ -87,20 +87,20 @@ def attend_reference(q, k, v, valid, mechanism, coefficients=None, theta=None):
                             for i in range(0, time, 128)], axis=1).astype(dtype)
 
 
-def attend(q, k, v, valid, mechanism, coefficients=None, theta=None, *, require_fused=False):
+def attend(q, k, v, valid, mechanism, coefficients=None, theta=None, *, require_fused=False, precision="split"):
     """[B,T,H,D] attention. The two coefficient channels multiply powers (8, 1)."""
     if (q.dtype == k.dtype == v.dtype == jnp.bfloat16 and q.shape[-1] == 64
             and q.shape[1] % 64 == 0 and jax.default_backend() == "gpu"):
         _validate(q, k, v, valid, mechanism, coefficients, theta)
         from scaffolds.transformer.attention.backends import fused_bea
 
-        return fused_bea.attention(q, k, v, valid, mechanism, coefficients, theta)
-    if require_fused:
+        return fused_bea.attention(q, k, v, valid, mechanism, coefficients, theta, precision)
+    if require_fused or precision != "split":
         raise RuntimeError(f"Fused BEA required for {mechanism}, got {q.shape} {q.dtype} on {jax.default_backend()}")
     return attend_reference(q, k, v, valid, mechanism, coefficients, theta)
 
 
-def check_fused(mechanism):
+def check_fused(mechanism, *, precision="split"):
     """Gate a BF16 GPU pilot on masked forward and VJP agreement with FP32."""
     import numpy as np
 
@@ -127,7 +127,11 @@ def check_fused(mechanism):
         return (out, *vjp(cotangent))
 
     inputs = q, k, v, a, theta
-    got = jax.jit(evaluate, static_argnums=0)(fused_bea.attention, inputs, g)
+
+    def run(*args):
+        return fused_bea.attention(*args, precision=precision)
+
+    got = jax.jit(evaluate, static_argnums=0)(run, inputs, g)
     fp32 = jax.tree.map(lambda x: x.astype(jnp.float32), inputs)
     ref = jax.jit(evaluate, static_argnums=0)(attend_reference, fp32, g.astype(jnp.float32))
     checks = {}

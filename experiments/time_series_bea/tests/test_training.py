@@ -45,6 +45,21 @@ def test_finer_patches():
             assert c == matched
 
 
+def test_fused_product_precision_and_checkpointing():
+    for patch_size, modes in PANELS.items():
+        for mode in modes:
+            old = recipe(mode, patch_size, dot_precision="split")
+            assert "attention_dot_precision" not in old["model"]
+            assert decoder(old).dot_precision == "split" and decoder(old).remat
+            for remat in (True, False):
+                new = recipe(mode, patch_size, gradient_checkpointing=remat)
+                cfg = decoder(new)
+                assert cfg.require_fused and cfg.dot_precision == "mixed" and cfg.remat == remat
+                assert new["data"] == old["data"] and new["optim"] == old["optim"]
+    with pytest.raises(ValueError):
+        recipe("softmax", 4, dot_precision="unknown")
+
+
 def test_causal_welford():
     x = np.array([[np.nan, np.nan, 1000001., 1000002., 1000003., np.nan, 0., -1.]])
     mask = np.isfinite(x)

@@ -150,7 +150,7 @@ def train(run, root, config, runtime):
     sample = functools.partial(data.batch, batch_size=config["data"]["batch_size"],
                                context=config["data"]["dataset_config"]["context"], horizon=cfg.horizon)
     print("Qualifying", cfg.mechanism, runtime)
-    parity = check_fused(cfg.mechanism)
+    parity = check_fused(cfg.mechanism, precision=cfg.dot_precision)
     state, rate = patch_forecast.initialize(cfg, train["seed"], config["optim"])
     update, predict, _ = patch_forecast.functions(state.graphdef, cfg)
     count = parameter_count(state.params)
@@ -198,7 +198,9 @@ def execute(run, commit_id, root):
     if digest(run / "config.yaml") != record["config"]["sha256"]:
         raise ValueError("Run recipe changed")
     config = yaml.safe_load((run / "config.yaml").read_text())
-    expected = recipe(config["model"]["attention_kernel"], config["data"]["dataset_config"]["patch"])
+    expected = recipe(config["model"]["attention_kernel"], config["data"]["dataset_config"]["patch"],
+                      dot_precision=config["model"].get("attention_dot_precision", "split"),
+                      gradient_checkpointing=config["train"]["gradient_checkpointing"])
     expected["train"].update(workdir=str(run.relative_to(ROOT)),
                              checkpoint_dir=str((run / "checkpoints").relative_to(ROOT)))
     if config != expected:
@@ -214,6 +216,8 @@ def execute(run, commit_id, root):
         raise RuntimeError(f"Expected one GPU, received {devices}")
     runtime = dict(cluster="kennel", gpu_type=devices[0].device_kind, gpu_count=1, node=socket.gethostname(),
                    attention_backend="triton_bea", jax=jax.__version__, cuda=os.environ["TRANSFORMER_CUDA_ENVIRONMENT"],
+                   attention_dot_precision=config["model"].get("attention_dot_precision", "split"),
+                   gradient_checkpointing=config["train"]["gradient_checkpointing"],
                    dependency_lock_sha256=lock, slurm_partition=os.environ["SLURM_JOB_PARTITION"],
                    slurm_job_id=os.environ["SLURM_JOB_ID"], slurm_restart_count=int(os.getenv("SLURM_RESTART_COUNT", 0)))
     attempt = dict(**runtime, launch_commit=commit_id, started_utc=datetime.now(timezone.utc).isoformat())

@@ -30,6 +30,7 @@ class Decoder:
     dtype: str = "bfloat16"
     remat: bool = True
     require_fused: bool = False
+    dot_precision: str = "split"
 
     def __post_init__(self):
         if self.mechanism not in VARIANTS or self.dtype not in ("bfloat16", "float32"):
@@ -75,7 +76,7 @@ class MaskedAttention(nnx.Module):
             if cfg.mechanism.endswith("_geom"):
                 theta = self.theta[...]
         y = bea.attend(q, k, v, valid, cfg.mechanism, coefficients=coeff, theta=theta,
-                       require_fused=cfg.require_fused)
+                       require_fused=cfg.require_fused, precision=cfg.dot_precision)
         if cfg.mechanism == "exp_hrms":
             y = scale_attention_output(y.astype(jnp.float32), "head_rms_norm",
                                        output_norm_scale=self.gain[...], head_rms_prescale="max_abs")
@@ -95,7 +96,7 @@ class PatchBlock(nnx.Module):
 
 
 class PatchDecoder(nnx.Module):
-    """Stack layer parameters once, then scan one rematerialized block per layer."""
+    """Stack layer parameters once and scan the blocks, optionally rematerializing."""
     def __init__(self, cfg: Decoder, seed: int):
         self.cfg = cfg
         rngs = nnx.Rngs(params=seed)
