@@ -103,8 +103,8 @@ python3 site/data/truncated_powers.py --runs experiments/transformer_pp/runs \
 The Time series tab (`time-series.html`) links to [GIFT-Eval](time-series-bea.html),
 [Electricity](time-series-electricity.html) and the [ETTh1 study](../experiments/etth1/results/README.md).
 
-GIFT-Eval compares six pretrained models across 97 configurations. Its results,
-data, training, models and metrics tabs share the text in `text/time-series-bea/`.
+GIFT-Eval compares six pretrained models across 97 configurations. Its Data,
+Training, Models, Results and Metrics tabs share the text in `text/time-series-bea/`.
 From the repository root, run `python -m results.time_series_bea.report` to
 regenerate `site/data/time-series-bea.json` and the [comparison table](../results/time_series_bea/README.md)
 from the six [selected runs](../results/time_series_bea/selection.yaml).
