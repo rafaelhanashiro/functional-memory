@@ -76,7 +76,7 @@ function render(runs) {
     const lowest = Math.min(...values);
     for (const value of values) score(row, value, lowest);
   }
-  detail.parentElement.parentElement.scrollTop = 0;
+  detail.closest(".table-wrap").scrollTo(0, 0);
 }
 
 async function load() {
