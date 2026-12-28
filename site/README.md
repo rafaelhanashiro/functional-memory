@@ -74,21 +74,30 @@ first two from cells the generators format. A cell or page text can carry an inl
 shows on hover, focus or tap.
 
 Truncated powers and the softmax comparison on Global learning-rate sweeps share
-`data/truncated_powers.json`. Truncated powers shows the best and final validation
-perplexities of completed Transformer++ runs, then the latest results for
-unfinished ones. Only the learning-rate page compares shared steps. It shows
+`data/truncated_powers.json`. For each attention variant, Truncated powers selects
+the completed run with the lowest validation perplexity across initial log gains and learning
+rates, keeping selection order on exact ties. Best and final perplexity come from
+that run. Its initial log gain and learning rate appear together in the expandable table.
+The second expandable table lists all completed configurations by best validation PPL.
+Shared and per-degree gains are separate variants for L1 TPA and the softmax mixture.
+The tables report the initial log gain γ(0) for each head. For example, −ln 4
+gives an initial score multiplier of ¼. A dagger marks runs with two parameters
+for one gain. A two-gain model learns one gain per term.
+Unfinished runs appear last and do not enter the selection. The learning-rate
+page keeps all tested initial log gains and learning rates for softmax and full TPA and shows
 the best values through each milestone for completed runs and the actual
 evaluations at the latest steps reached by unfinished runs. Dashes mark
 evaluations that have yet to happen.
 For a requested refresh, check Slurm and pass held run IDs with `--paused` and
-runs waiting for resources with `--queued`. Update or omit those flags as needed.
+runs waiting for resources with `--queued`. Use `--interrupted` when the scheduler
+job ended and the incomplete run's record still shows it as active. Update or omit
+these flags as needed.
 While the runs are in separate worktrees, run from the repository root.
 
 ```bash
 python3 site/data/truncated_powers.py --runs experiments/transformer_pp/runs \
-  worktrees/{b1,b1-canonical,tpa-cutoffs-softmax,tpa-l1,tpa-l1-r4,softmax-lr4}/experiments/transformer_pp/runs \
-  --paused r72b0a52d95c0 ra4cd853c76ed r74775f35e644 r40be3b2983f7 \
-  --queued rb1f5a5c6168a
+  worktrees/{b1,b1-canonical,tpa-cutoffs-softmax,tpa-l1,tpa-l1-r4,tpa-l1-r2-r3,softmax-lr4,softmax-lr5,softmax-lr6}/experiments/transformer_pp/runs \
+  worktrees/{tpa-softmax-mixture,tpa-degree-gains,tpa-l1-r4-lr5}/experiments/transformer_pp/runs
 ```
 
 The Time series tab (`time-series.html`) links to [GIFT-Eval](time-series-bea.html),
@@ -104,9 +113,8 @@ Electricity uses split-variance
 sMSE on unseen customers. `#results` shows 200 model-size and 450 head-count
 runs (100 shared). At each size the comparison pairs the same seeds across all ten
 models (5, 5 and 10 seeds, respectively).
-`#horizon` pools 675 day-conditioned runs and 360 controls across the eight models
-with complete comparisons. A TPA (L1) day score requires all five paired seeds
-for each size and head count in the cell. `#stability` covers 240 paired trials,
+`#horizon` pools 765 day-conditioned runs and 405 controls across nine models.
+Each size and head count has five paired seeds. `#stability` covers 240 paired trials,
 including 60 primary pairs, plus six additional TPA pairs at 23M.
 `#training` compares the supervision objectives.
 Forecasts are direct. Ridge is a separate baseline. `#ablations` covers the secondary
@@ -120,12 +128,12 @@ of its runs (configuration, completion or numerical failure, and metrics when pr
 The [ablation selection](data/electricity-ablations.csv) groups runs by the training
 settings shown in those tables. Its space-separated seeds and IDs align with the
 outcome letters C (complete) and N (numerical failure). The two selections overlap.
-Together they identify 4,462 distinct runs, including standalone Ridge. Of these,
-4,350 completed and 112 stopped on numerical checks. A numerical failure leaves
+Together they identify 4,804 distinct runs, including standalone Ridge. Of these,
+4,692 completed and 112 stopped on numerical checks. A numerical failure leaves
 the corresponding mean undefined.
 The site requires only the generated JSON and static assets to serve its tables.
 
-The generator reads only the pinned runs. While the L1 sweep is active, supply
+The generator reads only the pinned runs. While the L1 runs reside in a separate worktree, supply
 both run directories from the repository root on Kennel.
 
 ```sh

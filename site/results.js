@@ -18,8 +18,9 @@ function render(sections, host) {
     node.append(slot(part.key, "intro"));
     const tables = part.tables.map((spec) => {
       const wrap = table(spec.head, spec.rows, {compact: Boolean(spec.compact), grouped: Boolean(spec.grouped)});
-      if (!spec.title && !spec.caption) return wrap;
-      const item = html("div", "table-item");
+      if (!spec.title && !spec.caption && !spec.summary) return wrap;
+      const item = spec.summary ? html("details", "collapsible-section") : html("div", "table-item");
+      if (spec.summary) item.append(html("summary", "", spec.summary));
       if (spec.title) item.append(html("h3", "", spec.title));
       item.append(wrap);
       if (spec.caption) item.append(html("p", "table-caption", spec.caption));

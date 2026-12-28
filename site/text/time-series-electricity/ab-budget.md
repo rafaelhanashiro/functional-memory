@@ -1,1 +1,1 @@
-Extending the schedule from 10,000 to 40,000 updates raised test error for **9 of 11** models with both schedules, including a 4.20% increase for TPA (L2). Both schedules use the checkpoint with the lowest validation error.
+Extending the schedule from 10,000 to 40,000 updates raised test error for **10 of 12** models. Error rose by 4.20% for TPA (L2) and 0.86% for TPA (L1). Both schedules use the checkpoint with the lowest validation error.
