@@ -1,0 +1,47 @@
+.bea-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 20px 0 14px;
+}
+.bea-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.bea-controls select {
+  font: inherit;
+  font-weight: 400;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  color: var(--text);
+  padding: 7px 10px;
+  background: white;
+}
+.results-table th[scope="row"] { font-weight: 500; }
+.results-table .best { color: #075f55; background: #e4f5ef; }
+.results-table [aria-sort] { font-weight: 600; }
+.results-table [aria-sort]::before { content: "↑ "; color: #075f55; }
+.bea-detail { max-height: 28rem; }
+.bea-detail thead { position: sticky; top: 0; z-index: 2; }
+.bea-detail .results-table :is(td, th) { padding: 9px 12px; font-size: 0.875rem; }
+.bea-detail .results-table th:first-child { position: sticky; left: 0; }
+.results-table tbody th { background: white; }
+.results-table tbody tr:nth-child(even) th { background: #f8fafc; }
+#panel-models .writeup-view :is(td, th) + :is(td, th) { border-left: 1px solid var(--rule); }
+@media (max-width: 800px) {
+  .bea-controls { gap: 10px; }
+  .bea-controls label { flex: 1 1 auto; }
+  #comparison .results-table th:first-child {
+    position: sticky;
+    left: 0;
+    min-width: 8.5rem;
+    max-width: 8.5rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #comparison .results-table td { padding-inline: 7px; }
+  #panel-models .writeup-view :is(td, th) { padding-inline: 5px; }
+}

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIFT-Eval · Functional Memory</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="time-series-bea.css">
+<script defer src="vendor/marked/marked.min.js"></script>
+<script defer src="vendor/katex/katex.min.js"></script>
+<script type="module" src="text.js"></script>
+<script type="module" src="time-series-bea.js"></script>
+<script type="module" src="tabs.js"></script>
+</head>
+<body>
+<div class="page">
+  <header>
+    <a class="brand" href="index.html">Functional Memory</a>
+    <nav>
+      <a href="runs.html">Runs</a>
+      <a href="diagnostics.html">Diagnostics</a>
+      <a href="time-series.html" aria-current="true">Time series</a>
+    </nav>
+  </header>
+  <main class="time-series">
+    <a class="back" href="time-series.html">← Time series</a>
+    <h1 class="page-title">GIFT-Eval</h1>
+    <div class="text-block page-text" data-text="page"></div>
+    <div class="setting-tabs" role="tablist" aria-label="GIFT-Eval experiment">
+      <button type="button" class="setting-tab" role="tab" id="tab-results" aria-controls="panel-results" aria-selected="true" data-tab="results">Results</button>
+      <button type="button" class="setting-tab" role="tab" id="tab-data" aria-controls="panel-data" aria-selected="false" data-tab="data">Data</button>
+      <button type="button" class="setting-tab" role="tab" id="tab-training" aria-controls="panel-training" aria-selected="false" data-tab="training">Training</button>
+      <button type="button" class="setting-tab" role="tab" id="tab-models" aria-controls="panel-models" aria-selected="false" data-tab="models">Models</button>
+      <button type="button" class="setting-tab" role="tab" id="tab-metrics" aria-controls="panel-metrics" aria-selected="false" data-tab="metrics">Metrics</button>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-results" aria-labelledby="tab-results" data-panel="results">
+      <section class="result">
+        <h2 data-title="results">Zero-shot forecasts</h2>
+        <div class="text-block" data-text="findings"></div>
+        <div id="comparison" hidden>
+          <div class="bea-controls">
+            <label>Domain <select id="domain"><option value="">All domains</option></select></label>
+            <label>Rank by
+              <select id="metric">
+                <option value="point_mase_ratio">Point MASE ratio</option>
+                <option value="median_mase_ratio">Median MASE ratio</option>
+                <option value="wql">WQL</option>
+              </select>
+            </label>
+            <label>Compare with <select id="control"></select></label>
+          </div>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Model scores">
+            <table class="results-table" aria-describedby="summary">
+              <thead><tr>
+                <th scope="col">Attention</th>
+                <th scope="col" data-score="point_mase_ratio">Point MASE<span class="sub">ratio</span></th>
+                <th scope="col" data-score="median_mase_ratio">Median MASE<span class="sub">ratio</span></th>
+                <th scope="col" data-score="wql">WQL</th>
+                <th scope="col">Change</th>
+                <th scope="col">Wins</th>
+              </tr></thead>
+              <tbody id="scores"></tbody>
+            </table>
+          </div>
+          <p class="table-caption" id="summary" aria-live="polite"></p>
+          <div class="text-block note" data-text="notes"></div>
+          <details class="collapsible-section">
+            <summary id="detail-label">Scores by configuration</summary>
+            <div class="table-wrap bea-detail" tabindex="0" role="region" aria-labelledby="detail-label">
+              <table class="results-table">
+                <thead id="config-head"></thead>
+                <tbody id="config-body"></tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+        <p id="progress" role="status">Loading scores…</p>
+        <div class="text-block note" data-text="source"></div>
+      </section>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-data" aria-labelledby="tab-data" data-panel="data" hidden>
+      <section class="result">
+        <h2 data-title="data">Pretraining mixture</h2>
+        <div class="text-block" data-text="data"></div>
+      </section>
+      <section class="result">
+        <h2 data-title="evaluation">Held-out datasets</h2>
+        <div class="text-block" data-text="evaluation"></div>
+      </section>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-training" aria-labelledby="tab-training" data-panel="training" hidden>
+      <section class="result">
+        <h2 data-title="decoder">From patches to forecasts</h2>
+        <div class="text-block" data-text="decoder"></div>
+      </section>
+      <section class="result">
+        <h2 data-title="training">Loss and optimization</h2>
+        <div class="text-block" data-text="training"></div>
+      </section>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-models" aria-labelledby="tab-models" data-panel="models" hidden>
+      <section class="result">
+        <h2 data-title="models">Basis Expansion Attention</h2>
+        <div class="text-block" data-text="models"></div>
+      </section>
+    </div>
+    <div class="tab-panel" role="tabpanel" id="panel-metrics" aria-labelledby="tab-metrics" data-panel="metrics" hidden>
+      <section class="result">
+        <h2 data-title="metrics">How we score forecasts</h2>
+        <div class="text-block" data-text="metrics"></div>
+      </section>
+    </div>
+  </main>
+</div>
+</body>
+</html>
