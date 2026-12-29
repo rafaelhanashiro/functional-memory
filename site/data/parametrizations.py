@@ -146,6 +146,26 @@ def weight(input_: str, prefactor: str | None, core: str | None) -> str:
     return function + ("*" if prefactor == input_ == "sp" else "")
 
 
+def sweeps() -> dict[str, dict]:
+    """The Learning-rate sweeps page's rows, by their run at the recipe's rate ({multiple of the recipe's rate: run}): a
+    grid cell whose run has one opens it. Imported here: learning_rate imports this module through dk_scaling."""
+    from learning_rate import BASELINES, FIXED_KERNELS, SOS_PREFACTORS
+    rows = (*BASELINES, *FIXED_KERNELS, *(row for _, group in SOS_PREFACTORS for row in group))
+    return {rates[1]: rates for _, rates in rows if 1 in rates and len(rates) > 1}
+
+
+def sweep(rates: dict) -> list[dict]:
+    """A run's learning-rate sweep: each multiple of the recipe's rate it ran at, against exp at that multiple."""
+    from dk_scaling import rate
+    from learning_rate import EXP_RUNS
+    rows = []
+    for multiple, run in sorted(rates.items()):
+        value, reference = best(run), EXP_RUNS.get(multiple)
+        rows.append({"rate": rate(multiple), "run_id": run, "text": f"{value:.4f}",
+                     **({"change": change(value, best(reference))} if reference not in (None, run) else {})})
+    return rows
+
+
 def plain(formula: str) -> str:
     """A formula's text for a tooltip: superscripts as ^, no markup."""
     return re.sub(r"<[^>]+>", "", formula.replace("<sup>", "^").replace("</sup>", "")
@@ -185,6 +205,8 @@ def dense() -> list[dict]:
 def prefactor_grid() -> dict:
     """Every input and prefactor run by kernel, core, degree, input and prefactor, for the Inputs and prefactors
     page's grid; each value against exp's."""
+    rates = sweeps()
+
     def entry(kernel: str, core: str | None, degree: int | None, input_: str, prefactor: str | None,
               run_id: str) -> dict:
         value, double = best(run_id), run_id in DOUBLE_RATE
@@ -194,7 +216,8 @@ def prefactor_grid() -> dict:
             formula = formula.replace(f"{P}(", f"<var>T</var><sub>{degree}</sub>(")
         return {"kernel": kernel, "core": core, "degree": degree, "input": input_, "prefactor": prefactor or "none",
                 "run_id": run_id, "text": f"{value:.4f}", "change": change(value, reference),
-                "percent": round((value / reference - 1) * 100, 4), "weight": plain(formula), **({"rate": 2} if double else {})}
+                "percent": round((value / reference - 1) * 100, 4), "weight": plain(formula), "formula": formula,
+                **({"rate": 2} if double else {}), **({"sweep": sweep(rates[run_id])} if run_id in rates else {})}
     polynomial = (("query", QUERY_KERNELS, (2, 4, 8, 12, 16)), ("static", STATIC_KERNELS, (4, 8, 12)),
                   ("taylor", TAYLOR_KERNELS, (4, 8, 12)))
     cells = [entry(kernel, core, degree, input_, prefactor, run_id)
