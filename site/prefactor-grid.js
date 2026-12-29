@@ -37,9 +37,11 @@ function mount(host, data) {
   const state = {kernel: "query", core: "h", degree: 8};
   const degrees = () => new Set(data.cells.filter((cell) => cell.kernel === state.kernel && cell.core === state.core)
     .map((cell) => cell.degree));
+  const cores = () => new Set(data.cells.filter((cell) => cell.kernel === state.kernel).map((cell) => cell.core));
 
   function update(change) {
     Object.assign(state, change);
+    if (state.kernel !== "exp" && !cores().has(state.core)) state.core = cores().has("h") ? "h" : [...cores()][0];
     if (state.kernel !== "exp" && !degrees().has(state.degree)) {
       state.degree = degrees().has(8) ? 8 : Math.min(...degrees());
     }
@@ -51,19 +53,22 @@ function mount(host, data) {
     const shown = data.cells.filter((cell) => cell.kernel === state.kernel
       && (exp || (cell.core === state.core && cell.degree === state.degree)));
     const find = (input, prefactor) => shown.find((cell) => cell.input === input && cell.prefactor === prefactor);
-    const lowest = Math.min(...shown.map((cell) => Number(cell.text)));
+    // A value trained at another rate is marked and never the lowest.
+    const lowest = Math.min(...shown.filter((cell) => !cell.rate).map((cell) => Number(cell.text)));
     const controls = html("div", "grid-controls");
     controls.append(control("Kernel", data.kernels, state.kernel, (key) => update({kernel: key})));
     if (!exp) {
       const available = degrees();
-      controls.append(control("Core", data.cores, state.core, (key) => update({core: key})),
+      controls.append(control("Core", data.cores.map((core) => ({...core, disabled: !cores().has(core.key)})),
+          state.core, (key) => update({core: key})),
         control("Degree", data.degrees.map((degree) => ({key: degree, label: `<var>m</var> = ${degree}`,
           disabled: !available.has(degree)})), state.degree, (key) => update({degree: key})));
     }
     const rows = data.inputs.map((input) => [{text: input.label, label: true}, ...data.prefactors.map((prefactor) => {
       const cell = find(input.key, prefactor.key);
       if (!cell) return {text: "—", muted: true};
-      return {text: `${cell.text}<br><span class="change">(${cell.change})</span>`, best: Number(cell.text) === lowest};
+      return {text: `${cell.text}${cell.rate ? "†" : ""}<br><span class="change">(${cell.change})</span>`,
+        best: !cell.rate && Number(cell.text) === lowest};
     })]);
     const grid = table(["Input \\ prefactor", ...data.prefactors.map((prefactor) => prefactor.label)], rows);
     const body = grid.querySelector("tbody");
@@ -79,7 +84,11 @@ function mount(host, data) {
       ...(state.kernel === "query" && state.core === "h"
         ? ["The <var>h</var>(<var>e</var><sup><var>s</var></sup>) cores start at <var>h</var> = "
           + "(<var>e</var><sup><var>s</var></sup>)<sup>2</sup> + 10<sup>−4</sup>."] : []),
-      ...(state.degree === 16 ? ["<var>m</var> = 16 ran on the blocked kernel."] : [])];
+      ...(state.kernel === "taylor" ? ["Taylor: the fixed Taylor polynomial <var>T</var><sub><var>m</var></sub>, "
+        + "coefficients 1/<var>r</var>!, with nothing learned."] : []),
+      ...(state.degree === 16 ? ["<var>m</var> = 16 ran on the blocked kernel."] : []),
+      ...(shown.some((cell) => cell.rate) ? [`†: trained at twice the rate, against exp at twice the rate (${data.exp_double}).`]
+        : [])];
     const degree = exp ? "" : ` at core degree <var>m</var> = ${state.degree}`;
     const caption = html("p", "table-caption", `PPL (% vs exp, ${data.exp})${degree}, <var>d</var><sub>K</sub> = 64 `
       + "and the recipe's learning rate. sp = softplus; swish(<var>s</var>) = <var>s</var> sigmoid(<var>s</var>). "

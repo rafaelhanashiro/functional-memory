@@ -500,6 +500,10 @@
         "label": "Static"
       },
       {
+        "key": "taylor",
+        "label": "Taylor"
+      },
+      {
         "key": "exp",
         "label": "Exp"
       }
@@ -558,6 +562,7 @@
       }
     ],
     "exp": "14.2572",
+    "exp_double": "14.2117",
     "cells": [
       {
         "kernel": "query",
@@ -1086,6 +1091,55 @@
         "change": "−1.16%",
         "percent": -1.1637,
         "weight": "e^s h(sp(s))"
+      },
+      {
+        "kernel": "taylor",
+        "core": "p",
+        "degree": 4,
+        "input": "s",
+        "prefactor": "none",
+        "run_id": "r816ab0fbe119",
+        "text": "14.7218",
+        "change": "+3.26%",
+        "percent": 3.2587,
+        "weight": "T_4(s)"
+      },
+      {
+        "kernel": "taylor",
+        "core": "p",
+        "degree": 8,
+        "input": "s",
+        "prefactor": "none",
+        "run_id": "ra7ee8a4b2544",
+        "text": "14.2183",
+        "change": "−0.27%",
+        "percent": -0.2726,
+        "weight": "T_8(s)"
+      },
+      {
+        "kernel": "taylor",
+        "core": "p",
+        "degree": 12,
+        "input": "s",
+        "prefactor": "none",
+        "run_id": "rb2b70dae4d21",
+        "text": "14.3085",
+        "change": "+0.36%",
+        "percent": 0.3601,
+        "weight": "T_12(s)"
+      },
+      {
+        "kernel": "taylor",
+        "core": "p",
+        "degree": 8,
+        "input": "sp",
+        "prefactor": "exp",
+        "run_id": "rce7dc15d62e0",
+        "text": "14.0870",
+        "change": "−0.88%",
+        "percent": -0.8772,
+        "weight": "e^s T_8(sp(s))",
+        "rate": 2
       },
       {
         "kernel": "exp",

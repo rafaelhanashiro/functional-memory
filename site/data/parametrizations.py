@@ -121,6 +121,14 @@ STATIC_KERNELS = (
     ("sp", "sp", "h", ("r91e0c1bb8458", "ra3bffee9a528", "r28a991faed4f")),
     ("sp", "exp", "h", (None, "ra27313ba785a", "r7d2dd27b3efb")),
 )
+# The fixed Taylor polynomial T_m, coefficients 1/r! and nothing learned, as (input, prefactor, core, runs at m = 4,
+# 8, 12). e^s T_8(sp(s)) trained only at twice the rate (DOUBLE_RATE), so it is set against exp there.
+TAYLOR_KERNELS = (
+    ("s", None, "p", ("r816ab0fbe119", "ra7ee8a4b2544", "rb2b70dae4d21")),
+    ("sp", "exp", "p", (None, "rce7dc15d62e0", None)),
+)
+DOUBLE_RATE = {"rce7dc15d62e0"}
+EXP_DOUBLE = "r19dfa87cb7ed"
 EXP = "r6a76e7fbde45"
 # Exp under a prefactor or on another input, as (input, prefactor, run): e^sp(s) = 1 + e^s is exp of the softplus input.
 EXP_KERNELS = (("s", "sp", "rbd24b948a240"), ("s", "sigmoid", "rd7c9f610e9dc"), ("sp", None, "r0dd96f88d9f8"))
@@ -140,7 +148,8 @@ def weight(input_: str, prefactor: str | None, core: str | None) -> str:
 
 def plain(formula: str) -> str:
     """A formula's text for a tooltip: superscripts as ^, no markup."""
-    return re.sub(r"<[^>]+>", "", formula.replace("<sup>", "^").replace("</sup>", ""))
+    return re.sub(r"<[^>]+>", "", formula.replace("<sup>", "^").replace("</sup>", "")
+                  .replace("<sub>", "_").replace("</sub>", ""))
 
 
 def perplexity(run_id: str | None) -> dict:
@@ -178,23 +187,29 @@ def prefactor_grid() -> dict:
     page's grid; each value against exp's."""
     def entry(kernel: str, core: str | None, degree: int | None, input_: str, prefactor: str | None,
               run_id: str) -> dict:
-        value = best(run_id)
+        value, double = best(run_id), run_id in DOUBLE_RATE
+        reference = best(EXP_DOUBLE if double else EXP)
+        formula = weight(input_, prefactor, core)
+        if kernel == "taylor":
+            formula = formula.replace(f"{P}(", f"<var>T</var><sub>{degree}</sub>(")
         return {"kernel": kernel, "core": core, "degree": degree, "input": input_, "prefactor": prefactor or "none",
-                "run_id": run_id, "text": f"{value:.4f}", "change": change(value, best(EXP)),
-                "percent": round((value / best(EXP) - 1) * 100, 4), "weight": plain(weight(input_, prefactor, core))}
-    polynomial = (("query", QUERY_KERNELS, (2, 4, 8, 12, 16)), ("static", STATIC_KERNELS, (4, 8, 12)))
+                "run_id": run_id, "text": f"{value:.4f}", "change": change(value, reference),
+                "percent": round((value / reference - 1) * 100, 4), "weight": plain(formula), **({"rate": 2} if double else {})}
+    polynomial = (("query", QUERY_KERNELS, (2, 4, 8, 12, 16)), ("static", STATIC_KERNELS, (4, 8, 12)),
+                  ("taylor", TAYLOR_KERNELS, (4, 8, 12)))
     cells = [entry(kernel, core, degree, input_, prefactor, run_id)
              for kernel, kernels, degrees in polynomial
              for input_, prefactor, core, runs in kernels for degree, run_id in zip(degrees, runs) if run_id]
     cells += [entry("exp", None, None, input_, prefactor, run_id)
               for input_, prefactor, run_id in (("s", None, EXP), *EXP_KERNELS)]
     option = lambda key, label: {"key": key, "label": label}
-    return {"kernels": [option("query", "Query"), option("static", "Static"), option("exp", "Exp")],
+    return {"kernels": [option("query", "Query"), option("static", "Static"), option("taylor", "Taylor"),
+                        option("exp", "Exp")],
             "cores": [option("p", f"Polynomial {P}"), option("h", f"SoS {H}")],
             "degrees": [2, 4, 8, 12, 16],
             "inputs": [option(key, label) for key, label in INPUTS.items()],
             "prefactors": [option("none", "None"), *(option(key, label) for key, label in PREFACTOR_NAMES.items())],
-            "exp": f"{best(EXP):.4f}", "cells": cells}
+            "exp": f"{best(EXP):.4f}", "exp_double": f"{best(EXP_DOUBLE):.4f}", "cells": cells}
 
 
 def main() -> None:
