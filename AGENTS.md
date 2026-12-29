@@ -462,6 +462,12 @@ scaffolds/<capability>/      shared implementation, tests, and environment
 
 ## Experiment lifecycle
 
+- For each new experiment group, add a dedicated box to the Plan tab in the
+  primary checkout by default. Use the [Plan box convention](site/README.md#plan)
+  with one box per scientific question. Include the comparison, settings, run
+  IDs, Slurm IDs and planned diagnostics. Update that box for related additions
+  or resubmissions and preserve user edits. Leave the user's lists in
+  `site/queue/runs.json` and their notes untouched.
 - Develop and run each experiment entirely in its own worktree and branch. Its recipes,
   runs, logs, and checkpoints live in the worktree's `experiments/<experiment>/` while
   it runs, so changes to `main` never affect it. A sweep shares one worktree.

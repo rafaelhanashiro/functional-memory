@@ -169,6 +169,8 @@ it say NoPE; the overfitting fits report perplexity on the batch they fit. Every
 it; the Activations page's saturation figure is shown by that page's L2 notes text. The Input
 dependence page reads its table from the [matched calibration-mean and Taylor evaluations](../experiments/transformer_pp/results/diagnostics/input_dependence/matched_calibration_mean/README.md).
 
+## Plan
+
 The Plan tab (`queue.html`) starts with the user's notes (`text/queue/notes.md`, edited with the
 pencil like the pages' texts), then lists the runs the user plans and the runs in progress, each
 list a sequence of runs
@@ -177,12 +179,22 @@ an active run's checkbox closes it out after asking, and its arrow sends it back
 the group of the same name on the other side. Every change saves both lists through `serve.py`
 (`/api/queue`), which refuses a save made against an older revision. The file is the user's: never
 write, reset, or regenerate it, and commit it only when asked.
-A teal box under both lists tracks TPA and softmax (`text/queue/b1.md`) and links to their comparisons.
-A blue box below it holds another of the user's texts (`text/queue/running.md`), hidden
-while empty, a violet box under it does the same for ORCD's runs (`text/queue/running-orcd.md`),
-and an orange box under that does the same for Gemini's runs (`text/queue/running-gemini.md`).
-A cyan box under Gemini's tracks the temperature-sweep experiments (`text/queue/temperature-sweep.md`),
-and the last box tracks the polynomial gradient-dynamics diagnostics (`text/queue/polynomial-gradient-dynamics.md`).
+
+For each new experiment group, put one dedicated teal box directly under both lists, newest
+group first. Follow the [four-band example](text/queue/four-band.md). In `queue.html`, give the
+section a stable `id`, a descriptive `aria-label` and the classes `queue-box queue-box-b1`.
+Use its `id` as the child text block's `data-text` and save its editable Markdown in
+`text/queue/<id>.md`. Keep the scientific question, matched controls, shared settings and
+diagnostics together. Give each configuration a row with its run ID and Slurm job ID when
+available. Update the same box for follow-up runs and preserve edits to existing text.
+Check the served Plan page and `/api/text/queue` in the primary checkout. Plan is excluded
+from the public site.
+
+The blue, violet and orange boxes hold the user's running notes for Kennel, ORCD and Gemini.
+The cyan box tracks the temperature sweep, and the green box tracks the polynomial
+gradient-dynamics diagnostics. Boxes stay hidden while empty.
+
+## Notes
 
 The Notes tab (`notes.html`) lists the user's notes, most recently edited first with the date of
 that edit, and adds one under a chosen name. A note's page (`notes.html?note=<id>`) shows its
@@ -199,5 +211,5 @@ A run at another model size or token budget belongs on that scaling's page under
 (100M, 2.5× Chinchilla, 4k sequences), whatever its mechanism; the reference shape's 1× runs go on
 their mechanism's page (user, 2026-11-19).
 
-Its content changes only on the user's explicit instruction: do not add, update, or
-refresh anything here otherwise, even when newer results exist.
+The standing instruction to add experiment boxes applies only to Plan. Change other site
+content only on the user's explicit instruction, even when newer results exist.
