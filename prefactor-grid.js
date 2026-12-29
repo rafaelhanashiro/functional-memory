@@ -57,9 +57,9 @@ function showSweep(drawer, cell, context, close) {
   const head = html("div", "sweep-drawer-head");
   head.append(html("h3", "sweep-drawer-title", `Learning-rate sweep<br>${cell.formula}`), button);
   drawer.replaceChildren(head, html("p", "sweep-drawer-context", context),
-    table(["Learning rate", "PPL", "vs exp at that rate"], rows, {compact: true}),
-    html("p", "table-caption", "Validation-best PPL at <var>d</var><sub>K</sub> = 64; rates are multiples of the "
-      + "recipe's learning rate. Bold: the lowest."));
+    table(["Learning rate", "PPL", "vs exp"], rows, {compact: true}),
+    html("p", "table-caption", "Validation-best PPL at <var>d</var><sub>K</sub> = 64, against exp at the same rate; "
+      + "rates are multiples of the recipe's learning rate. Bold: the lowest."));
 }
 
 function mount(host, data) {
