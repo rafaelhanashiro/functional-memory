@@ -353,19 +353,21 @@ class ModelConfig:
     initialization: Literal["flax_default", "transformer_reference", "transformer_truncated_reference", "gla_reference",
                             "gated_deltanet_reference"] = "flax_default"
 
-    # Signed mixing of clipped powers, or a scalar-gated softmax control. The
-    # cutoff is the initial value in score units for learned radii.
-    attention_b1: Literal["none", "degree8", "full", "gated_softmax"] = "none"
+    # The LM BEA modes absorb the cutoff into the QK head gain. Older B1
+    # recipes keep their explicit fixed or learned radius in score units.
+    attention_b1: Literal["none", "degree8", "full", "gated_softmax", "tpa_geom", "exp_geom", "exp_l2",
+                          "tpa_l1", "tpa_l2", "mos"] = "none"
     attention_b1_cutoff: float | None = None
     attention_b1_learn_cutoff: bool = False
 
     def _validate_b1(self) -> None:
         mode, cutoff = self.attention_b1, self.attention_b1_cutoff
-        if mode not in ("none", "degree8", "full", "gated_softmax"):
+        if mode not in ("none", "degree8", "full", "gated_softmax", "tpa_geom", "exp_geom", "exp_l2",
+                          "tpa_l1", "tpa_l2", "mos"):
             raise ValueError(f"Unknown model.attention_b1: {mode!r}")
         if not isinstance(self.attention_b1_learn_cutoff, bool):
             raise ValueError("model.attention_b1_learn_cutoff must be a boolean")
-        if mode in ("none", "gated_softmax"):
+        if mode not in ("degree8", "full"):
             if cutoff is not None or self.attention_b1_learn_cutoff:
                 raise ValueError("A B1 cutoff requires degree8 or full attention")
         elif (isinstance(cutoff, bool) or not isinstance(cutoff, (int, float))

@@ -29,6 +29,47 @@ one BF16 term everywhere failed the coefficient gradient check on all six
 two-band mechanisms. These timings exclude input preparation, checkpoint
 I/O and evaluation. They measure neither convergence nor forecasting quality.
 
+### Two-band LM attention on B200
+
+On 2026-12-29, Kennel job 59837 on one B200 (driver 620.70.10, CUDA 13
+environment) checked mixed BEA products for all six two-band LM modes.
+[The tests](../tests/test_lm_bea.py) compare compiled fused outputs and
+reverse-mode derivatives at 2,048 tokens with an independent eager FP32
+calculation. All six passed with relative L2 error below 0.004 on BF16
+results and 0.0002 on FP32 results, including the signed readout and
+geometric parameters. The masked checks also cover completely padded rows.
+The CPU suite uses a dense FP64 reference. GPU acceptance repeats the
+mixed checks on the allocated hardware before each new qualification.
+
+The [benchmark](benchmark_lm_bea.py) measured full synthetic updates on
+the 15-layer width-896 LM. Each process started at seed 42 and reused its
+device-resident batch of 32 microbatches of eight sequences with 2,048
+predictions. Both precision settings kept activations (`remat: false`).
+The split products use three BF16 terms. Mixed products use two forward
+and one backward with FP32 accumulation. Times are median seconds per
+synchronized optimizer update after three warmups, over ten timed steps.
+Peak GiB is the JAX allocator peak for that process. The last column is
+the largest absolute loss difference over the 13 updates.
+
+| Model | Split s | Mixed s | Speedup | Split GiB | Mixed GiB | Max loss gap |
+|---|---:|---:|---:|---:|---:|---:|
+| Geometric TPA | 3.023 | 1.759 | 1.72× | 19.41 | 19.54 | 0.00285 |
+| Geometric MoS | 3.057 | 1.808 | 1.69× | 19.54 | 19.50 | 1.43e-05 |
+| L2 MoS | 3.054 | 1.803 | 1.69× | 19.45 | 19.70 | 1.81e-05 |
+
+These timings exclude input transfers, evaluation and checkpointing. The
+short synthetic trajectories do not establish equal final perplexity.
+To reproduce, use the launcher's CUDA 13 runtime with XLA command buffers
+disabled and the corresponding Transformer++ LM recipe in `$config`.
+Run each precision in a separate process.
+
+```bash
+python -m pytest -m gpu scaffolds/transformer/tests/test_lm_bea.py
+for precision in split mixed; do
+  python -m scaffolds.transformer.validation.benchmark_lm_bea "$config" --precision "$precision"
+done
+```
+
 ### ORCD H100 acceptance qualification (2026-11-23)
 
 `qualify_acceptance_orcd.sbatch` qualifies a run's kernels on one ORCD GPU before production. It runs the run's

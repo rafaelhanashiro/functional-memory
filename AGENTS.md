@@ -328,6 +328,13 @@ scaffolds/<capability>/      shared implementation, tests, and environment
   inherit `fused` when copying a legacy recipe. Fresh allocation of such a recipe with
   `fused` requires `--allow-triton-attention`. Historical recipes and resumptions keep
   their backend.
+- For new two-band TPA and MoS language models, choose the corresponding
+  `model.attention_b1` mode (`tpa_l1`, `tpa_l2`, `tpa_geom`, `mos`, `exp_l2` or
+  `exp_geom`). Use the learned QK log gain with no separate cutoff. Use the
+  fused mixed-precision BEA kernel for BF16, 2,048 prediction tokens and
+  64-channel Q/K/V on SM90, SM100 or SM103. Keep `model.remat: false` when
+  the microbatch fits. Qualify the allocation before production and preserve
+  historical recipes on resume. See the [LM settings](scaffolds/transformer/README.md#two-band-tpa-and-mos-for-language-models).
 - New full B1 runs with BF16, 2,048 prediction tokens and 64 channels each for
   Q, K and V use the fused Triton kernel on H100 (SM90) by default. Generate the
   recipe with `experiments/transformer_pp/b1_acceptance.py` or omit the backend

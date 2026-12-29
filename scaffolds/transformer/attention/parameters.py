@@ -113,13 +113,16 @@ def _b1_specs(config) -> tuple[AttentionParameterSpec, ...]:
     if config.attention_b1 == "gated_softmax":
         bias = (math.log(math.expm1(1.0)),)
     else:
-        bias = (1.0, 0.0) if config.attention_b1 == "full" else (1.0,)
+        bias = (1.0,) if config.attention_b1 == "degree8" else (1.0, 0.0)
     size = config.hidden_size * len(bias)
     specs = (
         AttentionParameterSpec("b1_kernel", "b1_kernel", (0.0,) * size, "per_head", weight_decay=True,
                                initial_shape=(config.hidden_size, len(bias))),
         AttentionParameterSpec("b1_bias", "b1_bias", bias, "per_head"),
     )
+    if config.attention_b1 in ("tpa_geom", "exp_geom"):
+        # alpha = sigmoid(4 theta), one independent logit per layer, head and band.
+        specs += (AttentionParameterSpec("b1_theta", "b1_theta", (0., 0.), "per_head"),)
     if config.attention_b1_learn_cutoff:
         # Invert softplus(b) + epsilon, including epsilon so both R=6 variants agree.
         r = config.attention_b1_cutoff - 1e-6

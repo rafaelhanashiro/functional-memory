@@ -13,6 +13,7 @@ from flax import nnx
 
 from scaffolds.transformer.data.loaders import make_eval_iterator
 from scaffolds.transformer.data.packed import manifest_fingerprint
+from scaffolds.transformer.attention.b1 import BEA_MODES
 from scaffolds.transformer.attention.backends.reference import QUERY_BLOCK_SIZE, STRIP_SIZE
 from scaffolds.transformer.training.coefficient_release import coefficient_release
 from scaffolds.transformer.training.numerics import (
@@ -543,7 +544,13 @@ def attention_identity(config) -> dict:
             attention_formula=identity.get("attention_formula", "causal_softmax(QK^T / sqrt(d_k)) V") + (
                 ", divided by the number of visible keys t" if scaling == "inverse_position"
                 else ", then per-head RMSNorm over value channels with a learned gain"))
-    if config.model.attention_backend == "fused" and getattr(config.model, "attention_b1", "none") == "full":
+    if config.model.attention_backend == "fused" and getattr(config.model, "attention_b1", "none") in BEA_MODES:
+        from scaffolds.transformer.attention.b1 import BEA_PRECISION
+
+        identity.update(attention_implementation="triton_bea", attention_b1_dot_precision=BEA_PRECISION,
+                        query_block_size=64, key_block_size=64,
+                        diagnostic_backend="blocked", diagnostic_query_block_size=QUERY_BLOCK_SIZE)
+    elif config.model.attention_backend == "fused" and getattr(config.model, "attention_b1", "none") == "full":
         from scaffolds.transformer.attention.b1 import FORECAST_PRECISION, FUSED_PRECISION
 
         precision = FORECAST_PRECISION if config.train.dtype == "float32" else FUSED_PRECISION
@@ -879,14 +886,23 @@ def attention_identity(config) -> dict:
 
 
 def _b1_identity(model) -> dict:
-    """The two signed power mixtures and their positive gated-softmax control."""
+    """Signed mixtures of normalized bands and their positive gated-softmax control."""
     from scaffolds.transformer.attention.b1 import EPSILON
 
     variant = model.attention_b1
     gated = variant == "gated_softmax"
-    bands = 2 if variant == "full" else 1
+    bea = variant in BEA_MODES
+    geometric = bea and variant.endswith("_geom")
+    norm = "geometric_l1_l2" if geometric else "l2" if variant.endswith("_l2") else "l1"
+    bands = 2 if variant == "full" or bea else 1
     learned = model.attention_b1_learn_cutoff
-    if gated:
+    if bea:
+        basis = "relu(1 + delta)" if variant.startswith("tpa_") else "exp(delta)"
+        denominator = ("||z||_1^(1-alpha) ||z||_2^alpha, alpha = sigmoid(4 theta) per layer, head and band, "
+                       "initially 0.5" if geometric else f"||z||_{norm[-1]}")
+        formula = (f"(a_8 L(u^8) + a_1 L(u)) V, u = {basis}, delta = s - causal_max(s), "
+                   f"L(z) = z / Z(z), Z(z) = {denominator}, (a_8, a_1) initially (1, 0)")
+    elif gated:
         formula = "softplus(a_1) causal_softmax(s) V, gate initially 1"
     else:
         terms = "a_1 L(u^8) + a_2 L(u)" if bands == 2 else "a_1 L(u^8)"
@@ -899,7 +915,10 @@ def _b1_identity(model) -> dict:
         "attention_b1_cutoff": model.attention_b1_cutoff,
         "attention_b1_learn_cutoff": learned,
         "attention_degree": None if gated else 8,
-        "attention_kernel": "gated_softmax" if gated else f"b1_{variant}",
+        "attention_kernel": variant if gated or bea else f"b1_{variant}",
+        **({"attention_family": "bea", "attention_coefficient_orders": [8, 1],
+            "attention_coefficient_readout": "affine",
+            "attention_b1_normalization": norm} if bea else {}),
         "attention_formula": formula + ". s = Q K^T / sqrt(d_k), a_m = b_m + x W_m / sqrt(d), "
                              "x the pre-attention RMSNorm activation, W initially zero",
         "attention_output_normalization": "positive_row_sum" if gated else False,
@@ -907,8 +926,8 @@ def _b1_identity(model) -> dict:
         "attention_coefficient_activation": "softplus" if gated else "identity",
         "attention_coefficient_kernel_weight_decay": True,
         "attention_coefficient_sharing": "per_head",
-        "attention_coefficient_count": model.num_layers * model.num_heads * ((model.hidden_size + 1) * bands
-                                                                            + int(learned)),
+        "attention_coefficient_count": model.num_layers * model.num_heads * (
+            (model.hidden_size + 1 + int(geometric)) * bands + int(learned)),
         "attention_weight_precision": "float32",
     }
 
@@ -1497,16 +1516,33 @@ def b1_report(params, raw_layers, model) -> dict:
         "kind": model.attention_b1,
         "sample": "fixed_diagnostic_sample",
         "axes": ["layer", "head", "coefficient"],
-        "effective_coefficient_names": names[model.attention_b1],
+        "effective_coefficient_names": ["a8", "a1"] if model.attention_b1 in BEA_MODES else names[model.attention_b1],
         "effective_summary": {key: _float32_serializable(values) for key, values in summary.items()},
     }
     if model.attention_b1 != "gated_softmax":
-        arrays.update({key: stack(key) for key in ("cutoff", "active_fraction", "singleton_fraction")})
+        if model.attention_b1 not in BEA_MODES:
+            arrays["cutoff"] = stack("cutoff")
+        arrays.update({key: stack(key) for key in ("active_fraction", "singleton_fraction")})
         report["support"] = ("active_fraction counts causal pairs with u > 0, singleton_fraction counts "
                              "queries with one such key, each as a fraction of its total per layer and head")
     report.update({key: _float32_serializable(values) for key, values in arrays.items()})
     report["finite"] = all(np.isfinite(values).all() for values in (*arrays.values(), *summary.values()))
     return report
+
+
+def band_normalization_report(params) -> dict:
+    """Store the individual FP32 exponents, even for a band whose mixing weight is zero."""
+    theta = params["b1_theta"][...].astype(jnp.float32)
+    raw, alpha = jax.device_get((theta, jax.nn.sigmoid(4. * theta)))
+    return {
+        "axes": ["layer", "head", "band"],
+        "powers": [8, 1],
+        "raw_parameter_names": ["theta_8", "theta_1"],
+        "raw": _float32_serializable(raw),
+        "effective_coefficient_names": ["alpha_8", "alpha_1"],
+        "effective": _float32_serializable(alpha),
+        "finite": bool(np.isfinite(raw).all() and np.isfinite(alpha).all()),
+    }
 
 
 def score_mlp_report(params, raw_layers, model) -> dict:
@@ -2171,6 +2207,7 @@ def attention_diagnostics(state, config, sample, provenance) -> dict:
     if len(layers) != config.model.num_layers:
         issues.append(f"Expected {config.model.num_layers} layers, got {len(layers)}")
     coefficient_report = None
+    normalization_report = None
     spline = getattr(config.model, "attention_kernel_basis", "polynomial") == "bspline"
     if config.model.quadratic_mode != "fixed":
         coefficient_report = quadratic_coefficient_report(params, config)
@@ -2221,6 +2258,10 @@ def attention_diagnostics(state, config, sample, provenance) -> dict:
             coefficient_report["score_transform"] = score_transform_report(raw_layers, config)
     elif getattr(config.model, "attention_b1", "none") != "none":
         coefficient_report = b1_report(params, raw_layers, config.model)
+        if config.model.attention_b1 in BEA_MODES and config.model.attention_b1.endswith("_geom"):
+            normalization_report = band_normalization_report(params)
+            if not normalization_report["finite"]:
+                issues.append("Nonfinite geometric normalization parameters")
         if not coefficient_report["finite"]:
             issues.append("Nonfinite B1 projections, coefficients or per-head measurements")
     elif has_score_mlp(config.model):
@@ -2350,6 +2391,10 @@ def attention_diagnostics(state, config, sample, provenance) -> dict:
         report["spline_score_coverage"] = spline_coverage_report(raw_layers, config)
     if getattr(config.model, "attention_b1", "none") in ("degree8", "full"):
         report["kernel_values"] = "b1_signed_weights"
+    if getattr(config.model, "attention_b1", "none") in BEA_MODES:
+        report["kernel_values"] = "bea_signed_weights"
+    if normalization_report is not None:
+        report["band_normalization"] = normalization_report
     if has_score_mlp(config.model):
         report["kernel_values"] = ("unshifted_score_mlp" if config.model.attention_score_mlp_form == "kernel"
                                    else "unshifted_exp_times_one_plus_score_mlp")
