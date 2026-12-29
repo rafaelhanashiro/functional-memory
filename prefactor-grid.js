@@ -1,6 +1,6 @@
 // The Inputs and prefactors page's grid: its runs by input (rows) and prefactor (columns), for one kernel, core and
-// degree at a time, each value against exp's. parametrizations.py writes the cells as
-// prefactor_grid.
+// degree at a time, each value against exp's. A value with a learning-rate sweep opens it below the grid.
+// parametrizations.py writes the cells as prefactor_grid.
 import {html, table} from "./tables.js";
 
 // A diverging tint from the validated palette: blue below exp, red above, deepest FULL percent from it.
@@ -33,8 +33,20 @@ function control(label, options, selected, pick) {
   return wrap;
 }
 
+// A cell's learning-rate sweep: its value at every multiple of the recipe's rate it ran at, each against exp at the
+// same multiple, the lowest in bold.
+function sweepPanel(cell) {
+  const lowest = Math.min(...cell.sweep.map((entry) => Number(entry.text)));
+  const rows = cell.sweep.map((entry) => [{text: entry.rate}, {text: entry.text, best: Number(entry.text) === lowest},
+    entry.change ? {text: entry.change} : {text: "—", muted: true}]);
+  const panel = html("div", "sweep-panel");
+  panel.append(html("h3", "sweep-title", `Learning-rate sweep: ${cell.formula}`),
+    table(["Learning rate", "PPL", "vs exp at that rate"], rows, {compact: true}));
+  return panel;
+}
+
 function mount(host, data) {
-  const state = {kernel: "query", core: "h", degree: 8};
+  const state = {kernel: "query", core: "h", degree: 8, selected: null};
   const degrees = () => new Set(data.cells.filter((cell) => cell.kernel === state.kernel && cell.core === state.core)
     .map((cell) => cell.degree));
   const cores = () => new Set(data.cells.filter((cell) => cell.kernel === state.kernel).map((cell) => cell.core));
@@ -53,6 +65,8 @@ function mount(host, data) {
     const shown = data.cells.filter((cell) => cell.kernel === state.kernel
       && (exp || (cell.core === state.core && cell.degree === state.degree)));
     const find = (input, prefactor) => shown.find((cell) => cell.input === input && cell.prefactor === prefactor);
+    const chosen = shown.find((cell) => cell.sweep && cell.run_id === state.selected);
+    if (!chosen) state.selected = null;
     // A value trained at another rate is marked and never the lowest.
     const lowest = Math.min(...shown.filter((cell) => !cell.rate).map((cell) => Number(cell.text)));
     const controls = html("div", "grid-controls");
@@ -78,6 +92,19 @@ function mount(host, data) {
       const node = body.rows[row].cells[column + 1];
       node.style.background = tint(cell.percent);
       node.title = `${cell.weight} · ${cell.run_id}`;
+      if (!cell.sweep) return;
+      const open = () => update({selected: cell === chosen ? null : cell.run_id});
+      node.classList.add("has-sweep");
+      if (cell === chosen) node.classList.add("selected");
+      node.tabIndex = 0;
+      node.setAttribute("role", "button");
+      node.setAttribute("aria-expanded", String(cell === chosen));
+      node.addEventListener("click", open);
+      node.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        open();
+      });
     }));
     const notes = exp ? ["Exp: e to the input, times the prefactor."] : [
       "sp(<var>s</var>) on the sp(<var>s</var>) input raises the total degree to <var>m</var> + 1 (* in a tooltip).",
@@ -89,12 +116,13 @@ function mount(host, data) {
       ...(state.degree === 16 ? ["<var>m</var> = 16 ran on the blocked kernel."] : []),
       ...(shown.some((cell) => cell.rate) ? [`†: trained at twice the rate, against exp at twice the rate (${data.exp_double}).`]
         : [])];
+    if (shown.some((cell) => cell.sweep)) notes.push("Underlined values open their learning-rate sweep.");
     const degree = exp ? "" : ` at core degree <var>m</var> = ${state.degree}`;
     const caption = html("p", "table-caption", `PPL (% vs exp, ${data.exp})${degree}, <var>d</var><sub>K</sub> = 64 `
       + "and the recipe's learning rate. sp = softplus; swish(<var>s</var>) = <var>s</var> sigmoid(<var>s</var>). "
       + `${notes.join(" ")} Blue: below exp; red: above, deepest from 3% on. Hover a value for its weight and run. `
       + "—: not run.");
-    host.replaceChildren(controls, grid, caption);
+    host.replaceChildren(controls, grid, caption, ...(chosen ? [sweepPanel(chosen)] : []));
   }
 
   draw();
