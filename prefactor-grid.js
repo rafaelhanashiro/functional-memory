@@ -1,5 +1,5 @@
 // The Inputs and prefactors page's grid: its runs by input (rows) and prefactor (columns), for one kernel, core and
-// degree at a time, each value against exp's. A value with a learning-rate sweep opens it below the grid.
+// degree at a time, each value against exp's. A value with a learning-rate sweep opens it in a side panel.
 // parametrizations.py writes the cells as prefactor_grid.
 import {html, table} from "./tables.js";
 
@@ -33,20 +33,42 @@ function control(label, options, selected, pick) {
   return wrap;
 }
 
-// A cell's learning-rate sweep: its value at every multiple of the recipe's rate it ran at, each against exp at the
-// same multiple, the lowest in bold.
-function sweepPanel(cell) {
+// The side panel showing a value's learning-rate sweep: its value at every multiple of the recipe's rate it ran at,
+// each against exp at the same multiple, the lowest in bold. One per page, outside the grid; hidden when closed.
+function sweepDrawer() {
+  const drawer = html("aside", "sweep-drawer");
+  drawer.id = "sweep-drawer";
+  drawer.hidden = true;
+  drawer.setAttribute("aria-label", "Learning-rate sweep");
+  document.body.append(drawer);
+  return drawer;
+}
+
+function showSweep(drawer, cell, context, close) {
+  drawer.hidden = !cell;
+  if (!cell) return;
   const lowest = Math.min(...cell.sweep.map((entry) => Number(entry.text)));
   const rows = cell.sweep.map((entry) => [{text: entry.rate}, {text: entry.text, best: Number(entry.text) === lowest},
     entry.change ? {text: entry.change} : {text: "—", muted: true}]);
-  const panel = html("div", "sweep-panel");
-  panel.append(html("h3", "sweep-title", `Learning-rate sweep: ${cell.formula}`),
-    table(["Learning rate", "PPL", "vs exp at that rate"], rows, {compact: true}));
-  return panel;
+  const button = html("button", "sweep-drawer-close", "×");
+  button.type = "button";
+  button.setAttribute("aria-label", "Close");
+  button.addEventListener("click", close);
+  const head = html("div", "sweep-drawer-head");
+  head.append(html("h3", "sweep-drawer-title", `Learning-rate sweep<br>${cell.formula}`), button);
+  drawer.replaceChildren(head, html("p", "sweep-drawer-context", context),
+    table(["Learning rate", "PPL", "vs exp at that rate"], rows, {compact: true}),
+    html("p", "table-caption", "Validation-best PPL at <var>d</var><sub>K</sub> = 64; rates are multiples of the "
+      + "recipe's learning rate. Bold: the lowest."));
 }
 
 function mount(host, data) {
   const state = {kernel: "query", core: "h", degree: 8, selected: null};
+  const drawer = sweepDrawer();
+  const close = () => update({selected: null});
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && state.selected) close();
+  });
   const degrees = () => new Set(data.cells.filter((cell) => cell.kernel === state.kernel && cell.core === state.core)
     .map((cell) => cell.degree));
   const cores = () => new Set(data.cells.filter((cell) => cell.kernel === state.kernel).map((cell) => cell.core));
@@ -99,6 +121,7 @@ function mount(host, data) {
       node.tabIndex = 0;
       node.setAttribute("role", "button");
       node.setAttribute("aria-expanded", String(cell === chosen));
+      node.setAttribute("aria-controls", drawer.id);
       node.addEventListener("click", open);
       node.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
@@ -116,13 +139,16 @@ function mount(host, data) {
       ...(state.degree === 16 ? ["<var>m</var> = 16 ran on the blocked kernel."] : []),
       ...(shown.some((cell) => cell.rate) ? [`†: trained at twice the rate, against exp at twice the rate (${data.exp_double}).`]
         : [])];
-    if (shown.some((cell) => cell.sweep)) notes.push("Underlined values open their learning-rate sweep.");
+    if (shown.some((cell) => cell.sweep)) notes.push("Underlined values open their learning-rate sweep in a side panel.");
     const degree = exp ? "" : ` at core degree <var>m</var> = ${state.degree}`;
     const caption = html("p", "table-caption", `PPL (% vs exp, ${data.exp})${degree}, <var>d</var><sub>K</sub> = 64 `
       + "and the recipe's learning rate. sp = softplus; swish(<var>s</var>) = <var>s</var> sigmoid(<var>s</var>). "
       + `${notes.join(" ")} Blue: below exp; red: above, deepest from 3% on. Hover a value for its weight and run. `
       + "—: not run.");
-    host.replaceChildren(controls, grid, caption, ...(chosen ? [sweepPanel(chosen)] : []));
+    host.replaceChildren(controls, grid, caption);
+    const kernel = data.kernels.find((option) => option.key === state.kernel).label;
+    const core = data.cores.find((option) => option.key === state.core).label;
+    showSweep(drawer, chosen, exp ? kernel : `${kernel}, ${core}, core degree <var>m</var> = ${state.degree}`, close);
   }
 
   draw();
