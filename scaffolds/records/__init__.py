@@ -731,15 +731,20 @@ def _index_row(study: Path, record: Mapping[str, Any]) -> dict[str, Any]:
             attention_family="gated_softmax" if gated else "b1",
             attention_kernel="gated_softmax" if gated else f"b1_{variant}",
             attention_degree=None if gated else 8,
-            attention_b1_cutoff=model.get("attention_b1_cutoff"),
-            attention_b1_learn_cutoff=None if gated else model.get("attention_b1_learn_cutoff"),
             coefficient_mode="learned", coefficient_conditioning="query", coefficient_sharing="per_head",
             coefficient_activation="softplus" if gated else "identity",
             coefficient_readout="affine", coefficient_readout_scale=None,
             coefficient_kernel_weight_decay=True, coefficient_parameterization="direct",
             coefficient_initialization="unit_gate" if gated else "degree8_only",
-            coefficient_orders=None if gated else "[8,1]" if variant == "full" else "[8]",
+            coefficient_orders=None if gated else "[8]" if variant == "degree8" else "[8,1]",
         )
+        if variant in ("tpa_geom", "exp_geom", "exp_l2", "tpa_l1", "tpa_l2", "mos"):
+            row.update(attention_family="bea", attention_kernel=variant,
+                       attention_normalization=("geometric_l1_l2" if variant.endswith("_geom") else
+                                                "l2" if variant.endswith("_l2") else "l1"))
+        else:
+            row.update(attention_b1_cutoff=model.get("attention_b1_cutoff"),
+                       attention_b1_learn_cutoff=None if gated else model.get("attention_b1_learn_cutoff"))
     if config.get("experiment_kind") == "zero_shot_forecast":
         row.update({key: get(key) for key in ("point_mase_ratio", "median_mase_ratio", "wql")})
     return row

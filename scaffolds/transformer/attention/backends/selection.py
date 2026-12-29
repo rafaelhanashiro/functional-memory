@@ -34,7 +34,9 @@ B1_FORECAST_WIDTHS = (32, 64, 96, 128, 192, 256, 384)
 
 
 def _fused_b1_heads(mode, qk_head_dim, value_head_dim):
-    return mode == "full" and qk_head_dim == value_head_dim == 64
+    from scaffolds.transformer.attention.b1 import BEA_MODES
+
+    return mode in ("full", *BEA_MODES) and qk_head_dim == value_head_dim == 64
 
 
 def _fused_b1_layout(dtype, sequence_length):
@@ -51,9 +53,15 @@ def fresh_b1_backend(config):
 
 
 def validate_b1_backend(mode, backend, blocked_implementation, qk_head_dim, value_head_dim):
+    from scaffolds.transformer.attention.b1 import BEA_MODES
+
     # Initialization and the CPU recipe receipt use the strips even for a fused recipe.
     if backend not in ("blocked", "fused") or blocked_implementation != "strips":
         raise ValueError("B1 requires an explicit blocked or fused backend and attention_blocked_implementation=strips")
+    if mode in BEA_MODES:
+        if qk_head_dim != value_head_dim or (backend == "fused" and qk_head_dim != 64):
+            raise ValueError("LM BEA requires matching Q/K/V widths, 64 for fused attention")
+        return
     if backend == "fused" and (mode != "full" or qk_head_dim != value_head_dim
                                or qk_head_dim not in B1_FORECAST_WIDTHS):
         raise ValueError("Fused B1 requires full attention and matching, supported Q/K/V widths")
@@ -94,11 +102,16 @@ def resolve_attention_backend(model_config, *, dtype="float32", platform=None, s
             return request
         length = model_config.max_seq_len if sequence_length is None else sequence_length
         validate_fused_b1_inputs(dtype, length, width=model_config.qk_head_dim, forecast=forecast)
+        from scaffolds.transformer.attention.b1 import BEA_MODES
+
+        bea = model_config.attention_b1 in BEA_MODES
+        supported = ("9.0", "10.0", "10.3") if bea else ("9.0",)
+        requirement = "Fused LM BEA requires sm90, sm100 or sm103" if bea else "Fused B1 requires sm90"
         if (_runtime_platform() if platform is None else platform) not in ("gpu", "cuda"):
-            raise ValueError("Fused B1 requires an sm90 GPU")
+            raise ValueError(requirement + " on all training devices")
         capabilities = ("9.0",) if platform is not None else _cuda_compute_capabilities()
-        if not capabilities or any(cap != "9.0" for cap in capabilities):
-            raise ValueError("Fused B1 requires sm90 on all training devices")
+        if not capabilities or any(cap not in supported for cap in capabilities):
+            raise ValueError(requirement + " on all training devices")
         return request
     if getattr(model_config, "attention_polynomial_shift", "none") != "none":
         # The row-power shifted polynomial (attention/shifted_polynomial.py): its blocked reference, or its fused

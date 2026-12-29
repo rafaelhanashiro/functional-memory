@@ -185,11 +185,11 @@ class MultiHeadAttention(nnx.Module):
             raise ValueError("Causal strips run RoPE or position-free attention; PaTH has its own blocked code")
         self.attention_blocked_implementation = attention_blocked_implementation
         if attention_b1 != "none":
-            from scaffolds.transformer.attention.b1 import MODES
+            from scaffolds.transformer.attention.b1 import BEA_MODES, MODES
             from scaffolds.transformer.attention.backends.selection import validate_b1_backend
 
             validate_b1_backend(attention_b1, backend, attention_blocked_implementation, qk_head_dim, value_head_dim)
-            if (attention_b1 not in MODES
+            if (attention_b1 not in (*MODES, *BEA_MODES)
                     or attention_normalization != (attention_b1 == "gated_softmax") or dropout != 0
                     or num_heads != num_kv_heads or attention_degree is not None or quadratic_mode != "fixed"
                     or attention_output_scaling != "none" or attention_forget_gate or score_mlp_width is not None
@@ -1183,14 +1183,19 @@ class MultiHeadAttention(nnx.Module):
             expected = {"b1_kernel", "b1_bias"}
             if self.attention_b1_learn_cutoff:
                 expected.add("b1_cutoff_bias")
+            if self.attention_b1.endswith("_geom"):
+                expected.add("b1_theta")
             if parameters.keys() != expected:
                 raise ValueError(f"B1 requires exactly these model-owned parameters: {sorted(expected)}")
-            # Without a probe the only differentiable consumer is the BF16 cast
-            # before W_O. Telemetry still reads the unrounded FP32 output.
-            bf16_grad = (self.backend == "fused" and self.dtype == jnp.bfloat16
+            # Only the full B1 kernel returns FP32 before W_O. Without a probe
+            # the BF16 cast is its only differentiable consumer.
+            bf16_grad = (self.attention_b1 == "full" and self.backend == "fused" and self.dtype == jnp.bfloat16
                          and head_output_probe.get() is None and not return_diagnostics)
             coeff_input = attention_query_input if condition_coefficients else x
-            precision = b1.FORECAST_PRECISION if self.dtype == jnp.float32 else b1.FUSED_PRECISION
+            if self.attention_b1 in b1.BEA_MODES:
+                precision = b1.BEA_PRECISION
+            else:
+                precision = b1.FORECAST_PRECISION if self.dtype == jnp.float32 else b1.FUSED_PRECISION
             result = b1.attention(q, k, v, coeff_input, mode=self.attention_b1, cutoff=self.attention_b1_cutoff,
                                   fused_precision=precision if self.backend == "fused" else None,
                                   bf16_cotangent=bf16_grad,
