@@ -82,6 +82,7 @@ SIGMOID_GATE_TESTS = "scaffolds/transformer/tests/test_sigmoid_forget_gate.py"
 SCORE_MLP_TESTS = "scaffolds/transformer/tests/test_score_mlp_attention.py"
 SCORE_MLP_FUSED_TESTS = "scaffolds/transformer/tests/test_score_mlp_fused.py"
 # A softmax control turns the score MLP off: its settings return to their defaults.
+LM_BEA_MODES = ("tpa_geom", "exp_geom", "exp_l2", "tpa_l1", "tpa_l2", "mos")
 B1_OFF = {"attention_b1": "none", "attention_b1_cutoff": None, "attention_b1_learn_cutoff": False}
 SCORE_MLP_OFF = {"attention_score_mlp_architecture": "dynamic_readout", "attention_score_mlp_width": None, "attention_score_mlp_form": "kernel",
                  "attention_score_mlp_activation": "silu", "attention_score_mlp_amplitude_initial": None,
@@ -202,6 +203,14 @@ def test_paths(spec: AcceptanceSpec, config: dict, *, resolved_backend: str, cpu
         # requeue restoration; its data-parallel case runs in the two-device stage.
         paths.append(GRADIENT_EVENT_TESTS)
     model = config["model"]
+    if model.get("attention_b1") in LM_BEA_MODES:
+        # BEA uses its own Triton kernels. The same suite covers the six two-band modes.
+        if cpu:
+            paths.append("scaffolds/transformer/tests/test_lm_bea_diagnostics.py")
+        if cpu or resolved_backend == "fused":
+            paths.append("scaffolds/transformer/tests/test_lm_bea.py")
+        if not cpu and resolved_backend == "fused":
+            return tuple(dict.fromkeys(paths))
     if resolved_backend == "fused" and model.get("attention_b1", "none") == "full":
         # B1 owns its Triton entry point and shares no kernels with the unnormalized exponential.
         if not cpu:
@@ -537,6 +546,9 @@ def _runtime_test_paths(config, resolved_backend: str) -> tuple[str, ...]:
 def attention_test_paths(config: dict, resolved_backend: str, cpu: bool) -> tuple[str, ...]:
     """Qualify the recipe's mechanism without depending on study names or past sweeps."""
     model = config["model"]
+    if resolved_backend == "fused" and model.get("attention_b1") in LM_BEA_MODES and not cpu:
+        # test_paths adds the LM BEA VJP suite. Avoid unrelated exponential kernels.
+        return ()
     if resolved_backend == "fused" and model.get("attention_b1", "none") == "full" and not cpu:
         return ("scaffolds/transformer/tests/test_fused_b1.py",)
     if model.get("attention_coefficient_exp_gate", False) and not cpu:
@@ -662,7 +674,8 @@ def attention_spec(config, *, entry_module: str) -> AcceptanceSpec:
     validate_config(config)
     runtime_env = {}
     if (config.model.attention_mechanism in ("gla", "gated_deltanet")
-            or (config.model.attention_b1 == "full" and config.model.attention_backend == "fused")
+            or (config.model.attention_b1 in ("full", *LM_BEA_MODES)
+                and config.model.attention_backend == "fused")
             or (config.model.positional_encoding == "path" and config.model.attention_backend in ("auto", "fused"))):
         # The custom-call bridge executes outside XLA command buffers.
         flags = os.environ.get("XLA_FLAGS", "").split()

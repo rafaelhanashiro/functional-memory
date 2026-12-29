@@ -1065,6 +1065,43 @@ weight-decay ownership of the surviving parameters is unchanged. Configs and
 attention identities record the restriction; the run index exposes it as
 `coefficient_zero_constant`.
 
+### Two-band TPA and MoS for language models
+
+Choose the band functions and normalization with `model.attention_b1`.
+
+| Basis | L1 | L2 | Learned geometric |
+|---|---|---|---|
+| TPA | `tpa_l1` | `tpa_l2` | `tpa_geom` |
+| MoS | `mos` | `exp_l2` | `exp_geom` |
+
+For a causal score gap `z = s - max_visible(s)`, the two functions are
+`relu(1 + z)^p` for TPA or `exp(p z)` for MoS, in band order `p = (8, 1)`.
+Each band divides its values by `L1^(1-alpha) L2^alpha`. The maximum contributes
+one, so neither norm needs an epsilon. L1 fixes alpha at zero and L2 at one.
+Geometric modes learn `alpha = sigmoid(4 theta)` independently per layer, head
+and band. Theta starts at zero and receives no weight decay. Each evaluation
+saves theta and alpha under `attention_diagnostics.band_normalization`.
+The two normalized outputs mix with signed affine coefficients from the
+pre-attention RMSNorm output. Their initial weights are zero and biases are
+`[1, 0]`. Only coefficient weights receive decay within this mixing operation.
+
+Use per-head QK gains, shared across bands. For the matched LM comparison,
+`qk_norm_head_scale_initial: 0.25` initializes the log gain to `-log(4)`.
+Leave `attention_b1_cutoff: null`, `attention_b1_learn_cutoff: false`,
+`attention_degree: null`, `attention_output_scaling: none` and
+`attention_normalization: false`. Each band already performs its own division.
+
+For BF16 with 2,048 prediction tokens and 64 channels for Q, K and V,
+new recipes use `attention_backend: fused` on SM90, SM100 and SM103.
+The [fused Triton implementation](attention/backends/fused_bea.py) uses two
+BF16 terms for products with FP32 weights in the forward pass and one in
+the backward pass, with FP32 accumulation. The second forward term preserves
+accuracy in gradients of the band coefficients. Keep `remat: false` when
+the microbatch fits. The fused path requires compatible hardware and
+shapes. Use `attention_backend: blocked` with
+`attention_blocked_implementation: strips` for reference runs.
+See [LM kernel validation](validation/README.md#two-band-lm-attention-on-b200).
+
 ### B1 and gated softmax
 
 Use `model.attention_b1` with `attention_output_scaling: none` and `attention_degree: null`. The three modes use the pre-attention RMSNorm output as the input

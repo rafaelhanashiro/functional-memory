@@ -70,6 +70,8 @@ def run_tags(config: Config, runtime: dict) -> list[str]:
             tags.append("coefficient_kernel_weight_decay")
         if getattr(config.model, "attention_coefficient_gate", "none") != "none":
             tags.append(f"coefficient_gate_{config.model.attention_coefficient_gate}")
+    if identity.get("attention_b1_normalization"):
+        tags.append(identity["attention_b1_normalization"])
     if identity.get("attention_b1_cutoff") is not None:
         mode = "learned" if identity["attention_b1_learn_cutoff"] else "fixed"
         tags.append(f"b1_{mode}_r{identity['attention_b1_cutoff']:g}")
@@ -160,7 +162,8 @@ def attention_metrics(diagnostics: dict) -> dict:
         for key, value in layer.items():
             if key != "layer" and isinstance(value, (int, float)) and not isinstance(value, bool):
                 payload[f"{prefix}/layer{layer['layer']:02d}/{key}"] = value
-    for key in ("coefficients", "qk_norm_scale", "qk_norm_gains", "qk_norm_head_scales", "qk_norm_token_scales"):
+    for key in ("coefficients", "band_normalization", "qk_norm_scale", "qk_norm_gains",
+                "qk_norm_head_scales", "qk_norm_token_scales"):
         _summarize_effective_values(payload, f"{prefix}/{key}", diagnostics.get(key) or {})
     gates = (diagnostics.get("coefficients") or {}).get("coefficient_gates") or {}
     for section, statistic in (("gate_summary", "mean"), ("gate_log_tilt_summary", "mean"),
