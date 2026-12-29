@@ -199,6 +199,7 @@ def execute(run, commit_id, root):
         raise ValueError("Run recipe changed")
     config = yaml.safe_load((run / "config.yaml").read_text())
     expected = recipe(config["model"]["attention_kernel"], config["data"]["dataset_config"]["patch"],
+                      tokens=config["data"]["sequence_length"],
                       dot_precision=config["model"].get("attention_dot_precision", "split"),
                       gradient_checkpointing=config["train"]["gradient_checkpointing"])
     expected["train"].update(workdir=str(run.relative_to(ROOT)),

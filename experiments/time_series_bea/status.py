@@ -4,18 +4,20 @@ import json
 
 import yaml
 
-from experiments.time_series_bea.prepare import PANELS, STUDY
+from experiments.time_series_bea.prepare import PANELS, STUDY, panel_tokens
 from scaffolds.records import load_run, validate_record
 
 
-def progress(patch=8):
+def progress(patch=8, *, tokens=None):
+    tokens = panel_tokens(patch, tokens)
     sweep = yaml.safe_load((STUDY / "sweep.yaml").read_text())
     rows = {}
     for rid in sweep["run_ids"]:
         folder = STUDY / "runs" / rid
         record = load_run(folder)
         config = yaml.safe_load((folder / "config.yaml").read_text())
-        if config["data"]["dataset_config"]["patch"] != patch:
+        data = config["data"]
+        if (data["dataset_config"]["patch"], data["sequence_length"]) != (patch, tokens):
             continue
         name = config["model"]["attention_kernel"]
         if name in rows or name not in PANELS[patch]:
@@ -48,7 +50,9 @@ def compare(scores, base):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--patch", type=int, choices=PANELS, default=8)
-    rows = progress(parser.parse_args().patch)
+    parser.add_argument("--tokens", type=int, help="Patches per series, default 16384 / patch")
+    args = parser.parse_args()
+    rows = progress(args.patch, tokens=args.tokens)
     base = rows["softmax"][-1] if "softmax" in rows else None
     print("Model       Run            Status             Saved step   Point   Median   WQL      vs softmax")
     for name, (rid, status, step, scores) in rows.items():

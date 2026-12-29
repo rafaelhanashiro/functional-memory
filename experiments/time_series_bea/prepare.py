@@ -17,13 +17,21 @@ MODELS = ("softmax", "tpa_geom", "tpa_l1", "mos", "exp_hrms", "tpa_l2")
 PANELS = {8: MODELS, 4: MODELS + ("exp_l2", "exp_geom")}
 
 
-def recipe(mechanism, patch=8, *, dot_precision="mixed", gradient_checkpointing=True):
+def panel_tokens(patch, tokens=None):
+    """The first token count for each patch size preserves its existing panel."""
+    allowed = {8: (2048,), 4: (4096, 2048)}
+    if patch not in allowed or (tokens is not None and tokens not in allowed[patch]):
+        raise ValueError(f"Unsupported forecast panel P={patch}, T={tokens}")
+    return allowed[patch][0] if tokens is None else tokens
+
+
+def recipe(mechanism, patch=8, *, tokens=None, dot_precision="mixed", gradient_checkpointing=True):
+    tokens = panel_tokens(patch, tokens)
     if mechanism not in PANELS[patch]:
         raise ValueError("Mechanism outside this patch panel")
     if dot_precision not in ("mixed", "split") or type(gradient_checkpointing) is not bool:
         raise ValueError("Invalid BEA training options")
     cfg = Decoder(mechanism, patch=patch, remat=gradient_checkpointing, dot_precision=dot_precision)
-    tokens = 16384 // patch
     basis = mechanism in bea.TWO_BAND
     output_rms = mechanism == "exp_hrms"
     model = dict(
@@ -56,7 +64,7 @@ def recipe(mechanism, patch=8, *, dot_precision="mixed", gradient_checkpointing=
     return dict(
         experiment_kind="zero_shot_forecast", model=model,
         data=dict(source="lotsa_synthetic", batch_size=32, sequence_length=tokens,
-                  dataset_config=dict(context=16384, patch=cfg.patch, horizon=cfg.horizon,
+                  dataset_config=dict(context=patch * tokens, patch=cfg.patch, horizon=cfg.horizon,
                                       scale="causal_prefix", sigma_floor=1e-6, clip=100.,
                                       synthetic=0.2, frequencies=[0.70, 0.20, 0.10],
                                       corpus_cap=500000, corpus_exponent=0.35)),
@@ -81,7 +89,8 @@ def identities(root):
     return {name: digest(root / name / "manifest.json") for name in ("lotsa", "gift_eval")}
 
 
-def allocate(root, patch=8, *, gradient_checkpointing=None):
+def allocate(root, patch=8, *, tokens=None, gradient_checkpointing=None):
+    tokens = panel_tokens(patch, tokens)
     manifest = BatchSampler(root / "lotsa").manifest
     if manifest["profile"] != "full" or sorted(c["name"] for c in manifest["corpora"]) != names("full"):
         raise ValueError("Production requires the pinned full LOTSA profile")
@@ -97,7 +106,7 @@ def allocate(root, patch=8, *, gradient_checkpointing=None):
     for rid in sweep["run_ids"]:
         run = STUDY / "runs" / rid
         cfg = yaml.safe_load((run / "config.yaml").read_text())
-        if cfg["data"]["dataset_config"]["patch"] == patch:
+        if (cfg["data"]["dataset_config"]["patch"], cfg["data"]["sequence_length"]) == (patch, tokens):
             key = cfg["model"]["attention_kernel"]
             if key in existing or key not in PANELS[patch]:
                 raise ValueError("Unexpected or duplicate panel entry")
@@ -117,7 +126,10 @@ def allocate(root, patch=8, *, gradient_checkpointing=None):
             run = existing[mechanism]
         else:
             label = mechanism if patch == 8 else f"p{patch}_{mechanism}"
-            config = recipe(mechanism, patch, dot_precision=precision, gradient_checkpointing=remat)
+            if tokens != panel_tokens(patch):
+                label = f"p{patch}_t{tokens}_{mechanism}"
+            config = recipe(mechanism, patch, tokens=tokens, dot_precision=precision,
+                            gradient_checkpointing=remat)
             run = create_run(STUDY, config, label=label, defer_index=True)
         if "receipt" not in load_run(run):
             family = {"exp_hrms": "exponential", "softmax": "softmax"}.get(mechanism, "bea")
@@ -131,7 +143,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--patch", type=int, choices=PANELS, default=8)
+    parser.add_argument("--tokens", type=int, help="Patches per series, default 16384 / patch")
     parser.add_argument("--no-gradient-checkpointing", dest="gradient_checkpointing",
                         action="store_false", default=None, help="Keep full-batch activations for a new panel")
     args = parser.parse_args()
-    allocate(args.root, args.patch, gradient_checkpointing=args.gradient_checkpointing)
+    allocate(args.root, args.patch, tokens=args.tokens, gradient_checkpointing=args.gradient_checkpointing)

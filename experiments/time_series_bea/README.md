@@ -9,14 +9,21 @@ See the [P = 8 comparison](../../results/time_series_bea/README.md) and the
 
 ## Protocol
 
-Both 107M panels use the same deterministic per-step batches of 32 series,
-16,384 context positions and 50,000 updates. At P = 8, the six models
-have 2,048 patches per series and 3,276,800,000 patch slots per model.
-At P = 4, eight models have 4,096 patches and 6,553,600,000 patch slots.
-This matches the input windows and optimizer steps across patch sizes.
-Finer patches increase the number of supervised forecast origins and the
-compute cost. Padding means fewer
-observed patches. No LR or initial score scale search is part of this comparison.
+The 107M models use deterministic batches of 32 series for 50,000 updates.
+Within each panel, every model sees the same windows. Each panel uses its
+training context limit at evaluation. Padding reduces the observed patch count.
+
+| Patch size P | Patches T | Context P × T | Models | Patch slots per model |
+|---:|---:|---:|---:|---:|
+| 8 | 2,048 | 16,384 | 6 | 3,276,800,000 |
+| 4 | 4,096 | 16,384 | 8 | 6,553,600,000 |
+| 4 | 2,048 | 8,192 | 8 | 3,276,800,000 |
+
+The two 16,384-observation panels share raw input windows. The 8,192-observation
+panel matches the P = 8 token budget and the other P = 4 panel's patch size.
+Changing the context changes the sampled windows and history available for
+forecasting. This panel also uses the mixed products described below. There is
+no learning rate or initial score scale search.
 
 - [LOTSA](../../scaffolds/transformer/data/corpora/lotsa/README.md) supplies
   80% of draws from 78 real corpora. The other 20% are generated on demand.
@@ -71,7 +78,9 @@ b + xᵀW / √640, with b = (1, 0) and W = 0 initially. The cutoff is fixed
 at one in scaled score units. The maximum participates in the TPA gradient.
 Compare each TPA to softmax, MoS and the exponential variant using the
 same denominator. Only compare the six shared mechanisms across patch sizes.
-The P = 4 run labels carry a `p4_` prefix. All production attention uses
+The P = 4 labels use `p4_` for 4,096 tokens and `p4_t2048_` for 2,048 tokens.
+Omitting `--tokens` selects the original 16,384-observation context.
+All production attention uses
 the masked Triton kernels, with a hard error on unsupported inputs.
 
 ## Evaluation and interpretation
@@ -120,6 +129,7 @@ study=experiments/time_series_bea
 GIFT_EVAL="$data/gift_eval" JAX_PLATFORMS=cpu "$py" -m pytest -q "$study/tests" scaffolds/transformer/tests/test_lotsa.py scaffolds/transformer/tests/test_bea_attention.py scaffolds/launch/tests/test_kennel_checkpoints.py
 "$py" -m experiments.time_series_bea.prepare --root "$data"
 "$py" -m experiments.time_series_bea.prepare --root "$data" --patch 4
+"$py" -m experiments.time_series_bea.prepare --root "$data" --patch 4 --tokens 2048
 "$py" -m scaffolds.records receipts "$study" --jobs 3
 "$py" -m scaffolds.records validate "$study"
 ```
@@ -138,6 +148,7 @@ walltime=23:50:00
 sbatch --partition="$partition" --time="$walltime" --exclude=akita,collie,doodle,mastiff,samoyed,terrier --nodes=1 --gres=gpu:1 --job-name="ts-$run_id" --output="$study/runs/$run_id/training.log" "$study/kennel.sbatch" "$run_id" "$commit" "$data"
 "$py" -m experiments.time_series_bea.status
 "$py" -m experiments.time_series_bea.status --patch 4
+"$py" -m experiments.time_series_bea.status --patch 4 --tokens 2048
 ```
 
 For long allocations use `--partition=long --time=2-00:00:00`. One GPU per run.

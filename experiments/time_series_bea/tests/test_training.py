@@ -1,10 +1,13 @@
 import json
+from types import SimpleNamespace
 
 import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
+import yaml
 
+from experiments.time_series_bea import prepare, status
 from experiments.time_series_bea.prepare import MODELS, PANELS, decoder, recipe
 from experiments.time_series_bea.run import batches, fit, resume
 from scaffolds.transformer.models.architectures.patch_decoder import Decoder, PatchDecoder
@@ -43,6 +46,59 @@ def test_finer_patches():
             matched = recipe(mode.replace("exp_", "tpa_"), patch=4)
             matched["model"].update(attention_kernel=mode, attention_score_transform="exp")
             assert c == matched
+
+
+def test_p4_matched_token_budget():
+    for mode in PANELS[4]:
+        cfg = recipe(mode, 4, tokens=2048)
+        assert cfg["data"]["dataset_config"]["context"] == 8192
+        assert cfg["data"]["sequence_length"] == cfg["model"]["max_seq_len"] == 2048
+        assert decoder(cfg).remat and decoder(cfg).dot_precision == "mixed"
+        assert cfg["data"]["batch_size"] * 2048 * cfg["optim"]["total_steps"] == 3_276_800_000
+        other = recipe(mode, 4)
+        other["data"]["dataset_config"]["context"] = 8192
+        other["data"]["sequence_length"] = other["model"]["max_seq_len"] = 2048
+        assert other == cfg
+    with pytest.raises(ValueError, match="Unsupported forecast panel"):
+        recipe("softmax", 8, tokens=4096)
+
+
+def test_p4_panels_are_independent(tmp_path, monkeypatch):
+    # Use the same mechanism in both panels to exercise the allocation key.
+    for module in (prepare, status):
+        monkeypatch.setattr(module, "STUDY", tmp_path)
+        monkeypatch.setattr(module, "PANELS", {4: ("softmax",)})
+        monkeypatch.setattr(module, "load_run", lambda _: {"status": "planned", "receipt": {}})
+    monkeypatch.setattr(prepare, "identities", lambda _: {})
+    monkeypatch.setattr(prepare, "regenerate_index", lambda _: None)
+    monkeypatch.setattr(prepare, "names", lambda _: [])
+    monkeypatch.setattr(prepare, "BatchSampler",
+                        lambda _: SimpleNamespace(manifest={"profile": "full", "corpora": []}))
+    sweep = tmp_path / "sweep.yaml"
+    sweep.write_text("run_ids: []")
+
+    def create(study, config, *, label, defer_index):
+        run = study / "runs" / label
+        run.mkdir(parents=True)
+        (run / "config.yaml").write_text(yaml.safe_dump(config))
+        state = yaml.safe_load(sweep.read_text())
+        state["run_ids"].append(label)
+        sweep.write_text(yaml.safe_dump(state))
+        return run
+
+    monkeypatch.setattr(prepare, "create_run", create)
+    prepare.allocate(tmp_path, 4)
+    original = tmp_path / "runs/p4_softmax/config.yaml"
+    original.write_text(yaml.safe_dump(recipe("softmax", 4, dot_precision="split")))
+    prepare.allocate(tmp_path, 4, tokens=2048)
+    prepare.allocate(tmp_path, 4, tokens=2048)
+    assert len(yaml.safe_load(sweep.read_text())["run_ids"]) == 2
+    assert status.progress(4)["softmax"][0] == "p4_softmax"
+    name = status.progress(4, tokens=2048)["softmax"][0]
+    assert name == "p4_t2048_softmax"
+    assert decoder(yaml.safe_load(original.read_text())).dot_precision == "split"
+    new = yaml.safe_load((tmp_path / "runs" / name / "config.yaml").read_text())
+    assert new == recipe("softmax", 4, tokens=2048)
 
 
 def test_fused_product_precision_and_checkpointing():
