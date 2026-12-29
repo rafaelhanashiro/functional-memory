@@ -126,21 +126,7 @@
     "sha256": "d0a220d3bd682387c54ea33eb3744faaa7350fa29c522adb04d7557ff5ef68a9",
     "size_bytes": 181
   },
-  "checkpoint_retention": {
-    "best_checkpoint_step": 7500,
-    "completion_sha256": "82185c5e3a37d9da453f92264fb0c0a310e16daed3b1bc88101c4a17cd945f8c",
-    "format": "shared-transformer-checkpoint-retention",
-    "retained_gradient_event_updates": [
-      6376
-    ],
-    "seed": 42,
-    "selection_rule": "lowest_validation_nll_latest_on_tie",
-    "source_commit": "219218d972c32527c534b3e2ca84878ca92bc7ae",
-    "terminal_metrics_preserved": true,
-    "terminal_step": 7570,
-    "validation_nll": 2.64525338223106,
-    "version": 1
-  },
+  "checkpoint_retention": "none",
   "completion": {
     "path": "experiments/transformer_pp/runs/rce7dc15d62e0/completion.json",
     "sha256": "82185c5e3a37d9da453f92264fb0c0a310e16daed3b1bc88101c4a17cd945f8c",
@@ -416,7 +402,7 @@
     "version": 1
   },
   "record_schema_version": 1,
-  "retained_best_checkpoint_step": 7500,
+  "retained_best_checkpoint_step": null,
   "retained_terminal_checkpoint_step": null,
   "retention": {
     "path": "experiments/transformer_pp/runs/rce7dc15d62e0/retention.json",
@@ -425,88 +411,7 @@
   },
   "run_id": "rce7dc15d62e0",
   "seed": 42,
-  "selected_checkpoint": {
-    "file_count": 14,
-    "files": [
-      {
-        "path": "_CHECKPOINT_METADATA",
-        "sha256": "0a517512e7a0813745459e8dca271840a288f0c37fdba75c1f942e3c22fd79e5",
-        "size_bytes": 366
-      },
-      {
-        "path": "default/_METADATA",
-        "sha256": "fd1a8124568e271f65b9ca65e5b21269f435a1a24a04a6a611c60c7a5039acd9",
-        "size_bytes": 215303
-      },
-      {
-        "path": "default/_sharding",
-        "sha256": "5f13b7362b78fb38bffa2b7daa32f24d61f4976b4c0dc28dc51cc64b3db65f27",
-        "size_bytes": 67472
-      },
-      {
-        "path": "default/array_metadatas/process_0",
-        "sha256": "769bb156a5036d45863a32cde14e34b64718e018d5845dd6353bb2b35e5386bf",
-        "size_bytes": 73730
-      },
-      {
-        "path": "default/d/df2d618e1bb5c5dfab7bef26e0c8722a",
-        "sha256": "bbcca70c81a46989fb7c6cb710a2bbc2ff0a1caa8ec4d49452aea6f2314f0f65",
-        "size_bytes": 7231
-      },
-      {
-        "path": "default/manifest.ocdbt",
-        "sha256": "233ab540a65d8f872bd6f341165f454397d44760c45bed65acb535f690da7efd",
-        "size_bytes": 118
-      },
-      {
-        "path": "default/ocdbt.process_0/d/27a98e9aefd73c05ed077b6289186d27",
-        "sha256": "13376641555381cd7d8a35b50dc4c3e416ea53673f10e31ed1b31064e44e3380",
-        "size_bytes": 6021120
-      },
-      {
-        "path": "default/ocdbt.process_0/d/7f4f54f7a1ef8ed5ff0435d473f9be41",
-        "sha256": "efff3581918a401190eac62a582801a0347867f57978330b20b2c8092944c0ce",
-        "size_bytes": 738
-      },
-      {
-        "path": "default/ocdbt.process_0/d/91cd52c4b923be1c67ee7b209b90bd95",
-        "sha256": "35720461f6048a0b79334cf3e89684b6e92c6095be75218ad4c944e39336b8e3",
-        "size_bytes": 1213521920
-      },
-      {
-        "path": "default/ocdbt.process_0/d/927b0f2a981cab3a23b79d0adab51881",
-        "sha256": "099109d28548dd181000e07e62b91d16a480e25cf1efa6cbfc8e322a131cb19c",
-        "size_bytes": 963653632
-      },
-      {
-        "path": "default/ocdbt.process_0/d/bf70e5fcf4203bcf13d053d906cc200d",
-        "sha256": "806e10165f3195e073c79d09b21df2a865de69f93b0b29ccb04f57c1e9ed73aa",
-        "size_bytes": 726
-      },
-      {
-        "path": "default/ocdbt.process_0/d/e176c781e5589c859ae655141b159d28",
-        "sha256": "d9d6c995903eb7ec0521293657057ca315da586284d9c47f6764e2b75a11a26e",
-        "size_bytes": 196
-      },
-      {
-        "path": "default/ocdbt.process_0/manifest.ocdbt",
-        "sha256": "370a619f61ac232628b896a7dcac51a0c697371bfb3900faa6db9f0483b069c9",
-        "size_bytes": 352
-      },
-      {
-        "path": "metrics/metrics",
-        "sha256": "9e3a11aca2dee995698140fa224bcfb254cf92113217c5cacbf06d91a6053c6d",
-        "size_bytes": 135
-      }
-    ],
-    "hash_format": "sha256(relative-path NUL file-sha256 NEWLINE), sorted by relative path",
-    "kind": "directory",
-    "path": "/data/cl/u/rafah/home/projects/functional-memory/experiments/transformer_pp/runs/rce7dc15d62e0/checkpoints/7500",
-    "sha256": "fefcc8a1cf602c4b30170ada74af852727e5e499839b4a52e3ffd9de614fe921",
-    "size_bytes": 2183563039,
-    "step": 7500,
-    "validation_nll": 2.64525338223106
-  },
+  "selected_checkpoint": null,
   "source_commit": "219218d972c32527c534b3e2ca84878ca92bc7ae",
   "status": "complete",
   "step": 7570,
