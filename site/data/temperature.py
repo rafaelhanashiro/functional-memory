@@ -10,7 +10,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from cells import text
+from cells import temperature_label, text
 from dk_scaling import rate, versus
 from polynomial import ROOT
 from qk_norm import cell
@@ -18,7 +18,7 @@ from qk_norm import cell
 EXP_SP = "<var>e</var><sup><var>s</var></sup> <var>h</var>(sp(<var>s</var>))"
 SP = "<var>h</var>(sp(<var>s</var>))"
 
-# head_scale: per kernel at twice the recipe's rate, {starting head scale: run} (None: not run).
+# head_scale: per kernel at twice the recipe's rate, {starting head scale c, temperature 1/c: run} (None: not run).
 HEAD_SCALE = (
     ("Exp", {1: "r19dfa87cb7ed", 2: "r3359e56ed601", 3: "r311e26680a92", 4: "r31326de52dca"}),
     (f"{EXP_SP}, static, core 8", {1: "r5373bdd75d07", 1.5: "rd9519424237f"}),
@@ -43,35 +43,35 @@ TOKEN_SCALE = (
 
 
 def head_scale() -> dict:
-    """Every value shows its change from the same kernel started at 1."""
+    """Every value shows its change from the same kernel started at temperature 1."""
     rows = []
     for index, (label, starts) in enumerate(HEAD_SCALE):
         reference = cell(starts[1])
         for position, (start, run_id) in enumerate(starts.items()):
-            cells = [text(f"{start:g}"), reference if start == 1 else cell(run_id)]
+            cells = [text(temperature_label(start)), reference if start == 1 else cell(run_id)]
             if start != 1 and "value" in reference and "value" in cells[1]:
                 versus(cells[1], reference["value"])
             if not position:
                 cells.insert(0, {**text(label), "rowspan": len(starts), "label": True})
             rows.append({"cells": cells, "className": "shade" if index % 2 else ""})
-    return {"title": "Starting head scale", "head": ["Attention", "Starting head scale", "PPL"], "grouped": True,
+    return {"title": "Starting temperature", "head": ["Attention", "Starting temperature", "PPL"], "grouped": True,
             "rows": rows,
-            "caption": "PPL (% vs the same kernel started at 1) at <var>d</var><sub>K</sub> = 64 and twice the recipe's "
-                       "learning rate. Starting head scale: the initial value of QK RMSNorm's learned per-head score "
-                       "scale, which multiplies every score in its head (1 in the recipe); a larger start is a lower "
-                       "starting temperature, and the scale still trains."}
+            "caption": "PPL (% vs the same kernel started at temperature 1) at <var>d</var><sub>K</sub> = 64 and twice "
+                       "the recipe's learning rate. Starting temperature: 1/<var>c</var> for QK RMSNorm's learned "
+                       "per-head score scale started at <var>c</var>, which multiplies every score in its head (1 in "
+                       "the recipe); the scale still trains."}
 
 
 def token_scale() -> dict:
     """Every value with the token scale shows its change from the same run without it."""
     rows = []
     for index, (label, multiple, start, without, scaled) in enumerate(TOKEN_SCALE):
-        cells = [{**text(label), "label": True}, text(rate(multiple)), text(f"{start:g}"), cell(without), cell(scaled)]
+        cells = [{**text(label), "label": True}, text(rate(multiple)), text(temperature_label(start)), cell(without), cell(scaled)]
         if "value" in cells[3] and "value" in cells[4]:
             versus(cells[4], cells[3]["value"])
         rows.append({"cells": cells, "className": "shade" if index % 2 else ""})
     return {"title": "Per-token temperature",
-            "head": ["Attention", "Rate", "Starting head scale", "Without the token scale", "With it"], "rows": rows,
+            "head": ["Attention", "Rate", "Starting temperature", "Without the token scale", "With it"], "rows": rows,
             "caption": "PPL (% vs the same run without the token scale) at <var>d</var><sub>K</sub> = 64. Token scale: "
                        "each query is also multiplied by <var>e</var><sup><var>a</var><sub><var>h</var></sub> "
                        "cos(<var>w</var><sub><var>h</var></sub>, <var>x</var><sub><var>t</var></sub>)</sup>, a "

@@ -16,7 +16,7 @@ from pathlib import Path
 
 import yaml
 
-from cells import bold_lowest, number, text
+from cells import bold_lowest, number, temperature_label, text
 from polynomial import RESULTS, ROOT, RUNS, best
 from scaling import change
 
@@ -188,7 +188,7 @@ def sweep_table(key: str, title: str, head: list[str], entries) -> dict:
 def run_sweeps(cell: dict, cells: list[dict]) -> list[dict]:
     """The cell's sweeps, one table per swept setting, from the site's own run lists: the learning rate (the
     Learning-rate sweeps page), the core degree (this grid), the key width (the d_K scaling page's narrow keys) and,
-    at twice the rate, the starting head scale and the per-token temperature (the Temperature page). Imported here:
+    at twice the rate, the starting temperature and the per-token temperature (the Temperature page). Imported here:
     those modules import this one through dk_scaling."""
     from dk_scaling import BASELINES as WIDTH_BASELINES, NARROW_KEYS, WIDTHS, rate
     from learning_rate import BASELINES, EXP_RUNS, FIXED_KERNELS, SOS_PREFACTORS
@@ -213,9 +213,9 @@ def run_sweeps(cell: dict, cells: list[dict]) -> list[dict]:
     double = rates.get(2)
     for _, starts in HEAD_SCALE:
         if double and starts.get(1) == double:
-            tables.append(sweep_table("head_scale", "Starting head scale, at twice the rate",
-                                      ["Starting head scale", "PPL", "vs scale 1"],
-                                      [(f"{start:g}", other, starts[1]) for start, other in sorted(starts.items()) if other]))
+            tables.append(sweep_table("head_scale", "Starting temperature, at twice the rate",
+                                      ["Starting temperature", "PPL", "vs temperature 1"],
+                                      [(temperature_label(start), other, starts[1]) for start, other in sorted(starts.items()) if other]))
     tokens = [(label, scaled, without) for label, _, start, without, scaled in TOKEN_SCALE
               if without == run or (double and without == double and start == 1)]
     if tokens:
@@ -254,7 +254,8 @@ def run_settings(cell: dict, swept: set[str], recipe: dict) -> list[dict]:
         row("Input", INPUT_NAMES[cell["input"]]),
         row("Prefactor", PREFACTOR_NAMES.get(cell["prefactor"], "none")),
         row("Key width", f"<var>d</var><sub>K</sub> = {model['qk_head_dim']}", "key_width"),
-        row("Score scale", f"learned per head, starts at {model.get('qk_norm_head_scale_initial') or 1:g}", "head_scale"),
+        row("Temperature", f"learned per head, starts at {temperature_label(model.get('qk_norm_head_scale_initial') or 1)}",
+            "head_scale"),
         row("Token scale", model.get("qk_norm_token_scale") or "none", "token_scale"),
         row("Output", ("per-head RMSNorm" + (", max-abs prescale" if model.get("attention_head_rms_prescale") == "max_abs" else ""))
             if output == "head_rms_norm" else str(output or "none")),
